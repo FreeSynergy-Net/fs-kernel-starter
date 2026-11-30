@@ -2,10 +2,10 @@
 //! the whole chain, each after the modules it needs. The ORDER is the one of `--check-system` (`order::plan`, the one sort); here only the
 //! modules the chain of the window needs are taken from it, the others are not touched.
 //!
-//! What it does with them: a module that is up already is never touched (not held, not ended); one this call starts stays up as long as the
-//! window lives (the hold, like the one of the module itself) and, for a one-time run (`--picture`), is ended after the module, in the reverse of
+//! What it does with them: a module that is up already is never ended (only held while the window lives); one this call starts stays up as long as the
+//! window lives (the hold, like the one of the module itself) and, for a one-time run (`ending_what_it_started`), is ended after the module, in the reverse of
 //! the order they were started in (the same `EndOnDrop` guards as `kept.rs`). For a window nothing is ended by the host: after the hold
-//! dropped, the service ends by itself after its idle time, as the service of the module itself does.
+//! dropped, the service ends by itself after its idle time, as the service of the module itself does (`--picture` ends the process before its records are dropped, so it leaves the module and the needs up alike).
 //! A need that is `required: false` is not started (the module works without it; forcing it would start a program nobody asked for). A need
 //! that cannot be met (not installed, too old, cycle, unreadable `requires`, service that does not start) is a notice of the window and a line
 //! on stderr (`module-requires-*`, `host-notice-data-unreachable`), never silent; the module itself is still tried.
