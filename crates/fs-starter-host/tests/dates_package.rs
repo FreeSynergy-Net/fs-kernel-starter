@@ -100,8 +100,8 @@ fn installed(into: &Path) {
     }
 }
 
-/// Needs the packed names (`packaging/prepare.sh`), so it is `ignore`d in the check CI (the sum shows "1 ignored"); the local gate and the package build run it with
-/// `-- --include-ignored`. It does NOT check the layout itself (`installed()` builds it): the layout contract is test 1; this one checks packer <-> reader.
+/// Needs the packed names (`packaging/prepare.sh`), so it is `ignore`d in the check CI; only the local gate runs it, with
+/// `-- --include-ignored` (the package build and package-probe run no tests). It does NOT check the layout itself (`installed()` builds it): the layout contract is test 1; this one checks packer <-> reader.
 #[test]
 #[ignore = "needs packaging/prepare.sh (packaging/dates)"]
 fn german_and_english_names_load_from_the_installed_layout() {
