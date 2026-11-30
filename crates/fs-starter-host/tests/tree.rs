@@ -100,9 +100,14 @@ fn the_sample_records_make_a_board_with_three_columns() {
 #[test]
 fn a_folder_of_the_description_files_alone_is_not_the_blueprint() {
     let forms = format!("{}/forms", tasks());
-    // three descriptions, none asked for by name: the host does not pick one
+    // three descriptions, none asked for by name: the host does not pick one (fs-forms e2a9e28: `layout-ambiguous`, with the candidates;
+    // before it was `layout-missing`)
     let err = FileLink::new(forms, "en").resolve("", "").unwrap_err();
-    assert_eq!(err.code(), "layout-missing", "{err}");
+    assert_eq!(err.code(), "layout-ambiguous", "{err}");
+    assert!(
+        err.to_string().contains("candidates=[board, classic, day]"),
+        "{err}"
+    );
     // asked by name, one is found
     let day = FileLink::new(format!("{}/forms", tasks()), "en")
         .resolve("", "day")

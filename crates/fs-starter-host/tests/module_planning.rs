@@ -101,6 +101,7 @@ async fn two_rows_entries_are_not_mixed_up_the_lane_source_gets_lanes_the_task_s
         n,
         data_type: t.into(),
         scope: s.into(),
+        forms: Vec::new(),
     };
     let wires = select(
         &entries,
@@ -236,6 +237,7 @@ async fn a_refused_second_source_is_a_problem_and_the_cards_of_the_first_still_c
         n,
         data_type: t.into(),
         scope: s.into(),
+        forms: Vec::new(),
     };
     let wires = select(
         &entries,

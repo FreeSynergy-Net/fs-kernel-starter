@@ -1,11 +1,7 @@
 //! The pins of the lifted libraries, read from `Cargo.lock` (K4b, mutant P4: `fs-conformance` back on the `rev` of fs-types main 339aa24
 //! has no `fs-types` of its own and so keeps "one source" green; only the exact tag shows it).
 
-/// The doubles that are KNOWN and wait for a follow-up commit of their owner: none (pin-13b: every library has one source).
-/// A line here is allowed only with the reason and the owner that has to move; the test below fails when it is no longer needed.
-const KNOWN_OLD: [(&str, &str); 0] = [];
-
-/// The `source` line of the package `name` in the workspace lock (there must be exactly one, apart from the `KNOWN_OLD` doubles).
+/// The `source` line of the package `name` in the workspace lock (there must be exactly one, no exceptions).
 fn source_of(name: &str) -> String {
     let lock = include_str!("../../../Cargo.lock");
     let mut found = Vec::new();
@@ -23,12 +19,6 @@ fn source_of(name: &str) -> String {
             found.push(source);
         }
     }
-    let old: Vec<&str> = KNOWN_OLD
-        .iter()
-        .filter(|(n, _)| *n == name)
-        .map(|(_, s)| *s)
-        .collect();
-    found.retain(|s| !old.iter().any(|o| s.contains(o)));
     assert_eq!(
         found.len(),
         1,
@@ -48,64 +38,64 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ),
         (
             "fs-interfaces",
-            "REV:1eb7daae7a1edb9e3f70fba7267d91cf8955a34f",
+            "REV:4d2e804faf125f67d2c6738c5c208971dab04556",
         ),
         ("fs-objects", "REV:e38093f1ec61b7c9faaa6f6046f65addb11dcf46"),
         (
             "fs-settings-rpc",
-            "REV:b07ef0ddfa9b3773fdf64795a52d70cc06349158",
+            "REV:55f100f5e924afc61baec8dc1e1b9b8250bf48f5",
         ),
         (
             "fs-settings",
-            "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
+            "REV:b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed",
         ),
         (
             "fs-components-commands",
-            "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
+            "REV:b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed",
         ),
-        ("fs-rpc", "REV:b07ef0ddfa9b3773fdf64795a52d70cc06349158"),
+        ("fs-rpc", "REV:55f100f5e924afc61baec8dc1e1b9b8250bf48f5"),
         (
             "fs-components-kanban",
-            "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
+            "REV:b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed",
         ),
         (
             "fs-trusted-path",
-            "REV:b07ef0ddfa9b3773fdf64795a52d70cc06349158",
+            "REV:55f100f5e924afc61baec8dc1e1b9b8250bf48f5",
         ),
         (
             "fs-forms-run",
-            "REV:06bfdc7b546fe5e853dc7272089bb194f7153682",
+            "REV:01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba",
         ),
         (
             "fs-forms-bind",
-            "REV:06bfdc7b546fe5e853dc7272089bb194f7153682",
+            "REV:01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba",
         ),
         (
             "fs-forms-testdata",
-            "REV:06bfdc7b546fe5e853dc7272089bb194f7153682",
+            "REV:01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba",
         ),
         (
             "fs-forms-layout",
-            "REV:06bfdc7b546fe5e853dc7272089bb194f7153682",
+            "REV:01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba",
         ),
         (
             "fs-forms-exchange",
-            "REV:06bfdc7b546fe5e853dc7272089bb194f7153682",
+            "REV:01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba",
         ),
         (
             "fs-components",
-            "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
+            "REV:b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed",
         ),
-        ("fs-module", "REV:1eb7daae7a1edb9e3f70fba7267d91cf8955a34f"),
+        ("fs-module", "REV:4d2e804faf125f67d2c6738c5c208971dab04556"),
         (
             "fs-modules-planning",
-            "REV:dd737a710faa5133c96afe3aa6beac05fae7f710",
+            "REV:cfac3888eb02402e5b0f5b106ba4328af42bff62",
         ),
         (
             "fs-tasks-core",
-            "REV:dd737a710faa5133c96afe3aa6beac05fae7f710",
+            "REV:cfac3888eb02402e5b0f5b106ba4328af42bff62",
         ),
-        ("fs-person", "REV:6056a999a6a56a33ca908d61172b2f4df4fa7c50"),
+        ("fs-person", "REV:8d7a034159ee10cdc1463d0cd66b17236a2cb993"),
     ] {
         let source = source_of(name);
         let want = match tag.strip_prefix("REV:") {
@@ -127,19 +117,4 @@ fn the_conformance_is_the_commit_of_fs_types() {
 fn the_rpc_and_the_trusted_path_come_from_one_repository_at_one_commit() {
     assert_eq!(source_of("fs-rpc"), source_of("fs-trusted-path"));
     assert!(source_of("fs-rpc").contains("github.com/FreeSynergy-Net/fs-rpc?rev="));
-}
-
-/// A `KNOWN_OLD` line that the lock no longer has is removed (the double is gone: the one-source rule is strict again).
-#[test]
-fn every_known_old_double_is_still_in_the_lock() {
-    let lock = include_str!("../../../Cargo.lock");
-    for (name, source) in KNOWN_OLD {
-        let has = lock.split("[[package]]").any(|b| {
-            b.lines().any(|l| l.trim() == format!("name = \"{name}\"")) && b.contains(source)
-        });
-        assert!(
-            has,
-            "{name} {source} is gone from the lock: delete the line of KNOWN_OLD"
-        );
-    }
 }

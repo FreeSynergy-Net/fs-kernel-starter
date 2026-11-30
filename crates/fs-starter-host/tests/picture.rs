@@ -122,7 +122,7 @@ fn in_a_wide_window_the_third_column_is_whole_and_the_gaps_between_columns_are_e
         return;
     };
     assert_eq!((p.w, p.h), (1300, 760));
-    // fs-components 0c784b56 (kanban grid + card): the board has one outer frame, a column no frame of its own; its heading text starts at x 262, 586, 910 (step 324), its cards at x 274, 598, 922. Each heading is drawn, and the
+    // fs-components b2ab7e03 (kanban grid + card): the board has one outer frame, a column no frame of its own; its heading text starts at x 262, 586, 910 (step 324), its cards at x 274, 598, 922. Each heading is drawn, and the
     // first card of the THIRD column is whole (not cut at the right edge, not shifted).
     for x0 in [256, 580, 904] {
         assert!(

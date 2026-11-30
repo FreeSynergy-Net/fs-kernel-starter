@@ -26,6 +26,7 @@ fn want(n: u32, t: &str, s: &str) -> Wanted {
         n,
         data_type: t.into(),
         scope: s.into(),
+        forms: Vec::new(),
     }
 }
 
@@ -124,4 +125,26 @@ fn a_source_type_no_entry_has_is_said() {
     assert_eq!(got.problems.len(), 1);
     assert_eq!(got.problems[0].0, 3);
     assert_eq!(got.problems[0].1.code, "host-notice-source-type-unserved");
+}
+
+#[test]
+fn want_forms_limit_the_entries_read_and_empty_means_all() {
+    // one type, two forms: a list (`rows`, scope all) and one record (`detail`, needs an id); the 404 of people-list came from reading both
+    let entries = [entry("rows", "Person"), entry("detail", "Person")];
+    let names = |forms: &[&str]| {
+        let mut w = want(1, "Person", "");
+        w.forms = forms.iter().map(|f| (*f).to_owned()).collect();
+        select(&entries, &[w])
+            .wires
+            .iter()
+            .map(|w| w.form.form.name.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(names(&[]), ["rows", "detail"], "empty = no restriction");
+    assert_eq!(names(&["rows"]), ["rows"], "only the form the blocks draw");
+    assert_eq!(names(&["detail", "rows"]), ["rows", "detail"]);
+    assert!(
+        names(&["other"]).is_empty(),
+        "a name no entry has reads nothing"
+    );
 }
