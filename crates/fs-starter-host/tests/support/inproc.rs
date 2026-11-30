@@ -17,6 +17,16 @@ use super::install::fake_module;
 
 static ENV: Once = Once::new();
 static RUNTIME: OnceLock<TempDir> = OnceLock::new();
+static IDLE: OnceLock<u32> = OnceLock::new();
+
+/// The idle time of the fake is set ONCE per test binary (environment); a test that asks for another one would silently get the first: refuse loudly.
+fn same_idle(idle_ms: u32) {
+    let set = *IDLE.get_or_init(|| idle_ms);
+    assert_eq!(
+        set, idle_ms,
+        "FAKE_IDLE_MS is set once per test file ({set} ms); this test asks for {idle_ms} ms: put it in a test file of its own"
+    );
+}
 
 /// `commands.json` of `module` with ONE command of its own name space: `<module>.<capability>` (the key the service gets is the capability).
 pub fn commands_of(module: &str, capability: &str) -> String {
@@ -39,6 +49,7 @@ pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc 
         .get_or_init(|| tempfile::Builder::new().prefix("hr").tempdir().unwrap())
         .path()
         .to_owned();
+    same_idle(idle_ms);
     ENV.call_once(|| {
         // SAFETY: before the first service starts and before anything else of this binary reads the environment; every test of the
         // binary calls `setup` first, and `Once` lets only one of them write.
@@ -79,6 +90,7 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
         .get_or_init(|| tempfile::Builder::new().prefix("hr").tempdir().unwrap())
         .path()
         .to_owned();
+    same_idle(idle_ms);
     ENV.call_once(|| {
         // SAFETY: as in `setup`: before the first service starts, `Once` lets one writer through.
         unsafe {

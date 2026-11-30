@@ -8,6 +8,8 @@ pub mod install; // portable: the symlink is made by `install::link`, the fake s
 pub mod module;
 #[cfg(unix)]
 pub mod planning;
+#[cfg(unix)]
+pub mod requires;
 pub mod sets;
 
 use std::path::{Path, PathBuf};

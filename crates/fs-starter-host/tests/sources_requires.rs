@@ -2,50 +2,21 @@
 //! `person`; before this, only `event` was started and its data were unreachable. The modules are copies of the fake service, each takes the
 //! name of its folder; every test has names of its own (one process, one runtime folder).
 //!
-//! Mutant: `bring_up_needs` without the loop over the chain (the requires ignored) = `a_window_brings_up_the_chain_..` and
-//! `a_one_time_run_ends_what_it_started_..` are red.
+//! Mutant: `bring_up_needs` without the loop over the chain (the requires ignored) = `a_window_brings_up_the_chain_..` is red. The end of what
+//! a one-time run started is tested in `sources_requires_once.rs` (an idle time of its own: one idle time per test file).
 #![cfg(unix)]
 
 mod support;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use fs_forms_run::Records;
-use support::inproc::{InProc, setup_many};
-
-const FORMS: &str = r#"[{"name":"cards-in-columns","version":"1.0","type":"Card","map":{"label":"title"},"fields":{"title":"text"}}]"#;
-
-/// `commands.json` of `name` at `version`; `requires` is the JSON list of the field.
-fn module(name: &str, version: &str, requires: &str) -> (String, String) {
-    let text = format!(
-        r#"{{"module":"{name}","version":"{version}","contract":"{name}","scope":"own-contract","requires":{requires},"commands":[{{"capability":"card.move","call":"x","access":"write","help":{{"topic":"t","text":{{"en":"e","de":"d"}}}}}}]}}"#
-    );
-    (name.to_owned(), text)
-}
-
-fn need(module: &str, required: bool, at_least: &str) -> String {
-    format!(r#"{{"module":"{module}","required":{required},"at_least":"{at_least}"}}"#)
-}
-
-fn all(mods: &[(String, String)], idle: u32) -> InProc {
-    let list: Vec<(&str, String)> = mods.iter().map(|(n, t)| (n.as_str(), t.clone())).collect();
-    setup_many(&list, FORMS, idle)
-}
+use support::inproc::InProc;
+use support::requires::{all, gone, module, need, window_with};
 
 fn window(s: &InProc, name: &str) -> fs_starter_host::sources::HeldRecords {
     s.sources
         .connect_held(&format!("{name}@>=0.1.0, <0.2.0"), |_| {})
         .expect("read and hold")
-}
-
-fn gone(s: &InProc, name: &str) -> bool {
-    let until = Instant::now() + Duration::from_secs(10);
-    while s.socket_of(name).exists() {
-        if Instant::now() > until {
-            return false;
-        }
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    true
 }
 
 fn codes(w: &impl Records) -> Vec<String> {
@@ -143,35 +114,6 @@ fn a_service_that_was_up_is_never_ended_by_a_one_time_run() {
         "a service that was up before was ended"
     );
     drop(before);
-}
-
-fn window_with(
-    sources: &fs_starter_host::sources::StarterSources,
-    name: &str,
-) -> fs_starter_host::sources::HeldRecords {
-    sources
-        .connect_held(&format!("{name}@>=0.1.0, <0.2.0"), |_| {})
-        .expect("read and hold")
-}
-
-#[test]
-fn a_one_time_run_ends_what_it_started_after_the_module() {
-    let s = all(
-        &[
-            module("ev3", "0.1.0", &format!("[{}]", need("pe3", true, "0.1.0"))),
-            module("pe3", "0.1.0", "[]"),
-        ],
-        60_000,
-    );
-    let once = s.sources.clone().ending_what_it_started();
-    let w = window_with(&once, "ev3");
-    assert!(s.socket_of("pe3").exists());
-    drop(w);
-    // the idle time is a minute: only the guards can have ended them
-    assert!(
-        gone(&s, "ev3") && gone(&s, "pe3"),
-        "a started service stayed up"
-    );
 }
 
 #[test]
