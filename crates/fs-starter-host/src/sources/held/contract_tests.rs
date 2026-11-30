@@ -76,6 +76,10 @@ fn every_method_with_a_default_says_what_the_wrapped_records_say() {
         inner
             .problems
             .push((3, Coded::new("host-notice-data-unreachable")));
+        // a command with a declaration (not the default `None`): the decorator must pass the declaration on, not answer the locked default
+        let mut create = fs_forms_run::declared(CREATE, vec![fs_forms_run::param("title", true)]);
+        create.revert = Some("task.restore".to_owned());
+        inner.declared.push(create);
     }
     let w = &h.records;
     let row = row_of(&h);
@@ -98,6 +102,19 @@ fn every_method_with_a_default_says_what_the_wrapped_records_say() {
         w.can_command(FORM, "remove", rec)
     );
     assert_eq!(h.naming_field(FORM), w.naming_field(FORM));
+    // the declaration of a command (FormRecords::declared, read through Records::command_decl): the same, and not the locked default
+    assert!(w.command_decl(CREATE).is_some(), "the test declares one");
+    assert_eq!(
+        h.command_decl(CREATE).map(|c| (c.key, c.revert)),
+        w.command_decl(CREATE).map(|c| (c.key, c.revert))
+    );
+    assert_eq!(h.command_params(CREATE).len(), 1);
+    assert!(h.can_revert(CREATE));
+    assert_eq!(h.can_revert(CREATE), w.can_revert(CREATE));
+    assert_eq!(
+        h.prefill(FORM, "none", "title"),
+        w.prefill(FORM, "none", "title")
+    );
     assert_eq!(h.stale().as_deref(), Some("host-notice-data-reload"));
     assert_eq!(h.stale(), w.stale());
     assert_eq!(h.source_problems().len(), 1);
