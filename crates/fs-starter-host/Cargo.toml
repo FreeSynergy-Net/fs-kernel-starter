@@ -47,6 +47,8 @@ same-file = "1"
 fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "ca9e0b20cf2dcd766ac46636017f836394ef678b", version = "0.1.0", default-features = false }
 fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "ca9e0b20cf2dcd766ac46636017f836394ef678b", version = "0.1.0" }
 fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "ca9e0b20cf2dcd766ac46636017f836394ef678b", version = "0.1.0" }
+# `enable_motion_promotion`, called as the first line of `main` (Blinc `fs-blinc-3.2` has the motion promotion off; the page text would be drawn over a dialog). Same repo and rev as the other fs-components crates (one source).
+fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "ca9e0b20cf2dcd766ac46636017f836394ef678b", version = "0.1.0" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 futures = "0.3"

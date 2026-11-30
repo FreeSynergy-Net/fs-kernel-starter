@@ -37,9 +37,18 @@ pub fn out_dir() -> ((), PathBuf) {
 
 /// The host with `args` in a clean environment (no session, no real user folders: HOME and the XDG folders are temp ones).
 pub fn host(args: &[&str], scheme: &str) -> Output {
+    host_with(args, scheme, None)
+}
+
+/// Like `host`, with `BLINC_MOTION_PROMOTION` removed from the environment (a person who never set it) or set to `motion`.
+pub fn host_with(args: &[&str], scheme: &str, motion: Option<&str>) -> Output {
     let home = tempfile::tempdir().unwrap();
-    Command::new(env!("CARGO_BIN_EXE_fs-starter"))
-        .args(args)
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_fs-starter"));
+    cmd.env_remove("BLINC_MOTION_PROMOTION");
+    if let Some(v) = motion {
+        cmd.env("BLINC_MOTION_PROMOTION", v);
+    }
+    cmd.args(args)
         .env("LANG", "en_US.UTF-8")
         .env("FS_COLOR_SCHEME", scheme)
         .env("HOME", home.path())

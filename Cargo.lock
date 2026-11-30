@@ -2260,6 +2260,7 @@ version = "0.0.10"
 dependencies = [
  "capnp",
  "capnp-rpc",
+ "fs-components-app",
  "fs-components-commands",
  "fs-components-kanban",
  "fs-components-mf2",
