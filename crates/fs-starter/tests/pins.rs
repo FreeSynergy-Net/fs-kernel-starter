@@ -38,64 +38,64 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ),
         (
             "fs-interfaces",
-            "REV:4d2e804faf125f67d2c6738c5c208971dab04556",
+            "REV:a249f1748c2be9cf9b7d736852c8d0c0ffc62029",
         ),
         ("fs-objects", "REV:e38093f1ec61b7c9faaa6f6046f65addb11dcf46"),
         (
             "fs-settings-rpc",
-            "REV:55f100f5e924afc61baec8dc1e1b9b8250bf48f5",
+            "REV:e57e6071c5f7b7b7644e63c080f1a31c86ebaf92",
         ),
         (
             "fs-settings",
-            "REV:b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed",
+            "REV:b760029fece346f6b10e1191c17665b519eee66b",
         ),
         (
             "fs-components-commands",
-            "REV:b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed",
+            "REV:b760029fece346f6b10e1191c17665b519eee66b",
         ),
-        ("fs-rpc", "REV:55f100f5e924afc61baec8dc1e1b9b8250bf48f5"),
+        ("fs-rpc", "REV:e57e6071c5f7b7b7644e63c080f1a31c86ebaf92"),
         (
             "fs-components-kanban",
-            "REV:b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed",
+            "REV:b760029fece346f6b10e1191c17665b519eee66b",
         ),
         (
             "fs-trusted-path",
-            "REV:55f100f5e924afc61baec8dc1e1b9b8250bf48f5",
+            "REV:e57e6071c5f7b7b7644e63c080f1a31c86ebaf92",
         ),
         (
             "fs-forms-run",
-            "REV:01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba",
+            "REV:8e69b2bc23dea4d498941dadb4c73c08754a1dfc",
         ),
         (
             "fs-forms-bind",
-            "REV:01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba",
+            "REV:8e69b2bc23dea4d498941dadb4c73c08754a1dfc",
         ),
         (
             "fs-forms-testdata",
-            "REV:01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba",
+            "REV:8e69b2bc23dea4d498941dadb4c73c08754a1dfc",
         ),
         (
             "fs-forms-layout",
-            "REV:01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba",
+            "REV:8e69b2bc23dea4d498941dadb4c73c08754a1dfc",
         ),
         (
             "fs-forms-exchange",
-            "REV:01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba",
+            "REV:8e69b2bc23dea4d498941dadb4c73c08754a1dfc",
         ),
         (
             "fs-components",
-            "REV:b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed",
+            "REV:b760029fece346f6b10e1191c17665b519eee66b",
         ),
-        ("fs-module", "REV:4d2e804faf125f67d2c6738c5c208971dab04556"),
+        ("fs-module", "REV:a249f1748c2be9cf9b7d736852c8d0c0ffc62029"),
         (
             "fs-modules-planning",
-            "REV:cfac3888eb02402e5b0f5b106ba4328af42bff62",
+            "REV:83d641079f52031d286cf7db9d80ab24c9f74103",
         ),
         (
             "fs-tasks-core",
-            "REV:cfac3888eb02402e5b0f5b106ba4328af42bff62",
+            "REV:83d641079f52031d286cf7db9d80ab24c9f74103",
         ),
-        ("fs-person", "REV:8d7a034159ee10cdc1463d0cd66b17236a2cb993"),
+        ("fs-person", "REV:33d2a38a694d0e597c261181603809c301ab13e6"),
     ] {
         let source = source_of(name);
         let want = match tag.strip_prefix("REV:") {

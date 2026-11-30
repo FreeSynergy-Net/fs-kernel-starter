@@ -3,9 +3,10 @@
 //! itself after the idle time. Every attach, re-attach, give-up and the end is said on stderr (`fs-starter: hold module=M attached`,
 //! `... attached resync`, `... gave-up`, `... detached`), never silent. A command still goes over its own connection per call.
 //!
-//! Pattern: Decorator (the records of the read, plus the handle; EVERY method of the port `Records` is passed on to the wrapped
-//! `FormRecords`, except `history`, `step_back` and `changed`, which the session answers: a method left out would silently fall back to the
-//! locked default of the trait, so the test `every_method_...` compares them all) + RAII (`Hold`: the handle is the registration) + Observer (`HoldEvent`).
+//! Pattern: Decorator (the records of the read, plus the handle; the gesture side of the port `Records` is passed on to the wrapped
+//! `FormRecords` by the macro `delegate_gestures!`, the read side by hand, except `history`, `step_back` and `changed` (the session answers them) and
+//! `reread` (read through the writer); a method left out would silently fall back to the locked default of the trait, and the test
+//! `every_method_...` catches that only for a method whose answer in the sample differs from the default) + RAII (`Hold`: the handle is the registration) + Observer (`HoldEvent`).
 
 use std::sync::{Arc, PoisonError};
 
@@ -65,94 +66,8 @@ impl HeldRecords {
         self.records.writer.clone()
     }
 
-    /// A command of the host itself (`app.undo`, `app.redo`): one step back or forward. `None` = not a command of this kind.
-    #[must_use]
-    pub fn answer_app(&self, command: &str) -> Option<Answer> {
-        match command {
-            crate::registry::UNDO => Some(self.step_back(false)),
-            crate::registry::REDO => Some(self.step_back(true)),
-            _ => None,
-        }
-    }
-}
-
-// Hand-written delegation of every gesture/read method. TODO(pin): once fs-forms is pinned at kanban-styles e54de9b (not in the pinned
-// rev 01fcbaaf), replace the forwarding methods by the macro `fs_forms_run::delegate_gestures!`; `contract_tests` keeps guarding it.
-impl Records for HeldRecords {
-    fn side(&self) -> Vec<SideItem> {
-        self.records.side()
-    }
-    fn is_sample(&self) -> bool {
-        self.records.is_sample()
-    }
-    fn module_words(&self) -> Option<Arc<dyn fs_forms_run::ModuleWords>> {
-        self.records.module_words()
-    }
-    fn clock(&self) -> Arc<dyn fs_forms_run::Clock> {
-        self.records.clock()
-    }
-    fn forms(&self) -> Arc<Vec<FormData>> {
-        self.records.forms()
-    }
-    fn command_of(&self, form: &str, channel: &str) -> Option<String> {
-        self.records.command_of(form, channel)
-    }
-    fn channel_of(&self, form: &str, command: &str) -> Option<String> {
-        self.records.channel_of(form, command)
-    }
-    fn can_channel(&self, form: &str, channel: &str, record: Option<&str>) -> bool {
-        self.records.can_channel(form, channel, record)
-    }
-    fn can_command(&self, form: &str, command: &str, record: Option<&str>) -> bool {
-        self.records.can_command(form, command, record)
-    }
-    fn invoke_command(
-        &self,
-        form: &str,
-        command: &str,
-        record: Option<&str>,
-        args: &[(String, String)],
-    ) -> Answer {
-        self.records.invoke_command(form, command, record, args)
-    }
-    fn naming_field(&self, form: &str) -> Option<String> {
-        self.records.naming_field(form)
-    }
-    fn reread(&self) -> Result<(), Coded> {
-        self.records.reread()
-    }
-    fn unavailable(&self) -> Option<String> {
-        self.records.unavailable()
-    }
-    fn invoke(
-        &self,
-        form: &str,
-        channel: &str,
-        record: Option<&str>,
-        values: &[(String, String)],
-    ) -> Answer {
-        self.records.invoke(form, channel, record, values)
-    }
-    fn stale(&self) -> Option<String> {
-        self.records.stale()
-    }
-    fn source_problems(&self) -> Vec<(u32, Coded)> {
-        self.records.source_problems()
-    }
-    fn history(&self) -> UndoState {
-        self.session()
-            .map_or_else(UndoState::default, |s| s.state())
-    }
-    fn step_back(&self, redo: bool) -> Answer {
-        let Some(session) = self.session() else {
-            return Answer::Refused(Reason::new("unsupported", ""));
-        };
-        if let Err(c) = session.step_back(redo) {
-            // visible, never silent; the unit stays in the history
-            eprintln!("fs-starter: {}", super::starter::line(&c));
-            return Answer::Refused(Reason::new(c.code, ""));
-        }
-        // accepted: the forms are read again, as after a write
+    /// Read the forms of the module again through the writer and keep them (`fresh`); a failed read leaves the notice `stale`, never silent.
+    fn reload(&self) {
         let again = self.records.writer.as_ref().map(|w| w.reload());
         match again {
             Some(Ok(all)) => {
@@ -176,6 +91,67 @@ impl Records for HeldRecords {
                     Some("host-notice-data-reload".to_owned());
             }
         }
+    }
+
+    /// A command of the host itself (`app.undo`, `app.redo`): one step back or forward. `None` = not a command of this kind.
+    #[must_use]
+    pub fn answer_app(&self, command: &str) -> Option<Answer> {
+        match command {
+            crate::registry::UNDO => Some(self.step_back(false)),
+            crate::registry::REDO => Some(self.step_back(true)),
+            _ => None,
+        }
+    }
+}
+
+// The gesture side (command_of .. naming_field) is the macro `delegate_gestures!` (one list in fs-forms-run); the read side stays by hand
+// because it is not part of the macro; `contract_tests` guards both.
+impl Records for HeldRecords {
+    fn side(&self) -> Vec<SideItem> {
+        self.records.side()
+    }
+    fn is_sample(&self) -> bool {
+        self.records.is_sample()
+    }
+    fn module_words(&self) -> Option<Arc<dyn fs_forms_run::ModuleWords>> {
+        self.records.module_words()
+    }
+    fn clock(&self) -> Arc<dyn fs_forms_run::Clock> {
+        self.records.clock()
+    }
+    fn forms(&self) -> Arc<Vec<FormData>> {
+        self.records.forms()
+    }
+    fs_forms_run::delegate_gestures!(me => me.records);
+    fn reread(&self) -> Result<(), Coded> {
+        // `FormRecords::reread` is the default (nothing is read); the module is read through the writer, as after a step back
+        self.reload();
+        Ok(())
+    }
+    fn unavailable(&self) -> Option<String> {
+        self.records.unavailable()
+    }
+    fn stale(&self) -> Option<String> {
+        self.records.stale()
+    }
+    fn source_problems(&self) -> Vec<(u32, Coded)> {
+        self.records.source_problems()
+    }
+    fn history(&self) -> UndoState {
+        self.session()
+            .map_or_else(UndoState::default, |s| s.state())
+    }
+    fn step_back(&self, redo: bool) -> Answer {
+        let Some(session) = self.session() else {
+            return Answer::Refused(Reason::new("unsupported", ""));
+        };
+        if let Err(c) = session.step_back(redo) {
+            // visible, never silent; the unit stays in the history
+            eprintln!("fs-starter: {}", super::starter::line(&c));
+            return Answer::Refused(Reason::new(c.code, ""));
+        }
+        // accepted: the forms are read again, as after a write
+        self.reload();
         Answer::Accepted
     }
     fn changed(&self) -> u64 {

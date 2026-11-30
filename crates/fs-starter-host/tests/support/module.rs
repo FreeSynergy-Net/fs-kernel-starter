@@ -195,9 +195,11 @@ pub fn declared_commands(file: &str) -> Vec<DeclaredCommand> {
                     .map(|p| fs_module::Param {
                         name: p["path"].as_str().unwrap().to_owned(),
                         required: p["required"] == true,
+                        ..Default::default()
                     })
                     .collect(),
                 key,
+                ..Default::default()
             }
         })
         .collect()
