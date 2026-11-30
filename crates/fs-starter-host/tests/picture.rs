@@ -122,23 +122,23 @@ fn in_a_wide_window_the_third_column_is_whole_and_the_gaps_between_columns_are_e
         return;
     };
     assert_eq!((p.w, p.h), (1300, 760));
-    // K2c: a column has no frame of its own any more, its left edge is its text (x 260, 564, 868; step 304). Each heading is drawn, and the
+    // fs-components 0c784b56 (kanban grid + card): the board has one outer frame, a column no frame of its own; its heading text starts at x 262, 586, 910 (step 324), its cards at x 274, 598, 922. Each heading is drawn, and the
     // first card of the THIRD column is whole (not cut at the right edge, not shifted).
-    for x0 in [256, 560, 864] {
+    for x0 in [256, 580, 904] {
         assert!(
             !uniform(&p, x0..x0 + 40, 98..118),
             "a column heading at x {x0}"
         );
     }
     assert!(
-        !uniform(&p, 866..1010, 130..170),
+        !uniform(&p, 930..1010, 160..230),
         "the card of column 3 is drawn"
     );
-    // between the columns (no frame, only the board's own background, one colour) and right of the third
-    assert!(uniform(&p, 552..558, 60..700), "the gap before column 2");
-    assert!(uniform(&p, 856..862, 60..700), "the gap before column 3");
+    // between the cards of neighbouring columns (below the heading line, the board's own background, one colour) and right of the third (inside the outer frame)
+    assert!(uniform(&p, 572..594, 140..440), "the gap before column 2");
+    assert!(uniform(&p, 890..918, 140..440), "the gap before column 3");
     assert!(
-        uniform(&p, 1170..1298, 60..700),
+        uniform(&p, 1220..1270, 135..470),
         "nothing right of column 3"
     );
 }
