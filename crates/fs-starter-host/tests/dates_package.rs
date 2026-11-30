@@ -2,6 +2,7 @@
 //! `packaging/prepare.sh`). Pattern: Contract test – the package layout and the reader `DateDir` (fs-components-mf2) must name the same place. The host does not
 //! read the names yet (wave 23: `Config.dates` of fs-forms-run). Tests: example-based. Mutants: the dest of an asset one folder up or down; a language missing
 //! from `dates.toml` or from the packed folder; the `dates` folder renamed; `DateDir::new` pointed at the wrong root (neutral names, "Mon").
+//! Test 3 is `ignore`d without packed names; it checks packer and reader, not the layout (test 1 does).
 
 #![cfg(unix)]
 
@@ -99,15 +100,11 @@ fn installed(into: &Path) {
     }
 }
 
+/// Needs the packed names (`packaging/prepare.sh`), so it is `ignore`d in the check CI (the sum shows "1 ignored"); the local gate and the package build run it with
+/// `-- --include-ignored`. It does NOT check the layout itself (`installed()` builds it): the layout contract is test 1; this one checks packer <-> reader.
 #[test]
+#[ignore = "needs packaging/prepare.sh (packaging/dates)"]
 fn german_and_english_names_load_from_the_installed_layout() {
-    // `packaging/dates/` is generated (not in git); the check CI does not run `prepare.sh`, the package build and the local gate do.
-    if !root().join("packaging/dates").is_dir() {
-        eprintln!(
-            "SKIPPED: packaging/dates is not packed (run packaging/prepare.sh); the layout contract above still ran"
-        );
-        return;
-    }
     let dir = tempfile::tempdir().unwrap();
     installed(dir.path());
     let dates = DateDir::new(dir.path());
