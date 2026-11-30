@@ -1,5 +1,5 @@
 //! The form entries a module declares (`catalog/forms.json`) as a registry by the key (form, type), and the choice of what a window
-//! reads: a layout source says `(number, type, scope)` (`Sources::connect_wanted` of fs-forms-run hands them over, numbered from 1 like
+//! reads: a layout source says `(number, type, scope, forms)` (`Sources::connect_wanted` of fs-forms-run hands them over, numbered from 1 like
 //! `source` of a block), and ONLY the entries of that type are read, each with the scope of its source. A form
 //! name alone is not a key: planning declares `rows@1.0.0` twice (type `Lane` and type `Task`) and the scope decides which rows come.
 //!
@@ -26,6 +26,15 @@ pub struct Wanted {
     pub data_type: String,
     /// The scope on the wire: `""` for all and for the selected list (host words), else the word of the module as it stands.
     pub scope: String,
+    /// The names of the forms the blocks of the source draw (`Want::forms` of fs-forms-run); empty = no restriction.
+    pub forms: Vec<String>,
+}
+
+impl Wanted {
+    /// Whether the blocks of this source draw the form `name`: with no names given (`forms` empty) every form of the type counts.
+    fn draws(&self, name: &str) -> bool {
+        self.forms.is_empty() || self.forms.iter().any(|f| f == name)
+    }
 }
 
 /// One read: an entry and the scope its page is asked in (also the scope its changes are watched in).
@@ -87,7 +96,10 @@ pub fn select(entries: &[Entry], wanted: &[Wanted]) -> Selection {
             continue;
         }
         let mut found = false;
-        for e in entries.iter().filter(|e| e.data_type == w.data_type) {
+        for e in entries
+            .iter()
+            .filter(|e| e.data_type == w.data_type && w.draws(&e.form.form.name))
+        {
             found = true;
             let one = wire(e, w.n, &w.scope);
             if !out.wires.contains(&one) {

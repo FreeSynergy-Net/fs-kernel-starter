@@ -157,6 +157,7 @@ impl Sources for StarterSources {
                     n: w.n,
                     data_type: w.data_type.clone(),
                     scope: w.scope.clone(),
+                    forms: w.forms.clone(),
                 });
             } else {
                 foreign.push((

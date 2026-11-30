@@ -20,6 +20,7 @@ fn want(n: u32, t: &str, scope: &str) -> Want {
         range: "groups@>=0.1.0, <0.2.0".into(),
         data_type: t.into(),
         scope: scope.into(),
+        forms: Vec::new(),
     }
 }
 
@@ -48,4 +49,26 @@ fn an_unserved_second_source_reaches_the_window_records_as_a_problem_and_source_
         (problems[0].0, problems[0].1.code.as_str()),
         (2, "host-notice-source-type-unserved")
     );
+}
+
+#[test]
+fn want_forms_reach_the_selection_through_connect_wanted() {
+    // the fake module declares forms of type Group; a Want that names a form no entry has reads none of them
+    let s = setup("groups", GOOD_FORMS, &commands("groups", "0.1.0"), 300);
+    let mut w = want(1, "Group", "");
+    let all = s
+        .sources
+        .connect_wanted(&[w.clone()], None, Path::new("x"))
+        .unwrap()
+        .forms()
+        .len();
+    assert!(all > 0, "without names the forms of the type are read");
+    w.forms = vec!["no-such-form".into()];
+    let none = s
+        .sources
+        .connect_wanted(&[w], None, Path::new("x"))
+        .unwrap()
+        .forms()
+        .len();
+    assert_eq!(none, 0, "named forms limit the read");
 }

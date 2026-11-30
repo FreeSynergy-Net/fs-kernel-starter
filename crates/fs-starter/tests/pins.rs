@@ -1,9 +1,20 @@
 //! The pins of the lifted libraries, read from `Cargo.lock` (K4b, mutant P4: `fs-conformance` back on the `rev` of fs-types main 339aa24
 //! has no `fs-types` of its own and so keeps "one source" green; only the exact tag shows it).
 
-/// The doubles that are KNOWN and wait for a follow-up commit of their owner: none (pin-13b: every library has one source).
+/// The doubles that are KNOWN and wait for a follow-up commit of their owner: fs-settings and its fs-components-words at fs-components
+/// 0c784b56, pulled only by fs-settings-rpc of fs-rpc b07ef0dd (owner: fs-rpc, one pin wave to fs-components b2ab7e03; the starter itself
+/// uses 0c784b56 for `fs-settings` until then, so the settings types of `open_setting` are one type).
 /// A line here is allowed only with the reason and the owner that has to move; the test below fails when it is no longer needed.
-const KNOWN_OLD: [(&str, &str); 0] = [];
+const KNOWN_OLD: [(&str, &str); 2] = [
+    (
+        "fs-settings",
+        "?rev=0c784b560ba033f8e04c70c0930793cdbf80c237",
+    ),
+    (
+        "fs-components-words",
+        "?rev=0c784b560ba033f8e04c70c0930793cdbf80c237",
+    ),
+];
 
 /// The `source` line of the package `name` in the workspace lock (there must be exactly one, apart from the `KNOWN_OLD` doubles).
 fn source_of(name: &str) -> String {
@@ -57,16 +68,16 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ),
         (
             "fs-settings",
-            "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
+            "REV:b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed",
         ),
         (
             "fs-components-commands",
-            "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
+            "REV:b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed",
         ),
         ("fs-rpc", "REV:b07ef0ddfa9b3773fdf64795a52d70cc06349158"),
         (
             "fs-components-kanban",
-            "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
+            "REV:b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed",
         ),
         (
             "fs-trusted-path",
@@ -74,27 +85,27 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ),
         (
             "fs-forms-run",
-            "REV:06bfdc7b546fe5e853dc7272089bb194f7153682",
+            "REV:853cbe4562b3f04220913b8bb908c2b32c5bb4d9",
         ),
         (
             "fs-forms-bind",
-            "REV:06bfdc7b546fe5e853dc7272089bb194f7153682",
+            "REV:853cbe4562b3f04220913b8bb908c2b32c5bb4d9",
         ),
         (
             "fs-forms-testdata",
-            "REV:06bfdc7b546fe5e853dc7272089bb194f7153682",
+            "REV:853cbe4562b3f04220913b8bb908c2b32c5bb4d9",
         ),
         (
             "fs-forms-layout",
-            "REV:06bfdc7b546fe5e853dc7272089bb194f7153682",
+            "REV:853cbe4562b3f04220913b8bb908c2b32c5bb4d9",
         ),
         (
             "fs-forms-exchange",
-            "REV:06bfdc7b546fe5e853dc7272089bb194f7153682",
+            "REV:853cbe4562b3f04220913b8bb908c2b32c5bb4d9",
         ),
         (
             "fs-components",
-            "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
+            "REV:b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed",
         ),
         ("fs-module", "REV:1eb7daae7a1edb9e3f70fba7267d91cf8955a34f"),
         (
