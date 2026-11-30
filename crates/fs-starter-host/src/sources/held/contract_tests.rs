@@ -65,7 +65,18 @@ fn row_of(r: &HeldRecords) -> Option<String> {
 /// Every method of the port with a default: the decorator answers as the wrapped records do (the same call, the same answer).
 #[test]
 fn every_method_with_a_default_says_what_the_wrapped_records_say() {
-    let h = held();
+    let mut h = held();
+    // values that differ from the defaults, so a method that is not passed on shows (a default says nothing)
+    {
+        let inner = &mut Arc::get_mut(&mut h).expect("one owner").records;
+        *inner.stale.write().unwrap_or_else(PoisonError::into_inner) =
+            Some("host-notice-data-reload".to_owned());
+        let moment = inner.clock().now();
+        inner.clock = Some(Arc::new(fs_forms_run::FixedClock::new(moment)));
+        inner
+            .problems
+            .push((3, Coded::new("host-notice-data-unreachable")));
+    }
     let w = &h.records;
     let row = row_of(&h);
     let rec = row.as_deref();
@@ -87,13 +98,22 @@ fn every_method_with_a_default_says_what_the_wrapped_records_say() {
         w.can_command(FORM, "remove", rec)
     );
     assert_eq!(h.naming_field(FORM), w.naming_field(FORM));
+    assert_eq!(h.stale().as_deref(), Some("host-notice-data-reload"));
     assert_eq!(h.stale(), w.stale());
+    assert_eq!(h.source_problems().len(), 1);
     assert_eq!(h.source_problems(), w.source_problems());
     assert_eq!(h.unavailable(), w.unavailable());
     assert_eq!(h.reread(), w.reread());
-    assert!(
-        h.clock().now() <= w.clock().now(),
-        "the system clock of the sample"
+    assert_eq!(h.clock().now(), w.clock().now(), "the clock of the sample");
+    // a gesture on a channel the module does not bind: the same refusal
+    assert_eq!(
+        h.invoke(FORM, "nothing", None, &[]),
+        w.invoke(FORM, "nothing", None, &[])
+    );
+    assert_ne!(
+        h.invoke(FORM, "nothing", None, &[]),
+        Answer::Accepted,
+        "refused, as the wrapped records"
     );
     // the calls answer the same on a locked and on a given gesture
     assert_eq!(
@@ -132,4 +152,29 @@ fn a_command_is_carried_out_and_not_called_unsupported() {
         "{answer:?}"
     );
     assert_eq!(answer, Answer::Accepted);
+}
+
+/// The drop way (`invoke`, the channel itself) goes to the module too, and the board is read again after it.
+#[test]
+fn a_gesture_on_a_channel_is_carried_out() {
+    let h = held();
+    let row = row_of(&h).expect("a card");
+    let column = h.forms()[0].rows[0]
+        .get("column")
+        .expect("a column")
+        .to_owned();
+    let answer = h.invoke(FORM, "move", Some(&row), &[("column".to_owned(), column)]);
+    assert_eq!(answer, Answer::Accepted, "{answer:?}");
+}
+
+/// `reread` reads through the writer (the default of `FormRecords` reads nothing) and says nothing stale afterwards.
+#[test]
+fn reread_reads_the_module_again() {
+    let h = held();
+    *h.records
+        .stale
+        .write()
+        .unwrap_or_else(PoisonError::into_inner) = Some("host-notice-data-reload".to_owned());
+    assert_eq!(h.reread(), Ok(()));
+    assert_eq!(h.stale(), None);
 }

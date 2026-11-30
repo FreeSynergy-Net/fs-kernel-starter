@@ -21,17 +21,17 @@ path = "src/main.rs"
 [dependencies]
 fs-starter = { path = "../fs-starter", version = "0.0.10" }
 fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "722d3ce0156711d40cb278f2e835e865d9448290", version = "0.0.7" }
-fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba", version = "0.1.0" }
-fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba", version = "0.1.0" }
+fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "66f7bc10898868af8f6d953035135ad7df114bff", version = "0.1.0" }
+fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "66f7bc10898868af8f6d953035135ad7df114bff", version = "0.1.0" }
 # The test data of `--sample-data` (a `SampleModule` made from the description, held in this process; ADR: sample data are a module). Same repo and rev as fs-forms-run (one source).
-fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba", version = "0.1.0" }
+fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "66f7bc10898868af8f6d953035135ad7df114bff", version = "0.1.0" }
 toml = "0.8"
 # The one reader of module versions (`Version`), already in the lock; ranges are `fs_types::interface::InterfaceReq`.
 semver = "1.0.28"
 # The exchange file of a module (`catalog/commands.json` of fs-capture); already in the lock.
 serde_json = "1"
 # The command model (no dependencies of its own); the same tag as the one the scaffold settings come from (one source, lock check).
-fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed", version = "0.1.0" }
+fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "465134bb1fb90907d875d64a4c826f20cfe10128", version = "0.1.0" }
 # Single instance (ADR 0097): the contract `Instance` of fs-interfaces, served and called through fs-rpc (the same pins as fs-forms-run).
 fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "4d2e804faf125f67d2c6738c5c208971dab04556", version = "0.3.0" }
 fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "55f100f5e924afc61baec8dc1e1b9b8250bf48f5", version = "0.1.4" }
@@ -42,9 +42,9 @@ fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = 
 # Same file as an open handle (Unix: device + inode, Windows: volume + file index); instead of an own `same_file`. Already in the lock.
 same-file = "1"
 # The words a module brings (`catalog/texts/`, packed: `Mf2Texts::from_packed`) and the `Words` they answer as; the same rev as fs-settings (one source). No `compile`: the runtime way only.
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed", version = "0.1.0", default-features = false }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed", version = "0.1.0" }
-fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "b2ab7e03d0e42a54fa085e5f66fe66bdc01276ed", version = "0.1.0" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "465134bb1fb90907d875d64a4c826f20cfe10128", version = "0.1.0", default-features = false }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "465134bb1fb90907d875d64a4c826f20cfe10128", version = "0.1.0" }
+fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "465134bb1fb90907d875d64a4c826f20cfe10128", version = "0.1.0" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 futures = "0.3"
@@ -71,8 +71,8 @@ tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 # Conformance suite of the contract module_v1 and its fake (fs-module of fs-interfaces 0.3.0; the same source as fs-interfaces above, checked in the lock).
 fs-module = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "4d2e804faf125f67d2c6738c5c208971dab04556", version = "0.3.0" }
 # Reading a description in the host tests (the layout `Described` carries): the same rev as fs-forms-run.
-fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba", version = "0.1.0" }
-fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "01fcbaaf90c55a36aaba9cf77ae44a5432cb19ba", version = "0.1.0" }
+fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "66f7bc10898868af8f6d953035135ad7df114bff", version = "0.1.0" }
+fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "66f7bc10898868af8f6d953035135ad7df114bff", version = "0.1.0" }
 
 # The real planning service in this process (Unix only: its tests use a Unix socket); every library on the same tag as above (one source each).
 [target.'cfg(unix)'.dev-dependencies]
