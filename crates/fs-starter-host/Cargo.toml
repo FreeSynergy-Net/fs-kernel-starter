@@ -34,9 +34,9 @@ serde_json = "1"
 fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "0c784b560ba033f8e04c70c0930793cdbf80c237", version = "0.1.0" }
 # Single instance (ADR 0097): the contract `Instance` of fs-interfaces, served and called through fs-rpc (the same pins as fs-forms-run).
 fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "92dbb53e9c9ea2c48e85a27712f0456f2a7b8161", version = "0.3.0" }
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "bfcb9d374a09489bac2d08b077ba81d51d47785c", version = "0.1.4" }
+fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "b07ef0ddfa9b3773fdf64795a52d70cc06349158", version = "0.1.4" }
 # The client of the settings service (E3): `ensure_service` + `RpcSettingsStore`. Same repo and rev as fs-rpc (one source).
-fs-settings-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "bfcb9d374a09489bac2d08b077ba81d51d47785c", version = "0.1.4" }
+fs-settings-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "b07ef0ddfa9b3773fdf64795a52d70cc06349158", version = "0.1.4" }
 # `Settings::open`, `Catalog`, `CatalogFile` (E1): the same rev as fs-starter.
 fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "0c784b560ba033f8e04c70c0930793cdbf80c237", version = "0.1.0" }
 # Same file as an open handle (Unix: device + inode, Windows: volume + file index); instead of an own `same_file`. Already in the lock.

@@ -53,7 +53,7 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ("fs-objects", "REV:e38093f1ec61b7c9faaa6f6046f65addb11dcf46"),
         (
             "fs-settings-rpc",
-            "REV:bfcb9d374a09489bac2d08b077ba81d51d47785c",
+            "REV:b07ef0ddfa9b3773fdf64795a52d70cc06349158",
         ),
         (
             "fs-settings",
@@ -63,14 +63,14 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
             "fs-components-commands",
             "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
         ),
-        ("fs-rpc", "REV:bfcb9d374a09489bac2d08b077ba81d51d47785c"),
+        ("fs-rpc", "REV:b07ef0ddfa9b3773fdf64795a52d70cc06349158"),
         (
             "fs-components-kanban",
             "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
         ),
         (
             "fs-trusted-path",
-            "REV:bfcb9d374a09489bac2d08b077ba81d51d47785c",
+            "REV:b07ef0ddfa9b3773fdf64795a52d70cc06349158",
         ),
         (
             "fs-forms-run",
