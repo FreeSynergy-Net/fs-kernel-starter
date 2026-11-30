@@ -4,13 +4,12 @@
 //!
 //! Mutant: `bring_up_needs` without the loop over the chain (the requires ignored) = `a_window_brings_up_the_chain_..` is red. The end of what
 //! a one-time run started is tested in `sources_requires_once.rs` (an idle time of its own: one idle time per test file).
-#![cfg(unix)]
 
 mod support;
 use std::time::Duration;
 
 use fs_forms_run::Records;
-use support::inproc::InProc;
+use support::inproc::{InProc, is_up};
 use support::requires::{all, gone, module, need, window_with};
 
 fn window(s: &InProc, name: &str) -> fs_starter_host::sources::HeldRecords {
@@ -69,24 +68,21 @@ fn a_window_brings_up_the_chain_of_its_module_and_nothing_else() {
         1000,
     );
     let w = window(&s, "ev1");
-    assert!(s.socket_of("pe1").exists(), "person is not up");
+    assert!(is_up(&s.socket_of("pe1")), "person is not up");
+    assert!(is_up(&s.socket_of("ba1")), "the need of the need is not up");
+    assert!(is_up(&s.socket_of("ev1")));
     assert!(
-        s.socket_of("ba1").exists(),
-        "the need of the need is not up"
-    );
-    assert!(s.socket_of("ev1").exists());
-    assert!(
-        !s.socket_of("ot1").exists(),
+        !is_up(&s.socket_of("ot1")),
         "a module nobody needs was started"
     );
     assert!(
-        !s.socket_of("op1").exists(),
+        !is_up(&s.socket_of("op1")),
         "an optional need was forced up"
     );
     assert!(codes(&w).is_empty(), "{:?}", codes(&w));
     // the window lives: the needed modules stay up past their idle time
     std::thread::sleep(Duration::from_millis(2500));
-    assert!(s.socket_of("pe1").exists() && s.socket_of("ba1").exists());
+    assert!(is_up(&s.socket_of("pe1")) && is_up(&s.socket_of("ba1")));
     drop(w);
     // not a one-time run: the host ends nothing, the services end by themselves after the idle time
     assert!(gone(&s, "pe1") && gone(&s, "ba1") && gone(&s, "ev1"));
@@ -110,7 +106,7 @@ fn a_service_that_was_up_is_never_ended_by_a_one_time_run() {
         "the one-time run did not end what it started"
     );
     assert!(
-        s.socket_of("pe2").exists(),
+        is_up(&s.socket_of("pe2")),
         "a service that was up before was ended"
     );
     drop(before);
@@ -127,10 +123,7 @@ fn a_missing_need_is_a_notice_of_the_window_and_the_module_is_still_tried() {
         1000,
     );
     let w = window(&s, "ev4");
-    assert!(
-        s.socket_of("ev4").exists(),
-        "the module itself is not tried"
-    );
+    assert!(is_up(&s.socket_of("ev4")), "the module itself is not tried");
     assert_eq!(codes(&w), ["module-requires-missing"]);
 }
 
@@ -148,7 +141,7 @@ fn a_cycle_and_a_need_that_is_too_old_are_notices_never_silent() {
     let cycle = window(&s, "ev5");
     assert_eq!(codes(&cycle), ["module-requires-cycle"]);
     assert!(
-        s.socket_of("ev5").exists(),
+        is_up(&s.socket_of("ev5")),
         "the module of a cycle is still tried"
     );
     let old = window(&s, "ev6");

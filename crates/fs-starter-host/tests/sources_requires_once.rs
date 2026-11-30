@@ -3,9 +3,9 @@
 //! only the guards can end the services within the test; `setup_many` refuses another idle time.
 //!
 //! Mutant: `bring_up` without `EndOnDrop` (`let end = None`) = red in a normal run of this file.
-#![cfg(unix)]
 
 mod support;
+use support::inproc::is_up;
 use support::requires::{all, gone, module, need, window_with};
 
 #[test]
@@ -19,7 +19,7 @@ fn a_one_time_run_ends_what_it_started_after_the_module() {
     );
     let once = s.sources.clone().ending_what_it_started();
     let w = window_with(&once, "ev3");
-    assert!(s.socket_of("pe3").exists());
+    assert!(is_up(&s.socket_of("pe3")));
     drop(w);
     // the idle time is a minute for the whole binary: only the guards can have ended them
     assert!(

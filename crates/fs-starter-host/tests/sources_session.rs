@@ -6,7 +6,6 @@
 //!
 //! Mutants: the filter by account (not by connection) = case 2 red (B hears nothing); `revert` without the history put back = case 3
 //! red (the undo is lost after the conflict); no `introduce` = case 3 red (the conflict names no program).
-#![cfg(unix)]
 
 mod support;
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -114,8 +113,14 @@ fn an_undo_after_another_window_changed_the_card_is_a_conflict_and_keeps_the_ste
     assert_eq!(b.answer_app("app.undo"), Some(Answer::Accepted));
 }
 
+#[cfg(unix)]
 fn up(s: &support::inproc::InProc) -> bool {
     std::os::unix::net::UnixStream::connect(&s.socket).is_ok()
+}
+
+#[cfg(not(unix))]
+fn up(s: &support::inproc::InProc) -> bool {
+    support::inproc::is_up(&s.socket)
 }
 
 /// The service is down: a stop (if it runs) and the wait until the socket does not answer.

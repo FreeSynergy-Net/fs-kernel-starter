@@ -2,11 +2,9 @@
 //!
 //! Pattern: Fixture (Test Data Builder).
 
-#![cfg(unix)]
-
 use std::time::{Duration, Instant};
 
-use super::inproc::{InProc, setup_many};
+use super::inproc::{InProc, is_up, setup_many};
 
 pub const FORMS: &str = r#"[{"name":"cards-in-columns","version":"1.0","type":"Card","map":{"label":"title"},"fields":{"title":"text"}}]"#;
 
@@ -29,7 +27,7 @@ pub fn all(mods: &[(String, String)], idle: u32) -> InProc {
 
 pub fn gone(s: &InProc, name: &str) -> bool {
     let until = Instant::now() + Duration::from_secs(10);
-    while s.socket_of(name).exists() {
+    while is_up(&s.socket_of(name)) {
         if Instant::now() > until {
             return false;
         }

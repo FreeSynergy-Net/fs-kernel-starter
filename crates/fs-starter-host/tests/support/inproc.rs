@@ -3,7 +3,7 @@
 //! own, `FAKE_MODULE`, `FAKE_IDLE_MS`) is set ONCE per test binary, before the first service starts; one binary uses one module name.
 //!
 //! Pattern: Fixture (a module folder and the sources over it). `setup` runs on every system (the service is reached by `fs_rpc::default_socket`:
-//! a Unix socket in the runtime folder, a Windows pipe named by module and person); `setup_many` (a folder of sockets to list) is Unix only.
+//! a Unix socket in the runtime folder, a Windows pipe named by module and person), so does `setup_many`; `is_up` asks whether a service of that socket is there.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Once, OnceLock};
@@ -46,6 +46,27 @@ pub struct InProc {
     _dir: TempDir,
     #[cfg(windows)]
     _one: std::sync::MutexGuard<'static, ()>,
+}
+
+/// Whether a service answers on `socket`: the socket file is there (Unix, as the tests always asked), the heartbeat of fs-rpc answers (Windows,
+/// where a pipe has no file to look for).
+#[cfg(unix)]
+pub fn is_up(socket: &Path) -> bool {
+    socket.exists()
+}
+
+#[cfg(windows)]
+pub fn is_up(socket: &Path) -> bool {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .unwrap();
+    runtime
+        .block_on(fs_rpc::ask_beat(
+            socket,
+            std::time::Duration::from_millis(500),
+        ))
+        .is_ok()
 }
 
 /// The socket of the service of `module`: its file in the runtime folder (Unix) or its pipe (Windows).
@@ -107,8 +128,11 @@ pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc 
 
 /// Several modules at once (each a copy of the fake in its own folder; the fake takes the name of its folder: `FAKE_MODULE=by-folder`). `modules` are
 /// `(name, commands.json)`, all with the forms `forms`; the fake ends after `idle_ms` without a connection. One binary uses one of `setup` / `setup_many`.
-#[cfg(unix)]
 pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InProc {
+    #[cfg(windows)]
+    let one = ONE_AT_A_TIME
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let runtime = RUNTIME
         .get_or_init(|| tempfile::Builder::new().prefix("hr").tempdir().unwrap())
         .path()
@@ -144,13 +168,20 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
         sources: StarterSources::new(loaded, Limits::default()),
         socket: runtime.join("freesynergy"),
         _dir: dir,
+        #[cfg(windows)]
+        _one: one,
     }
 }
 
-#[cfg(unix)]
 impl InProc {
-    /// The socket of the service of `module` (for `setup_many`: `socket` is the folder).
+    /// The socket of the service of `module` (for `setup_many`: `socket` is the folder on Unix; on Windows the pipe of the module).
+    #[cfg(unix)]
     pub fn socket_of(&self, module: &str) -> PathBuf {
         self.socket.join(format!("{module}.sock"))
+    }
+
+    #[cfg(windows)]
+    pub fn socket_of(&self, module: &str) -> PathBuf {
+        fs_rpc::default_socket(module).expect("a pipe name")
     }
 }

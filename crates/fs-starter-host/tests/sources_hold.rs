@@ -3,13 +3,12 @@
 //! without a connection (`FAKE_IDLE_MS`). The lines the hold says are given to the test (`connect_saying`), the same ones stderr gets.
 //!
 //! Mutant: no hold in `connect` (no `hold_module` call) = the fake ends during the wait, the first assert is red. (A one-time run holds too; its end is the guard `EndOnDrop`, tested in `sources_session`.)
-#![cfg(unix)]
 
 mod support;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use support::inproc::setup;
+use support::inproc::{is_up, setup};
 use support::install::{GOOD_FORMS, commands};
 
 const IDLE: Duration = Duration::from_millis(300);
@@ -30,12 +29,12 @@ fn the_module_lives_while_the_records_are_held_and_ends_after_they_dropped() {
     assert_eq!(line(&rx), "fs-starter: hold module=groups attached");
     // three times the idle time with nobody asking: only the hold keeps the module alive
     std::thread::sleep(IDLE * 3);
-    assert!(s.socket.exists(), "the module ended while it was held");
+    assert!(is_up(&s.socket), "the module ended while it was held");
     assert!(!records.forms().is_empty(), "the records are the read ones");
     drop(records);
     let dropped = Instant::now();
     assert_eq!(line(&rx), "fs-starter: hold module=groups detached");
-    while s.socket.exists() {
+    while is_up(&s.socket) {
         assert!(
             dropped.elapsed() < Duration::from_secs(5),
             "the module did not end after the hold dropped"
