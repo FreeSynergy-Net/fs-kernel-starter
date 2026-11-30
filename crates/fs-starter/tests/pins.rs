@@ -57,16 +57,16 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ),
         (
             "fs-settings",
-            "REV:4a923bbc843f07534376213a04ee9e2806070611",
+            "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
         ),
         (
             "fs-components-commands",
-            "REV:4a923bbc843f07534376213a04ee9e2806070611",
+            "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
         ),
         ("fs-rpc", "REV:bfcb9d374a09489bac2d08b077ba81d51d47785c"),
         (
             "fs-components-kanban",
-            "REV:4a923bbc843f07534376213a04ee9e2806070611",
+            "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
         ),
         (
             "fs-trusted-path",
@@ -74,27 +74,27 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ),
         (
             "fs-forms-run",
-            "REV:0841aebf99b315826773e95864e4deb4d05e29b4",
+            "REV:88136c0ddfd42aab7ea1c3cb0e64bf10ab225269",
         ),
         (
             "fs-forms-bind",
-            "REV:0841aebf99b315826773e95864e4deb4d05e29b4",
+            "REV:88136c0ddfd42aab7ea1c3cb0e64bf10ab225269",
         ),
         (
             "fs-forms-testdata",
-            "REV:0841aebf99b315826773e95864e4deb4d05e29b4",
+            "REV:88136c0ddfd42aab7ea1c3cb0e64bf10ab225269",
         ),
         (
             "fs-forms-layout",
-            "REV:0841aebf99b315826773e95864e4deb4d05e29b4",
+            "REV:88136c0ddfd42aab7ea1c3cb0e64bf10ab225269",
         ),
         (
             "fs-forms-exchange",
-            "REV:0841aebf99b315826773e95864e4deb4d05e29b4",
+            "REV:88136c0ddfd42aab7ea1c3cb0e64bf10ab225269",
         ),
         (
             "fs-components",
-            "REV:4a923bbc843f07534376213a04ee9e2806070611",
+            "REV:0c784b560ba033f8e04c70c0930793cdbf80c237",
         ),
         ("fs-module", "REV:92dbb53e9c9ea2c48e85a27712f0456f2a7b8161"),
         (

@@ -6,6 +6,8 @@ Version = tag.
 
 ### English
 
+- Pins (pin-16 wave): fs-forms 0841aebf -> 88136c0ddfd42aab7ea1c3cb0e64bf10ab225269 (fs-forms-run, -bind, -testdata, -layout, -exchange); fs-components* 4a923bbc -> 0c784b560ba033f8e04c70c0930793cdbf80c237 (kanban grid + card, MoveRequest from_lane/to_lane); fs-rpc bfcb9d37 and fs-interfaces 92dbb53e unchanged; `tests/pins.rs` updated. Finding: `cargo tree -d` shows fs-settings and fs-components-words twice, because fs-settings-rpc of fs-rpc bfcb9d37 (and fs-rpc main) still pins fs-components 4a923bbc. Written with the help of Claude (Anthropic).
+
 - Pins (pin-15 wave): fs-forms 91cbda84 -> 0841aebf99b315826773e95864e4deb4d05e29b4 (people-module: P-F1..P-F4 on the module person); fs-components 4a923bbc, fs-rpc bfcb9d37, planning/tasks-core 2291f815, fs-interfaces 92dbb53e unchanged (the same as fs-forms 0841aebf pins); one state per fs crate (`cargo tree -d`: 0 fs duplicates), `tests/pins.rs` updated. NOT in this wave: fs-components 75ff65f0 (kanban as grid + card, BREAKING for the board): fs-forms main does not pin it yet, so dragging cards stays out until fs-forms takes it. Written with the help of Claude (Anthropic).
 
 - Pins (pin-14 wave): fs-components* 4a923bbc843f07534376213a04ee9e2806070611 (people-B DetailPage, people-C TileGrid; builds without a code change), fs-forms 91cbda84f6447efadeb866e6d1cc223f47f1b69c, fs-rpc/fs-trusted-path/fs-settings-rpc bfcb9d374a09489bac2d08b077ba81d51d47785c, fs-modules-planning/fs-tasks-core 2291f815440e47557aa08addb51e5b0b6389509b (pins fs-modules-person 99e0eba2a626a9f20d6cde2babe975af7e3e8454, one fs-person in the lock), fs-settings 4a923bbc (via fs-components), fs-interfaces 92dbb53e unchanged; `cargo tree -d`: 0 fs duplicates, `KNOWN_OLD` empty, `tests/pins.rs` updated. Written with the help of Claude (Anthropic).
@@ -32,6 +34,8 @@ Version = tag.
 - The rpm now `Provides: freesynergy-form-source = 2` (`[package.metadata.generate-rpm.provides]`), so module packages can require the form-source level; `tests/form_source_level.rs` keeps the number equal to `FORM_SOURCE_LEVEL` of fs-interfaces. Checked with `cargo generate-rpm` 0.21.1 (the metadata only: `rpm -qp --provides` shows it) and in `package-probe` (job `names`, both architectures).
 
 ### Deutsch
+
+- Pins (Welle pin-16): fs-forms 0841aebf -> 88136c0ddfd42aab7ea1c3cb0e64bf10ab225269 (fs-forms-run, -bind, -testdata, -layout, -exchange); fs-components* 4a923bbc -> 0c784b560ba033f8e04c70c0930793cdbf80c237 (Kanban grid + card, MoveRequest from_lane/to_lane); fs-rpc bfcb9d37 und fs-interfaces 92dbb53e unverändert; `tests/pins.rs` angepasst. Befund: `cargo tree -d` zeigt fs-settings und fs-components-words doppelt, weil fs-settings-rpc in fs-rpc bfcb9d37 (und fs-rpc main) noch fs-components 4a923bbc pinnt. Mit Hilfe von Claude (Anthropic) geschrieben.
 
 - Pins (Welle pin-15): fs-forms 91cbda84 -> 0841aebf99b315826773e95864e4deb4d05e29b4 (People-Modul: P-F1..P-F4 auf dem Modul person); fs-components 4a923bbc, fs-rpc bfcb9d37, planning/tasks-core 2291f815, fs-interfaces 92dbb53e unverändert (dieselben wie in fs-forms 0841aebf); ein Stand je fs-Crate (`cargo tree -d`: 0 fs-Dubletten), `tests/pins.rs` nachgezogen. NICHT in dieser Welle: fs-components 75ff65f0 (Kanban als grid + card, BRUCH für das Brett): fs-forms main pinnt es noch nicht, das Ziehen von Karten bleibt draußen, bis fs-forms es übernimmt. Mit Hilfe von Claude (Anthropic) geschrieben.
 
