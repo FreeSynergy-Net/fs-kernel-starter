@@ -6,7 +6,7 @@
 //! form `cards-in-columns@1.0.0`, all rules of level 1); this file is only the process around it (socket, heartbeat, `FAKE_MODE`) and the made-up
 //! groups data of the other forms (made by `fs-forms-testdata` from the wish `tests/data/groups-parity.toml`, served by its `SampleModule`). Refusals leave as `fs-rpc` problems (type `form-source-<kind>`), as a real module does.
 //!
-//! Started by the host as `<module folder>/service serve`. The module name is `FAKE_MODULE` (default `groups`). `FAKE_MODE` makes
+//! Started by the host as `<module folder>/service serve`. The module name is `FAKE_MODULE` (default `groups`; `by-folder` = the name of the folder of this copy). `FAKE_MODE` makes
 //! it misbehave for the tests of the borders: `real` (provider is not fake), `level` (a level the host does not know), `nobeat` (no
 //! heartbeat), `hostile` (control characters, an over-long text, more records than the limit), `slow` (does not answer a page in time).
 //!
@@ -247,6 +247,19 @@ mod service {
             std::process::exit(2);
         }
         let module = std::env::var("FAKE_MODULE").unwrap_or_else(|_| "groups".into());
+        // `by-folder`: the name of the folder this copy sits in (several modules served by copies of the fake in one test)
+        let module = if module == "by-folder" {
+            std::env::current_exe()
+                .ok()
+                .and_then(|e| {
+                    e.parent()?
+                        .file_name()
+                        .map(|n| n.to_string_lossy().into_owned())
+                })
+                .expect("the folder of the service")
+        } else {
+            module
+        };
         let mode = std::env::var("FAKE_MODE").unwrap_or_default();
         let socket = fs_rpc::default_socket(&module).expect("a runtime folder");
         // `FAKE_IDLE_MS`: the service ends by itself after this long without a connection (what `MODULE_IDLE` is for a module), so a test

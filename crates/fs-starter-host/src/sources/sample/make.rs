@@ -13,6 +13,7 @@ use super::unit::Unit;
 use super::writer::SampleWriter;
 use crate::sources::connect::identity;
 use crate::sources::held::{Held, HeldRecords};
+use crate::sources::requires::Needs;
 use crate::sources::starter::{StarterSources, read_lines};
 
 /// The name the lines and codes of a sample source say (it is no module of the registry).
@@ -89,5 +90,6 @@ pub(in crate::sources) fn connect(
         records,
         Held::Session(session),
         None,
+        Needs::default(),
     )))
 }

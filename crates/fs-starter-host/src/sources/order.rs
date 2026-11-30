@@ -11,6 +11,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use fs_forms_run::Coded;
 use petgraph::Graph;
 use petgraph::algo::tarjan_scc;
 use serde_json::Value;
@@ -87,31 +88,49 @@ impl Finding {
         )
     }
 
-    /// The line (`code key=value ...`) of `--check-system`.
+    /// The line (`code key=value ...`) of `--check-system` and of the log of a window.
     #[must_use]
     pub fn line(&self) -> String {
+        super::lines::line(&self.coded())
+    }
+
+    /// The same as a code with parameters: the notice a window shows for a need that cannot be met.
+    #[must_use]
+    pub fn coded(&self) -> Coded {
         match self {
-            Self::Cycle(modules) => {
-                format!("module-requires-cycle modules={:?}", modules.join(","))
-            }
+            Self::Cycle(modules) => Coded::new("module-requires-cycle")
+                .with("modules", format!("{:?}", modules.join(","))),
             Self::Missing {
                 module,
                 needs,
                 required,
-            } => {
-                format!("module-requires-missing module={module} needs={needs} required={required}")
-            }
+            } => Coded::new("module-requires-missing")
+                .with("module", module.as_str())
+                .with("needs", needs.as_str())
+                .with("required", required.to_string()),
             Self::TooOld {
                 module,
                 needs,
                 have,
                 at_least,
-            } => format!(
-                "module-requires-too-old module={module} needs={needs} have={have} at_least={at_least}"
-            ),
-            Self::Unreadable { module, why } => {
-                format!("module-requires-unreadable module={module} why={why:?}")
-            }
+            } => Coded::new("module-requires-too-old")
+                .with("module", module.as_str())
+                .with("needs", needs.as_str())
+                .with("have", have.to_string())
+                .with("at_least", at_least.to_string()),
+            Self::Unreadable { module, why } => Coded::new("module-requires-unreadable")
+                .with("module", module.as_str())
+                .with("why", format!("{why:?}")),
+        }
+    }
+
+    /// Whether the finding is about a module for which `is_in` says yes (a cycle: any member).
+    pub fn involves(&self, is_in: impl Fn(&str) -> bool) -> bool {
+        match self {
+            Self::Cycle(modules) => modules.iter().any(|m| is_in(m)),
+            Self::Missing { module, .. }
+            | Self::TooOld { module, .. }
+            | Self::Unreadable { module, .. } => is_in(module),
         }
     }
 }

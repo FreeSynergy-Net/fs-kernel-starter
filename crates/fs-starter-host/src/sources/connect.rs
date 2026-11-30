@@ -81,6 +81,8 @@ impl StarterSources {
             code
         };
         let (known, entries) = self.declared_entries(range).map_err(said)?;
+        // the modules this one needs come up FIRST, each after the modules it needs (`requires`); a need that cannot be met is a notice
+        let (needs, needed) = self.bring_up_needs(&known.name);
         let chosen = select(&entries, wanted);
         chosen.say(&known.name);
         let forms = chosen.wires;
@@ -98,6 +100,10 @@ impl StarterSources {
         let (mut records, levels) = got.map_err(said)?;
         // a source that could not be placed or read is a problem of that source, shown by the window (never a silent empty block)
         records.problems.extend(foreign);
+        let first = wanted.first().map_or(0, |w| w.n);
+        records
+            .problems
+            .extend(needed.into_iter().map(|c| (first, c)));
         records.problems.extend(unserved);
         // what was read, never silent: an empty picture can be told from a service that gave nothing
         for line in read_lines(known.name.as_str(), &records, began.elapsed()) {
@@ -131,6 +137,7 @@ impl StarterSources {
             },
             held,
             end,
+            needs,
         ))
     }
 }

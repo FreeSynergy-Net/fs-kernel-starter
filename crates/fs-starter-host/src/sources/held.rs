@@ -13,14 +13,16 @@ use std::sync::{Arc, PoisonError};
 use super::entries::Wire;
 use fs_components_kanban::{Answer, Reason};
 use fs_forms_run::{ChangeCounter, Coded, FormData, FormRecords, Records, SideItem, UndoState};
-use fs_rpc::{Hold, HoldEvent, HoldSpec, ReconnectTimes, hold, hold_calling};
+use fs_rpc::{Hold, hold, hold_calling};
 
 use super::answer::Limits;
 use super::end::EndOnDrop;
+use super::hold_spec::{observer_of, spec_of};
 use super::known::Known;
 use super::level::HISTORY_FROM;
 use super::range::Version;
-use super::service::{UNREACHABLE, cause, parts, socket_of};
+use super::requires::Needs;
+use super::service::{UNREACHABLE, cause};
 use super::session::Session;
 use super::watch::{Attach, Identity};
 
@@ -31,8 +33,10 @@ use super::watch::{Attach, Identity};
 pub struct HeldRecords {
     records: FormRecords,
     held: Held,
-    /// Last field: dropped after the hold, so the service ends when nobody holds it any more.
+    /// Dropped after the hold: the service ends when nobody holds it any more.
     _end: Option<EndOnDrop>,
+    /// Last field: the services this window brought up for the module (`requires`) go after the module itself.
+    _needs: Needs,
 }
 
 /// How the module is held: level 1 only keeps the connection; level 2 is a [`Session`] (history, watch).
@@ -45,11 +49,17 @@ pub(super) enum Held {
 impl HeldRecords {
     /// The records of a read, held by `hold` (if any).
     #[must_use]
-    pub(super) fn new(records: FormRecords, held: Held, end: Option<EndOnDrop>) -> Self {
+    pub(super) fn new(
+        records: FormRecords,
+        held: Held,
+        end: Option<EndOnDrop>,
+        needs: Needs,
+    ) -> Self {
         Self {
             records,
             held,
             _end: end,
+            _needs: needs,
         }
     }
 
@@ -159,40 +169,6 @@ impl Records for HeldRecords {
     }
 }
 
-/// The waits of the hold: the whole budget of a read (`limits.time`) is the ceiling, so the window never waits longer for the hold than
-/// it waits for the read (the defaults of fs-rpc would block it 30 s + 10 s when no module answers).
-fn times(limits: &Limits) -> ReconnectTimes {
-    ReconnectTimes {
-        attempt: limits.time / 4,
-        give_up: limits.time / 2,
-        ..ReconnectTimes::default()
-    }
-}
-
-/// The line one event says on stderr; `None` for an event this host does not know yet (the enum grows).
-#[must_use]
-pub(super) fn event_line(module: &str, event: &HoldEvent) -> Option<String> {
-    let what = match event {
-        HoldEvent::Attached {
-            resync_needed: false,
-            ..
-        } => "attached",
-        HoldEvent::Attached {
-            resync_needed: true,
-            ..
-        } => "attached resync",
-        HoldEvent::GaveUp { error } => {
-            return Some(format!(
-                "fs-starter: hold module={module} gave-up error={}",
-                error.code().as_str()
-            ));
-        }
-        HoldEvent::Detached => "detached",
-        _ => return None,
-    };
-    Some(format!("fs-starter: hold module={module} {what}"))
-}
-
 /// What the hold of one window needs besides the module: the negotiated level, the forms to watch and who this window is.
 pub(super) struct Wish<'a> {
     pub level: u32,
@@ -212,20 +188,8 @@ pub(super) fn hold_module(
     wish: Wish<'_>,
     say: impl Fn(String) + Send + 'static,
 ) -> Result<Held, Coded> {
-    let (_, expected, starter) = parts(known)?;
-    let spec = HoldSpec::new(
-        &known.name,
-        socket_of(&known.name)?,
-        expected,
-        Box::new(starter),
-    )
-    .with_times(times(limits));
-    let module = known.name.clone();
-    let observer = move |event: HoldEvent| {
-        if let Some(line) = event_line(&module, &event) {
-            say(line);
-        }
-    };
+    let spec = spec_of(known, limits)?;
+    let observer = observer_of(known, say);
     let unreachable = |_| cause(UNREACHABLE, &known.name, "hold");
     if wish.level < HISTORY_FROM {
         return hold(spec, observer).map(Held::Plain).map_err(unreachable);

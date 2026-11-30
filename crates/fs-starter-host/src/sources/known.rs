@@ -107,18 +107,21 @@ impl Modules {
     /// The modules in the order they are started in (each after the modules it `requires`) and what stands in the way ([`order::plan`]).
     #[must_use]
     pub fn start_order(&self) -> (Vec<&Known>, Vec<order::Finding>) {
-        let planned: Vec<order::Planned> = self
-            .known
+        let plan = order::plan(&self.planned());
+        let known = plan.sequence.iter().filter_map(|n| self.find(n)).collect();
+        (known, plan.findings)
+    }
+
+    /// Every module with its version and what it needs (the input of [`order::plan`]).
+    pub(super) fn planned(&self) -> Vec<order::Planned> {
+        self.known
             .iter()
             .map(|k| order::Planned {
                 name: k.name.clone(),
                 version: k.version.clone(),
                 needs: order::read_needs(&k.folder).map_err(str::to_owned),
             })
-            .collect();
-        let plan = order::plan(&planned);
-        let known = plan.sequence.iter().filter_map(|n| self.find(n)).collect();
-        (known, plan.findings)
+            .collect()
     }
 
     /// `(module, raw key)` of the commands left out because the contract list of this host does not know the capability.

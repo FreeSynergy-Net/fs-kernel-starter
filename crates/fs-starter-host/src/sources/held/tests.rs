@@ -2,8 +2,9 @@
 //!
 //! Pattern: none - tests of two small functions.
 
-use super::*;
-use fs_rpc::{RpcError, RpcErrorCode};
+use super::super::answer::Limits;
+use super::super::hold_spec::{event_line, times};
+use fs_rpc::{HoldEvent, ReconnectTimes, RpcError, RpcErrorCode};
 
 #[test]
 fn each_event_says_its_own_line_and_the_resync_is_told_apart() {

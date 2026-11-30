@@ -71,3 +71,50 @@ pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc 
         _dir: dir,
     }
 }
+
+/// Several modules at once (each a copy of the fake in its own folder; the fake takes the name of its folder: `FAKE_MODULE=by-folder`). `modules` are
+/// `(name, commands.json)`, all with the forms `forms`; the fake ends after `idle_ms` without a connection. One binary uses one of `setup` / `setup_many`.
+pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InProc {
+    let runtime = RUNTIME
+        .get_or_init(|| tempfile::Builder::new().prefix("hr").tempdir().unwrap())
+        .path()
+        .to_owned();
+    ENV.call_once(|| {
+        // SAFETY: as in `setup`: before the first service starts, `Once` lets one writer through.
+        unsafe {
+            std::env::set_var("XDG_RUNTIME_DIR", &runtime);
+            std::env::set_var("FAKE_MODULE", "by-folder");
+            std::env::set_var("FAKE_IDLE_MS", idle_ms.to_string());
+            std::env::remove_var("FAKE_MODE");
+        }
+    });
+    let dir = tempfile::tempdir().unwrap();
+    for (module, commands) in modules {
+        let folder = dir.path().join(module);
+        std::fs::create_dir_all(folder.join("catalog")).unwrap();
+        std::fs::write(folder.join("catalog/forms.json"), forms).unwrap();
+        std::fs::write(folder.join("catalog/commands.json"), commands).unwrap();
+        std::fs::copy(
+            fake_module(),
+            fs_starter::program_file(&folder, fs_starter::SERVICE_STEM),
+        )
+        .unwrap();
+    }
+    let loaded = Modules::load(
+        dir.path(),
+        Path::new("/nonexistent"),
+        &SystemPackaged::new(),
+    );
+    InProc {
+        sources: StarterSources::new(loaded, Limits::default()),
+        socket: runtime.join("freesynergy"),
+        _dir: dir,
+    }
+}
+
+impl InProc {
+    /// The socket of the service of `module` (for `setup_many`: `socket` is the folder).
+    pub fn socket_of(&self, module: &str) -> PathBuf {
+        self.socket.join(format!("{module}.sock"))
+    }
+}
