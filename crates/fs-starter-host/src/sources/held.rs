@@ -3,7 +3,9 @@
 //! itself after the idle time. Every attach, re-attach, give-up and the end is said on stderr (`fs-starter: hold module=M attached`,
 //! `... attached resync`, `... gave-up`, `... detached`), never silent. A command still goes over its own connection per call.
 //!
-//! Pattern: Decorator (the records of the read, plus the handle) + RAII (`Hold`: the handle is the registration) + Observer (`HoldEvent`).
+//! Pattern: Decorator (the records of the read, plus the handle; EVERY method of the port `Records` is passed on to the wrapped
+//! `FormRecords`, except `history`, `step_back` and `changed`, which the session answers: a method left out would silently fall back to the
+//! locked default of the trait, so the test `every_method_...` compares them all) + RAII (`Hold`: the handle is the registration) + Observer (`HoldEvent`).
 
 use std::sync::{Arc, PoisonError};
 
@@ -74,6 +76,8 @@ impl HeldRecords {
     }
 }
 
+// Hand-written delegation of every gesture/read method. TODO(pin): once fs-forms is pinned at kanban-styles e54de9b (not in the pinned
+// rev 01fcbaaf), replace the forwarding methods by the macro `fs_forms_run::delegate_gestures!`; `contract_tests` keeps guarding it.
 impl Records for HeldRecords {
     fn side(&self) -> Vec<SideItem> {
         self.records.side()
@@ -93,8 +97,32 @@ impl Records for HeldRecords {
     fn command_of(&self, form: &str, channel: &str) -> Option<String> {
         self.records.command_of(form, channel)
     }
+    fn channel_of(&self, form: &str, command: &str) -> Option<String> {
+        self.records.channel_of(form, command)
+    }
     fn can_channel(&self, form: &str, channel: &str, record: Option<&str>) -> bool {
         self.records.can_channel(form, channel, record)
+    }
+    fn can_command(&self, form: &str, command: &str, record: Option<&str>) -> bool {
+        self.records.can_command(form, command, record)
+    }
+    fn invoke_command(
+        &self,
+        form: &str,
+        command: &str,
+        record: Option<&str>,
+        args: &[(String, String)],
+    ) -> Answer {
+        self.records.invoke_command(form, command, record, args)
+    }
+    fn naming_field(&self, form: &str) -> Option<String> {
+        self.records.naming_field(form)
+    }
+    fn reread(&self) -> Result<(), Coded> {
+        self.records.reread()
+    }
+    fn unavailable(&self) -> Option<String> {
+        self.records.unavailable()
     }
     fn invoke(
         &self,
@@ -258,39 +286,6 @@ pub(super) fn hold_module(
     ))))
 }
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use fs_rpc::{RpcError, RpcErrorCode};
-
-    #[test]
-    fn each_event_says_its_own_line_and_the_resync_is_told_apart() {
-        let at = |resync_needed| HoldEvent::Attached {
-            attempt: 1,
-            resync_needed,
-        };
-        let line = |e: &HoldEvent| event_line("groups", e).unwrap();
-        assert_eq!(line(&at(false)), "fs-starter: hold module=groups attached");
-        assert_eq!(
-            line(&at(true)),
-            "fs-starter: hold module=groups attached resync"
-        );
-        assert_eq!(
-            line(&HoldEvent::Detached),
-            "fs-starter: hold module=groups detached"
-        );
-        let gave = HoldEvent::GaveUp {
-            error: RpcError::new(RpcErrorCode::Unimplemented),
-        };
-        assert_eq!(
-            line(&gave),
-            "fs-starter: hold module=groups gave-up error=unimplemented"
-        );
-    }
-
-    #[test]
-    fn the_hold_never_waits_longer_than_a_read() {
-        let t = times(&Limits::default());
-        assert!(t.attempt + t.give_up < Limits::default().time);
-        assert_eq!(t.ping, ReconnectTimes::default().ping);
-    }
-}
+mod contract_tests;
+#[cfg(test)]
+mod tests;
