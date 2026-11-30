@@ -1,6 +1,6 @@
 //! The calendar names the host package brings: `<SHARE_DIR>/dates/<tag>/names.blob` for the languages of `packaging/dates.toml` (CLDR through ICU4X, packed by
-//! `packaging/prepare.sh`). Pattern: Contract test – the package layout and the reader `DateDir` (fs-components-mf2) must name the same place. The host does not
-//! read the names yet (wave 23: `Config.dates` of fs-forms-run). Tests: example-based. Mutants: the dest of an asset one folder up or down; a language missing
+//! `packaging/prepare.sh`). Pattern: Contract test – the package layout and the reader `DateDir` (fs-components-mf2) must name the same place. The host reads
+//! them through the port `Sources::dates` (K-W3, wave 23; `tests/dates_host.rs`). Tests: example-based. Mutants: the dest of an asset one folder up or down; a language missing
 //! from `dates.toml` or from the packed folder; the `dates` folder renamed; `DateDir::new` pointed at the wrong root (neutral names, "Mon").
 //! Test 3 is `ignore`d without packed names; it checks packer and reader, not the layout (test 1 does).
 
@@ -123,4 +123,24 @@ fn german_and_english_names_load_from_the_installed_layout() {
         &Locale::parse("de").unwrap(),
     );
     assert_eq!(wrong.weekday(Weekday::Monday, Width::Long), "Mon");
+}
+
+/// The names the WINDOW gets through the port of the host (`Sources::dates`, rooted at the installed layout): German and English
+/// names, and no line when the packages are there. Needs the packed names like the test above; this one is the connection of the host.
+#[test]
+#[ignore = "needs packaging/prepare.sh (packaging/dates)"]
+fn the_host_port_gives_the_window_german_and_english_names() {
+    use fs_forms_run::Sources;
+    let dir = tempfile::tempdir().unwrap();
+    installed(dir.path());
+    let sources = fs_starter_host::sources::StarterSources::standard().with_dates_root(dir.path());
+    let dates = Sources::dates(&sources);
+    let de = date_names(&*dates, &Locale::parse("de").unwrap());
+    assert_eq!(de.weekday(Weekday::Monday, Width::Long), "Montag");
+    assert_eq!(de.month_title(2026, 11, Width::Long), "November 2026");
+    let en = date_names(&*dates, &Locale::parse("en").unwrap());
+    assert_eq!(en.weekday(Weekday::Monday, Width::Long), "Monday");
+    let said = std::cell::Cell::new(0);
+    let _ = sources.dates_for(&Locale::parse("de").unwrap(), |_| said.set(said.get() + 1));
+    assert_eq!(said.get(), 0, "the packages are there: no line");
 }

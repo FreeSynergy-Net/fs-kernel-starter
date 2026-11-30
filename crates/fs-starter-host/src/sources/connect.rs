@@ -7,7 +7,10 @@ use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use fs_forms_run::{Coded, Described, FormRecords, Records, Sources, Want, name_of};
+use fs_components_mf2::DateData;
+use fs_forms_run::{
+    Coded, Described, FormRecords, Records, Sources, Want, name_of, session_locale,
+};
 
 use super::end::EndOnDrop;
 use super::entries::{Wanted, select};
@@ -143,6 +146,11 @@ impl StarterSources {
 }
 
 impl Sources for StarterSources {
+    /// The calendar names: the packages below `SHARE_DIR` (`dates.rs`), the language of the session; neutral and ONE line when missing.
+    fn dates(&self) -> Arc<dyn DateData> {
+        self.dates_for(&session_locale(), |line| eprintln!("{line}"))
+    }
+
     /// The sources of a layout: the module is the one of the FIRST source (the window draws from one module); every source brings its
     /// number, type and scope, so each read is numbered and scoped for ITS source ([`select`]). A source that names another module is
     /// said and not read (never silent).

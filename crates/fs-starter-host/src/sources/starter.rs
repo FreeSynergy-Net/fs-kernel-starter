@@ -42,6 +42,8 @@ pub struct StarterSources {
     pub(super) program: Option<String>,
     /// The number of this window of the program (`#k`, `slots.rs`); `None` = a window of the process counter only.
     pub(super) slot: Option<u8>,
+    /// Where the calendar names are (`dates/<tag>/names.blob`) and whether the line "no package" was said (`dates.rs`).
+    pub(super) dates: super::dates::Place,
 }
 
 impl StarterSources {
@@ -61,6 +63,7 @@ impl StarterSources {
             kept: super::kept::Kept::default(),
             program: None,
             slot: None,
+            dates: super::dates::Place::default(),
         }
     }
 
