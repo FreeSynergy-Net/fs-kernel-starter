@@ -1,5 +1,5 @@
 //! The first reader of the settings in the host (E3): `fs.open.when-open` ([`WhenOpen`]) from the settings service of the person.
-//! The scaffold's own file `catalog/settings.json` is the catalog (one reader, `CatalogFile` of fs-settings); the values come from
+//! The scaffold's own file `catalog/settings.toml` is the catalog (one reader, `CatalogFile` of fs-settings); the values come from
 //! the service over the contract `settings` (`ensure_service` + `RpcSettingsStore` of fs-settings-rpc). Whose connection it is, the
 //! system says (the peer of the socket); this module sends no name of a person.
 //!
@@ -22,7 +22,9 @@ use fs_settings::{NoSystem, SettingKey, Value};
 use fs_settings_rpc::{
     ClientTimes, RpcSettingsStore, ensure_service_with, find_service_program, unreachable_at,
 };
-use fs_starter::{StarterSettings, WHEN_OPEN, WhenOpen};
+use fs_starter::{StarterSettings, WHEN_OPEN, WhenOpen, scaffold_catalog};
+
+use crate::look_registry::standard;
 
 /// The name of the socket of the person's settings service (`socket_program(false)` in fs-settings-server, `serve.rs:41`).
 pub const SOCKET_PROGRAM: &str = "settings";
@@ -82,12 +84,12 @@ impl OpenSetting {
     }
 }
 
-/// The catalog of the scaffold's own file (the one `Catalog` the host opens its settings with).
+/// The catalog of the scaffold's file (the one `Catalog` the host opens its settings with); the lists of the look from the registry of this machine.
 ///
 /// # Errors
 /// `catalog-invalid` (never for the file of this crate; a test proves it).
 pub fn catalog() -> Result<Catalog, Coded<SettingCode>> {
-    CatalogFile::gather(&[&StarterSettings::file()?])
+    CatalogFile::gather(&[&scaffold_catalog(&standard())?])
 }
 
 /// The key `fs.open.when-open`.
@@ -128,18 +130,21 @@ pub fn system_bin() -> &'static Path {
     }
 }
 
-/// Opens the settings of `program` over the service on `socket` and reads the value. `running` is the file of this program;
-/// the service program (`fs-settings serve --socket S`) is looked for beside it, then in `usr_bin` (a test names an empty folder).
-#[must_use]
-pub fn connect(
+/// Starts (if needed) the service on `socket` and opens the settings of `program` with `catalog` over it. `running` is the file of this
+/// program; the service program (`fs-settings serve --socket S`) is looked for beside it, then in `usr_bin` (a test names an empty folder).
+///
+/// # Errors
+/// `store-unreachable` (with its cause) when the service program is not there or does not start or answer.
+pub fn open_settings(
     program: &ProgramName,
+    catalog: Catalog,
     socket: &Path,
     running: &Path,
     usr_bin: &Path,
     times: &SingleTimes,
-) -> OpenSetting {
+) -> Result<Settings, Coded<SettingCode>> {
     let Some(exe) = find_service_program(running, usr_bin) else {
-        return OpenSetting::unavailable(unreachable_at(socket).with_text("cause", "no-server"));
+        return Err(unreachable_at(socket).with_text("cause", "no-server"));
     };
     let starter = CommandStarter::new(
         &exe,
@@ -149,24 +154,37 @@ pub fn connect(
             socket.as_os_str(),
         ],
     );
-    if let Err(why) = ensure_service_with(socket, &Expected::new(""), &starter, Some(&exe), times) {
-        return OpenSetting::unavailable(why);
-    }
-    let catalog = match catalog() {
-        Ok(c) => c,
-        Err(why) => return OpenSetting::unavailable(why),
-    };
+    ensure_service_with(socket, &Expected::new(""), &starter, Some(&exe), times)?;
     let store = Arc::new(RpcSettingsStore::open(
         socket,
         program,
         ClientTimes::default(),
     ));
-    read(&Settings::open(
+    Ok(Settings::open(
         program.clone(),
         catalog,
         store,
         Arc::new(NoSystem),
     ))
+}
+
+/// Opens the settings of `program` over the service on `socket` and reads the value.
+#[must_use]
+pub fn connect(
+    program: &ProgramName,
+    socket: &Path,
+    running: &Path,
+    usr_bin: &Path,
+    times: &SingleTimes,
+) -> OpenSetting {
+    let catalog = match catalog() {
+        Ok(c) => c,
+        Err(why) => return OpenSetting::unavailable(why),
+    };
+    match open_settings(program, catalog, socket, running, usr_bin, times) {
+        Ok(settings) => read(&settings),
+        Err(why) => OpenSetting::unavailable(why),
+    }
 }
 
 /// Reads `fs.open.when-open` for `program` over the settings service of this person and gives the line to say, if there is one.

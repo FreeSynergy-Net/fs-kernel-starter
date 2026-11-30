@@ -2,11 +2,37 @@
 //! `fs.mcp.enabled` (flag, default NO), the key names equal to the constants of fs-rpc, the words in both languages.
 use std::collections::BTreeSet;
 
-use fs_settings::{Catalog, Declaration, Declares, GroupId, Kind, Place, Value};
-use fs_starter::{StarterSettings, TEXT_DE, TEXT_EN};
+use fs_settings::{Catalog, ChoiceSource, Declaration, Declares, GroupId, Kind, Place, Value};
+use fs_starter::{StarterSettings, TEXT_DE, TEXT_EN, scaffold_catalog};
+
+/// The registry as the tests know it: `soft` and `admin` as styles, `lines` as an icon set, nothing else.
+struct Names;
+
+impl ChoiceSource for Names {
+    fn choices(&self, from: &str) -> Option<Vec<String>> {
+        let names: &[&str] = match from {
+            "resource:theme" => &["soft", "admin"],
+            "resource:icon-set" => &["lines"],
+            "resource:font" | "resource:motion" | "resource:sound" => &[],
+            _ => return None,
+        };
+        Some(names.iter().map(|s| (*s).to_owned()).collect())
+    }
+}
 
 fn all() -> Vec<Declaration> {
-    StarterSettings.declarations().expect("declares")
+    scaffold_catalog(&Names)
+        .expect("filled")
+        .declarations()
+        .expect("declares")
+}
+
+/// The three declarations of the scaffold itself (without the look).
+fn own() -> Vec<Declaration> {
+    all()
+        .into_iter()
+        .filter(|d| !d.key.as_str().starts_with("fs.look."))
+        .collect()
 }
 
 fn find(key: &str) -> Declaration {
@@ -19,7 +45,7 @@ fn find(key: &str) -> Declaration {
 /// Exactly the three keys, named by the constants of fs-rpc (one name, two places, kept in step here).
 #[test]
 fn the_two_keys_are_declared_under_the_names_of_fs_rpc() {
-    let keys: Vec<String> = all().iter().map(|d| d.key.as_str().to_owned()).collect();
+    let keys: Vec<String> = own().iter().map(|d| d.key.as_str().to_owned()).collect();
     assert_eq!(
         keys.len(),
         3,
@@ -155,4 +181,96 @@ fn the_mcp_explanations_say_off_by_default_in_both_languages() {
 
 fn d_label(key: &str) -> String {
     find(key).label_key()
+}
+
+/// The look settings (`fs.look.*`): the lists come from the source handed in, the defaults are in them, the words exist in both
+/// languages, and the catalog takes them next to the scaffold's own.
+#[test]
+fn the_look_settings_take_their_lists_from_outside_and_have_words() {
+    let list: Vec<Declaration> = all()
+        .into_iter()
+        .filter(|d| d.key.as_str().starts_with("fs.look."))
+        .collect();
+    assert_eq!(
+        list.len(),
+        6,
+        "theme, color-scheme, icon-set, font, motion, sound"
+    );
+    Catalog::of(all()).expect("no clash with the scaffold's keys");
+    for d in &list {
+        for (language, text) in [("en", TEXT_EN), ("de", TEXT_DE)] {
+            for id in [d.label_key(), d.about_key()] {
+                assert!(
+                    text.lines().any(|l| l.starts_with(&format!("{id} = "))),
+                    "{language}: {id} is missing"
+                );
+            }
+        }
+    }
+    let theme = &list[0];
+    assert_eq!(theme.default, Value::Choice("admin".into()));
+    assert!(format!("{:?}", theme.kind).contains("soft"));
+}
+
+/// The whole list of the scaffold (its own and the look) goes into one catalog, the names of the source among the choices.
+#[test]
+fn the_scaffold_lists_all_its_settings_in_one() {
+    let all = all();
+    assert_eq!(all.len(), 9);
+    Catalog::of(all).expect("one catalog");
+}
+
+struct OnlyThemes;
+impl ChoiceSource for OnlyThemes {
+    fn choices(&self, from: &str) -> Option<Vec<String>> {
+        (from == "resource:theme").then(Vec::new)
+    }
+}
+
+/// A source that does not know a list the file names is an error of the file, never "only the default".
+#[test]
+fn a_source_that_misses_a_list_is_refused() {
+    assert!(scaffold_catalog(&OnlyThemes).is_err());
+}
+
+struct Serif;
+impl ChoiceSource for Serif {
+    fn choices(&self, from: &str) -> Option<Vec<String>> {
+        Some(if from == "resource:font" {
+            vec!["serif".to_owned()]
+        } else {
+            Vec::new()
+        })
+    }
+}
+
+/// Font, motion and sound are the same kind of setting as theme and icon set: an empty list is no error (only the default is offered),
+/// a list handed in becomes the choices.
+#[test]
+fn font_motion_and_sound_share_one_shape_and_an_empty_list_shows_only_the_default() {
+    use fs_starter::{FONT, MOTION, RESOURCE_DEFAULT, SOUND};
+    let bare = all();
+    for which in [MOTION, SOUND] {
+        let key = StarterSettings::key(which).expect("key");
+        let d = bare.iter().find(|d| d.key == key).expect("declared");
+        assert_eq!(
+            d.kind,
+            Kind::Choice {
+                keys: vec![RESOURCE_DEFAULT.to_owned()]
+            }
+        );
+        assert_eq!(d.default, Value::Choice(RESOURCE_DEFAULT.to_owned()));
+    }
+    let with = scaffold_catalog(&Serif)
+        .expect("filled")
+        .declarations()
+        .expect("declares");
+    let key = StarterSettings::key(FONT).expect("key");
+    let d = with.iter().find(|d| d.key == key).expect("declared");
+    assert_eq!(
+        d.kind,
+        Kind::Choice {
+            keys: vec![RESOURCE_DEFAULT.to_owned(), "serif".to_owned()]
+        }
+    );
 }

@@ -51,6 +51,8 @@ fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components"
 fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "1e20720cf1967e0c52602019fe00af000290c2f4", version = "0.1.0" }
 # `enable_motion_promotion`, called as the first line of `main` (Blinc `fs-blinc-3.2` has the motion promotion off; the page text would be drawn over a dialog). Same repo and rev as the other fs-components crates (one source).
 fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "1e20720cf1967e0c52602019fe00af000290c2f4", version = "0.1.0" }
+# The names of the themes and the other resource kinds (`ThemeRegistry`, `ThemeKind`, `default_registry`, `MemoryRegistry`): the same repo and rev as the other fs-components crates (one source).
+fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "1e20720cf1967e0c52602019fe00af000290c2f4", version = "0.1.0" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 futures = "0.3"

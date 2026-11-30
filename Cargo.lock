@@ -2294,6 +2294,7 @@ dependencies = [
  "fs-components-commands",
  "fs-components-kanban",
  "fs-components-mf2",
+ "fs-components-styles",
  "fs-components-words",
  "fs-forms-bind",
  "fs-forms-exchange",

@@ -1,5 +1,5 @@
 //! What happens when something is opened that is already open (`fs.open.when-open`): the four words of the setting as a type.
-//! The words are the choices of `catalog/settings.json`; a test keeps both equal (G4).
+//! The words are the choices of `catalog/settings.toml`; a test keeps both equal (G4).
 //!
 //! Pattern: Strategy (the closed list of behaviours the setting chooses from; `Ask` defers the choice to the person).
 

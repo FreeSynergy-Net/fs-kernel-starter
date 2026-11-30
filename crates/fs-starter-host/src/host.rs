@@ -105,6 +105,9 @@ pub fn run(args: &[String]) -> ExitCode {
             if own && let Some(line) = program.as_deref().and_then(crate::open_setting::line_for) {
                 eprintln!("{line}");
             }
+            // the look: word, then the program's setting, then the global one, then admin; the name goes to `fs-forms-run` as `--style`
+            let looked = crate::look_apply::apply(args, program.as_deref().filter(|_| own));
+            let args = &looked;
             let sources = StarterSources::standard();
             let sources = match program.as_deref() {
                 Some(name) => sources.named(name),

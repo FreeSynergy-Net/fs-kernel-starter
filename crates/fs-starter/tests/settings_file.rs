@@ -1,8 +1,17 @@
-//! G4 (ENTWURF einstellungen-als-daten): the file `catalog/settings.json` gives the SAME declarations as the Rust code it replaced
+//! G4 (ENTWURF einstellungen-als-daten): the file `catalog/settings.toml` gives the SAME declarations as the Rust code it replaced
 //! (`OLD_*` below are those declarations, written out by hand before the Rust code was deleted), plus the new `fs.open.when-open`.
 //! Every choice of `fs.open.when-open` has a `WhenOpen` and its words in both languages.
-use fs_settings::{Declaration, Declares, GroupId, Kind, Owner, OwnerKind, SettingKey, Value};
-use fs_starter::{StarterSettings, TEXT_DE, TEXT_EN};
+use fs_settings::{
+    ChoiceSource, Declaration, Declares, GroupId, Kind, Owner, OwnerKind, SettingKey, Value,
+};
+use fs_starter::{TEXT_DE, TEXT_EN, scaffold_catalog};
+
+struct NoNames;
+impl ChoiceSource for NoNames {
+    fn choices(&self, _from: &str) -> Option<Vec<String>> {
+        Some(Vec::new())
+    }
+}
 
 fn key(owner: &str, local: &str) -> SettingKey {
     SettingKey::new(
@@ -34,7 +43,8 @@ fn old_mcp_enabled() -> Declaration {
 }
 
 fn declared(name: &str) -> Declaration {
-    StarterSettings
+    scaffold_catalog(&NoNames)
+        .expect("filled")
         .declarations()
         .expect("declares")
         .into_iter()
