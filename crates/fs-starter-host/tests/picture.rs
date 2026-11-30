@@ -96,6 +96,10 @@ fn the_side_list_stands_beside_the_board_in_three_columns_light_and_dark() {
 }
 
 #[test]
+#[cfg_attr(
+    windows,
+    ignore = "pixel positions of this test are measured on the Linux render; on windows-latest (WARP) the picture is drawn, but a gap or heading is not at the same pixel (fonts, C2 finding of fs-forms, not host code)"
+)]
 fn in_a_wide_window_the_third_column_is_whole_and_the_gaps_between_columns_are_empty() {
     let (_keep, dir) = out_dir();
     let tasks = tasks();
