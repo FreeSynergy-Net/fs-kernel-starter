@@ -7,7 +7,8 @@
 use std::sync::Arc;
 
 use capnp::capability::FromClientHook;
-use fs_forms_run::{ChangeCounter, Coded};
+use fs_forms_bind::ModuleForm;
+use fs_forms_run::{ChangeCounter, Coded, Want};
 use fs_forms_testdata::{SampleModule, SampleSet};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::Actor;
@@ -16,7 +17,7 @@ use fs_types::{BasicValue, PersonArt, PersonRef, Reference};
 
 use super::make::{NAME, failed};
 use crate::sources::answer::Limits;
-use crate::sources::entries::Wire;
+use crate::sources::entries::{Entry, Wanted, Wire, select};
 use crate::sources::pages::{Pages, read_pages};
 use crate::sources::service::{UNREACHABLE, cause};
 use crate::sources::session::Session;
@@ -48,19 +49,11 @@ impl Unit {
     pub(super) fn start(
         set: SampleSet,
         source: u32,
+        wants: &[Want],
         me: &Identity,
         limits: Limits,
     ) -> Result<Self, Coded> {
-        let wires = set
-            .declared
-            .iter()
-            .map(|form| Wire {
-                source,
-                data_type: form.data_type.clone(),
-                form: form.clone(),
-                scope: String::new(),
-            })
-            .collect();
+        let wires = wires_of(&set.declared, source, wants);
         // the module is `!Send` (built on the thread of the hold): checked here first, so the build there cannot fail
         SampleModule::new(&set).map_err(|e| failed("module", &e))?;
         let hold = hold_in_process(NAME, move || {
@@ -107,6 +100,43 @@ impl Unit {
         });
         self.session.run(job)?
     }
+}
+
+/// The reads of one source: with a `Want` of this source (`Want::n`), its scope goes to the module as it stands and only the forms
+/// the blocks draw (`Want::forms`) are read, placed by the same `select` as for a service; without one (no layout asked) every
+/// declared form is read in scope `""`. What `select` could not place is said on stderr, never silent.
+fn wires_of(declared: &[ModuleForm], source: u32, wants: &[Want]) -> Vec<Wire> {
+    let wanted: Vec<Wanted> = wants
+        .iter()
+        .filter(|w| w.n == source)
+        .map(|w| Wanted {
+            n: w.n,
+            data_type: w.data_type.clone(),
+            scope: w.scope.clone(),
+            forms: w.forms.clone(),
+        })
+        .collect();
+    if wanted.is_empty() {
+        return declared
+            .iter()
+            .map(|form| Wire {
+                source,
+                data_type: form.data_type.clone(),
+                form: form.clone(),
+                scope: String::new(),
+            })
+            .collect();
+    }
+    let entries: Vec<Entry> = declared
+        .iter()
+        .map(|form| Entry {
+            form: form.clone(),
+            data_type: form.data_type.clone(),
+        })
+        .collect();
+    let chosen = select(&entries, &wanted);
+    chosen.say(NAME);
+    chosen.wires
 }
 
 /// `introduce`: the window says who it is (a revert is allowed only for the program that made the change).
