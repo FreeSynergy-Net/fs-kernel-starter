@@ -7,7 +7,6 @@
 //! Mutant: `declared` left empty in `read_up` (`service.rs`) = both tests red.
 //!
 //! Pattern: Fixture (a module folder with the real catalog file, the fake as its service) + Tolerant Reader (the contract reader).
-#![cfg(unix)]
 
 mod support;
 use fs_forms_run::{Access, Records};

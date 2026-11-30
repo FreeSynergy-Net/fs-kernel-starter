@@ -3,7 +3,6 @@
 //! `FakeSource` of fs-module behind a socket), with no helper of the tests in between.
 //!
 //! Mutants: path and text swapped in `invoke.rs` = case 1 red (bad arguments); `kind_code` dropped = cases 2 and 3 red.
-#![cfg(unix)]
 
 mod support;
 use fs_starter_host::sources::Written;

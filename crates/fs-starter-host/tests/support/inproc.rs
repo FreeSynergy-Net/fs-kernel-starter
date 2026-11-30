@@ -2,9 +2,8 @@
 //! folder, and the sources start the fake from it (`ensure_single`), exactly as the window does. The environment (a runtime folder of its
 //! own, `FAKE_MODULE`, `FAKE_IDLE_MS`) is set ONCE per test binary, before the first service starts; one binary uses one module name.
 //!
-//! Pattern: Fixture (a module folder and the sources over it); Unix only (the fake service is).
-
-#![cfg(unix)]
+//! Pattern: Fixture (a module folder and the sources over it). `setup` runs on every system (the service is reached by `fs_rpc::default_socket`:
+//! a Unix socket in the runtime folder, a Windows pipe named by module and person); `setup_many` (a folder of sockets to list) is Unix only.
 
 use std::path::{Path, PathBuf};
 use std::sync::{Once, OnceLock};
@@ -18,6 +17,10 @@ use super::install::fake_module;
 static ENV: Once = Once::new();
 static RUNTIME: OnceLock<TempDir> = OnceLock::new();
 static IDLE: OnceLock<u32> = OnceLock::new();
+/// One fixture at a time on Windows: the pipe is named by module and person, not by a runtime folder, so two tests of one binary that
+/// start the module would end and start it under each other (the same rule as `install::Install`).
+#[cfg(windows)]
+static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// The idle time of the fake is set ONCE per test binary (environment); a test that asks for another one would silently get the first: refuse loudly.
 fn same_idle(idle_ms: u32) {
@@ -41,10 +44,27 @@ pub struct InProc {
     /// The socket the service of the module is reached on.
     pub socket: PathBuf,
     _dir: TempDir,
+    #[cfg(windows)]
+    _one: std::sync::MutexGuard<'static, ()>,
+}
+
+/// The socket of the service of `module`: its file in the runtime folder (Unix) or its pipe (Windows).
+#[cfg(unix)]
+fn socket_for(runtime: &Path, module: &str) -> PathBuf {
+    runtime.join("freesynergy").join(format!("{module}.sock"))
+}
+
+#[cfg(windows)]
+fn socket_for(_: &Path, module: &str) -> PathBuf {
+    fs_rpc::default_socket(module).expect("a pipe name")
 }
 
 /// The module `module` (`forms.json` and `commands.json` as given); the fake ends after `idle_ms` without a connection.
 pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc {
+    #[cfg(windows)]
+    let one = ONE_AT_A_TIME
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let runtime = RUNTIME
         .get_or_init(|| tempfile::Builder::new().prefix("hr").tempdir().unwrap())
         .path()
@@ -78,13 +98,16 @@ pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc 
     assert!(modules.find(module).is_some(), "{:?}", modules.refused());
     InProc {
         sources: StarterSources::new(modules, Limits::default()),
-        socket: runtime.join("freesynergy").join(format!("{module}.sock")),
+        socket: socket_for(&runtime, module),
         _dir: dir,
+        #[cfg(windows)]
+        _one: one,
     }
 }
 
 /// Several modules at once (each a copy of the fake in its own folder; the fake takes the name of its folder: `FAKE_MODULE=by-folder`). `modules` are
 /// `(name, commands.json)`, all with the forms `forms`; the fake ends after `idle_ms` without a connection. One binary uses one of `setup` / `setup_many`.
+#[cfg(unix)]
 pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InProc {
     let runtime = RUNTIME
         .get_or_init(|| tempfile::Builder::new().prefix("hr").tempdir().unwrap())
@@ -124,6 +147,7 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
     }
 }
 
+#[cfg(unix)]
 impl InProc {
     /// The socket of the service of `module` (for `setup_many`: `socket` is the folder).
     pub fn socket_of(&self, module: &str) -> PathBuf {

@@ -2,8 +2,7 @@
 
 #![allow(dead_code)] // each test file uses a part
 
-#[cfg(unix)]
-pub mod inproc;
+pub mod inproc; // `setup` on every system, `setup_many` Unix only
 pub mod install; // portable: the symlink is made by `install::link`, the fake service runs on every system
 pub mod module;
 #[cfg(unix)]

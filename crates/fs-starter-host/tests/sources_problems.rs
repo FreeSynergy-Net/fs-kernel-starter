@@ -4,8 +4,7 @@
 //! the REAL planning service is tested at `read_pages` (`module_planning.rs`): the fake accepts any scope, and planning cannot be started
 //! from here as a process (no binary of it in this workspace).
 //!
-//! Pattern: Adapter test (port `Sources` -> `dyn Records`); Unix only.
-#![cfg(unix)]
+//! Pattern: Adapter test (port `Sources` -> `dyn Records`); every system (the pipe of a module on Windows).
 
 mod support;
 use std::path::Path;
