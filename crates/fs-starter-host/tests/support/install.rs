@@ -214,6 +214,7 @@ impl Install {
             return Vec::new();
         };
         list.filter_map(|e| fs_rpc::default_socket(e.ok()?.file_name().to_str()?))
+            .filter(|p| p.exists())
             .collect()
     }
 
@@ -243,7 +244,8 @@ impl Drop for Install {
             .unwrap();
         tokio::task::LocalSet::new().block_on(&runtime, async {
             for s in &sockets {
-                let _ = stop(s).await;
+                // a pipe that is gone or a service that does not answer must not hold the end of a test
+                let _ = tokio::time::timeout(std::time::Duration::from_secs(10), stop(s)).await;
             }
         });
     }
