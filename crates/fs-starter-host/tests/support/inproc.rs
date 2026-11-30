@@ -181,6 +181,7 @@ impl InProc {
     }
 
     #[cfg(windows)]
+    #[allow(clippy::unused_self)] // the same call as on Unix; the pipe is named by module and person, not by the folder of this fixture
     pub fn socket_of(&self, module: &str) -> PathBuf {
         fs_rpc::default_socket(module).expect("a pipe name")
     }
