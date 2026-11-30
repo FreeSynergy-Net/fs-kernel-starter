@@ -9,7 +9,7 @@
 
 mod support;
 use support::install::{GOOD_FORMS, Install, Service, groups};
-use support::{Picture, out_dir, text};
+use support::{Picture, out_dir, skip_or_fail, text};
 
 const GROUPS: &str = "host-notice-data";
 
@@ -36,7 +36,7 @@ fn draw(
             err.to_lowercase().contains("graphics") || err.to_lowercase().contains("adapter"),
             "failed for another reason: {err}"
         );
-        eprintln!("skipped: no graphics adapter ({err})");
+        skip_or_fail(&err);
         return None;
     }
     if !name.starts_with('~') {

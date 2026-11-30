@@ -127,7 +127,12 @@ fn a_service_without_a_heartbeat_is_red() {
     let (rc, lines) = run(&i, &[], &[("FAKE_MODE", "nobeat")]);
     assert_eq!(rc, Some(3), "{lines:?}");
     assert!(has(&lines, "red module-down module=groups"), "{lines:?}");
-    assert!(lines.iter().any(|l| l.contains("heartbeat")), "{lines:?}");
+    assert!(
+        lines
+            .iter()
+            .any(|l| l.split_whitespace().any(|w| w == "cause=heartbeat")),
+        "{lines:?}"
+    );
 }
 
 #[test]

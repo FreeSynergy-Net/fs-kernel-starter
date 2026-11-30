@@ -82,12 +82,15 @@ pub(super) async fn up(
 async fn beat(known: &Known, socket: &Path) -> Result<fs_rpc::Pulse, Coded> {
     fs_rpc::ask_beat(socket, std::time::Duration::from_secs(2))
         .await
-        .map_err(|why| match why {
-            fs_rpc::BeatError::Unsupported => {
-                cause(UNREACHABLE, &known.name, "heartbeat-unsupported")
-            }
-            _ => cause(UNREACHABLE, &known.name, "heartbeat"),
-        })
+        .map_err(|why| cause(UNREACHABLE, &known.name, beat_cause(&why)))
+}
+
+/// The cause word of a failed heartbeat: only a system without any road says `heartbeat-unsupported`.
+fn beat_cause(why: &fs_rpc::BeatError) -> &'static str {
+    match why {
+        fs_rpc::BeatError::Unsupported => "heartbeat-unsupported",
+        _ => "heartbeat",
+    }
 }
 
 pub(super) fn text(t: capnp::Result<capnp::text::Reader<'_>>, max: usize) -> Result<String, ()> {
@@ -194,4 +197,19 @@ pub fn fetch_level(
     run(limits, known, async {
         read_all(known, wires, limits, end).await.0
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::beat_cause;
+
+    #[test]
+    fn an_unsupported_system_is_named_and_every_other_failure_is_a_plain_heartbeat() {
+        assert_eq!(
+            beat_cause(&fs_rpc::BeatError::Unsupported),
+            "heartbeat-unsupported"
+        );
+        assert_eq!(beat_cause(&fs_rpc::BeatError::NoAnswer), "heartbeat");
+        assert_eq!(beat_cause(&fs_rpc::BeatError::Refused), "heartbeat");
+    }
 }

@@ -1,6 +1,8 @@
 //! A made-up installation for the tests of the sources: a folder with a copy of the host binary and, next to it, `modules/<name>/`
 //! (the bundled modules: `catalog/commands.json`, `catalog/forms.json`, `service`), and a runtime folder of its own. The service is the
 //! fake module of this crate (`fs-starter-fake-module`, provider `fake`). Dropping the installation stops the services it started.
+//!
+//! Pattern: Fixture (Test Data Builder) – a made-up installation folder per test, with a guard that ends its services and serialises the tests.
 
 #![allow(dead_code)] // each test file uses a part
 

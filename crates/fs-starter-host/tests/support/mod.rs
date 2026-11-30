@@ -74,9 +74,10 @@ pub fn draw_code(args: &[&str], scheme: &str, path: &Path, code: i32) -> Option<
             err.to_lowercase().contains("graphics") || err.to_lowercase().contains("adapter"),
             "failed for another reason: {err}"
         );
-        eprintln!("skipped: no graphics adapter ({err})");
+        skip_or_fail(&err);
         return None;
     }
+    eprintln!("host stderr: {err}");
     Some(read_png(path))
 }
 
@@ -119,4 +120,14 @@ pub fn forms_package() -> String {
         "{}/../../tests/data/fs-forms-package",
         env!("CARGO_MANIFEST_DIR")
     )
+}
+
+/// A run that could not draw for want of a graphics adapter: a message and a skip, but red where `FS_REQUIRE_PICTURE=1`
+/// (the runner is known to draw, a skip would hide a broken picture path).
+pub fn skip_or_fail(err: &str) {
+    assert!(
+        std::env::var_os("FS_REQUIRE_PICTURE").is_none(),
+        "FS_REQUIRE_PICTURE is set but nothing was drawn: {err}"
+    );
+    eprintln!("skipped: no graphics adapter ({err})");
 }

@@ -10,6 +10,9 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
+  # the runner draws (WARP): a test that would skip for want of an adapter is red; the pictures are kept for upload
+  FS_REQUIRE_PICTURE: "1"
+  FS_PICTURE_OUT: ${{ github.workspace }}/pictures
 
 jobs:
   windows:
@@ -26,3 +29,9 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings -W clippy::pedantic
       - run: cargo test --workspace --all-features --locked --no-fail-fast
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-pictures
+          path: pictures
+          if-no-files-found: warn
