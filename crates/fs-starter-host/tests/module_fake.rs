@@ -1,7 +1,6 @@
 //! The contract `module_v1` against the fake module as a PROCESS (Huelle around `FakeSource`), over the real RPC connection of the host:
 //! the suite `fs_module::conformance` (13 rules of level 1), the decoding of a refusal as a problem `form-source-<kind>` (`WP4a`), and the
-//! border modes of the process, which must keep their meaning next to the strict contract.
-#![cfg(unix)]
+//! border modes of the process, which must keep their meaning next to the strict contract. Every system (socket or pipe through `fs_rpc::default_socket`).
 
 mod support;
 use fs_module::conformance::run_conformance;
@@ -110,4 +109,28 @@ async fn the_border_modes_still_break_their_one_rule() {
             })
             .await;
     }
+}
+
+/// The heartbeat the host asks (`fs_rpc::ask_beat`, ADR 0104) answers on every system: a Unix socket or a Windows pipe `<pipe>.beat`.
+#[tokio::test(flavor = "current_thread")]
+async fn the_heartbeat_of_the_fake_answers_on_every_system() {
+    let run = runtime();
+    let (_child, socket) = start_fake(run.path(), "");
+    let _connection = LocalSet::new().run_until(connect(&socket)).await; // the service is up
+    let pulse = fs_rpc::ask_beat(&socket, std::time::Duration::from_secs(5)).await;
+    assert!(pulse.is_ok(), "{pulse:?}");
+}
+
+/// A service that does not run the heartbeat (`FAKE_MODE=nobeat`) is not believed: nobody answers, and never `Unsupported` (that is for a
+/// system with neither socket nor pipe).
+#[tokio::test(flavor = "current_thread")]
+async fn a_service_without_a_heartbeat_gets_no_answer_never_a_silent_ok() {
+    let run = runtime();
+    let (_child, socket) = start_fake(run.path(), "nobeat");
+    let _connection = LocalSet::new().run_until(connect(&socket)).await;
+    let pulse = fs_rpc::ask_beat(&socket, std::time::Duration::from_secs(2)).await;
+    assert!(
+        matches!(pulse, Err(fs_rpc::BeatError::NoAnswer)),
+        "{pulse:?}"
+    );
 }

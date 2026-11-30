@@ -60,6 +60,45 @@ pub fn fake_module() -> PathBuf {
         })
 }
 
+/// One installation at a time on Windows: the pipe of a module is named by the module and the person, not by a runtime folder, so two
+/// tests that start `groups` at once would meet at one pipe (on Unix every test has a socket folder of its own).
+#[cfg(windows)]
+static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+#[cfg(windows)]
+thread_local! {
+    /// How many installations this thread holds and the one lock they share: a test may have two (`Install::new` twice), and a thread
+    /// that waits for its own lock would wait for ever.
+    static HELD: std::cell::RefCell<(usize, Option<std::sync::MutexGuard<'static, ()>>)> =
+        const { std::cell::RefCell::new((0, None)) };
+}
+
+#[cfg(windows)]
+fn take() {
+    HELD.with(|h| {
+        let mut h = h.borrow_mut();
+        if h.0 == 0 {
+            h.1 = Some(
+                ONE_AT_A_TIME
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner),
+            );
+        }
+        h.0 += 1;
+    });
+}
+
+#[cfg(windows)]
+fn give() {
+    HELD.with(|h| {
+        let mut h = h.borrow_mut();
+        h.0 -= 1;
+        if h.0 == 0 {
+            h.1 = None;
+        }
+    });
+}
+
 pub struct Install {
     pub dir: TempDir,
     pub runtime: TempDir,
@@ -79,8 +118,46 @@ pub fn groups() -> String {
     )
 }
 
+/// Run `c` to its end and return what it said. Its output goes to files, not to pipes: a service the host starts (Windows: the child inherits
+/// every inheritable handle, also the write end of a pipe) would keep a pipe open after the host ended, and `Command::output` would wait for
+/// the end of that service. A file has no end to wait for.
+fn output_of(c: &mut std::process::Command) -> std::io::Result<Output> {
+    let dir = tempfile::tempdir()?;
+    let (out, err) = (dir.path().join("out"), dir.path().join("err"));
+    let mut child = c
+        .stdin(std::process::Stdio::null())
+        .stdout(std::fs::File::create(&out)?)
+        .stderr(std::fs::File::create(&err)?)
+        .spawn()?;
+    // a host that does not end is a red test with what it said so far, never a hung run
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(40);
+    let status = loop {
+        if let Some(status) = child.try_wait()? {
+            break status;
+        }
+        if std::time::Instant::now() > until {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!(
+                "the host did not end in 40 s: {:?}\nstdout: {}\nstderr: {}",
+                c.get_args().collect::<Vec<_>>(),
+                String::from_utf8_lossy(&std::fs::read(&out)?),
+                String::from_utf8_lossy(&std::fs::read(&err)?)
+            );
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    };
+    Ok(Output {
+        status,
+        stdout: std::fs::read(out)?,
+        stderr: std::fs::read(err)?,
+    })
+}
+
 impl Install {
     pub fn new() -> Self {
+        #[cfg(windows)]
+        take();
         let dir = tempfile::tempdir().unwrap();
         std::fs::copy(
             env!("CARGO_BIN_EXE_fs-starter"),
@@ -137,17 +214,19 @@ impl Install {
         }
         // a binary that was just copied can be "busy" while another test forks (the copy's writer is still open in the child)
         for _ in 0..50 {
-            match c.output() {
+            match output_of(&mut c) {
                 Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy => {
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
                 other => return other.unwrap(),
             }
         }
-        c.output().unwrap()
+        output_of(&mut c).unwrap()
     }
 
-    /// The sockets of the services this installation started.
+    /// The sockets of the services this installation started: the files in its runtime folder (Unix), the pipes of its modules (Windows,
+    /// where a pipe has no folder to list).
+    #[cfg(unix)]
     fn sockets(&self) -> Vec<PathBuf> {
         let Ok(list) = std::fs::read_dir(self.runtime.path().join("freesynergy")) else {
             return Vec::new();
@@ -157,13 +236,30 @@ impl Install {
             .collect()
     }
 
-    /// Whether the service of `module` was started (its socket is there).
+    #[cfg(windows)]
+    fn sockets(&self) -> Vec<PathBuf> {
+        let Ok(list) = std::fs::read_dir(self.dir.path().join("modules")) else {
+            return Vec::new();
+        };
+        list.filter_map(|e| fs_rpc::default_socket(e.ok()?.file_name().to_str()?))
+            .filter(|p| p.exists())
+            .collect()
+    }
+
+    /// Whether the service of `module` was started (its socket or pipe is there).
+    #[cfg(unix)]
     pub fn started(&self, module: &str) -> bool {
         self.runtime
             .path()
             .join("freesynergy")
             .join(format!("{module}.sock"))
             .exists()
+    }
+
+    #[cfg(windows)]
+    #[allow(clippy::unused_self)] // the same call as on Unix; there the runtime folder of the installation is the place, here the pipe is named by module and person
+    pub fn started(&self, module: &str) -> bool {
+        fs_rpc::default_socket(module).is_some_and(|p| p.exists())
     }
 }
 
@@ -176,9 +272,12 @@ impl Drop for Install {
             .unwrap();
         tokio::task::LocalSet::new().block_on(&runtime, async {
             for s in &sockets {
-                let _ = stop(s).await;
+                // a pipe that is gone or a service that does not answer must not hold the end of a test
+                let _ = tokio::time::timeout(std::time::Duration::from_secs(10), stop(s)).await;
             }
         });
+        #[cfg(windows)]
+        give();
     }
 }
 

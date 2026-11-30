@@ -1,5 +1,5 @@
 //! SB-2, `--check-system`: one line per finding (`ok|yellow|red code key=value`), exit 0 for ok and yellow, 3 for red. Services are the fake
-//! module of this crate (unix sockets), so those tests are unix only. Mutants: a service that is not ended again (the socket stays),
+//! module of this crate (a Unix socket or a Windows pipe, the same tests on every system). Mutants: a service that is not ended again (the socket stays),
 //! a missing heartbeat counted as ok, a pending part counted as ok or red, MCP on counted as ok.
 
 mod support;
@@ -86,7 +86,6 @@ fn a_refused_module_is_red_with_its_reason() {
 }
 
 #[test]
-#[cfg_attr(windows, ignore = "unix sockets")]
 fn a_running_module_is_ok_with_its_read_line_and_is_ended_again() {
     let i = Install::new();
     i.module("groups", "0.1.0", GOOD_FORMS, &Service::Fake);
@@ -122,7 +121,6 @@ fn a_running_module_is_ok_with_its_read_line_and_is_ended_again() {
 }
 
 #[test]
-#[cfg_attr(windows, ignore = "unix sockets")]
 fn a_service_without_a_heartbeat_is_red() {
     let i = Install::new();
     i.module("groups", "0.1.0", GOOD_FORMS, &Service::Fake);
@@ -133,7 +131,6 @@ fn a_service_without_a_heartbeat_is_red() {
 }
 
 #[test]
-#[cfg_attr(windows, ignore = "unix sockets")]
 fn the_modules_folder_is_read_where_the_word_says() {
     let other = Install::new();
     other.module("groups", "0.1.0", GOOD_FORMS, &Service::Fake);
@@ -145,7 +142,6 @@ fn the_modules_folder_is_read_where_the_word_says() {
 }
 
 #[test]
-#[cfg_attr(windows, ignore = "unix sockets")]
 fn a_program_description_goes_through_the_check_and_a_mismatch_is_red() {
     let i = Install::new();
     i.module("groups", "0.1.0", GOOD_FORMS, &Service::Fake);
@@ -189,7 +185,6 @@ fn a_program_that_is_not_installed_is_red_and_a_missing_description_is_red() {
 }
 
 #[test]
-#[cfg_attr(windows, ignore = "unix sockets")]
 fn every_frontend_of_a_package_is_checked_on_its_own() {
     // two `[[frontend]]`: one result line per frontend, each with its id (mutant: only the first, or none named)
     let i = Install::new();

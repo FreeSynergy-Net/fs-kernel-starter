@@ -4,8 +4,7 @@
 
 #[cfg(unix)]
 pub mod inproc;
-pub mod install; // portable: the symlink is made by `install::link`, the fake service is unix only (see `Service::Fake`)
-#[cfg(unix)]
+pub mod install; // portable: the symlink is made by `install::link`, the fake service runs on every system
 pub mod module;
 #[cfg(unix)]
 pub mod planning;

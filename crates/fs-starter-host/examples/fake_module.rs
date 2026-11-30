@@ -10,14 +10,12 @@
 //! it misbehave for the tests of the borders: `real` (provider is not fake), `level` (a level the host does not know), `nobeat` (no
 //! heartbeat), `hostile` (control characters, an over-long text, more records than the limit), `slow` (does not answer a page in time).
 //!
-//! Pattern: Fixture (a fake service) + Decorator (the process around `FakeSource`) + Adapter (`SampleModule::page` -> the wire of `FormSource`); Unix only (the heartbeat of fs-rpc is Unix only).
+//! Pattern: Fixture (a fake service) + Decorator (the process around `FakeSource`) + Adapter (`SampleModule::page` -> the wire of `FormSource`); every system (the socket is `fs_rpc::default_socket`: a Unix socket or a Windows pipe, the heartbeat of fs-rpc answers on both).
 
-#[cfg(unix)]
 #[path = "fake_module/groups.rs"]
 mod groups;
 
-#[cfg(unix)]
-mod unix {
+mod service {
     use std::time::Duration;
 
     use crate::groups::Groups;
@@ -282,10 +280,6 @@ mod unix {
     }
 }
 
-#[cfg(unix)]
 fn main() -> std::io::Result<()> {
-    unix::main()
+    service::main()
 }
-
-#[cfg(not(unix))]
-fn main() {}

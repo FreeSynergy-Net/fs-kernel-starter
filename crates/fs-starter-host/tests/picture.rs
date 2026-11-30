@@ -19,10 +19,6 @@ fn colours(p: &Picture) -> usize {
 }
 
 #[test]
-#[cfg_attr(
-    windows,
-    ignore = "wgpu Validation Error on windows-2022 without a GPU adapter"
-)]
 fn the_board_of_a_description_is_drawn_light_and_dark_with_sample_cards() {
     let (_keep, dir) = out_dir();
     let tasks = tasks();
@@ -102,7 +98,7 @@ fn the_side_list_stands_beside_the_board_in_three_columns_light_and_dark() {
 #[test]
 #[cfg_attr(
     windows,
-    ignore = "wgpu Validation Error on windows-2022 without a GPU adapter"
+    ignore = "pixel positions of this test are measured on the Linux render; on windows-latest (WARP) the picture is drawn, but a gap or heading is not at the same pixel (fonts, C2 finding of fs-forms, not host code)"
 )]
 fn in_a_wide_window_the_third_column_is_whole_and_the_gaps_between_columns_are_empty() {
     let (_keep, dir) = out_dir();
@@ -144,10 +140,6 @@ fn in_a_wide_window_the_third_column_is_whole_and_the_gaps_between_columns_are_e
 }
 
 #[test]
-#[cfg_attr(
-    windows,
-    ignore = "wgpu Validation Error on windows-2022 without a GPU adapter"
-)]
 fn the_window_run_names_the_pending_parts_once_on_stderr() {
     let (_keep, dir) = out_dir();
     let tasks = tasks();
@@ -165,10 +157,6 @@ fn the_window_run_names_the_pending_parts_once_on_stderr() {
 }
 
 #[test]
-#[cfg_attr(
-    windows,
-    ignore = "wgpu Validation Error on windows-2022 without a GPU adapter"
-)]
 fn a_missing_description_is_an_error_window_not_a_blank_or_the_board() {
     let (_keep, dir) = out_dir();
     let tasks = tasks();
@@ -201,10 +189,6 @@ fn a_missing_description_is_an_error_window_not_a_blank_or_the_board() {
 }
 
 #[test]
-#[cfg_attr(
-    windows,
-    ignore = "wgpu Validation Error on windows-2022 without a GPU adapter"
-)]
 fn a_picture_of_a_missing_description_is_written_and_the_run_ends_with_code_3() {
     let (_keep, dir) = out_dir();
     let file = dir.join("starter-host-error-code.png");
