@@ -92,11 +92,29 @@ pub fn groups() -> String {
 fn output_of(c: &mut std::process::Command) -> std::io::Result<Output> {
     let dir = tempfile::tempdir()?;
     let (out, err) = (dir.path().join("out"), dir.path().join("err"));
-    let status = c
+    let mut child = c
         .stdin(std::process::Stdio::null())
         .stdout(std::fs::File::create(&out)?)
         .stderr(std::fs::File::create(&err)?)
-        .status()?;
+        .spawn()?;
+    // a host that does not end is a red test with what it said so far, never a hung run
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(40);
+    let status = loop {
+        if let Some(status) = child.try_wait()? {
+            break status;
+        }
+        if std::time::Instant::now() > until {
+            let _ = child.kill();
+            let _ = child.wait();
+            panic!(
+                "the host did not end in 40 s: {:?}\nstdout: {}\nstderr: {}",
+                c.get_args().collect::<Vec<_>>(),
+                String::from_utf8_lossy(&std::fs::read(&out)?),
+                String::from_utf8_lossy(&std::fs::read(&err)?)
+            );
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    };
     Ok(Output {
         status,
         stdout: std::fs::read(out)?,
