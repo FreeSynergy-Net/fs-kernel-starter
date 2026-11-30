@@ -106,7 +106,7 @@ pub fn parse(text: &str) -> Result<Vec<ModuleForm>, &'static str> {
 }
 
 /// The text of `<folder>/catalog/<name>` read the careful way (no symlink, at most 256 KiB); `None` where the file is not there.
-fn read_catalog_text(folder: &Path, name: &str) -> Result<Option<String>, &'static str> {
+pub(super) fn read_catalog_text(folder: &Path, name: &str) -> Result<Option<String>, &'static str> {
     let file = folder.join("catalog").join(name);
     match check(folder, &file) {
         Ok(false) => return Ok(None),

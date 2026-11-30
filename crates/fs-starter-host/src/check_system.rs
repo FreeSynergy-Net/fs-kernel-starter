@@ -86,6 +86,7 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
     check_mcp(&mut r);
     check_pending(&mut r);
     check_programs(&w, &sources, &mut r);
+    sources.end_kept();
     let level = if r.red > 0 { "red" } else { "ok" };
     println!(
         "{level} check-system-done red={} yellow={}",
@@ -129,7 +130,15 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
     if modules.known().is_empty() && modules.refused().is_empty() {
         r.say("yellow", "no-module-installed");
     }
-    for known in modules.known() {
+    // a module after the modules it requires: the services this run starts stay up until the run is done, so the next one finds them
+    let (in_order, findings) = modules.start_order();
+    for finding in &findings {
+        r.say(
+            if finding.is_red() { "red" } else { "yellow" },
+            &finding.line(),
+        );
+    }
+    for known in in_order {
         let began = std::time::Instant::now();
         match sources.probe(&known.name) {
             Ok(probed) => {

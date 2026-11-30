@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 
 use fs_starter::{SERVICE_STEM, SystemPlaces, bundled_modules_dir, system_modules_dir};
 
+use super::order;
 use super::range::{Version, version};
 use crate::registry::{Entry, Refusal, Registry, SystemPackaged};
 
@@ -101,6 +102,23 @@ impl Modules {
     #[must_use]
     pub fn known(&self) -> &[Known] {
         &self.known
+    }
+
+    /// The modules in the order they are started in (each after the modules it `requires`) and what stands in the way ([`order::plan`]).
+    #[must_use]
+    pub fn start_order(&self) -> (Vec<&Known>, Vec<order::Finding>) {
+        let planned: Vec<order::Planned> = self
+            .known
+            .iter()
+            .map(|k| order::Planned {
+                name: k.name.clone(),
+                version: k.version.clone(),
+                needs: order::read_needs(&k.folder).map_err(str::to_owned),
+            })
+            .collect();
+        let plan = order::plan(&planned);
+        let known = plan.sequence.iter().filter_map(|n| self.find(n)).collect();
+        (known, plan.findings)
     }
 
     /// `(module, raw key)` of the commands left out because the contract list of this host does not know the capability.

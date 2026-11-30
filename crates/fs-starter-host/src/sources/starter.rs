@@ -36,6 +36,8 @@ pub struct StarterSources {
     pub(super) limits: Limits,
     /// A one-time command (`--picture`, `--check-system`): a service this run started is ended when the run is done.
     pub(super) end_started: bool,
+    /// The services a one-time run started and keeps up until [`Self::end_kept`] (`kept.rs`).
+    pub(super) kept: super::kept::Kept,
     /// The name this host says in `introduce` (the program it opens); empty = `fs-starter`.
     pub(super) program: Option<String>,
     /// The number of this window of the program (`#k`, `slots.rs`); `None` = a window of the process counter only.
@@ -56,6 +58,7 @@ impl StarterSources {
             modules,
             limits,
             end_started: false,
+            kept: super::kept::Kept::default(),
             program: None,
             slot: None,
         }
@@ -161,7 +164,7 @@ impl StarterSources {
         let chosen = select(&entries, &[]);
         chosen.say(module);
         let (wires, not_probed) = probe::split(chosen);
-        let records = self.read(known, &wires)?;
+        let records = self.read_probe(known, &wires)?;
         Ok(Probed {
             read: read_lines(module, &records, began.elapsed()),
             not_probed,
