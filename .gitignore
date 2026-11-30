@@ -18,3 +18,4 @@ Thumbs.db
 # local secrets (crates.io token etc. live in ~/.cargo, never here)
 .env
 /packaging/*.svg
+/packaging/dates/
