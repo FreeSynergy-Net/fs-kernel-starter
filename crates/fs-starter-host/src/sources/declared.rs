@@ -2,13 +2,13 @@
 //! open: no symlink, at most 256 KiB). A list of `{name, version, type, map, fields}`; `map` is channel to field name (or a list of
 //! field names), `fields` is field name to the basic type word of the type catalog. Only names (ADR 0097 E4), never a path or a call.
 //!
-//! Pattern: Reader (text to `ModuleForm`; a file that cannot be read is a cause word, never a half result).
+//! Pattern: Reader (text to `ModuleForm`, and the text of `commands.json` to the declarations of its commands, through the reader of the contract; a file that cannot be read is a cause word, never a half result).
 
 use std::io::Read;
 use std::path::Path;
 
 use fs_forms_bind::{Basic, FormRef, ModuleForm};
-use fs_forms_run::{FormData, FormRecords};
+use fs_forms_run::{DeclaredCommand, FormData, FormRecords};
 use serde_json::Value;
 
 use super::entries::Entry;
@@ -105,14 +105,11 @@ pub fn parse(text: &str) -> Result<Vec<ModuleForm>, &'static str> {
     parse_entries(text).map(|e| e.into_iter().map(|e| e.form).collect())
 }
 
-/// The entries of the module in `folder` (`catalog/forms.json`). A module without the file offers no form (an empty list).
-///
-/// # Errors
-/// A cause word: the ones of [`parse`], `symlink` / `too-large` / `read-failed` for the file.
-pub fn read_entries(folder: &Path) -> Result<Vec<Entry>, &'static str> {
-    let file = folder.join("catalog").join("forms.json");
+/// The text of `<folder>/catalog/<name>` read the careful way (no symlink, at most 256 KiB); `None` where the file is not there.
+fn read_catalog_text(folder: &Path, name: &str) -> Result<Option<String>, &'static str> {
+    let file = folder.join("catalog").join(name);
     match check(folder, &file) {
-        Ok(false) => return Ok(Vec::new()),
+        Ok(false) => return Ok(None),
         Ok(true) => {}
         Err(crate::registry::Refusal::Unreadable(c)) => {
             return Err(if c == "symlink" {
@@ -130,7 +127,33 @@ pub fn read_entries(folder: &Path) -> Result<Vec<Entry>, &'static str> {
     if bytes.len() as u64 > MAX_BYTES {
         return Err("too-large");
     }
-    parse_entries(&String::from_utf8(bytes).map_err(|_| "read-failed")?)
+    String::from_utf8(bytes)
+        .map(Some)
+        .map_err(|_| "read-failed")
+}
+
+/// The entries of the module in `folder` (`catalog/forms.json`). A module without the file offers no form (an empty list).
+///
+/// # Errors
+/// A cause word: the ones of [`parse`], `symlink` / `too-large` / `read-failed` for the file.
+pub fn read_entries(folder: &Path) -> Result<Vec<Entry>, &'static str> {
+    read_catalog_text(folder, "forms.json")?.map_or_else(|| Ok(Vec::new()), |t| parse_entries(&t))
+}
+
+/// The declarations of the commands of the module in `folder` (`catalog/commands.json`): parameters with their art and limits, the
+/// title, `access` and `revert`, as `FormRecords::declared` carries them (read through `Records::command_decl`, so the dialog of a
+/// command asks what the MODULE says). The reader is the one of the contract (`fs_module::read_commands`); this reads the file the careful
+/// way. A module without the file declares nothing (an empty list). `commands.json` does not say on what a command works (the page and
+/// the row say it with `may`), so the kind stays the default.
+///
+/// # Errors
+/// A cause word: `symlink` / `too-large` / `read-failed` for the file, `commands` for a text the contract reader refuses.
+pub fn read_commands(folder: &Path) -> Result<Vec<DeclaredCommand>, &'static str> {
+    match read_catalog_text(folder, "commands.json")? {
+        None => Ok(Vec::new()),
+        Some(text) => fs_module::read_commands(&text, |_| fs_module::CommandKind::default())
+            .map_err(|_| "commands"),
+    }
 }
 
 /// The declared forms as records without rows: what `form_report` matches (no service needed).

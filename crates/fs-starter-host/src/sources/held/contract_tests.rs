@@ -111,10 +111,14 @@ fn every_method_with_a_default_says_what_the_wrapped_records_say() {
     assert_eq!(h.command_params(CREATE).len(), 1);
     assert!(h.can_revert(CREATE));
     assert_eq!(h.can_revert(CREATE), w.can_revert(CREATE));
-    assert_eq!(
-        h.prefill(FORM, "none", "title"),
-        w.prefill(FORM, "none", "title")
+    // the value of a field of a REAL row (the key of the first row, the field `title` the form maps): not empty, and the same through the
+    // decorator; a decorator that does not pass `prefill` on answers the empty default and is red here
+    let key = rec.expect("the sample has a row");
+    assert!(
+        !w.prefill(FORM, key, "title").is_empty(),
+        "the sample row has a title to put into the dialog"
     );
+    assert_eq!(h.prefill(FORM, key, "title"), w.prefill(FORM, key, "title"));
     assert_eq!(h.stale().as_deref(), Some("host-notice-data-reload"));
     assert_eq!(h.stale(), w.stale());
     assert_eq!(h.source_problems().len(), 1);

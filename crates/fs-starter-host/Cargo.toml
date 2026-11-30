@@ -19,6 +19,8 @@ path = "src/main.rs"
 # Only git pins (rev of the landed heads, until the tags exist) and the sibling crate. `fs-forms-run` 0.1.0 (the window of a description) brings fs-components, fs-forms-client
 # (fs-rpc, fs-interfaces: the same revs as here, one source each) and the description reader; `fs-forms-bin` is NOT a dependency (it depends on `fs-starter`: a cycle).
 [dependencies]
+# The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
+fs-module = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "360cbd94bf4ec4d768e63d555346e86b566bc41d", version = "0.3.0" }
 fs-starter = { path = "../fs-starter", version = "0.0.10" }
 fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "cf1b18d76ea6271cc54f5c0bb6f0520806df27cb", version = "0.0.8" }
 fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "347cd4ccaf60453f6cb226a798ac108c47ef6ae8", version = "0.1.0" }
@@ -68,8 +70,6 @@ fs-starter = { path = "../fs-starter", version = "0.0.10", features = ["test-sup
 tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
-# Conformance suite of the contract module_v1 and its fake (fs-module of fs-interfaces 0.3.0; the same source as fs-interfaces above, checked in the lock).
-fs-module = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "360cbd94bf4ec4d768e63d555346e86b566bc41d", version = "0.3.0" }
 # Reading a description in the host tests (the layout `Described` carries): the same rev as fs-forms-run.
 fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "347cd4ccaf60453f6cb226a798ac108c47ef6ae8", version = "0.1.0" }
 fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "347cd4ccaf60453f6cb226a798ac108c47ef6ae8", version = "0.1.0" }

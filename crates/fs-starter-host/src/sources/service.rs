@@ -14,6 +14,7 @@ use fs_interfaces::formsource_capnp::form_source;
 use fs_rpc::{CommandStarter, Expected, ServerStarter, SingleTimes, ensure_single, stop_server};
 
 use super::answer::{Limits, clean};
+use super::declared;
 use super::known::Known;
 use super::level::{self, Levels};
 use super::pages::read_pages;
@@ -151,11 +152,15 @@ async fn read_up(
     let provider =
         text(hello.get_provider(), 64).map_err(|()| cause(ANSWER, &known.name, "provider"))?;
     let out = read_pages(&client, &known.name, wires, limits).await?;
+    // what the module says of its commands (parameters, title, access, revert): the dialogs and the question before a delete come from it
+    let declared = declared::read_commands(&known.folder)
+        .map_err(|why| cause(CONTRACT, &known.name, "commands").with("reason", why))?;
     Ok((
         FormRecords {
             provider,
             forms: out.forms,
             problems: out.problems,
+            declared,
             ..FormRecords::default()
         },
         Levels {
