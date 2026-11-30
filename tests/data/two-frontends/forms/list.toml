@@ -1,0 +1,443 @@
+schema = 3
+kind = "frontend"
+id = "classic"
+extends = "net.freesynergy.Tasks"
+exec = "fs-forms-run"
+title = "tasks-classic-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "tasks@>=0.2.0, <0.3.0"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "tasks@>=0.2.0, <0.3.0"
+type = "Task"
+scope = "all"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:1"
+kind = "menu"
+label = "menu-task"
+
+[[menu.entries]]
+elem = "menu:1.0"
+kind = "command"
+source = 1
+command = "create"
+key = "ctrl+n"
+
+[[menu]]
+elem = "menu:2"
+kind = "menu"
+label = "menu-view"
+
+[[menu.entries]]
+elem = "menu:2.0"
+kind = "view"
+label = "view-list"
+view = "list"
+
+[[menu.entries]]
+elem = "menu:2.1"
+kind = "view"
+label = "view-status"
+view = "status"
+
+[[menu]]
+elem = "menu:3"
+kind = "standard-help"
+
+[[page]]
+elem = "page:list"
+page = "list"
+frame = "workbench"
+navigation = "list-detail"
+
+[[page.place]]
+elem = "block:list/main"
+at = "main"
+block = "grid"
+source = 1
+
+[[page.place]]
+elem = "block:list/empty"
+at = "empty"
+block = "empty-state"
+title = "tasks-classic-empty-title"
+text = "tasks-classic-empty-text"
+
+[[page.place]]
+elem = "block:list/partial"
+at = "partial"
+block = "partial-notice"
+
+[[page]]
+elem = "page:edit"
+page = "edit"
+frame = "detail-page"
+navigation = "single"
+
+[[page.place]]
+elem = "block:edit/f-title"
+at = "f-title"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-title/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-title/value/0"
+slot = "value"
+nth = 0
+field = "title"
+role = "input"
+
+[[page.place]]
+elem = "block:edit/f-description"
+at = "f-description"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-description/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-description/value/0"
+slot = "value"
+nth = 0
+field = "description"
+role = "input"
+
+[[page.place]]
+elem = "block:edit/f-due"
+at = "f-due"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-due/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-due/value/0"
+slot = "value"
+nth = 0
+field = "due"
+role = "input"
+
+[[page.place]]
+elem = "block:edit/f-zone"
+at = "f-zone"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-zone/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-zone/value/0"
+slot = "value"
+nth = 0
+field = "timeZone"
+role = "input"
+
+[[page.place]]
+elem = "block:edit/f-priority"
+at = "f-priority"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-priority/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-priority/value/0"
+slot = "value"
+nth = 0
+field = "priority"
+role = "input"
+
+[[page.place]]
+elem = "block:edit/f-status"
+at = "f-status"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-status/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-status/value/0"
+slot = "value"
+nth = 0
+field = "progress"
+role = "input"
+
+[[page.place]]
+elem = "block:edit/f-status-ext"
+at = "f-status-ext"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-status-ext/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-status-ext/value/0"
+slot = "value"
+nth = 0
+field = "progressExtended"
+role = "input"
+
+[[page.place]]
+elem = "block:edit/f-percent"
+at = "f-percent"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-percent/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-percent/value/0"
+slot = "value"
+nth = 0
+field = "percentComplete"
+role = "input"
+
+[[page.place]]
+elem = "block:edit/f-labels"
+at = "f-labels"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-labels/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-labels/value/0"
+slot = "value"
+nth = 0
+field = "keywords"
+role = "input"
+
+[[page.place]]
+elem = "block:edit/f-repeat"
+at = "f-repeat"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-repeat/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-repeat/value/0"
+slot = "value"
+nth = 0
+field = "recurrenceRules"
+role = "input"
+
+[[page.place]]
+elem = "block:edit/f-people"
+at = "f-people"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-people/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-people/value/0"
+slot = "value"
+nth = 0
+field = "participants"
+role = "input"
+
+[[page.place]]
+elem = "block:edit/f-related"
+at = "f-related"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-related/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-related/value/0"
+slot = "value"
+nth = 0
+field = "relatedTo"
+role = "input"
+
+[[page.place]]
+elem = "block:edit/f-sensitive"
+at = "f-sensitive"
+block = "form-field"
+source = 1
+
+[[page.place.bind]]
+elem = "binding:edit/f-sensitive/record/0"
+slot = "record"
+nth = 0
+
+[[page.place.bind]]
+elem = "binding:edit/f-sensitive/value/0"
+slot = "value"
+nth = 0
+field = "sensitive"
+role = "input"
+
+[[action]]
+elem = "action:2"
+trigger = "button"
+source = 1
+command = "delete"
+confirm = "confirm"
+
+[[view]]
+elem = "view:list"
+view = "list"
+
+[[view.order]]
+elem = "view-order:list/1"
+by = "order"
+name = "rank"
+descending = false
+
+[[view]]
+elem = "view:status"
+view = "status"
+grouping = "progress"
+
+[[view.order]]
+elem = "view-order:status/1"
+by = "order"
+name = "rank"
+descending = false
+
+[[message]]
+elem = "message:menu-task/de"
+key = "menu-task"
+lang = "de"
+text = "Aufgabe"
+
+[[message]]
+elem = "message:menu-task/en"
+key = "menu-task"
+lang = "en"
+text = "Task"
+
+[[message]]
+elem = "message:menu-view/de"
+key = "menu-view"
+lang = "de"
+text = "Ansicht"
+
+[[message]]
+elem = "message:menu-view/en"
+key = "menu-view"
+lang = "en"
+text = "View"
+
+[[message]]
+elem = "message:tasks-classic-empty-text/de"
+key = "tasks-classic-empty-text"
+lang = "de"
+text = "Lege eine an mit Aufgabe, Neu."
+
+[[message]]
+elem = "message:tasks-classic-empty-text/en"
+key = "tasks-classic-empty-text"
+lang = "en"
+text = "Create one with Task, New."
+
+[[message]]
+elem = "message:tasks-classic-empty-title/de"
+key = "tasks-classic-empty-title"
+lang = "de"
+text = "Keine Aufgaben"
+
+[[message]]
+elem = "message:tasks-classic-empty-title/en"
+key = "tasks-classic-empty-title"
+lang = "en"
+text = "No tasks"
+
+[[message]]
+elem = "message:tasks-classic-title/de"
+key = "tasks-classic-title"
+lang = "de"
+text = "FreeSynergy Aufgaben"
+
+[[message]]
+elem = "message:tasks-classic-title/en"
+key = "tasks-classic-title"
+lang = "en"
+text = "FreeSynergy Tasks"
+
+[[message]]
+elem = "message:tasks-edit-title/de"
+key = "tasks-edit-title"
+lang = "de"
+text = "Aufgabe"
+
+[[message]]
+elem = "message:tasks-edit-title/en"
+key = "tasks-edit-title"
+lang = "en"
+text = "Task"
+
+[[message]]
+elem = "message:view-list/de"
+key = "view-list"
+lang = "de"
+text = "Liste"
+
+[[message]]
+elem = "message:view-list/en"
+key = "view-list"
+lang = "en"
+text = "List"
+
+[[message]]
+elem = "message:view-status/de"
+key = "view-status"
+lang = "de"
+text = "Status"
+
+[[message]]
+elem = "message:view-status/en"
+key = "view-status"
+lang = "en"
+text = "Status"

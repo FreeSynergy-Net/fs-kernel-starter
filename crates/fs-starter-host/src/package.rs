@@ -1,10 +1,21 @@
 //! The data package: the folder `fs-blueprint new` writes (`scaffold.toml`, `packaging/layout/`, `forms/`). The host reads only the
-//! three facts it shows (program, skeleton version, the layout the blueprint names); the window of the layout is `fs-forms-run`'s.
+//! facts it shows (program, skeleton version, the list of frontends the blueprint names); the window of a frontend is `fs-forms-run`'s.
 //!
 //! Pattern: Value (what a package says about itself) with one reader; a package that cannot be read is a coded line, never a guess.
 
 use std::fs;
 use std::path::Path;
+
+/// One `[[frontend]]` of `scaffold.toml`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FrontendRef {
+    /// `standard`: the id of the frontend (the `id` of its file in `forms/`, the key `--frontend` takes).
+    pub id: String,
+    /// `layout`: the relative path of its layout file, when named.
+    pub layout: Option<String>,
+    /// `covers`: what it shows (a word like `all` or a list of commands), as the list of words.
+    pub covers: Vec<String>,
+}
 
 /// What the package's `scaffold.toml` says about itself.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -13,14 +24,16 @@ pub struct Package {
     pub program: String,
     /// `[program] skeleton` (the version of the skeleton the package was made for), empty when not named.
     pub skeleton: String,
-    /// `[frontend] layout`, the relative path of the layout file, when the blueprint names one.
-    pub layout: Option<String>,
+    /// The `[[frontend]]` list in the order of the file (the first is the one that opens without `--frontend`). The old table
+    /// `[frontend]` is not read.
+    pub frontends: Vec<FrontendRef>,
 }
 
 /// Read the package at `path`. `Ok(None)`: not a package (a file, or a folder without `scaffold.toml`: another kind of description).
 ///
 /// # Errors
-/// The code `package-unreadable` with the cause, when `scaffold.toml` is there but is not TOML or has no `[program] name`.
+/// The code `package-unreadable` with the cause, when `scaffold.toml` is there but is not TOML, has no `[program] name`, or a
+/// `[[frontend]]` has no `standard`.
 pub fn read(path: &Path) -> Result<Option<Package>, String> {
     let file = path.join("scaffold.toml");
     if !path.is_dir() || !file.is_file() {
@@ -36,26 +49,78 @@ pub fn read(path: &Path) -> Result<Option<Package>, String> {
             .map(str::to_owned)
     };
     let program = text_of("program", "name").ok_or_else(|| bad("program-name-missing"))?;
+    let frontends = doc
+        .get("frontend")
+        .and_then(toml::Value::as_array)
+        .map_or_else(
+            || Some(Vec::new()),
+            |list| list.iter().map(frontend_of).collect::<Option<Vec<_>>>(),
+        )
+        .ok_or_else(|| bad("frontend-standard-missing"))?;
     Ok(Some(Package {
         program,
         skeleton: text_of("program", "skeleton").unwrap_or_default(),
-        layout: text_of("frontend", "layout"),
+        frontends,
     }))
+}
+
+/// One entry of `[[frontend]]`; `None` when it names no `standard`.
+fn frontend_of(entry: &toml::Value) -> Option<FrontendRef> {
+    let words = |v: &toml::Value| match v {
+        toml::Value::String(s) => vec![s.clone()],
+        toml::Value::Array(a) => a
+            .iter()
+            .filter_map(toml::Value::as_str)
+            .map(str::to_owned)
+            .collect(),
+        _ => Vec::new(),
+    };
+    Some(FrontendRef {
+        id: entry.get("standard")?.as_str()?.to_owned(),
+        layout: entry
+            .get("layout")
+            .and_then(toml::Value::as_str)
+            .map(str::to_owned),
+        covers: entry.get("covers").map(words).unwrap_or_default(),
+    })
+}
+
+/// The words with `--frontend <first frontend of the package>` added: only when the words open a package folder
+/// (`--description`/bare path) that lists frontends and name none themselves (the order of the file is the author's choice).
+/// Everything else is returned as it is.
+#[must_use]
+pub fn with_standard_frontend(args: &[String]) -> Vec<String> {
+    use fs_forms_run::Command;
+    let Ok(Command::Window(c) | Command::Check(c)) = fs_forms_run::parse(args) else {
+        return args.to_vec();
+    };
+    let first = match c.description.as_deref().map(read) {
+        Some(Ok(Some(p))) if c.frontend.is_empty() => p.frontends.into_iter().next(),
+        _ => None,
+    };
+    let mut out = args.to_vec();
+    if let Some(f) = first {
+        out.extend(["--frontend".to_owned(), f.id]);
+    }
+    out
 }
 
 /// The line for the person (stderr).
 #[must_use]
 pub fn line(p: &Package) -> String {
+    let names: Vec<&str> = p.frontends.iter().map(|f| f.id.as_str()).collect();
     format!(
-        "fs-starter: package {} (skeleton {}), layout {}",
+        "fs-starter: package {} (skeleton {}), frontends {}",
         p.program,
         if p.skeleton.is_empty() {
             "?"
         } else {
             &p.skeleton
         },
-        p.layout
-            .as_deref()
-            .unwrap_or("none named (forms/*.toml is searched)")
+        if names.is_empty() {
+            "none named (forms/*.toml is searched)".to_owned()
+        } else {
+            format!("{} (opens: {})", names.join(", "), names[0])
+        }
     )
 }

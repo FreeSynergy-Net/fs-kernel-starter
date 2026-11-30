@@ -1,0 +1,17 @@
+# Test package with two frontends: the first of the list ("classic", forms/list.toml) opens without --frontend, the second ("board") only when named.
+schema = 2
+
+[program]
+name = "tasks"
+version = "0.0.1"
+skeleton = "0.1.0"
+
+[[frontend]]
+standard = "classic"
+layout = "forms/list.toml"
+covers = "all"
+
+[[frontend]]
+standard = "board"
+layout = "forms/board.toml"
+covers = ["Items.list", "Items.create"]

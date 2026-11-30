@@ -187,3 +187,24 @@ fn a_program_that_is_not_installed_is_red_and_a_missing_description_is_red() {
         "{lines:?}"
     );
 }
+
+#[test]
+#[cfg_attr(windows, ignore = "unix sockets")]
+fn every_frontend_of_a_package_is_checked_on_its_own() {
+    // two `[[frontend]]`: one result line per frontend, each with its id (mutant: only the first, or none named)
+    let i = Install::new();
+    let two = format!(
+        "{}/../../tests/data/two-frontends",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let (_rc, lines) = run(&i, &["--description", &two], &[]);
+    for id in ["classic", "board"] {
+        let said = format!("frontend=\"{id}\"");
+        assert!(
+            lines
+                .iter()
+                .any(|l| l.contains("program=") && l.contains(&said)),
+            "{id}: {lines:?}"
+        );
+    }
+}

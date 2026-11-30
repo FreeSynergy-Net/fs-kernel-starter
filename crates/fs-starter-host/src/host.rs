@@ -53,7 +53,7 @@ pub fn run(args: &[String]) -> ExitCode {
     let (args, new_window) = slots::strip(args);
     let places = fs_starter::SystemPlaces::standard();
     let args = &match with_program(&args, &places) {
-        Ok(args) => args,
+        Ok(args) => package::with_standard_frontend(&args),
         Err(line) => {
             eprintln!("fs-starter: {line}");
             return ExitCode::from(Exit::FAILED.code());

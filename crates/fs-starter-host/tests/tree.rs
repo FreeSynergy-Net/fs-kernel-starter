@@ -1,6 +1,6 @@
 //! The element tree of the real description of fs-tasks, read through the host's window library: no window, no graphics adapter.
 //!
-//! Tests: example-based. The blueprint folder (`scaffold.toml`, `[frontend] layout = "forms/board.toml"`) gives the page `board`
+//! Tests: example-based. The blueprint folder (`scaffold.toml`, `[[frontend]] standard = "board"`, `layout = "forms/board.toml"`) gives the page `board`
 //! of the frame `workbench` with the side list (`sidebar`) and the board (`board`) as blocks that are drawn; with the sample
 //! records the board has three columns. A bare `forms/` folder with three descriptions is not one (the host will not pick).
 //! Mutant: the host reads another file than the one the scaffold names (`day.toml`) -> the page is `day`, the test is red.
@@ -27,7 +27,7 @@ fn block_of<'a>(nodes: &'a [Node], place: &str) -> Option<&'a str> {
 
 #[test]
 fn the_blueprint_of_a_program_gives_the_board_page_with_a_side_list_and_a_board() {
-    let view = FileLink::new(tasks(), "en").resolve("", "").unwrap();
+    let view = FileLink::new(tasks(), "en").resolve("", "board").unwrap(); // the host hands over the first `[[frontend]]`
     let comp = compose(&view, &Blocks);
     let board: Vec<_> = comp.screens.iter().filter(|s| s.page == "board").collect();
     assert_eq!(board.len(), 1, "one page `board`: {:?}", comp.screens);

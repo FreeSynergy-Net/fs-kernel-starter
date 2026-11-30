@@ -11,10 +11,9 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use fs_forms_run::{Command, FileLink, LayoutLink, session_locale};
 use fs_starter::{Exit, SystemPlaces};
 
-use crate::check_sources::{Finding, findings};
+use crate::check_program::check_program;
 use crate::sources::{Limits, Modules, StarterSources};
 use crate::{pending, shell};
 
@@ -47,13 +46,13 @@ fn words(args: &[String]) -> Result<Words, String> {
 
 /// The lines, counted.
 #[derive(Default)]
-struct Report {
+pub(crate) struct Report {
     red: usize,
     yellow: usize,
 }
 
 impl Report {
-    fn say(&mut self, level: &str, line: &str) {
+    pub(crate) fn say(&mut self, level: &str, line: &str) {
         match level {
             "red" => self.red += 1,
             "yellow" => self.yellow += 1,
@@ -64,7 +63,7 @@ impl Report {
 }
 
 /// A free text as one value of a line (quoted, so it can never start a second line or a second pair).
-fn val(text: &str) -> String {
+pub(crate) fn val(text: &str) -> String {
     format!("{text:?}")
 }
 
@@ -231,50 +230,6 @@ fn installed_programs() -> Vec<String> {
         .collect();
     names.sort();
     names
-}
-
-fn check_program(name: &str, dir: &str, sources: &StarterSources, r: &mut Report) {
-    let words = ["--check", "--description", dir].map(String::from);
-    let Ok(Command::Check(c)) = fs_forms_run::parse(&words) else {
-        r.say(
-            "red",
-            &format!("program-unreadable program={} why=\"words\"", val(name)),
-        );
-        return;
-    };
-    let lang = session_locale().primary().to_owned();
-    match FileLink::new(dir, lang).resolve(&c.extends, &c.frontend) {
-        Err(e) => r.say(
-            "red",
-            &format!(
-                "program-unreadable program={} why={}",
-                val(name),
-                val(&e.to_string())
-            ),
-        ),
-        Ok(view) => {
-            let mut red = false;
-            for f in findings(&view.sources, sources) {
-                match f {
-                    Finding::Red(l) => {
-                        red = true;
-                        r.say("red", &format!("program={} {l}", val(name)));
-                    }
-                    Finding::Yellow(l) => r.say("yellow", &format!("program={} {l}", val(name))),
-                    Finding::Checked(m, v, forms, commands) => r.say(
-                        "ok",
-                        &format!(
-                            "source-checked program={} module={m} version={v} forms={forms} commands={commands}",
-                            val(name)
-                        ),
-                    ),
-                }
-            }
-            if !red {
-                r.say("ok", &format!("program-checked program={}", val(name)));
-            }
-        }
-    }
 }
 
 #[cfg(test)]

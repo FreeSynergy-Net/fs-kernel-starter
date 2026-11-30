@@ -78,6 +78,7 @@ text = "tasks-day-empty-text"
 [[action]]
 elem = "action:1"
 trigger = "quick-add"
+at = "block:day/add"
 source = 1
 command = "task.create"
 

@@ -12,7 +12,7 @@ fn the_package_is_read_and_named_before_the_layout_is_fetched() {
     let out = host(&[&forms_package(), "--check"], "light");
     let err = text(&out.stderr);
     assert!(
-        err.contains("package forms (skeleton 0.1.0), layout forms/simple.toml"),
+        err.contains("package forms (skeleton 0.1.0), frontends simple (opens: simple)"),
         "{err}"
     );
     assert_eq!(err.matches("skeleton-part-pending").count(), 1, "{err}");
@@ -103,10 +103,68 @@ fn the_reader_gives_the_three_facts() {
         .unwrap();
     assert_eq!(p.program, "forms");
     assert_eq!(p.skeleton, "0.1.0");
-    assert_eq!(p.layout.as_deref(), Some("forms/simple.toml"));
+    assert_eq!(p.frontends.len(), 1);
+    assert_eq!(p.frontends[0].id, "simple");
+    assert_eq!(p.frontends[0].layout.as_deref(), Some("forms/simple.toml"));
+    assert_eq!(p.frontends[0].covers, ["all"]);
     assert!(
         fs_starter_host::read_package(std::path::Path::new("/no/such"))
             .unwrap()
             .is_none()
     );
+}
+
+fn two() -> String {
+    format!(
+        "{}/../../tests/data/two-frontends",
+        env!("CARGO_MANIFEST_DIR")
+    )
+}
+
+#[test]
+fn a_package_with_two_frontends_opens_the_first_of_its_list_and_names_both() {
+    // no `--frontend`: the first `[[frontend]]` of the file is the one that opens (not "the only file", not an error)
+    let out = host(&[&two(), "--check"], "light");
+    let err = text(&out.stderr);
+    assert!(
+        err.contains("frontends classic, board (opens: classic)"),
+        "{err}"
+    );
+    assert_eq!(out.status.code(), Some(0), "{err}");
+    assert!(
+        text(&out.stdout).contains("the frontend classic is there"),
+        "{}",
+        text(&out.stdout)
+    );
+    // a named one wins over the list
+    let out = host(&[&two(), "--check", "--frontend", "board"], "light");
+    assert!(
+        text(&out.stdout).contains("the frontend board is there"),
+        "{}",
+        text(&out.stdout)
+    );
+}
+
+#[test]
+fn the_old_table_frontend_is_not_read() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("scaffold.toml"),
+        "[program]\nname = \"x\"\n[frontend]\nstandard = \"a\"\nlayout = \"forms/a.toml\"\n",
+    )
+    .unwrap();
+    let p = fs_starter_host::read_package(dir.path()).unwrap().unwrap();
+    assert_eq!(p.frontends.len(), 0);
+}
+
+#[test]
+fn a_frontend_without_standard_is_a_coded_refusal() {
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::write(
+        dir.path().join("scaffold.toml"),
+        "[program]\nname = \"x\"\n[[frontend]]\nlayout = \"forms/a.toml\"\n",
+    )
+    .unwrap();
+    let e = fs_starter_host::read_package(dir.path()).unwrap_err();
+    assert!(e.contains("frontend-standard-missing"), "{e}");
 }

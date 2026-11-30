@@ -76,7 +76,7 @@ multiple = true
 standard = "https://www.w3.org/TR/activitystreams-vocabulary/#dfn-oneof"
 label = { en = "Choices", de = "Auswahl" }
 
-[frontend]
+[[frontend]]
 standard = "simple"
 layout = "forms/simple.toml"
 covers = "all"
