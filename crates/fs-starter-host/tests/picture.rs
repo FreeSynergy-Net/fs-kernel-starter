@@ -8,15 +8,7 @@
 //! Set `FS_PICTURE_OUT=<dir>` to keep the pictures (`starter-host-board-light.png`, `-dark.png`, `starter-host-error-light.png`).
 
 mod support;
-use support::{Picture, draw, draw_code, host, mean, out_dir, tasks, text, uniform};
-
-fn colours(p: &Picture) -> usize {
-    p.rgb
-        .chunks(3)
-        .map(|c| (c[0], c[1], c[2]))
-        .collect::<std::collections::HashSet<_>>()
-        .len()
-}
+use support::{draw, draw_code, host, mean, out_dir, tasks, text, uniform};
 
 #[test]
 fn the_board_of_a_description_is_drawn_light_and_dark_with_sample_cards() {
@@ -46,11 +38,16 @@ fn the_board_of_a_description_is_drawn_light_and_dark_with_sample_cards() {
         mean(&light)
     );
     assert_ne!(light.rgb, empty.rgb, "sample records change the window");
+    // Cards stand in the main area below the empty window's last notice (y 330..430); the empty window is plain there. Not a count of
+    // colours: the empty window holds big notice texts whose edge shades outnumber the card ones on some renderers (windows-latest: 546 vs 659,
+    // cards drawn, picture in the windows job artifact).
     assert!(
-        colours(&light) > colours(&empty) + 5,
-        "cards are drawn: {} vs {}",
-        colours(&light),
-        colours(&empty)
+        !uniform(&light, 240..1000, 330..430),
+        "cards are drawn below the notices of the empty window"
+    );
+    assert!(
+        uniform(&empty, 240..1000, 330..430),
+        "the empty window is plain there"
     );
 }
 
