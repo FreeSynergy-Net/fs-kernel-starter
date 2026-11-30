@@ -181,12 +181,12 @@ impl Sources for StarterSources {
     /// looked up, no service is started, no socket is touched.
     fn connect_sample(
         &self,
-        _: &[Want],
+        wants: &[Want],
         described: &Described<'_>,
         _: Option<&Path>,
         _: &Path,
     ) -> Result<Arc<dyn Records>, Coded> {
-        super::sample::connect(self, *described).map(|held| held as Arc<dyn Records>)
+        super::sample::connect(self, *described, wants).map(|held| held as Arc<dyn Records>)
     }
 
     /// The `socket` of the command line is NOT used: a module is reached only on its own socket (border 4).

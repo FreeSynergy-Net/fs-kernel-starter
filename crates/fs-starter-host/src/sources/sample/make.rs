@@ -5,7 +5,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use fs_forms_run::{CatalogBlockForms, Clock, Coded, Described, FixedClock, FormRecords};
+use fs_forms_run::{CatalogBlockForms, Clock, Coded, Described, FixedClock, FormRecords, Want};
 use fs_forms_testdata::{SAMPLE_PROVIDER, SampleSpec};
 use fs_types::coded::{ErrorCode, Param, message_key};
 
@@ -40,6 +40,7 @@ pub(super) fn failed<C: ErrorCode>(what: &str, e: &fs_types::coded::Coded<C>) ->
 pub(in crate::sources) fn connect(
     sources: &StarterSources,
     described: Described<'_>,
+    wants: &[Want],
 ) -> Result<Arc<HeldRecords>, Coded> {
     let layout = described
         .layout()
@@ -62,6 +63,7 @@ pub(in crate::sources) fn connect(
         units.push(Arc::new(Unit::start(
             set,
             spec.source,
+            wants,
             &me,
             sources.limits,
         )?));

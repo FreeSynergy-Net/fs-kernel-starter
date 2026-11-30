@@ -35,7 +35,7 @@ fn held() -> Arc<HeldRecords> {
         ),
         Limits::default(),
     );
-    let held = crate::sources::sample::connect(&sources, Described::of(Some(&layout)))
+    let held = crate::sources::sample::connect(&sources, Described::of(Some(&layout)), &[])
         .expect("sample records");
     let mut forms = (*held.records.forms()).clone();
     for f in &mut forms {
