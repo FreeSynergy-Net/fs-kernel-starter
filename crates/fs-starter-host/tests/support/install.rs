@@ -192,6 +192,7 @@ impl Install {
     }
 
     #[cfg(windows)]
+    #[allow(clippy::unused_self)] // the same call as on Unix; there the runtime folder of the installation is the place, here the pipe is named by module and person
     pub fn started(&self, module: &str) -> bool {
         fs_rpc::default_socket(module).is_some_and(|p| p.exists())
     }
