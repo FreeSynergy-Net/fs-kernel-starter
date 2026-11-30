@@ -319,6 +319,12 @@ field = "sensitive"
 role = "input"
 
 [[action]]
+elem = "action:1"
+trigger = "menu"
+source = 1
+command = "task.create"
+
+[[action]]
 elem = "action:2"
 trigger = "button"
 source = 1

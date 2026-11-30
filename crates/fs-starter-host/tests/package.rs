@@ -12,7 +12,7 @@ fn the_package_is_read_and_named_before_the_layout_is_fetched() {
     let out = host(&[&forms_package(), "--check"], "light");
     let err = text(&out.stderr);
     assert!(
-        err.contains("package forms (skeleton 0.1.0), frontends simple (opens: simple)"),
+        err.contains("package forms (skeleton 0.1.0), frontends simple (opens: simple, layout forms/simple.toml)"),
         "{err}"
     );
     assert_eq!(err.matches("skeleton-part-pending").count(), 1, "{err}");
@@ -127,7 +127,7 @@ fn a_package_with_two_frontends_opens_the_first_of_its_list_and_names_both() {
     let out = host(&[&two(), "--check"], "light");
     let err = text(&out.stderr);
     assert!(
-        err.contains("frontends classic, board (opens: classic)"),
+        err.contains("frontends classic, board (opens: classic, layout forms/list.toml)"),
         "{err}"
     );
     assert_eq!(out.status.code(), Some(0), "{err}");
@@ -145,16 +145,43 @@ fn a_package_with_two_frontends_opens_the_first_of_its_list_and_names_both() {
     );
 }
 
-#[test]
-fn the_old_table_frontend_is_not_read() {
+fn package_with(scaffold: &str) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
-    std::fs::write(
-        dir.path().join("scaffold.toml"),
-        "[program]\nname = \"x\"\n[frontend]\nstandard = \"a\"\nlayout = \"forms/a.toml\"\n",
-    )
-    .unwrap();
+    std::fs::write(dir.path().join("scaffold.toml"), scaffold).unwrap();
+    dir
+}
+
+#[test]
+fn the_old_table_frontend_is_a_list_of_one() {
+    // fs-tasks main still writes `[frontend]`; the host must say the same frontend that fs-forms-run opens (mutant: table ignored)
+    let dir = package_with(
+        "[program]\nname = \"x\"\n[frontend]\nstandard = \"a\"\nlayout = \"forms/a.toml\"\ncovers = \"all\"\n",
+    );
     let p = fs_starter_host::read_package(dir.path()).unwrap().unwrap();
-    assert_eq!(p.frontends.len(), 0);
+    assert_eq!(p.frontends.len(), 1);
+    assert_eq!(p.frontends[0].id, "a");
+    assert_eq!(p.frontends[0].layout.as_deref(), Some("forms/a.toml"));
+    assert!(
+        fs_starter_host::package_line(&p).contains("frontends a (opens: a, layout forms/a.toml)"),
+        "{}",
+        fs_starter_host::package_line(&p)
+    );
+}
+
+#[test]
+fn table_and_array_frontend_in_one_file_is_a_coded_refusal() {
+    let dir = package_with(
+        "[program]\nname = \"x\"\n[frontend]\nstandard = \"a\"\n[[frontend]]\nstandard = \"b\"\n",
+    );
+    let e = fs_starter_host::read_package(dir.path()).unwrap_err();
+    assert!(e.contains("frontend-both-forms"), "{e}");
+}
+
+#[test]
+fn a_covers_of_another_type_is_a_coded_refusal() {
+    let dir = package_with("[program]\nname = \"x\"\n[[frontend]]\nstandard = \"a\"\ncovers = 3\n");
+    let e = fs_starter_host::read_package(dir.path()).unwrap_err();
+    assert!(e.contains("frontend-covers-type"), "{e}");
 }
 
 #[test]

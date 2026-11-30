@@ -24,8 +24,8 @@ pub struct Package {
     pub program: String,
     /// `[program] skeleton` (the version of the skeleton the package was made for), empty when not named.
     pub skeleton: String,
-    /// The `[[frontend]]` list in the order of the file (the first is the one that opens without `--frontend`). The old table
-    /// `[frontend]` is not read.
+    /// The `[[frontend]]` list in the order of the file (the first is the one that opens without `--frontend`); the old table
+    /// `[frontend]` is a list of one.
     pub frontends: Vec<FrontendRef>,
 }
 
@@ -41,7 +41,15 @@ pub fn read(path: &Path) -> Result<Option<Package>, String> {
     }
     let bad = |cause: &str| format!("package-unreadable: {}: {cause}", file.display());
     let text = fs::read_to_string(&file).map_err(|_| bad("read-failed"))?;
-    let doc: toml::Table = text.parse().map_err(|_| bad("toml"))?;
+    let doc: toml::Table = text.parse().map_err(|_| {
+        // TOML itself refuses the table and the array under one name: say which of the two readings it was
+        let has = |header: &str| text.lines().any(|l| l.trim() == header);
+        bad(if has("[frontend]") && has("[[frontend]]") {
+            "frontend-both-forms"
+        } else {
+            "toml"
+        })
+    })?;
     let text_of = |table: &str, key: &str| {
         doc.get(table)
             .and_then(|t| t.get(key))
@@ -49,14 +57,7 @@ pub fn read(path: &Path) -> Result<Option<Package>, String> {
             .map(str::to_owned)
     };
     let program = text_of("program", "name").ok_or_else(|| bad("program-name-missing"))?;
-    let frontends = doc
-        .get("frontend")
-        .and_then(toml::Value::as_array)
-        .map_or_else(
-            || Some(Vec::new()),
-            |list| list.iter().map(frontend_of).collect::<Option<Vec<_>>>(),
-        )
-        .ok_or_else(|| bad("frontend-standard-missing"))?;
+    let frontends = frontends_of(doc.get("frontend")).map_err(bad)?;
     Ok(Some(Package {
         program,
         skeleton: text_of("program", "skeleton").unwrap_or_default(),
@@ -64,24 +65,40 @@ pub fn read(path: &Path) -> Result<Option<Package>, String> {
     }))
 }
 
-/// One entry of `[[frontend]]`; `None` when it names no `standard`.
-fn frontend_of(entry: &toml::Value) -> Option<FrontendRef> {
-    let words = |v: &toml::Value| match v {
-        toml::Value::String(s) => vec![s.clone()],
-        toml::Value::Array(a) => a
+/// The frontends of a `scaffold.toml`: `[[frontend]]` is the list, the old table `[frontend]` is a list of one.
+// Transition until fs-tasks main and `scaffold_layout` of fs-forms-exchange stand on `[[frontend]]` (cards C2/C1).
+fn frontends_of(value: Option<&toml::Value>) -> Result<Vec<FrontendRef>, &'static str> {
+    match value {
+        None => Ok(Vec::new()),
+        Some(toml::Value::Array(list)) => list.iter().map(frontend_of).collect(),
+        Some(entry @ toml::Value::Table(_)) => Ok(vec![frontend_of(entry)?]),
+        Some(_) => Err("frontend-standard-missing"),
+    }
+}
+
+/// One frontend; the code of the cause when it names no `standard` or its `covers` is neither a word nor a list of words.
+fn frontend_of(entry: &toml::Value) -> Result<FrontendRef, &'static str> {
+    let covers = match entry.get("covers") {
+        None => Vec::new(),
+        Some(toml::Value::String(s)) => vec![s.clone()],
+        Some(toml::Value::Array(a)) => a
             .iter()
             .filter_map(toml::Value::as_str)
             .map(str::to_owned)
             .collect(),
-        _ => Vec::new(),
+        Some(_) => return Err("frontend-covers-type"),
     };
-    Some(FrontendRef {
-        id: entry.get("standard")?.as_str()?.to_owned(),
+    let id = entry
+        .get("standard")
+        .and_then(toml::Value::as_str)
+        .ok_or("frontend-standard-missing")?;
+    Ok(FrontendRef {
+        id: id.to_owned(),
         layout: entry
             .get("layout")
             .and_then(toml::Value::as_str)
             .map(str::to_owned),
-        covers: entry.get("covers").map(words).unwrap_or_default(),
+        covers,
     })
 }
 
@@ -120,7 +137,11 @@ pub fn line(p: &Package) -> String {
         if names.is_empty() {
             "none named (forms/*.toml is searched)".to_owned()
         } else {
-            format!("{} (opens: {})", names.join(", "), names[0])
+            let layout = p.frontends[0]
+                .layout
+                .as_deref()
+                .map_or_else(String::new, |l| format!(", layout {l}"));
+            format!("{} (opens: {}{layout})", names.join(", "), names[0])
         }
     )
 }
