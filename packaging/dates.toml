@@ -1,0 +1,4 @@
+# The languages whose calendar names (weekday and month names, month titles, first weekday: `dates/<tag>/names.blob`) the host package brings.
+# The names are CLDR data (Unicode License v3) read through ICU4X by `fs-release pack-texts`; there is no list of names or languages in the code.
+# Add a language here and in `crates/fs-starter/texts/` (the packer needs a text source of the language), then run `packaging/prepare.sh`.
+locales = ["de", "en"]

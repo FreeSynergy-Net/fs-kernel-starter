@@ -96,6 +96,10 @@ assets = [
   { source = "packaging/net.freesynergy.Starter.metainfo.xml", dest = "/usr/share/metainfo/net.freesynergy.Starter.metainfo.xml", mode = "644" },
   # The icon is fetched from fs-icons by packaging/prepare.sh before the build (one source, no copy here).
   { source = "packaging/net.freesynergy.Starter.svg", dest = "/usr/share/icons/hicolor/scalable/apps/net.freesynergy.Starter.svg", mode = "644" },
+  # The calendar names (CLDR through ICU4X) of the languages in `packaging/dates.toml`: `<SHARE_DIR>/dates/<tag>/names.blob`, the layout `DateDir::new(SHARE_DIR)` reads. Packed by `packaging/prepare.sh` (not kept in git); `tests/dates_package.rs` keeps the dest and `DateDir` together.
+  { source = "packaging/dates/*/names.blob", dest = "/usr/share/freesynergy/dates/", mode = "644" },
+  # The notice the Unicode License v3 asks for with the CLDR data above.
+  { source = "packaging/LICENSE-UNICODE-CLDR", dest = "/usr/share/licenses/fs-starter/LICENSE-UNICODE-CLDR", mode = "644" },
 ]
 
 # The system folders every program and module package puts files in are owned by the package `freesynergy-filesystem` (Repository, INST-5); this package does not own them, it requires the package that does.
@@ -126,4 +130,7 @@ assets = [
   ["../../packaging/net.freesynergy.Starter.desktop", "usr/share/applications/", "644"],
   ["../../packaging/net.freesynergy.Starter.metainfo.xml", "usr/share/metainfo/", "644"],
   ["../../packaging/net.freesynergy.Starter.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+  # The calendar names: the folders `<tag>/` below `dates/` are kept (cargo-deb: from the folder with the wildcard on); same place as the rpm.
+  ["../../packaging/dates/*/names.blob", "usr/share/freesynergy/dates/", "644"],
+  ["../../packaging/LICENSE-UNICODE-CLDR", "usr/share/doc/fs-starter/", "644"],
 ]
