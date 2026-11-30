@@ -65,11 +65,43 @@ pub fn fake_module() -> PathBuf {
 #[cfg(windows)]
 static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
+#[cfg(windows)]
+thread_local! {
+    /// How many installations this thread holds and the one lock they share: a test may have two (`Install::new` twice), and a thread
+    /// that waits for its own lock would wait for ever.
+    static HELD: std::cell::RefCell<(usize, Option<std::sync::MutexGuard<'static, ()>>)> =
+        const { std::cell::RefCell::new((0, None)) };
+}
+
+#[cfg(windows)]
+fn take() {
+    HELD.with(|h| {
+        let mut h = h.borrow_mut();
+        if h.0 == 0 {
+            h.1 = Some(
+                ONE_AT_A_TIME
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner),
+            );
+        }
+        h.0 += 1;
+    });
+}
+
+#[cfg(windows)]
+fn give() {
+    HELD.with(|h| {
+        let mut h = h.borrow_mut();
+        h.0 -= 1;
+        if h.0 == 0 {
+            h.1 = None;
+        }
+    });
+}
+
 pub struct Install {
     pub dir: TempDir,
     pub runtime: TempDir,
-    #[cfg(windows)]
-    _one: std::sync::MutexGuard<'static, ()>,
 }
 
 /// `commands.json` of a module of this version (one command of its own name space).
@@ -125,9 +157,7 @@ fn output_of(c: &mut std::process::Command) -> std::io::Result<Output> {
 impl Install {
     pub fn new() -> Self {
         #[cfg(windows)]
-        let one = ONE_AT_A_TIME
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        take();
         let dir = tempfile::tempdir().unwrap();
         std::fs::copy(
             env!("CARGO_BIN_EXE_fs-starter"),
@@ -138,8 +168,6 @@ impl Install {
         Self {
             dir,
             runtime: tempfile::tempdir().unwrap(),
-            #[cfg(windows)]
-            _one: one,
         }
     }
 
@@ -248,6 +276,8 @@ impl Drop for Install {
                 let _ = tokio::time::timeout(std::time::Duration::from_secs(10), stop(s)).await;
             }
         });
+        #[cfg(windows)]
+        give();
     }
 }
 
