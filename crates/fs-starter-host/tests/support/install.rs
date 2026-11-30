@@ -86,6 +86,24 @@ pub fn groups() -> String {
     )
 }
 
+/// Run `c` to its end and return what it said. Its output goes to files, not to pipes: a service the host starts (Windows: the child inherits
+/// every inheritable handle, also the write end of a pipe) would keep a pipe open after the host ended, and `Command::output` would wait for
+/// the end of that service. A file has no end to wait for.
+fn output_of(c: &mut std::process::Command) -> std::io::Result<Output> {
+    let dir = tempfile::tempdir()?;
+    let (out, err) = (dir.path().join("out"), dir.path().join("err"));
+    let status = c
+        .stdin(std::process::Stdio::null())
+        .stdout(std::fs::File::create(&out)?)
+        .stderr(std::fs::File::create(&err)?)
+        .status()?;
+    Ok(Output {
+        status,
+        stdout: std::fs::read(out)?,
+        stderr: std::fs::read(err)?,
+    })
+}
+
 impl Install {
     pub fn new() -> Self {
         #[cfg(windows)]
@@ -150,14 +168,14 @@ impl Install {
         }
         // a binary that was just copied can be "busy" while another test forks (the copy's writer is still open in the child)
         for _ in 0..50 {
-            match c.output() {
+            match output_of(&mut c) {
                 Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy => {
                     std::thread::sleep(std::time::Duration::from_millis(100));
                 }
                 other => return other.unwrap(),
             }
         }
-        c.output().unwrap()
+        output_of(&mut c).unwrap()
     }
 
     /// The sockets of the services this installation started: the files in its runtime folder (Unix), the pipes of its modules (Windows,
