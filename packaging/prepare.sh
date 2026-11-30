@@ -8,4 +8,8 @@ SHA=b8f00e19dd4c9549c3a617aaa5a664ef0bb66518148014f3689386fd6507c431
 ICON=net.freesynergy.Starter.svg
 curl -fsSL -o "$ICON" "https://raw.githubusercontent.com/FreeSynergy-Net/fs-icons/$REV/sets/freesynergy-theme/scalable/apps/$ICON"
 echo "$SHA  $ICON" | sha256sum -c -
-./prepare-dates.sh
+# The calendar names are for the Linux packages only (the Windows installer does not take them): no packer install on the Windows runner.
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) echo "prepare: Windows, calendar names skipped (not in the msi)" ;;
+  *) ./prepare-dates.sh ;;
+esac
