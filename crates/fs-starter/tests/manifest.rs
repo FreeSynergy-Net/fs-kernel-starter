@@ -21,7 +21,7 @@ const ACTIVITIES_SIMPLE: &str = r#"<?xml version="1.0" encoding="UTF-8"?>
   <summary xml:lang="de">Das Standard-Frontend von FreeSynergy Activities</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>
-  <url type="homepage">https://github.com/FreeSynergy/fs-activities</url>
+  <url type="homepage">https://github.com/FreeSynergy-Net/fs-activities</url>
   <developer id="net.freesynergy"><name>FreeSynergy</name></developer>
   <extends>net.freesynergy.Activities</extends>
   <requires>
