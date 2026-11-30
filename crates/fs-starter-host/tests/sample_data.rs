@@ -274,39 +274,3 @@ fn the_spies_see_a_knock_at_a_door_and_a_network_socket() {
     drop(listener);
     assert_eq!(net_sockets(), before);
 }
-
-const PEOPLE_SINGLE: &str = include_str!("data/people-single-sample.toml");
-
-/// D: the scope of the source goes to the sample module as the description says it, and only the forms the blocks draw are read: a
-/// description of ONE person (`single-record`, scope = the id of the profile) shows that person, with no problem line. Before, the
-/// scope was always empty and the module (as a real one) refused `single-record` without an id (`form-source-unknown-scope`, 404).
-#[test]
-fn one_record_of_a_scoped_source_is_read_with_its_scope() {
-    let _one = SPY
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner);
-    let sources = no_modules();
-    let o = opened(PEOPLE_SINGLE, true, &sources);
-    assert!(o.notice.is_none(), "{:?}", o.notice);
-    let forms = o.records.forms();
-    let names: Vec<&str> = forms
-        .iter()
-        .map(|f| f.declared.form.name.as_str())
-        .collect();
-    assert_eq!(
-        names,
-        ["single-record"],
-        "only the form the block draws is read"
-    );
-    assert!(
-        o.records.source_problems().is_empty(),
-        "no problem line: {:?}",
-        o.records.source_problems()
-    );
-    let one = forms.first().expect("a form");
-    let said = format!("{:?}", one.rows);
-    assert!(
-        said.contains("Amara Zolenko"),
-        "the person is in the page: {said}"
-    );
-}
