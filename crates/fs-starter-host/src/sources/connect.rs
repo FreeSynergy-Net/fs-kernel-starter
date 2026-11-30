@@ -186,7 +186,7 @@ impl Sources for StarterSources {
         _: Option<&Path>,
         _: &Path,
     ) -> Result<Arc<dyn Records>, Coded> {
-        super::sample::connect(self, *described)
+        super::sample::connect(self, *described).map(|held| held as Arc<dyn Records>)
     }
 
     /// The `socket` of the command line is NOT used: a module is reached only on its own socket (border 4).
