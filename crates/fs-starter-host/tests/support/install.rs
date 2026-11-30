@@ -60,9 +60,16 @@ pub fn fake_module() -> PathBuf {
         })
 }
 
+/// One installation at a time on Windows: the pipe of a module is named by the module and the person, not by a runtime folder, so two
+/// tests that start `groups` at once would meet at one pipe (on Unix every test has a socket folder of its own).
+#[cfg(windows)]
+static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 pub struct Install {
     pub dir: TempDir,
     pub runtime: TempDir,
+    #[cfg(windows)]
+    _one: std::sync::MutexGuard<'static, ()>,
 }
 
 /// `commands.json` of a module of this version (one command of its own name space).
@@ -81,6 +88,10 @@ pub fn groups() -> String {
 
 impl Install {
     pub fn new() -> Self {
+        #[cfg(windows)]
+        let one = ONE_AT_A_TIME
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let dir = tempfile::tempdir().unwrap();
         std::fs::copy(
             env!("CARGO_BIN_EXE_fs-starter"),
@@ -91,6 +102,8 @@ impl Install {
         Self {
             dir,
             runtime: tempfile::tempdir().unwrap(),
+            #[cfg(windows)]
+            _one: one,
         }
     }
 
@@ -147,7 +160,9 @@ impl Install {
         c.output().unwrap()
     }
 
-    /// The sockets of the services this installation started.
+    /// The sockets of the services this installation started: the files in its runtime folder (Unix), the pipes of its modules (Windows,
+    /// where a pipe has no folder to list).
+    #[cfg(unix)]
     fn sockets(&self) -> Vec<PathBuf> {
         let Ok(list) = std::fs::read_dir(self.runtime.path().join("freesynergy")) else {
             return Vec::new();
@@ -157,13 +172,28 @@ impl Install {
             .collect()
     }
 
-    /// Whether the service of `module` was started (its socket is there).
+    #[cfg(windows)]
+    fn sockets(&self) -> Vec<PathBuf> {
+        let Ok(list) = std::fs::read_dir(self.dir.path().join("modules")) else {
+            return Vec::new();
+        };
+        list.filter_map(|e| fs_rpc::default_socket(e.ok()?.file_name().to_str()?))
+            .collect()
+    }
+
+    /// Whether the service of `module` was started (its socket or pipe is there).
+    #[cfg(unix)]
     pub fn started(&self, module: &str) -> bool {
         self.runtime
             .path()
             .join("freesynergy")
             .join(format!("{module}.sock"))
             .exists()
+    }
+
+    #[cfg(windows)]
+    pub fn started(&self, module: &str) -> bool {
+        fs_rpc::default_socket(module).is_some_and(|p| p.exists())
     }
 }
 

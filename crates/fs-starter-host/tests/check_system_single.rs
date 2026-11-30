@@ -1,5 +1,5 @@
 //! `--check-system` and a form of the kind `single-record`: its scope is always one record id, a module refuses any other with 404, so the
-//! check does not read it and says it yellow (`single-record-not-probed`). Unix only (the fake module serves on sockets).
+//! check does not read it and says it yellow (`single-record-not-probed`).
 
 mod support;
 use support::install::{Install, Service};
@@ -28,7 +28,6 @@ const WITH_SINGLE: &str = r#"[
 ]"#;
 
 #[test]
-#[cfg_attr(windows, ignore = "unix sockets")]
 fn a_single_record_form_is_not_probed_it_is_yellow_never_red() {
     let i = Install::new();
     i.module("groups", "0.1.0", WITH_SINGLE, &Service::Fake);

@@ -1,9 +1,7 @@
 //! A module service as a process and the suite `fs_module::conformance` (`module_v1`) against it: shared by the contract tests of the
-//! host. Unix only (sockets, heartbeat of fs-rpc).
+//! host, on every system (`fs_rpc::default_socket`: a Unix socket or a Windows pipe).
 //!
 //! Pattern: Template Method (the rules are the suite's; the fixtures here only say what the service declares and how to call it).
-
-#![cfg(unix)]
 
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -25,22 +23,34 @@ impl Drop for Running {
     }
 }
 
-/// The fake module as a process (EXAMPLE `fs-starter-fake-module`) with its own runtime folder; returns the socket it serves on.
+/// The fake module as a process (EXAMPLE `fs-starter-fake-module`); returns the socket it serves on. Unix: its own runtime folder, the
+/// environment cleared. Windows: a pipe named by the module and the person, so the module name is unique per call (tests run in parallel)
+/// and the environment stays (the system needs it).
 pub fn start_fake(runtime: &Path, mode: &str) -> (Running, PathBuf) {
-    let child = Command::new(super::install::fake_module())
-        .arg("serve")
-        .env_clear()
-        .env("FAKE_MODULE", "cards")
+    static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let module = if cfg!(windows) {
+        format!("cards{}x{n}", std::process::id())
+    } else {
+        "cards".to_owned()
+    };
+    let mut command = Command::new(super::install::fake_module());
+    command.arg("serve");
+    #[cfg(unix)]
+    command.env_clear();
+    let child = command
+        .env("FAKE_MODULE", &module)
         .env("FAKE_MODE", mode)
         .env("XDG_RUNTIME_DIR", runtime)
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn()
         .unwrap();
-    (
-        Running(child),
-        runtime.join("freesynergy").join("cards.sock"),
-    )
+    #[cfg(unix)]
+    let socket = runtime.join("freesynergy").join(format!("{module}.sock"));
+    #[cfg(windows)]
+    let socket = fs_rpc::default_socket(&module).expect("a pipe name");
+    (Running(child), socket)
 }
 
 /// The `FormSource` of the service on `socket` over the real RPC connection (the one of the host); waits for the socket. The connection must be kept: dropping it ends it.

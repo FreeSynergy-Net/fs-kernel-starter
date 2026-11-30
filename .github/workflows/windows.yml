@@ -1,4 +1,4 @@
-# The gate on the Windows runner of fs-release (windows-2022): the whole workspace is linted and tested here too.
+# The gate on the Windows runner of fs-release (windows-latest): the whole workspace is linted and tested here too. windows-latest, not windows-2022: the picture of the host draws only there (Blinc `SvgAtlas` error on windows-2022, WH0-P3).
 name: windows
 on:
   push:
@@ -13,7 +13,7 @@ env:
 
 jobs:
   windows:
-    runs-on: windows-2022
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
