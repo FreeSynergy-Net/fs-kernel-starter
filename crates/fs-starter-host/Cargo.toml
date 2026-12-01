@@ -41,6 +41,8 @@ fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec5a384d66d
 fs-settings-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec5a384d66d9ceb68ef13b7071e3a7010fa45e47", version = "0.1.4" }
 # `Settings::open`, `Catalog`, `CatalogFile` (E1): the same rev as fs-starter.
 fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "1e20720cf1967e0c52602019fe00af000290c2f4", version = "0.1.0" }
+# The answer of `app.settings` (SettingsAnswer, SettingsView, CatalogPlace) lives in fs-settings 0.1.4 (registry). The git fs-settings above stays for the types the pinned fs-rpc / fs-forms share with this host (they need fs-rpc 0.2 to move); this name is the second copy, used only here, never mixed with those types.
+fs-settings-answer = { package = "fs-settings", version = "0.1.4", registry = "freesynergy" }
 # Same file as an open handle (Unix: device + inode, Windows: volume + file index); instead of an own `same_file`. Already in the lock.
 same-file = "1"
 # The sort of the start order of the modules (`sources/order.rs`: `tarjan_scc`, depth first, cycles found by the same call); MIT OR Apache-2.0, pure Rust, Windows like Linux. Without default features (no `stable_graph`, `serde`, `rayon`).

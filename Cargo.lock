@@ -1640,7 +1640,7 @@ dependencies = [
  "fs-components-render",
  "fs-components-replay",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.1.0",
  "tracing",
 ]
 
@@ -1659,7 +1659,7 @@ dependencies = [
  "fs-components-primitives",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.1.0",
 ]
 
 [[package]]
@@ -1668,7 +1668,7 @@ version = "0.1.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-components?rev=1e20720cf1967e0c52602019fe00af000290c2f4#1e20720cf1967e0c52602019fe00af000290c2f4"
 dependencies = [
  "fs-records",
- "fs-types",
+ "fs-types 0.0.8",
  "semver",
  "toml",
 ]
@@ -1690,7 +1690,7 @@ dependencies = [
  "fs-components-form",
  "fs-components-mf2",
  "fs-components-styles",
- "fs-components-words",
+ "fs-components-words 0.1.0",
  "image",
 ]
 
@@ -1711,7 +1711,7 @@ dependencies = [
  "fs-components-primitives",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-types",
+ "fs-types 0.0.8",
 ]
 
 [[package]]
@@ -1721,7 +1721,7 @@ source = "git+https://github.com/FreeSynergy-Net/fs-components?rev=1e20720cf1967
 dependencies = [
  "fs-components-mf2",
  "fs-components-styles",
- "fs-components-words",
+ "fs-components-words 0.1.0",
 ]
 
 [[package]]
@@ -1739,7 +1739,7 @@ dependencies = [
  "fs-components-primitives",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.1.0",
 ]
 
 [[package]]
@@ -1755,7 +1755,7 @@ dependencies = [
  "fs-components-mf2",
  "fs-components-primitives",
  "fs-components-styles",
- "fs-components-words",
+ "fs-components-words 0.1.0",
 ]
 
 [[package]]
@@ -1770,7 +1770,7 @@ dependencies = [
  "fs-components-core",
  "fs-components-mf2",
  "fs-components-styles",
- "fs-components-words",
+ "fs-components-words 0.1.0",
 ]
 
 [[package]]
@@ -1778,7 +1778,7 @@ name = "fs-components-mf2"
 version = "0.1.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-components?rev=1e20720cf1967e0c52602019fe00af000290c2f4#1e20720cf1967e0c52602019fe00af000290c2f4"
 dependencies = [
- "fs-components-words",
+ "fs-components-words 0.1.0",
  "icu_calendar",
  "icu_datetime",
  "icu_locale",
@@ -1801,7 +1801,7 @@ dependencies = [
  "fs-components-mf2",
  "fs-components-primitives",
  "fs-components-styles",
- "fs-components-words",
+ "fs-components-words 0.1.0",
 ]
 
 [[package]]
@@ -1813,7 +1813,7 @@ dependencies = [
  "blinc_core",
  "blinc_layout",
  "blinc_theme",
- "fs-types",
+ "fs-types 0.0.8",
  "libc",
 ]
 
@@ -1830,7 +1830,7 @@ dependencies = [
  "blinc_theme",
  "fontdb",
  "fs-components-styles",
- "fs-settings",
+ "fs-settings 0.1.0",
  "image",
  "ttf-parser 0.24.1",
  "wgpu",
@@ -1872,7 +1872,7 @@ dependencies = [
  "fs-components-primitives",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.1.0",
 ]
 
 [[package]]
@@ -1894,8 +1894,8 @@ dependencies = [
  "fs-components-overlays",
  "fs-components-primitives",
  "fs-components-styles",
- "fs-components-words",
- "fs-types",
+ "fs-components-words 0.1.0",
+ "fs-types 0.0.8",
  "image",
  "ttf-parser 0.24.1",
 ]
@@ -1904,6 +1904,12 @@ dependencies = [
 name = "fs-components-words"
 version = "0.1.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-components?rev=1e20720cf1967e0c52602019fe00af000290c2f4#1e20720cf1967e0c52602019fe00af000290c2f4"
+
+[[package]]
+name = "fs-components-words"
+version = "0.1.4"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "2baf71b9fe6d5101a08d1148ac712a97e07e6a574eac56a00212e989a4bfa245"
 
 [[package]]
 name = "fs-components-workbenches"
@@ -1924,7 +1930,7 @@ dependencies = [
  "fs-components-render",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.1.0",
 ]
 
 [[package]]
@@ -1933,7 +1939,7 @@ version = "0.0.8"
 source = "git+https://github.com/FreeSynergy-Net/fs-types?rev=cf1b18d76ea6271cc54f5c0bb6f0520806df27cb#cf1b18d76ea6271cc54f5c0bb6f0520806df27cb"
 dependencies = [
  "async-trait",
- "fs-types",
+ "fs-types 0.0.8",
 ]
 
 [[package]]
@@ -1946,7 +1952,7 @@ dependencies = [
  "chrono-tz",
  "fs-jscalendar",
  "fs-person-directory",
- "fs-types",
+ "fs-types 0.0.8",
  "tokio",
 ]
 
@@ -2006,7 +2012,7 @@ dependencies = [
  "fs-components-mf2",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words",
+ "fs-components-words 0.1.0",
  "fs-components-workbenches",
  "fs-forms-bind",
  "fs-forms-client",
@@ -2017,7 +2023,7 @@ dependencies = [
  "fs-notification",
  "fs-objects",
  "fs-rpc",
- "fs-types",
+ "fs-types 0.0.8",
  "percent-encoding",
  "tokio",
 ]
@@ -2036,7 +2042,7 @@ dependencies = [
  "fs-jscalendar",
  "fs-objects",
  "fs-person-directory",
- "fs-types",
+ "fs-types 0.0.8",
  "rand 0.10.4",
  "semver",
  "serde",
@@ -2051,7 +2057,7 @@ version = "0.3.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b#f75c6e38ba0ae4e0877c20acded0c87c4d766c0b"
 dependencies = [
  "capnp",
- "fs-types",
+ "fs-types 0.0.8",
  "semver",
 ]
 
@@ -2062,7 +2068,7 @@ source = "git+https://github.com/FreeSynergy-Net/fs-jscalendar?rev=c29609b193ab2
 dependencies = [
  "calcard-next",
  "chrono",
- "fs-types",
+ "fs-types 0.0.8",
  "jiff",
  "jiff-tzdb",
  "serde",
@@ -2090,7 +2096,7 @@ dependencies = [
  "capnp-rpc",
  "fs-interfaces",
  "fs-jscalendar",
- "fs-types",
+ "fs-types 0.0.8",
  "serde_json",
  "tokio",
 ]
@@ -2109,7 +2115,7 @@ dependencies = [
  "fs-rpc",
  "fs-tasks-core",
  "fs-tasks-sample",
- "fs-types",
+ "fs-types 0.0.8",
  "serde_json",
  "tokio",
  "uuid",
@@ -2135,9 +2141,9 @@ version = "0.1.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-components?rev=1e20720cf1967e0c52602019fe00af000290c2f4#1e20720cf1967e0c52602019fe00af000290c2f4"
 dependencies = [
  "fs-components-commands",
- "fs-components-words",
- "fs-settings",
- "fs-types",
+ "fs-components-words 0.1.0",
+ "fs-settings 0.1.0",
+ "fs-types 0.0.8",
 ]
 
 [[package]]
@@ -2148,7 +2154,7 @@ dependencies = [
  "async-trait",
  "base64",
  "chrono",
- "fs-types",
+ "fs-types 0.0.8",
  "rustix 1.1.6",
  "serde",
  "serde_json",
@@ -2171,7 +2177,7 @@ dependencies = [
  "fs-lib-jscontact",
  "fs-objects",
  "fs-person-directory",
- "fs-types",
+ "fs-types 0.0.8",
  "serde_json",
  "tokio",
 ]
@@ -2182,7 +2188,7 @@ version = "0.3.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-interfaces?rev=f75c6e38ba0ae4e0877c20acded0c87c4d766c0b#f75c6e38ba0ae4e0877c20acded0c87c4d766c0b"
 dependencies = [
  "async-trait",
- "fs-types",
+ "fs-types 0.0.8",
 ]
 
 [[package]]
@@ -2196,7 +2202,7 @@ dependencies = [
  "fs-objects",
  "fs-person",
  "fs-rpc",
- "fs-types",
+ "fs-types 0.0.8",
  "tokio",
  "uuid",
 ]
@@ -2215,7 +2221,7 @@ name = "fs-records"
 version = "0.0.8"
 source = "git+https://github.com/FreeSynergy-Net/fs-types?rev=cf1b18d76ea6271cc54f5c0bb6f0520806df27cb#cf1b18d76ea6271cc54f5c0bb6f0520806df27cb"
 dependencies = [
- "fs-types",
+ "fs-types 0.0.8",
 ]
 
 [[package]]
@@ -2229,7 +2235,7 @@ dependencies = [
  "fs-interfaces",
  "fs-objects",
  "fs-trusted-path",
- "fs-types",
+ "fs-types 0.0.8",
  "futures",
  "rustix 1.1.6",
  "tokio",
@@ -2243,8 +2249,20 @@ name = "fs-settings"
 version = "0.1.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-components?rev=1e20720cf1967e0c52602019fe00af000290c2f4#1e20720cf1967e0c52602019fe00af000290c2f4"
 dependencies = [
- "fs-components-words",
- "fs-types",
+ "fs-components-words 0.1.0",
+ "fs-types 0.0.8",
+ "serde",
+ "toml",
+]
+
+[[package]]
+name = "fs-settings"
+version = "0.1.4"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "0c35b9f722f60852c0619f780061dad8d933bb5df24ff5544b925b51d989c2c9"
+dependencies = [
+ "fs-components-words 0.1.4",
+ "fs-types 0.1.0",
  "serde",
  "toml",
 ]
@@ -2258,8 +2276,8 @@ dependencies = [
  "capnp-rpc",
  "fs-interfaces",
  "fs-rpc",
- "fs-settings",
- "fs-types",
+ "fs-settings 0.1.0",
+ "fs-types 0.0.8",
  "futures",
  "rustix 1.1.6",
  "tokio",
@@ -2273,10 +2291,10 @@ dependencies = [
  "capnp",
  "fs-conformance",
  "fs-rpc",
- "fs-settings",
+ "fs-settings 0.1.0",
  "fs-starter",
  "fs-trusted-path",
- "fs-types",
+ "fs-types 0.0.8",
  "roxmltree",
  "semver",
  "tempfile",
@@ -2295,7 +2313,7 @@ dependencies = [
  "fs-components-kanban",
  "fs-components-mf2",
  "fs-components-styles",
- "fs-components-words",
+ "fs-components-words 0.1.0",
  "fs-forms-bind",
  "fs-forms-exchange",
  "fs-forms-layout",
@@ -2306,11 +2324,12 @@ dependencies = [
  "fs-modules-planning",
  "fs-objects",
  "fs-rpc",
- "fs-settings",
+ "fs-settings 0.1.0",
+ "fs-settings 0.1.4",
  "fs-settings-rpc",
  "fs-starter",
  "fs-tasks-core",
- "fs-types",
+ "fs-types 0.0.8",
  "futures",
  "libc",
  "petgraph",
@@ -2350,7 +2369,7 @@ dependencies = [
  "chrono",
  "fs-person-directory",
  "fs-tasks-core",
- "fs-types",
+ "fs-types 0.0.8",
 ]
 
 [[package]]
@@ -2365,6 +2384,25 @@ dependencies = [
 name = "fs-types"
 version = "0.0.8"
 source = "git+https://github.com/FreeSynergy-Net/fs-types?rev=cf1b18d76ea6271cc54f5c0bb6f0520806df27cb#cf1b18d76ea6271cc54f5c0bb6f0520806df27cb"
+dependencies = [
+ "capnp",
+ "chrono",
+ "geo-uri",
+ "idna",
+ "iri-string",
+ "jiff-tzdb",
+ "oxilangtag",
+ "semver",
+ "strum 0.28.0",
+ "unicode-normalization",
+ "zeroize",
+]
+
+[[package]]
+name = "fs-types"
+version = "0.1.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "c4c53fba765eca584bada7147b3fdd1777d4ee4fcd757b0af97ecfde095db312"
 dependencies = [
  "capnp",
  "chrono",

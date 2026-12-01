@@ -13,6 +13,7 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+pub mod app_settings;
 mod check_program;
 mod check_sources;
 mod check_system;
