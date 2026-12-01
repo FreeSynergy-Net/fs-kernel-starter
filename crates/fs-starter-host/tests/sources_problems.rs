@@ -20,6 +20,7 @@ fn want(n: u32, t: &str, scope: &str) -> Want {
         data_type: t.into(),
         scope: scope.into(),
         forms: Vec::new(),
+        follows: None,
     }
 }
 

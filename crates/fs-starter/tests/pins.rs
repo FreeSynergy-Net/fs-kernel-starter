@@ -16,7 +16,12 @@ fn source_of(name: &str) -> String {
                 .unwrap_or("")
                 .trim_matches('"')
                 .to_owned();
-            found.push(source);
+            let version = block
+                .lines()
+                .find_map(|l| l.strip_prefix("version = "))
+                .unwrap_or("")
+                .trim_matches('"');
+            found.push(format!("{source}@{version}"));
         }
     }
     assert_eq!(
@@ -31,76 +36,33 @@ fn source_of(name: &str) -> String {
 #[test]
 fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
     for (name, tag) in [
-        ("fs-types", "REV:cf1b18d76ea6271cc54f5c0bb6f0520806df27cb"),
-        (
-            "fs-conformance",
-            "REV:cf1b18d76ea6271cc54f5c0bb6f0520806df27cb",
-        ),
-        (
-            "fs-interfaces",
-            "REV:f75c6e38ba0ae4e0877c20acded0c87c4d766c0b",
-        ),
-        ("fs-objects", "REV:c566bf1d0376d8e10f59ca11cf8789dc46a07e03"),
-        (
-            "fs-settings-rpc",
-            "REV:ec5a384d66d9ceb68ef13b7071e3a7010fa45e47",
-        ),
-        (
-            "fs-settings",
-            "REV:1e20720cf1967e0c52602019fe00af000290c2f4",
-        ),
-        (
-            "fs-components-commands",
-            "REV:1e20720cf1967e0c52602019fe00af000290c2f4",
-        ),
-        ("fs-rpc", "REV:ec5a384d66d9ceb68ef13b7071e3a7010fa45e47"),
-        (
-            "fs-components-kanban",
-            "REV:1e20720cf1967e0c52602019fe00af000290c2f4",
-        ),
-        (
-            "fs-trusted-path",
-            "REV:ec5a384d66d9ceb68ef13b7071e3a7010fa45e47",
-        ),
-        (
-            "fs-forms-run",
-            "REV:92aeb819f6a5041041eb72f68c3ad46ea5fb5074",
-        ),
-        (
-            "fs-forms-bind",
-            "REV:92aeb819f6a5041041eb72f68c3ad46ea5fb5074",
-        ),
-        (
-            "fs-forms-testdata",
-            "REV:92aeb819f6a5041041eb72f68c3ad46ea5fb5074",
-        ),
-        (
-            "fs-forms-layout",
-            "REV:92aeb819f6a5041041eb72f68c3ad46ea5fb5074",
-        ),
-        (
-            "fs-forms-exchange",
-            "REV:92aeb819f6a5041041eb72f68c3ad46ea5fb5074",
-        ),
-        (
-            "fs-components",
-            "REV:1e20720cf1967e0c52602019fe00af000290c2f4",
-        ),
-        ("fs-module", "REV:f75c6e38ba0ae4e0877c20acded0c87c4d766c0b"),
-        (
-            "fs-modules-planning",
-            "REV:d0ca78b03a32afa22bb5e147a278529dd4f37f6c",
-        ),
-        (
-            "fs-tasks-core",
-            "REV:d0ca78b03a32afa22bb5e147a278529dd4f37f6c",
-        ),
-        ("fs-person", "REV:15d081c7a9a072ae837ae5d58575419904d3454c"),
+        ("fs-types", "REG:0.1.0"),
+        ("fs-conformance", "REG:0.1.0"),
+        ("fs-interfaces", "REG:0.4.2"),
+        ("fs-objects", "REG:0.1.0"),
+        ("fs-settings-rpc", "REG:0.2.1"),
+        ("fs-settings", "REV:4426a63a40a807eea0928fee4426bce410f858b5"),
+        ("fs-components-commands", "REV:4426a63a40a807eea0928fee4426bce410f858b5"),
+        ("fs-rpc", "REG:0.2.1"),
+        ("fs-components-kanban", "REV:4426a63a40a807eea0928fee4426bce410f858b5"),
+        ("fs-trusted-path", "REG:0.2.1"),
+        ("fs-forms-run", "REV:a043886ef547d7f915a348d3d1350a8eb845563a"),
+        ("fs-forms-bind", "REV:a043886ef547d7f915a348d3d1350a8eb845563a"),
+        ("fs-forms-testdata", "REV:a043886ef547d7f915a348d3d1350a8eb845563a"),
+        ("fs-forms-layout", "REV:a043886ef547d7f915a348d3d1350a8eb845563a"),
+        ("fs-forms-exchange", "REV:a043886ef547d7f915a348d3d1350a8eb845563a"),
+        ("fs-components", "REV:4426a63a40a807eea0928fee4426bce410f858b5"),
+        ("fs-module", "REG:0.4.2"),
+        ("fs-modules-planning", "REG:0.1.1"),
+        ("fs-tasks-core", "REG:0.1.1"),
+        ("fs-person", "REG:0.1.0"),
     ] {
         let source = source_of(name);
-        let want = match tag.strip_prefix("REV:") {
-            Some(sha) => format!("?rev={sha}#{sha}"),
-            None => format!("?tag={tag}#"),
+        // `REG:<version>`: the registry of our crates at exactly this version; `REV:<sha>`: the exact commit (fs-forms, fs-components: not in the registry yet).
+        let want = match (tag.strip_prefix("REG:"), tag.strip_prefix("REV:")) {
+            (Some(v), _) => format!("registry+https://github.com/FreeSynergy-Net/fs-crates@{v}"),
+            (None, Some(sha)) => format!("?rev={sha}#{sha}"),
+            (None, None) => format!("?tag={tag}#"),
         };
         assert!(source.contains(&want), "{name}: {source} is not {tag}");
     }
@@ -116,5 +78,5 @@ fn the_conformance_is_the_commit_of_fs_types() {
 #[test]
 fn the_rpc_and_the_trusted_path_come_from_one_repository_at_one_commit() {
     assert_eq!(source_of("fs-rpc"), source_of("fs-trusted-path"));
-    assert!(source_of("fs-rpc").contains("github.com/FreeSynergy-Net/fs-rpc?rev="));
+    assert!(source_of("fs-rpc").contains("registry+https://github.com/FreeSynergy-Net/fs-crates@"));
 }
