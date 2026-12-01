@@ -41,7 +41,10 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ("fs-interfaces", "REG:0.5.0"),
         ("fs-objects", "REG:0.1.0"),
         ("fs-settings-rpc", "REG:0.3.0"),
-        ("fs-settings", "REV:85804e43c9d3c457af38c8a8fc448b0012bd3547"),
+        (
+            "fs-settings",
+            "REV:85804e43c9d3c457af38c8a8fc448b0012bd3547",
+        ),
         (
             "fs-components-commands",
             "REV:85804e43c9d3c457af38c8a8fc448b0012bd3547",
@@ -77,8 +80,14 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
             "REV:85804e43c9d3c457af38c8a8fc448b0012bd3547",
         ),
         ("fs-module", "REG:0.5.0"),
-        ("fs-modules-planning", "REV:646abe7feebe6457dca9939a8aec0ce5f878e2ab"),
-        ("fs-tasks-core", "REV:646abe7feebe6457dca9939a8aec0ce5f878e2ab"),
+        (
+            "fs-modules-planning",
+            "REV:646abe7feebe6457dca9939a8aec0ce5f878e2ab",
+        ),
+        (
+            "fs-tasks-core",
+            "REV:646abe7feebe6457dca9939a8aec0ce5f878e2ab",
+        ),
         ("fs-person", "REG:0.2.0"),
     ] {
         let source = source_of(name);
