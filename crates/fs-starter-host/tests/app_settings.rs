@@ -1,4 +1,4 @@
-//! `app.settings` in the host: the gathered catalog as data. MemoryRegistry, a temp folder for the installed package files; nothing drawn.
+//! `app.settings` in the host: the gathered catalog as data. `MemoryRegistry`, a temp folder for the installed package files; nothing drawn.
 
 use std::fs;
 
@@ -28,7 +28,7 @@ fn the_answer_has_the_four_scaffold_groups() {
         .expect("app.settings is answered");
     assert_eq!(ids(&v), ["ai", "look", "open", "system"]);
     assert_eq!(a.answer("app.undo", None), None, "not this command");
-    assert!(a.skipped().is_empty());
+    assert_eq!(a.skipped().len(), 0);
 }
 
 /// `fill` ran: the theme entry has the registry's names (default first), not only the default. (Mutant "fill not called": `from_files` refuses, the gather is red.)
@@ -59,11 +59,12 @@ fn a_key_a_group_and_an_unknown_one() {
         ids(&a.answer("app.settings", Some("look")).unwrap()),
         ["look"]
     );
-    assert!(
+    assert_eq!(
         a.answer("app.settings", Some("fs.nothing.here"))
             .unwrap()
             .groups
-            .is_empty()
+            .len(),
+        0
     );
 }
 
