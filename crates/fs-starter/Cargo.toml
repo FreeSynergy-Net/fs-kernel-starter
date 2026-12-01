@@ -15,9 +15,9 @@ test-support = ["fs-trusted-path/test-support"]
 conformance = ["dep:fs-conformance", "dep:async-trait"]
 
 [dependencies]
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec5a384d66d9ceb68ef13b7071e3a7010fa45e47", version = "0.1.4" }
+fs-rpc = { version = "0.2.1", registry = "freesynergy" }
 # The check of one part of a way "is this the system's" (Unix and Windows), one module for all programs (WIN-HOST WH3). Same repo as fs-rpc, same rev.
-fs-trusted-path = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec5a384d66d9ceb68ef13b7071e3a7010fa45e47", version = "0.1.4" }
+fs-trusted-path = { version = "0.2.1", registry = "freesynergy" }
 # `coded` (error codes with typed parameters) comes from here (`fs_types::coded`).
 fs-types = { version = "0.1.0", registry = "freesynergy" }
 # The scaffold declares its own settings (ADR 0100 item 3); the library comes from fs-components, one tag.

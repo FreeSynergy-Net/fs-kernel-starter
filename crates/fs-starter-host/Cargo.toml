@@ -20,7 +20,7 @@ path = "src/main.rs"
 # (fs-rpc, fs-interfaces: the same revs as here, one source each) and the description reader; `fs-forms-bin` is NOT a dependency (it depends on `fs-starter`: a cycle).
 [dependencies]
 # The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
-fs-module = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "f75c6e38ba0ae4e0877c20acded0c87c4d766c0b", version = "0.3.0" }
+fs-module = { version = "0.4.2", registry = "freesynergy" }
 fs-starter = { path = "../fs-starter", version = "0.0.11" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
 fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "92aeb819f6a5041041eb72f68c3ad46ea5fb5074", version = "0.1.0" }
@@ -35,10 +35,10 @@ serde_json = "1"
 # The command model (no dependencies of its own); the same tag as the one the scaffold settings come from (one source, lock check).
 fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "1e20720cf1967e0c52602019fe00af000290c2f4", version = "0.1.0" }
 # Single instance (ADR 0097): the contract `Instance` of fs-interfaces, served and called through fs-rpc (the same pins as fs-forms-run).
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "f75c6e38ba0ae4e0877c20acded0c87c4d766c0b", version = "0.3.0" }
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec5a384d66d9ceb68ef13b7071e3a7010fa45e47", version = "0.1.4" }
+fs-interfaces = { version = "0.4.2", registry = "freesynergy" }
+fs-rpc = { version = "0.2.1", registry = "freesynergy" }
 # The client of the settings service (E3): `ensure_service` + `RpcSettingsStore`. Same repo and rev as fs-rpc (one source).
-fs-settings-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec5a384d66d9ceb68ef13b7071e3a7010fa45e47", version = "0.1.4" }
+fs-settings-rpc = { version = "0.2.1", registry = "freesynergy" }
 # `Settings::open`, `Catalog`, `CatalogFile` (E1): the same rev as fs-starter.
 fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "1e20720cf1967e0c52602019fe00af000290c2f4", version = "0.1.0" }
 # Same file as an open handle (Unix: device + inode, Windows: volume + file index); instead of an own `same_file`. Already in the lock.
