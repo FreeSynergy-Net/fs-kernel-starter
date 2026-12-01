@@ -18,7 +18,7 @@ use super::{
     known::{Known, Modules},
     level::Levels,
     probe::{self, Probed},
-    range, service, types, words,
+    range, service,
 };
 
 use fs_forms_bind::ModuleForm;
@@ -26,6 +26,7 @@ use fs_forms_run::{Coded, FormData, FormRecords, name_of};
 
 pub use super::lines::{line, read_lines};
 
+use super::describe::describe;
 use super::entries::{Entry, Wire, select};
 use super::invoke::Written;
 
@@ -201,18 +202,7 @@ impl StarterSources {
         for data in &mut records.forms {
             data.commands.clone_from(&keys);
         }
-        match types::read(&known.folder) {
-            Ok(Some(registry)) => types::attach(records, &registry),
-            Ok(None) => {}
-            Err(b) => {
-                return Err(Coded::new("host-notice-data-contract")
-                    .with("contract", known.name.clone())
-                    .with("cause", format!("types-{}", b.cause))
-                    .with("reason", b.reason));
-            }
-        }
-        records.module_words = words::PackedWords::of(&known.folder, &known.name);
-        Ok(())
+        describe(known, records)
     }
 
     /// [`Self::read_level`] for a held one-time run: the service is NOT ended; the flag says that this read started it.

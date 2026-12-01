@@ -6,6 +6,7 @@ pub mod answer;
 mod connect;
 pub mod dates;
 pub mod declared;
+mod describe;
 mod end;
 pub mod entries;
 mod held;

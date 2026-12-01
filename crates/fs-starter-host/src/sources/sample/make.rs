@@ -5,13 +5,16 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use fs_forms_run::{CatalogBlockForms, Clock, Coded, Described, FixedClock, FormRecords, Want};
+use fs_forms_run::{
+    CatalogBlockForms, Clock, Coded, Described, FixedClock, FormRecords, Want, name_of,
+};
 use fs_forms_testdata::{SAMPLE_PROVIDER, SampleSpec};
 use fs_types::coded::{ErrorCode, Param, message_key};
 
 use super::unit::Unit;
 use super::writer::SampleWriter;
 use crate::sources::connect::identity;
+use crate::sources::describe::describe;
 use crate::sources::held::{Held, HeldRecords};
 use crate::sources::requires::Needs;
 use crate::sources::starter::{StarterSources, read_lines};
@@ -74,7 +77,7 @@ pub(in crate::sources) fn connect(
         .ok_or_else(|| Coded::new("host-notice-sample-no-source"))?;
     let session = Arc::clone(first.session());
     let (forms, problems) = super::writer::read_all(&units)?;
-    let records = FormRecords {
+    let mut records = FormRecords {
         provider: SAMPLE_PROVIDER.to_owned(),
         forms,
         problems,
@@ -82,6 +85,14 @@ pub(in crate::sources) fn connect(
         clock: now.map(|m| Arc::new(FixedClock::new(m)) as Arc<dyn Clock>),
         ..FormRecords::default()
     };
+    // the words of the module the window reads (the first source, as `connect_wanted` takes it): the same step as a real read, so a head is
+    // `person.emails` as the module words it and not the name of the field; a module that is not installed leaves the field names (honest)
+    if let Some(known) = wants
+        .first()
+        .and_then(|w| sources.modules().find(name_of(&w.range)))
+    {
+        describe(known, &mut records)?;
+    }
     // what was made, never silent (as for a real module): the person can tell sample lines from real ones
     for line in read_lines(NAME, &records, began.elapsed()) {
         eprintln!("{line}");
