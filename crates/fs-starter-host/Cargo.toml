@@ -62,6 +62,10 @@ tokio = { version = "1", features = ["rt", "sync", "time", "net"] }
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
+# The Windows Installer mutex (`update/installer.rs`): the same version as the lock already holds (windows-sys 0.61.2, many crates use it); only the features of the calls are named.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Threading"] }
+
 # Test support: a fake module service (`FormSource`, made-up groups data), see its first lines. It is an EXAMPLE, not a `[[bin]]`: a release build
 # (`cargo build --release`, cargo-deb, cargo-generate-rpm, cargo-wix) never builds or lists it, `cargo test` builds it next to the test binaries
 # (`target/<profile>/examples/`, found by `tests/support/install.rs`). It is not a package asset.

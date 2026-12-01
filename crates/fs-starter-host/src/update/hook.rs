@@ -5,8 +5,7 @@
 use std::sync::{Arc, Mutex};
 
 use super::{
-    Mark, Marker, NoSignal, POLL, PackageLocks, Role, RpcAct, Running, SETTLE, Say, State, Watched,
-    Watcher,
+    Mark, Marker, NoSignal, POLL, Role, RpcAct, Running, SETTLE, Say, State, Watched, Watcher,
 };
 use fs_starter::{Ended, HookOutcome, ResumeToken, StartCx, StartHook};
 
@@ -63,9 +62,14 @@ impl UpdateHook {
             marker: marker.clone(),
             version: env!("CARGO_PKG_VERSION").to_owned(),
         };
+        // Linux: the locks of dnf, rpm, dpkg; Windows: the mutex of Windows Installer (no silent "not busy").
+        #[cfg(windows)]
+        let transaction: Box<dyn super::Transaction> = Box::new(super::Installer::standard());
+        #[cfg(not(windows))]
+        let transaction: Box<dyn super::Transaction> = Box::new(super::PackageLocks::standard());
         let watcher = Watcher::new(
             files,
-            Box::new(PackageLocks::standard()),
+            transaction,
             Box::new(NoSignal),
             Box::new(act),
             SETTLE,

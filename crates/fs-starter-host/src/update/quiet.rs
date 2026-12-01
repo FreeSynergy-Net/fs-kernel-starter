@@ -108,10 +108,27 @@ fn held(path: &PathBuf) -> bool {
     by_fcntl || by_flock
 }
 
-#[cfg(not(unix))]
-fn held(_: &PathBuf) -> bool {
-    false
+/// The Windows way of "another one holds this file": the file cannot be opened without sharing (`share_mode(0)`, the sharing violation
+/// of a handle that is open elsewhere). Locks taken with `LockFileEx` are not seen (open still works); the package transaction of
+/// Windows is asked through `Installer` (the Windows Installer mutex) instead, this is only the answer for a given file.
+#[cfg(windows)]
+fn held(path: &PathBuf) -> bool {
+    use std::os::windows::fs::OpenOptionsExt;
+    const ERROR_SHARING_VIOLATION: i32 = 32;
+    match std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(0)
+        .open(path)
+    {
+        Ok(_) => false,
+        Err(e) => e.raw_os_error() == Some(ERROR_SHARING_VIOLATION),
+    }
 }
+
+#[cfg(not(any(unix, windows)))]
+compile_error!(
+    "the package locks are known for unix and windows only; another system needs its own `held` and a test (never a silent `false`)"
+);
 
 /// The new file counts as settled when it did not change for [`SETTLE`].
 #[derive(Clone, Copy, Debug, Default)]
@@ -232,6 +249,27 @@ mod tests {
             assert!(busy, "an fcntl lock of another process must be seen");
         }
         assert!(!locks.busy(), "free again after the holder ended");
+    }
+
+    /// Windows: a file another handle keeps open without sharing is held; once it is closed it is free; no file is not held.
+    #[cfg(windows)]
+    #[test]
+    fn a_file_open_without_sharing_means_busy_and_closing_it_frees_it() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let lock = dir.path().join("lock");
+        let locks = PackageLocks::at(vec![], vec![lock.clone(), dir.path().join("none")]);
+        std::fs::write(&lock, "").unwrap();
+        assert!(!locks.busy());
+        let holder = std::fs::OpenOptions::new()
+            .read(true)
+            .write(true)
+            .share_mode(0)
+            .open(&lock)
+            .unwrap();
+        assert!(locks.busy(), "a file held without sharing must be seen");
+        drop(holder);
+        assert!(!locks.busy(), "free again after the holder closed it");
     }
 
     #[test]

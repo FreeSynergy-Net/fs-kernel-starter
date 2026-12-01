@@ -14,6 +14,8 @@
 
 mod act;
 mod hook;
+#[cfg(windows)]
+mod installer;
 mod marker;
 mod quiet;
 mod stamp;
@@ -21,6 +23,8 @@ mod watch;
 
 pub use act::RpcAct;
 pub use hook::{ACTIVE_CODE, ACTIVE_NOTE, UpdateHook};
+#[cfg(windows)]
+pub use installer::Installer;
 pub use marker::{Mark, Marker, Said, State};
 pub use quiet::{Calm, NoSignal, PackageLocks, SETTLE, Transaction};
 pub use stamp::{Change, Role, Stamp, Watched};
