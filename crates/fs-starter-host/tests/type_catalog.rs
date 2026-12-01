@@ -85,5 +85,6 @@ fn each_form_gets_the_description_of_its_own_type_and_the_heads_the_word_id() {
         records.forms[1].type_description.is_none(),
         "a type the catalog lacks stays plain"
     );
-    assert_eq!(label(1), "");
+    // fs-forms a043886e: a head without a description is the word id `field.<name>` (on purpose, fs-forms CHANGELOG), no longer empty
+    assert_eq!(label(1), "field.emails");
 }

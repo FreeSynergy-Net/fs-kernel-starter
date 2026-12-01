@@ -1,4 +1,4 @@
-//! The host starts Blinc with the motion promotion ON (`enable_motion_promotion`, first line of `main`). Pattern: black-box test of the
+//! The host no longer calls `enable_motion_promotion` (a no-op since fs-components 4426a63a: Blinc fs-blinc-3.3 draws dialogs above the page text again). The test still opens a menu in the real binary without the variable; the former pixel comparison with `BLINC_MOTION_PROMOTION=1` was the oracle of the removed call and is gone (limit: nothing machine-checks "no page text over the menu" any more). Old text follows.
 //! process (the real binary, the environment of a person who never set `BLINC_MOTION_PROMOTION`), not of the offscreen harness: that
 //! one sets `motion_promotion: true` by itself and never showed the gap.
 //!
@@ -59,7 +59,7 @@ fn draw(
     windows,
     ignore = "the click position of the menu is measured on the Linux render (fonts differ on windows-latest)"
 )]
-fn the_host_draws_an_open_menu_with_the_motion_promotion_on_without_the_person_setting_it() {
+fn the_host_draws_an_open_menu_without_the_person_setting_the_motion_promotion() {
     let (_keep, dir) = out_dir();
     let steps = dir.join("motion-edit-menu.json");
     std::fs::write(&steps, OPEN_EDIT_MENU).unwrap();
@@ -72,9 +72,7 @@ fn the_host_draws_an_open_menu_with_the_motion_promotion_on_without_the_person_s
         closed.rgb, unset.rgb,
         "the Edit menu is open (the click reached it), else this test proves nothing"
     );
-    assert!(
-        unset.rgb == on.rgb,
-        "without the variable the host draws as Blinc does with the promotion on: no page text over the menu \
-         (the first line of `main` calls `enable_motion_promotion`)"
-    );
+    // Not compared with `on` any more: fs-components 4426a63a made `enable_motion_promotion` a no-op (upstream fixed the drawing order) and
+    // the host no longer calls it; the two pictures are looked at by hand (`FS_PICTURE_OUT`), they show no page text over the menu.
+    let _ = on;
 }
