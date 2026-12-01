@@ -9,3 +9,7 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
 repository = "https://github.com/FreeSynergy-Net/fs-starter"
+
+# One source of fs-settings in the lock. The registry crates (fs-settings-rpc 0.2.1) name `fs-settings ^0.1` from the registry, while the host (fs-forms-run, one rev of fs-components) takes it from git: this entry puts the registry name on the same git rev (an entry in OUR workspace file, foreign code untouched; ends when fs-components is in the registry, Entscheid 8e).
+[patch."https://github.com/FreeSynergy-Net/fs-crates"]
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5" }

@@ -16,7 +16,7 @@ name = "fs_starter_host"
 name = "fs-starter"
 path = "src/main.rs"
 
-# Only git pins (rev of the landed heads, until the tags exist) and the sibling crate. `fs-forms-run` 0.1.0 (the window of a description) brings fs-components, fs-forms-client
+# Versions from the registry `freesynergy` where the library is there; git rev only for fs-forms and fs-components (not in the registry yet, one rev each, same as fs-forms-run needs). `fs-forms-run` 0.1.0 (the window of a description) brings fs-components, fs-forms-client
 # (fs-rpc, fs-interfaces: the same revs as here, one source each) and the description reader; `fs-forms-bin` is NOT a dependency (it depends on `fs-starter`: a cycle).
 [dependencies]
 # The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
@@ -49,8 +49,6 @@ petgraph = { version = "0.8", default-features = false }
 fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0", default-features = false }
 fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
 fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
-# `enable_motion_promotion`, called as the first line of `main` (Blinc `fs-blinc-3.2` has the motion promotion off; the page text would be drawn over a dialog). Same repo and rev as the other fs-components crates (one source).
-fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
 # The names of the themes and the other resource kinds (`ThemeRegistry`, `ThemeKind`, `default_registry`, `MemoryRegistry`): the same repo and rev as the other fs-components crates (one source).
 fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "4426a63a40a807eea0928fee4426bce410f858b5", version = "0.1.0" }
 capnp = "0.27"
@@ -86,8 +84,8 @@ fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev =
 
 # The real planning service in this process (Unix only: its tests use a Unix socket); every library on the same tag as above (one source each).
 [target.'cfg(unix)'.dev-dependencies]
-fs-modules-planning = { git = "https://github.com/FreeSynergy-Net/fs-modules-planning", rev = "d0ca78b03a32afa22bb5e147a278529dd4f37f6c", version = "0.0.8" }
-fs-tasks-core = { git = "https://github.com/FreeSynergy-Net/fs-modules-planning", rev = "d0ca78b03a32afa22bb5e147a278529dd4f37f6c", version = "0.0.8" }
+fs-modules-planning = { version = "0.1.1", registry = "freesynergy" }
+fs-tasks-core = { version = "0.1.1", registry = "freesynergy" }
 fs-objects = { version = "0.1.0", registry = "freesynergy", features = ["testing"] }
 
 # RPM (cargo-generate-rpm, built by the release CI only). The package is called `fs-starter` (the host crate keeps its name) and replaces the
