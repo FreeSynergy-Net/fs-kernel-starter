@@ -2,9 +2,11 @@
 //!
 //! Pattern: Strategy – a second `Transaction` for the system that has no dnf, rpm or dpkg. Deviation: the question is a named mutex, not a lock file.
 //!
-//! Windows Installer (msiexec) holds the global mutex `Global\_MSIExecute` while an installation runs; Microsoft documents it as the way
-//! to ask ("`_MSIExecute` mutex", Windows Installer reference). The host only OPENS it (never creates or takes it): a mutex that exists
-//! means a transaction is in progress. A mutex that exists but is denied to us counts as existing (it is there, so it is at work).
+//! Windows Installer (msiexec) sets the mutex `_MSIExecute` only while it processes an execute sequence (Microsoft: "`_MSIExecute` mutex").
+//! That page names neither the `Global\` prefix nor an open-by-name check (it recommends `QueryServiceStatusEx` or the return code 1618);
+//! the name `Global\_MSIExecute` and the existence check are common practice, NOT taken from that page and NOT measured here against a real
+//! msiexec run. Existence is the cautious reading: it can only say "busy" too often (the window restarts later), never "free" during a run.
+//! The host only OPENS the mutex (never creates or takes it). A mutex that exists but is denied to us counts as existing.
 //! Not covered: other installers (winget, a store update) that do not hold this mutex; the check says nothing about them.
 
 use super::quiet::Transaction;
