@@ -19,7 +19,7 @@ fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec5a384d66d
 # The check of one part of a way "is this the system's" (Unix and Windows), one module for all programs (WIN-HOST WH3). Same repo as fs-rpc, same rev.
 fs-trusted-path = { git = "https://github.com/FreeSynergy-Net/fs-rpc", rev = "ec5a384d66d9ceb68ef13b7071e3a7010fa45e47", version = "0.1.4" }
 # `coded` (error codes with typed parameters) comes from here (`fs_types::coded`).
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "cf1b18d76ea6271cc54f5c0bb6f0520806df27cb", version = "0.0.8" }
+fs-types = { version = "0.1.0", registry = "freesynergy" }
 # The scaffold declares its own settings (ADR 0100 item 3); the library comes from fs-components, one tag.
 fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "1e20720cf1967e0c52602019fe00af000290c2f4", version = "0.1.0" }
 capnp = "0.27"
@@ -29,7 +29,7 @@ roxmltree = "0.20"
 # The one reader of versions (`Version`); `fs_types::interface` reads the needs (`name@<req>`). Already in the lock (fs-types).
 semver = "1.0.28"
 # fs-conformance lives in the repo fs-types; the same rev as fs-types in fs-rpc (one source per library, lock check).
-fs-conformance = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "cf1b18d76ea6271cc54f5c0bb6f0520806df27cb", version = "0.0.8", optional = true }
+fs-conformance = { version = "0.1.0", registry = "freesynergy", optional = true }
 async-trait = { version = "0.1", optional = true }
 
 [target.'cfg(windows)'.dependencies]

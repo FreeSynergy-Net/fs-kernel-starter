@@ -22,7 +22,7 @@ path = "src/main.rs"
 # The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
 fs-module = { git = "https://github.com/FreeSynergy-Net/fs-interfaces", rev = "f75c6e38ba0ae4e0877c20acded0c87c4d766c0b", version = "0.3.0" }
 fs-starter = { path = "../fs-starter", version = "0.0.11" }
-fs-types = { git = "https://github.com/FreeSynergy-Net/fs-types", rev = "cf1b18d76ea6271cc54f5c0bb6f0520806df27cb", version = "0.0.8" }
+fs-types = { version = "0.1.0", registry = "freesynergy" }
 fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "92aeb819f6a5041041eb72f68c3ad46ea5fb5074", version = "0.1.0" }
 fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "92aeb819f6a5041041eb72f68c3ad46ea5fb5074", version = "0.1.0" }
 # The test data of `--sample-data` (a `SampleModule` made from the description, held in this process; ADR: sample data are a module). Same repo and rev as fs-forms-run (one source).
@@ -88,7 +88,7 @@ fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev =
 [target.'cfg(unix)'.dev-dependencies]
 fs-modules-planning = { git = "https://github.com/FreeSynergy-Net/fs-modules-planning", rev = "d0ca78b03a32afa22bb5e147a278529dd4f37f6c", version = "0.0.8" }
 fs-tasks-core = { git = "https://github.com/FreeSynergy-Net/fs-modules-planning", rev = "d0ca78b03a32afa22bb5e147a278529dd4f37f6c", version = "0.0.8" }
-fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-objects", rev = "c566bf1d0376d8e10f59ca11cf8789dc46a07e03", version = "0.0.11", features = ["testing"] }
+fs-objects = { version = "0.1.0", registry = "freesynergy", features = ["testing"] }
 
 # RPM (cargo-generate-rpm, built by the release CI only). The package is called `fs-starter` (the host crate keeps its name) and replaces the
 # earlier `fs-starter-host` package; nothing requires the old name (checked: fs-tasks 0.0.10 and fs-blueprint require only `fs-starter`).
