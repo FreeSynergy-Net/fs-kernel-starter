@@ -3,7 +3,7 @@
 //! Pattern: Strategy – a second `Transaction` for the system that has no dnf, rpm or dpkg. Deviation: the question is a named mutex, not a lock file.
 //!
 //! Windows Installer (msiexec) holds the global mutex `Global\_MSIExecute` while an installation runs; Microsoft documents it as the way
-//! to ask ("_MSIExecute Mutex", Windows Installer reference). The host only OPENS it (never creates or takes it): a mutex that exists
+//! to ask ("`_MSIExecute` mutex", Windows Installer reference). The host only OPENS it (never creates or takes it): a mutex that exists
 //! means a transaction is in progress. A mutex that exists but is denied to us counts as existing (it is there, so it is at work).
 //! Not covered: other installers (winget, a store update) that do not hold this mutex; the check says nothing about them.
 
