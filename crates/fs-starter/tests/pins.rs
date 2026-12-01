@@ -41,17 +41,44 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ("fs-interfaces", "REG:0.4.2"),
         ("fs-objects", "REG:0.1.0"),
         ("fs-settings-rpc", "REG:0.2.1"),
-        ("fs-settings", "REV:4426a63a40a807eea0928fee4426bce410f858b5"),
-        ("fs-components-commands", "REV:4426a63a40a807eea0928fee4426bce410f858b5"),
+        (
+            "fs-settings",
+            "REV:4426a63a40a807eea0928fee4426bce410f858b5",
+        ),
+        (
+            "fs-components-commands",
+            "REV:4426a63a40a807eea0928fee4426bce410f858b5",
+        ),
         ("fs-rpc", "REG:0.2.1"),
-        ("fs-components-kanban", "REV:4426a63a40a807eea0928fee4426bce410f858b5"),
+        (
+            "fs-components-kanban",
+            "REV:4426a63a40a807eea0928fee4426bce410f858b5",
+        ),
         ("fs-trusted-path", "REG:0.2.1"),
-        ("fs-forms-run", "REV:a043886ef547d7f915a348d3d1350a8eb845563a"),
-        ("fs-forms-bind", "REV:a043886ef547d7f915a348d3d1350a8eb845563a"),
-        ("fs-forms-testdata", "REV:a043886ef547d7f915a348d3d1350a8eb845563a"),
-        ("fs-forms-layout", "REV:a043886ef547d7f915a348d3d1350a8eb845563a"),
-        ("fs-forms-exchange", "REV:a043886ef547d7f915a348d3d1350a8eb845563a"),
-        ("fs-components", "REV:4426a63a40a807eea0928fee4426bce410f858b5"),
+        (
+            "fs-forms-run",
+            "REV:a043886ef547d7f915a348d3d1350a8eb845563a",
+        ),
+        (
+            "fs-forms-bind",
+            "REV:a043886ef547d7f915a348d3d1350a8eb845563a",
+        ),
+        (
+            "fs-forms-testdata",
+            "REV:a043886ef547d7f915a348d3d1350a8eb845563a",
+        ),
+        (
+            "fs-forms-layout",
+            "REV:a043886ef547d7f915a348d3d1350a8eb845563a",
+        ),
+        (
+            "fs-forms-exchange",
+            "REV:a043886ef547d7f915a348d3d1350a8eb845563a",
+        ),
+        (
+            "fs-components",
+            "REV:4426a63a40a807eea0928fee4426bce410f858b5",
+        ),
         ("fs-module", "REG:0.4.2"),
         ("fs-modules-planning", "REG:0.1.1"),
         ("fs-tasks-core", "REG:0.1.1"),
