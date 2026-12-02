@@ -11,6 +11,7 @@
 //! Pattern: Command Handler (`app.settings` -> `SettingsAnswer`) over Strategy (`ChoiceSource`, the registry of this machine is handed in).
 
 use std::fs;
+use std::io::ErrorKind;
 use std::path::Path;
 
 use fs_components_styles::theme_registry::ThemeRegistry;
@@ -32,25 +33,35 @@ pub struct AppSettings {
 }
 
 impl AppSettings {
-    /// The scaffold's file plus the installed files under the standard roots of `CatalogPlace` (modules, programs).
+    /// The scaffold's file plus the installed files of the system places: the folders `fs_starter::system_modules_dir()` and `programs_dir()`
+    /// (the same two the host uses everywhere, Windows anchor included), every file through `SystemPlaces::standard()` (no link, owned by
+    /// the system, not writable by others); a file that does not pass is left out and listed in [`AppSettings::skipped`].
+    ///
+    /// No caller yet: the form `settings` (E2) wires it; `pub` so that the form reaches it.
     ///
     /// # Errors
-    /// `catalog-invalid` of the scaffold's own file (never; a test proves it) or `catalog-clash` / `default-invalid` of the gather.
+    /// `catalog-invalid` of the scaffold's own file (never; a test proves it) or `default-invalid` of the gather.
     pub fn standard(registry: &dyn ThemeRegistry) -> Result<Self, Coded<SettingCode>> {
-        let roots = [OwnerKind::Module, OwnerKind::Program]
-            .map(|k| (k, CatalogPlace::of(k).root().to_owned()));
-        Self::gather(
-            registry,
-            &roots.each_ref().map(|(k, r)| (*k, Path::new(r.as_str()))),
-        )
+        let modules = fs_starter::system_modules_dir();
+        let programs = fs_starter::programs_dir();
+        let roots: Vec<(OwnerKind, &Path)> = [
+            (OwnerKind::Module, modules.as_deref()),
+            (OwnerKind::Program, programs.as_deref()),
+        ]
+        .into_iter()
+        .filter_map(|(k, r)| r.map(|r| (k, r)))
+        .collect();
+        Self::gather(registry, &fs_starter::SystemPlaces::standard(), &roots)
     }
 
-    /// The scaffold's file plus the package files found under `roots` (`(kind, folder holding one folder per package)`).
+    /// The scaffold's file plus the package files found under `roots` (`(kind, folder holding one folder per package)`); each file must
+    /// pass `places` (`SystemPlaces::check`).
     ///
     /// # Errors
     /// As [`AppSettings::standard`].
     pub fn gather(
         registry: &dyn ThemeRegistry,
+        places: &fs_starter::SystemPlaces,
         roots: &[(OwnerKind, &Path)],
     ) -> Result<Self, Coded<SettingCode>> {
         let names = ResourceChoices(registry);
@@ -60,7 +71,7 @@ impl AppSettings {
         ];
         let mut skipped = Vec::new();
         for (kind, root) in roots {
-            for (label, found) in installed(*kind, root, &names) {
+            for (label, found) in installed(*kind, root, places, &names) {
                 match found {
                     Ok(f) => files.push(f),
                     Err(why) => skipped.push((label, why)),
@@ -89,23 +100,42 @@ impl AppSettings {
 }
 
 /// The package files of the folders under `root` (one folder per package; no folder, no file: nothing). The label is `<kind>/<folder>`.
+/// Only a file that is NOT THERE is silent; one that does not pass `places` or does not read is listed with its cause.
 fn installed(
     kind: OwnerKind,
     root: &Path,
+    places: &fs_starter::SystemPlaces,
     names: &dyn ChoiceSource,
 ) -> Vec<(String, Result<CatalogFile, Coded<SettingCode>>)> {
     let Ok(dir) = fs::read_dir(root) else {
         return Vec::new();
     };
-    let mut folders: Vec<_> = dir.flatten().filter(|e| e.path().is_dir()).collect();
+    let mut folders: Vec<_> = dir.flatten().collect();
     folders.sort_by_key(fs::DirEntry::file_name);
     folders
         .into_iter()
         .filter_map(|e| {
             let name = e.file_name().to_string_lossy().into_owned();
-            let text = fs::read_to_string(e.path().join(CatalogPlace::FILE)).ok()?;
+            let file = e.path().join(CatalogPlace::FILE);
+            // a folder without the file (or a file that is no folder) is nothing; a link is a file that is there and is refused below
+            if matches!(fs::symlink_metadata(&file), Err(why) if why.kind() == ErrorKind::NotFound || why.kind() == ErrorKind::NotADirectory)
+            {
+                return None;
+            }
             let label = format!("{}/{name}", kind.prefix());
-            Some((label.clone(), one(kind, &name, &text, &label, names)))
+            let refused = |cause: String| {
+                Err(Coded::new(SettingCode::CatalogInvalid)
+                    .with_text("file", label.as_str())
+                    .with_text("cause", cause))
+            };
+            let found = match places.check(&file) {
+                Err(why) => refused(why.to_string()),
+                Ok(()) => match fs::read_to_string(&file) {
+                    Ok(text) => one(kind, &name, &text, &label, names),
+                    Err(_) => refused("read".to_owned()),
+                },
+            };
+            Some((label.clone(), found))
         })
         .collect()
 }

@@ -1,9 +1,11 @@
 //! `app.settings` in the host: the gathered catalog as data. `MemoryRegistry`, a temp folder for the installed package files; nothing drawn.
+#![cfg(unix)]
 
 use std::fs;
 
 use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind};
 use fs_settings::{EntryKind, OwnerKind, SettingCode, SettingsView};
+use fs_starter::SystemPlaces;
 use fs_starter_host::app_settings::AppSettings;
 
 fn registry() -> MemoryRegistry {
@@ -16,7 +18,8 @@ fn ids(v: &SettingsView) -> Vec<&str> {
 
 fn scaffold_only() -> AppSettings {
     let none: [(OwnerKind, &std::path::Path); 0] = [];
-    AppSettings::gather(&registry(), &none).expect("the scaffold file gathers")
+    let places = SystemPlaces::for_test(vec![], 0);
+    AppSettings::gather(&registry(), &places, &none).expect("the scaffold file gathers")
 }
 
 /// The four groups of the scaffold file, sorted; another command is not this handler's.
@@ -68,6 +71,21 @@ fn a_key_a_group_and_an_unknown_one() {
     );
 }
 
+/// A temp folder as the one system place (owned by the user who runs the test), and the places that trust it.
+fn places() -> (tempfile::TempDir, SystemPlaces) {
+    use std::os::unix::fs::MetadataExt;
+    let top = tempfile::tempdir().unwrap();
+    let owner = fs::metadata(top.path()).unwrap().uid();
+    let places = SystemPlaces::for_test(vec![top.path().to_path_buf()], owner);
+    (top, places)
+}
+
+fn plan_file(owner: &str) -> String {
+    format!(
+        "version = \"0.1\"\n[[setting]]\nowner = \"{owner}\"\nkey = \"{owner}.show\"\ngroup = \"look\"\n[setting.schema]\ntype = \"boolean\"\ndefault = true\n"
+    )
+}
+
 fn write(root: &std::path::Path, name: &str, text: &str) {
     let d = root.join(name).join("catalog");
     fs::create_dir_all(&d).unwrap();
@@ -77,7 +95,8 @@ fn write(root: &std::path::Path, name: &str, text: &str) {
 /// Installed package files: an empty list is valid, a real declaration joins the answer, a missing file is nothing, a foreign owner or a broken file is left out and listed.
 #[test]
 fn installed_files_join_and_bad_ones_are_listed_not_fatal() {
-    let modules = tempfile::tempdir().unwrap();
+    let (top, places) = places();
+    let modules = tempfile::tempdir_in(top.path()).unwrap();
     write(modules.path(), "empty", "version = \"0.1\"\nsetting = []\n");
     write(
         modules.path(),
@@ -91,8 +110,8 @@ fn installed_files_join_and_bad_ones_are_listed_not_fatal() {
     );
     write(modules.path(), "broken", "this is not toml [");
     fs::create_dir_all(modules.path().join("nofile")).unwrap();
-    let a =
-        AppSettings::gather(&registry(), &[(OwnerKind::Module, modules.path())]).expect("gathers");
+    let a = AppSettings::gather(&registry(), &places, &[(OwnerKind::Module, modules.path())])
+        .expect("gathers");
     let v = a.answer("app.settings", Some("module.plan.show")).unwrap();
     assert_eq!(v.groups[0].entries[0].key, "module.plan.show");
     let mut left: Vec<&str> = a.skipped().iter().map(|(l, _)| l.as_str()).collect();
@@ -105,6 +124,7 @@ fn installed_files_join_and_bad_ones_are_listed_not_fatal() {
     );
     let none = AppSettings::gather(
         &registry(),
+        &places,
         &[(OwnerKind::Module, std::path::Path::new("/nonexistent/x"))],
     )
     .unwrap();
@@ -112,4 +132,60 @@ fn installed_files_join_and_bad_ones_are_listed_not_fatal() {
         ids(&none.answer("app.settings", None).unwrap()),
         ["ai", "look", "open", "system"]
     );
+}
+
+/// A PROGRAM root works like the module root (owner `program.<name>`, prefix `program/`); a file behind a link, a file nobody can read and a
+/// folder named like the file are left out WITH a cause (only a missing file is silent).
+#[test]
+fn a_program_root_joins_and_a_linked_or_unreadable_file_is_listed() {
+    use std::os::unix::fs::{PermissionsExt, symlink};
+    let (top, places) = places();
+    let programs = top.path().join("programs");
+    write(&programs, "board", &plan_file("program.board"));
+    // a link: the folder `linked` holds a link to a good file
+    let real = top.path().join("elsewhere.toml");
+    fs::write(&real, plan_file("program.linked")).unwrap();
+    fs::create_dir_all(programs.join("linked/catalog")).unwrap();
+    symlink(&real, programs.join("linked/catalog/settings.toml")).unwrap();
+    // unreadable (mode 000) and a folder in the place of the file
+    write(&programs, "locked", &plan_file("program.locked"));
+    let locked = programs.join("locked/catalog/settings.toml");
+    fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+    fs::create_dir_all(programs.join("dirfile/catalog/settings.toml")).unwrap();
+    let a = AppSettings::gather(&registry(), &places, &[(OwnerKind::Program, &programs)])
+        .expect("gathers");
+    assert_eq!(
+        a.answer("app.settings", Some("program.board.show"))
+            .unwrap()
+            .groups[0]
+            .entries[0]
+            .key,
+        "program.board.show"
+    );
+    let mut left: Vec<String> = a
+        .skipped()
+        .iter()
+        .map(|(l, c)| {
+            format!(
+                "{l}:{}",
+                match c.clone().erase().param("cause") {
+                    Some(fs_types::coded::Param::Text(t)) => t.as_str(),
+                    _ => "",
+                }
+            )
+        })
+        .collect();
+    left.sort_unstable();
+    // running as root, mode 000 still reads: then `locked` is simply taken (the assert says which case it is)
+    let root = fs::read_to_string(&locked).is_ok();
+    let want: Vec<&str> = if root {
+        vec!["program/dirfile:read", "program/linked:symlink"]
+    } else {
+        vec![
+            "program/dirfile:read",
+            "program/linked:symlink",
+            "program/locked:read",
+        ]
+    };
+    assert_eq!(left, want);
 }
