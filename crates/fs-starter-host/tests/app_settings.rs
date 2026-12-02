@@ -35,7 +35,14 @@ fn places() -> (tempfile::TempDir, SystemPlaces) {
 }
 #[cfg(windows)]
 fn places() -> (tempfile::TempDir, SystemPlaces) {
-    let top = tempfile::tempdir().unwrap();
+    // a folder only Administrators may touch (as `system_windows.rs` of fs-starter does): a plain temp folder is writable by others
+    let top = tempfile::tempdir_in(env!("CARGO_TARGET_TMPDIR")).unwrap();
+    let out = std::process::Command::new("icacls")
+        .arg(top.path())
+        .args(["/inheritance:r", "/grant:r", "*S-1-5-32-544:(OI)(CI)F"])
+        .output()
+        .expect("icacls runs");
+    assert!(out.status.success(), "icacls: {out:?}");
     let places = SystemPlaces::for_test_as_user(vec![top.path().to_path_buf()]);
     (top, places)
 }
