@@ -84,8 +84,8 @@ fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev =
 
 # The real planning service in this process (Unix only: its tests use a Unix socket); every library on the same tag as above (one source each).
 [target.'cfg(unix)'.dev-dependencies]
-fs-modules-planning = { git = "https://github.com/FreeSynergy-Net/fs-modules-planning", rev = "646abe7feebe6457dca9939a8aec0ce5f878e2ab", version = "0.1.2" }
-fs-tasks-core = { git = "https://github.com/FreeSynergy-Net/fs-modules-planning", rev = "646abe7feebe6457dca9939a8aec0ce5f878e2ab", version = "0.1.2" }
+fs-modules-planning = { version = "0.1.2", registry = "freesynergy" }
+fs-tasks-core = { version = "0.1.2", registry = "freesynergy" }
 fs-objects = { version = "0.1.0", registry = "freesynergy", features = ["testing"] }
 
 # RPM (cargo-generate-rpm, built by the release CI only). The package is called `fs-starter` (the host crate keeps its name) and replaces the

@@ -2466,7 +2466,8 @@ dependencies = [
 [[package]]
 name = "fs-modules-planning"
 version = "0.1.2"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-planning?rev=646abe7feebe6457dca9939a8aec0ce5f878e2ab#646abe7feebe6457dca9939a8aec0ce5f878e2ab"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "fef1ceb964fd1c6d5294a4a50b2113de602ee8bd456a283490434a5988573af7"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2486,7 +2487,8 @@ dependencies = [
 [[package]]
 name = "fs-modules-planning-client"
 version = "0.1.2"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-planning?rev=646abe7feebe6457dca9939a8aec0ce5f878e2ab#646abe7feebe6457dca9939a8aec0ce5f878e2ab"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "c6c66ca5f34838597ee42944bdb96579821ab5557a48a35827c60d36a6454357"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2598,7 +2600,8 @@ dependencies = [
 [[package]]
 name = "fs-rank"
 version = "0.1.2"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-planning?rev=646abe7feebe6457dca9939a8aec0ce5f878e2ab#646abe7feebe6457dca9939a8aec0ce5f878e2ab"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "08b3b6dacdd5a0d1deaf909af2d847f9bced5944a94128f31f8c075c0c5ce89b"
 dependencies = [
  "fracindex",
  "thiserror 2.0.21",
@@ -2723,7 +2726,8 @@ dependencies = [
 [[package]]
 name = "fs-tasks-core"
 version = "0.1.2"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-planning?rev=646abe7feebe6457dca9939a8aec0ce5f878e2ab#646abe7feebe6457dca9939a8aec0ce5f878e2ab"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "6af29edaa2e46b611d049034664bdddaffca36a69563c8e477bd3c3317bd22b0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2741,7 +2745,8 @@ dependencies = [
 [[package]]
 name = "fs-tasks-sample"
 version = "0.1.2"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-planning?rev=646abe7feebe6457dca9939a8aec0ce5f878e2ab#646abe7feebe6457dca9939a8aec0ce5f878e2ab"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "75826a385f9bc170ff279aae876e9d384fedc78156cbb86c88d819e08b03144c"
 dependencies = [
  "chrono",
  "fs-person-directory 0.5.0",
