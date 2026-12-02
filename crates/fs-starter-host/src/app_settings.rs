@@ -100,15 +100,26 @@ impl AppSettings {
 }
 
 /// The package files of the folders under `root` (one folder per package; no folder, no file: nothing). The label is `<kind>/<folder>`.
-/// Only a file that is NOT THERE is silent; one that does not pass `places` or does not read is listed with its cause.
+/// Only a file or folder that is NOT THERE is silent; one that does not pass `places` or does not read is listed with its cause.
 fn installed(
     kind: OwnerKind,
     root: &Path,
     places: &fs_starter::SystemPlaces,
     names: &dyn ChoiceSource,
 ) -> Vec<(String, Result<CatalogFile, Coded<SettingCode>>)> {
-    let Ok(dir) = fs::read_dir(root) else {
-        return Vec::new();
+    let dir = match fs::read_dir(root) {
+        Ok(dir) => dir,
+        // no folder, no packages; a folder that cannot be read is listed (label `<kind>/`), it is not silence
+        Err(why) if matches!(why.kind(), ErrorKind::NotFound | ErrorKind::NotADirectory) => {
+            return Vec::new();
+        }
+        Err(_) => {
+            let label = format!("{}/", kind.prefix());
+            let cause = Coded::new(SettingCode::CatalogInvalid)
+                .with_text("file", label.as_str())
+                .with_text("cause", "read");
+            return vec![(label, Err(cause))];
+        }
     };
     let mut folders: Vec<_> = dir.flatten().collect();
     folders.sort_by_key(fs::DirEntry::file_name);

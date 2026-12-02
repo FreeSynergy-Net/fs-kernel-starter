@@ -1,6 +1,4 @@
 //! `app.settings` in the host: the gathered catalog as data. `MemoryRegistry`, a temp folder for the installed package files; nothing drawn.
-#![cfg(unix)]
-
 use std::fs;
 
 use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind};
@@ -16,9 +14,35 @@ fn ids(v: &SettingsView) -> Vec<&str> {
     v.groups.iter().map(|g| g.id.as_str()).collect()
 }
 
+/// No system place at all (only the scaffold's own file is read).
+#[cfg(unix)]
+fn no_places() -> SystemPlaces {
+    SystemPlaces::for_test(vec![], 0)
+}
+#[cfg(windows)]
+fn no_places() -> SystemPlaces {
+    SystemPlaces::for_test_as_user(vec![])
+}
+
+/// A temp folder as the one system place (owned by the user who runs the test), and the places that trust it.
+#[cfg(unix)]
+fn places() -> (tempfile::TempDir, SystemPlaces) {
+    use std::os::unix::fs::MetadataExt;
+    let top = tempfile::tempdir().unwrap();
+    let owner = fs::metadata(top.path()).unwrap().uid();
+    let places = SystemPlaces::for_test(vec![top.path().to_path_buf()], owner);
+    (top, places)
+}
+#[cfg(windows)]
+fn places() -> (tempfile::TempDir, SystemPlaces) {
+    let top = tempfile::tempdir().unwrap();
+    let places = SystemPlaces::for_test_as_user(vec![top.path().to_path_buf()]);
+    (top, places)
+}
+
 fn scaffold_only() -> AppSettings {
     let none: [(OwnerKind, &std::path::Path); 0] = [];
-    let places = SystemPlaces::for_test(vec![], 0);
+    let places = no_places();
     AppSettings::gather(&registry(), &places, &none).expect("the scaffold file gathers")
 }
 
@@ -69,15 +93,6 @@ fn a_key_a_group_and_an_unknown_one() {
             .len(),
         0
     );
-}
-
-/// A temp folder as the one system place (owned by the user who runs the test), and the places that trust it.
-fn places() -> (tempfile::TempDir, SystemPlaces) {
-    use std::os::unix::fs::MetadataExt;
-    let top = tempfile::tempdir().unwrap();
-    let owner = fs::metadata(top.path()).unwrap().uid();
-    let places = SystemPlaces::for_test(vec![top.path().to_path_buf()], owner);
-    (top, places)
 }
 
 fn plan_file(owner: &str) -> String {
@@ -134,8 +149,27 @@ fn installed_files_join_and_bad_ones_are_listed_not_fatal() {
     );
 }
 
-/// A PROGRAM root works like the module root (owner `program.<name>`, prefix `program/`); a file behind a link, a file nobody can read and a
-/// folder named like the file are left out WITH a cause (only a missing file is silent).
+/// A PROGRAM root works like the module root (owner `program.<name>`, prefix `program/`); the same on Windows (the user of the test owns the place).
+#[test]
+fn a_program_root_joins() {
+    let (top, places) = places();
+    let programs = top.path().join("programs");
+    write(&programs, "board", &plan_file("program.board"));
+    let a = AppSettings::gather(&registry(), &places, &[(OwnerKind::Program, &programs)])
+        .expect("gathers");
+    assert_eq!(a.skipped().len(), 0, "{:?}", a.skipped());
+    assert_eq!(
+        a.answer("app.settings", Some("program.board.show"))
+            .unwrap()
+            .groups[0]
+            .entries[0]
+            .key,
+        "program.board.show"
+    );
+}
+
+/// A file behind a link, a file nobody can read and a folder named like the file are left out WITH a cause (only a missing file is silent).
+#[cfg(unix)]
 #[test]
 fn a_program_root_joins_and_a_linked_or_unreadable_file_is_listed() {
     use std::os::unix::fs::{PermissionsExt, symlink};
@@ -188,4 +222,22 @@ fn a_program_root_joins_and_a_linked_or_unreadable_file_is_listed() {
         ]
     };
     assert_eq!(left, want);
+}
+
+/// A root that cannot be read is listed (K3), not silent; a root that is not there is nothing.
+#[cfg(unix)]
+#[test]
+fn an_unreadable_root_is_listed() {
+    use std::os::unix::fs::PermissionsExt;
+    let (top, places) = places();
+    let programs = top.path().join("programs");
+    write(&programs, "board", &plan_file("program.board"));
+    fs::set_permissions(&programs, fs::Permissions::from_mode(0o000)).unwrap();
+    let a = AppSettings::gather(&registry(), &places, &[(OwnerKind::Program, &programs)])
+        .expect("gathers");
+    let root = fs::read_dir(&programs).is_ok();
+    fs::set_permissions(&programs, fs::Permissions::from_mode(0o755)).unwrap();
+    // running as root, mode 000 still reads: then there is nothing to list (the assert says which case it is)
+    let left: Vec<&str> = a.skipped().iter().map(|(l, _)| l.as_str()).collect();
+    assert_eq!(left, if root { vec![] } else { vec!["program/"] });
 }
