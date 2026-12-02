@@ -14,7 +14,16 @@ use fs_forms_run::{
 
 use crate::app_settings::{AppSettings, OwnerAsk};
 use crate::look_registry;
-use crate::sources::SettingsHost;
+use crate::sources::{SettingsHost, StarterSources};
+
+/// `sources` with the contract `settings` answered, if the window `c` asks for it.
+#[must_use]
+pub fn bind(sources: StarterSources, c: &Config, program: Option<&str>) -> StarterSources {
+    match host_for(c, program) {
+        Some(host) => sources.with_settings(host),
+        None => sources,
+    }
+}
 
 /// The settings host for the window `c`, or `None` when the description names no `settings` source (or does not read: the window says
 /// that itself).

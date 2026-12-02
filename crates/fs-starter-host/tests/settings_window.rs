@@ -3,6 +3,7 @@
 //! module is looked up (`StarterSources::with_settings`).
 //!
 //! Pattern: Characterization test - the port `Sources` of fs-forms-run against the answer of `AppSettings`.
+#![cfg(unix)]
 
 use std::path::Path;
 use std::sync::Arc;
@@ -49,7 +50,6 @@ fn keys(sources: &StarterSources) -> Vec<String> {
 
 /// fs-settings (no program): every owner, here the four scaffold entries and more; the words are the given ones.
 #[test]
-#[cfg(unix)]
 fn without_a_program_every_setting_is_served_worded_by_the_description() {
     let host = SettingsHost::new(OwnerAsk::all(settings()), words());
     let sources = StarterSources::standard().with_settings(host);
@@ -64,7 +64,6 @@ fn without_a_program_every_setting_is_served_worded_by_the_description() {
 
 /// A window of the program `tasks` (A2): the scaffold's `fs.*` are not its own, so the list is empty; never the list of all.
 #[test]
-#[cfg(unix)]
 fn a_program_window_is_served_only_its_owner() {
     let host = SettingsHost::new(OwnerAsk::program(settings(), "tasks").unwrap(), words());
     let sources = StarterSources::standard().with_settings(host);
@@ -73,7 +72,6 @@ fn a_program_window_is_served_only_its_owner() {
 
 /// Without `with_settings` the contract is no module: said as unknown, never answered with made-up rows.
 #[test]
-#[cfg(unix)]
 fn without_the_host_part_the_contract_is_unknown() {
     let sources = StarterSources::standard();
     assert!(
