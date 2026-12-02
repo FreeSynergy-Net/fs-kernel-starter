@@ -1,8 +1,10 @@
 //! The window of the settings: when the description of a window names the contract `settings`, the host answers it with `app.settings`
 //! (`AppSettings`, the scaffold's file plus the installed package files) and words the rows from that description.
 //!
-//! A window of a PROGRAM gets only `program.<name>` (review A2: never `answer(None)` there); without a program (fs-settings itself) all
-//! owners. Nothing is drawn here, nothing stored.
+//! A window of a PROGRAM gets only `program.<name>` (review A2: never `answer(None)` there). All owners are served ONLY to the program
+//! [`SETTINGS_PROGRAM`] (fs-settings itself, recognised by its package name); a window with no known owner (a loose description, a name
+//! that is no program name) gets an EMPTY list and a line on stderr (review A6: fail-closed, never "no program = all"). Nothing is drawn
+//! here, nothing stored.
 //!
 //! Pattern: Factory (builds the `SettingsHost` for a window from its description) over the adapters of `sources/settings.rs`.
 
@@ -15,6 +17,30 @@ use fs_forms_run::{
 use crate::app_settings::{AppSettings, OwnerAsk};
 use crate::look_registry;
 use crate::sources::{SettingsHost, StarterSources};
+
+/// The package name of fs-settings, the one program whose window shows the settings of every owner.
+pub const SETTINGS_PROGRAM: &str = "settings";
+
+/// Whose settings the window of `program` is served (A6): the program itself, all only for [`SETTINGS_PROGRAM`], nobody when the owner is
+/// not known (no package, or a name that is no program name; said on stderr).
+#[must_use]
+pub fn owner_ask(settings: Arc<AppSettings>, program: Option<&str>) -> OwnerAsk {
+    match program {
+        Some(SETTINGS_PROGRAM) => OwnerAsk::all(settings),
+        Some(name) => OwnerAsk::program(Arc::clone(&settings), name).unwrap_or_else(|why| {
+            eprintln!(
+                "fs-starter: settings: program {name:?} is no owner ({why:?}); nothing is served"
+            );
+            OwnerAsk::nobody(settings)
+        }),
+        None => {
+            eprintln!(
+                "fs-starter: settings: the window has no program (no scaffold.toml); nothing is served"
+            );
+            OwnerAsk::nobody(settings)
+        }
+    }
+}
 
 /// `sources` with the contract `settings` answered, if the window `c` asks for it.
 #[must_use]
@@ -50,12 +76,8 @@ pub fn host_for(c: &Config, program: Option<&str>) -> Option<SettingsHost> {
             return None;
         }
     };
-    let ask = match program {
-        Some(name) => OwnerAsk::program(settings, name).ok()?,
-        None => OwnerAsk::all(settings),
-    };
     Some(SettingsHost::new(
-        ask,
+        owner_ask(settings, program),
         description_words(&loaded.layout, &lang),
     ))
 }

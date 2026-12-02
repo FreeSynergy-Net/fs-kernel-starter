@@ -3,16 +3,16 @@
 //! module is looked up (`StarterSources::with_settings`).
 //!
 //! Pattern: Characterization test - the port `Sources` of fs-forms-run against the answer of `AppSettings`.
-#![cfg(unix)]
 
 use std::path::Path;
 use std::sync::Arc;
 
 use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind};
-use fs_forms_run::{SETTINGS_CONTRACT, Sources, Want};
+use fs_forms_run::{Config, SETTINGS_CONTRACT, Sources, Want};
 use fs_settings::OwnerKind;
 use fs_starter::SystemPlaces;
 use fs_starter_host::app_settings::{AppSettings, OwnerAsk};
+use fs_starter_host::settings_window::{SETTINGS_PROGRAM, bind, host_for, owner_ask};
 use fs_starter_host::sources::{Say, SettingsHost, StarterSources};
 
 fn want() -> Want {
@@ -26,10 +26,20 @@ fn want() -> Want {
     }
 }
 
+/// No system place at all (only the scaffold's own file is read); the same two constructors as `tests/app_settings.rs`.
+#[cfg(unix)]
+fn no_places() -> SystemPlaces {
+    SystemPlaces::for_test(vec![], 0)
+}
+#[cfg(windows)]
+fn no_places() -> SystemPlaces {
+    SystemPlaces::for_test_as_user(vec![])
+}
+
 fn settings() -> Arc<AppSettings> {
     let registry = MemoryRegistry::new(Origin::System).with(ThemeKind::Style, "soft", "css");
     let none: [(OwnerKind, &Path); 0] = [];
-    let places = SystemPlaces::for_test(vec![], 0);
+    let places = no_places();
     Arc::new(AppSettings::gather(&registry, &places, &none).expect("the scaffold file gathers"))
 }
 
@@ -78,5 +88,75 @@ fn without_the_host_part_the_contract_is_unknown() {
         sources
             .connect_wanted(&[want()], None, Path::new(""))
             .is_err()
+    );
+}
+
+/// A6, fail-closed: the owner of a window is the program it says it is; all owners only for fs-settings; with no known owner NOTHING.
+#[test]
+fn only_fs_settings_is_served_all_and_an_unknown_owner_is_served_nothing() {
+    let served = |program: Option<&str>| {
+        let sources = StarterSources::standard()
+            .with_settings(SettingsHost::new(owner_ask(settings(), program), words()));
+        keys(&sources)
+    };
+    assert!(
+        served(Some(SETTINGS_PROGRAM))
+            .iter()
+            .any(|k| k == "fs.mcp.enabled")
+    );
+    assert_eq!(
+        served(Some("tasks")),
+        Vec::<String>::new(),
+        "a program: only its own"
+    );
+    assert_eq!(
+        served(None),
+        Vec::<String>::new(),
+        "no program: nothing, not all"
+    );
+    assert_eq!(
+        served(Some("Not A Name!")),
+        Vec::<String>::new(),
+        "no program name: nothing"
+    );
+}
+
+/// Copy of fs-forms `forms/settings/S-F1-liste.toml` (the description of the settings window; it names the contract `settings`).
+const LIST: &str = "tests/data/settings-list-sample.toml";
+
+fn config(description: &str) -> Config {
+    Config {
+        description: Some(Path::new(env!("CARGO_MANIFEST_DIR")).join(description)),
+        ..Config::default()
+    }
+}
+
+/// `host_for` and `bind` (S4): a description that names `settings` gets the host (owner from the program, not from the file), another
+/// description or none gets no host and the sources stay as they are.
+#[test]
+fn host_for_builds_the_host_only_for_a_description_that_names_settings() {
+    assert!(host_for(&config(LIST), Some("tasks")).is_some());
+    assert!(
+        host_for(&config(LIST), None).is_some(),
+        "no owner: a host that serves nothing, no module search"
+    );
+    assert!(host_for(&config("tests/data/board-sample.toml"), Some("tasks")).is_none());
+    assert!(host_for(&Config::default(), Some("tasks")).is_none());
+    let none = bind(
+        StarterSources::standard(),
+        &config("tests/data/board-sample.toml"),
+        Some("tasks"),
+    );
+    assert!(
+        none.connect_wanted(&[want()], None, Path::new("")).is_err(),
+        "unbound: the contract is unknown"
+    );
+    let bound = bind(StarterSources::standard(), &config(LIST), Some("tasks"));
+    assert_eq!(keys(&bound), Vec::<String>::new());
+    let loose = bind(StarterSources::standard(), &config(LIST), None);
+    assert_eq!(
+        keys(&loose),
+        Vec::<String>::new(),
+        "a loose description is not fs-settings"
     );
 }

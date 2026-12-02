@@ -4,7 +4,7 @@
 //!
 //! Pattern: Adapter - the port `fs_forms_run::Writer` on `FormSource.invoke` (args, problem, result).
 
-use super::entries::Wire;
+use super::follow::Wires;
 use fs_forms_run::{Coded, FormData, Invocation, Writer};
 
 use std::sync::Arc;
@@ -17,7 +17,7 @@ use super::starter::StarterSources;
 pub(super) struct ModuleWriter {
     sources: StarterSources,
     module: String,
-    forms: Vec<Wire>,
+    forms: Wires,
     /// The held connection of a window at level 2: a write goes as `invokeIf` over it and is part of the history.
     session: Option<Arc<Session>>,
 }
@@ -26,7 +26,7 @@ impl ModuleWriter {
     pub(super) fn new(
         sources: StarterSources,
         module: &str,
-        forms: Vec<Wire>,
+        forms: Wires,
         session: Option<Arc<Session>>,
     ) -> Self {
         Self {
@@ -54,7 +54,8 @@ impl Writer for ModuleWriter {
     }
 
     fn reload(&self) -> Result<Vec<FormData>, Coded> {
-        self.sources.read_forms(&self.module, &self.forms)
+        self.sources
+            .read_forms(&self.module, &self.forms.snapshot())
     }
 }
 
@@ -79,7 +80,7 @@ mod tests {
         let w = ModuleWriter::new(
             StarterSources::new(m, Limits::default()),
             "groups",
-            Vec::new(),
+            Wires::default(),
             None,
         );
         (b, w)

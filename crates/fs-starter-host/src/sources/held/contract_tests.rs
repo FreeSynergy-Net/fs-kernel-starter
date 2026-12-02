@@ -8,6 +8,7 @@ use super::*;
 use fs_forms_exchange::{Format, read_layout};
 use fs_forms_layout::{Limits as LayoutLimits, OpenCatalog};
 use fs_forms_run::Described;
+use std::sync::PoisonError;
 
 use crate::registry::SystemPackaged;
 use crate::sources::{Modules, StarterSources};

@@ -57,23 +57,23 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ("fs-trusted-path", "REG:0.3.0"),
         (
             "fs-forms-run",
-            "REV:5fd61a7dc23687953e93bc9267d01f9d9de57496",
+            "REV:122a96aadc459ef2dcb19e2bf1989f3064f73198",
         ),
         (
             "fs-forms-bind",
-            "REV:5fd61a7dc23687953e93bc9267d01f9d9de57496",
+            "REV:122a96aadc459ef2dcb19e2bf1989f3064f73198",
         ),
         (
             "fs-forms-testdata",
-            "REV:5fd61a7dc23687953e93bc9267d01f9d9de57496",
+            "REV:122a96aadc459ef2dcb19e2bf1989f3064f73198",
         ),
         (
             "fs-forms-layout",
-            "REV:5fd61a7dc23687953e93bc9267d01f9d9de57496",
+            "REV:122a96aadc459ef2dcb19e2bf1989f3064f73198",
         ),
         (
             "fs-forms-exchange",
-            "REV:5fd61a7dc23687953e93bc9267d01f9d9de57496",
+            "REV:122a96aadc459ef2dcb19e2bf1989f3064f73198",
         ),
         (
             "fs-components",

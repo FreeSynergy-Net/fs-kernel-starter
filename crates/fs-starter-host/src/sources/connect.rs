@@ -14,6 +14,7 @@ use fs_forms_run::{
 
 use super::end::EndOnDrop;
 use super::entries::{Wanted, select};
+use super::follow::Wires;
 use super::held::{Held, HeldRecords, Wish, hold_module};
 use super::level;
 use super::service::socket_of;
@@ -67,7 +68,7 @@ impl StarterSources {
         wanted: &[Wanted],
         say: impl Fn(String) + Send + 'static,
     ) -> Result<HeldRecords, Coded> {
-        self.connect_with(range, wanted, Vec::new(), say)
+        self.connect_with(range, wanted, Vec::new(), Vec::new(), say)
     }
 
     /// [`Self::connect_for`] with `foreign`: sources the caller already set aside (another module), put in the `problems` of the records.
@@ -76,6 +77,7 @@ impl StarterSources {
         range: &str,
         wanted: &[Wanted],
         foreign: Vec<(u32, Coded)>,
+        follows: Vec<(u32, String)>,
         say: impl Fn(String) + Send + 'static,
     ) -> Result<HeldRecords, Coded> {
         // a source that is not there is said on stderr too (the window shows it as a notice): never silent
@@ -132,7 +134,8 @@ impl StarterSources {
         // the writer never ends a service: the hold stands and the guard of the records does it
         let mut sources = self.clone();
         sources.end_started = false;
-        let writer = ModuleWriter::new(sources, &known.name, forms, session);
+        let wires = Wires::new(forms);
+        let writer = ModuleWriter::new(sources, &known.name, wires.clone(), session);
         Ok(HeldRecords::new(
             FormRecords {
                 writer: Some(Arc::new(writer)),
@@ -141,7 +144,8 @@ impl StarterSources {
             held,
             end,
             needs,
-        ))
+        )
+        .following(follows, wires))
     }
 }
 
@@ -191,8 +195,16 @@ impl Sources for StarterSources {
                 );
             }
         }
-        self.connect_with(&first.range, &wanted, foreign, |line| eprintln!("{line}"))
-            .map(|held| Arc::new(held) as Arc<dyn Records>)
+        // the sources that follow a choice of the page (`scope = "selected-list"`): read again at `Records::rescope`
+        let follows = wants
+            .iter()
+            .filter(|w| name_of(&w.range) == module)
+            .filter_map(|w| w.follows.clone().map(|name| (w.n, name)))
+            .collect();
+        self.connect_with(&first.range, &wanted, foreign, follows, |line| {
+            eprintln!("{line}");
+        })
+        .map(|held| Arc::new(held) as Arc<dyn Records>)
     }
 
     /// `--sample-data`: the sources are made from the description itself and held in this process ([`super::sample`]); no module is

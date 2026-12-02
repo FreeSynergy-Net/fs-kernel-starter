@@ -8,7 +8,7 @@
 //! `reread` (read through the writer); a method left out would silently fall back to the locked default of the trait, and the test
 //! `every_method_...` catches that only for a method whose answer in the sample differs from the default) + RAII (`Hold`: the handle is the registration) + Observer (`HoldEvent`).
 
-use std::sync::{Arc, PoisonError};
+use std::sync::Arc;
 
 use super::entries::Wire;
 use fs_components_kanban::{Answer, Reason};
@@ -17,6 +17,7 @@ use fs_rpc::{Hold, hold, hold_calling};
 
 use super::answer::Limits;
 use super::end::EndOnDrop;
+use super::follow::{Followed, Wires, reload};
 use super::hold_spec::{observer_of, spec_of};
 use super::known::Known;
 use super::level::HISTORY_FROM;
@@ -31,7 +32,7 @@ use super::watch::{Attach, Identity};
 /// A one-time command (`--picture`) holds too (with history at level 2); the service it started itself ends when these records are
 /// dropped, one that was up before stays.
 pub struct HeldRecords {
-    records: FormRecords,
+    records: Followed,
     held: Held,
     /// Dropped after the hold: the service ends when nobody holds it any more.
     _end: Option<EndOnDrop>,
@@ -56,7 +57,7 @@ impl HeldRecords {
         needs: Needs,
     ) -> Self {
         Self {
-            records,
+            records: Followed::new(records),
             held,
             _end: end,
             _needs: needs,
@@ -76,31 +77,17 @@ impl HeldRecords {
         self.records.writer.clone()
     }
 
-    /// Read the forms of the module again through the writer and keep them (`fresh`); a failed read leaves the notice `stale`, never silent.
+    /// Read the forms of the module again through the writer ([`reload`]); a failed read leaves the notice `stale`, never silent.
     fn reload(&self) {
-        let again = self.records.writer.as_ref().map(|w| w.reload());
-        match again {
-            Some(Ok(all)) => {
-                *self
-                    .records
-                    .fresh
-                    .write()
-                    .unwrap_or_else(PoisonError::into_inner) = Some(Arc::new(all));
-                *self
-                    .records
-                    .stale
-                    .write()
-                    .unwrap_or_else(PoisonError::into_inner) = None;
-            }
-            _ => {
-                *self
-                    .records
-                    .stale
-                    .write()
-                    .unwrap_or_else(PoisonError::into_inner) =
-                    Some("host-notice-data-reload".to_owned());
-            }
-        }
+        reload(&self.records);
+    }
+
+    /// The sources that follow a choice of the page (`(source number, scope name)`) and the reads they are made of: after a choice
+    /// the records read those again ([`Records::rescope`]).
+    #[must_use]
+    pub(super) fn following(mut self, follows: Vec<(u32, String)>, wires: Wires) -> Self {
+        self.records = self.records.following(follows, wires);
+        self
     }
 
     /// A command of the host itself (`app.undo`, `app.redo`): one step back or forward. `None` = not a command of this kind.

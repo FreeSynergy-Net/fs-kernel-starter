@@ -10,8 +10,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use fs_forms_run::{
-    Coded, Described, OwnerFilter, Records, SETTINGS_CONTRACT, SettingsSources, Sources, Want,
-    name_of,
+    Coded, Described, Records, SETTINGS_CONTRACT, SettingsSources, Sources, Want, name_of,
 };
 
 use super::starter::StarterSources;
@@ -35,10 +34,7 @@ impl SettingsHost {
     /// The host for `ask`, worded by `words`; with an owner only that owner's settings are served (the same filter twice: the answer and the list).
     #[must_use]
     pub fn new(ask: OwnerAsk, words: Say) -> Self {
-        let filter = ask
-            .owner()
-            .cloned()
-            .map_or(OwnerFilter::All, OwnerFilter::Owner);
+        let filter = ask.filter();
         Self {
             sources: SettingsSources::new(ask, words).only(filter),
         }

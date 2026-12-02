@@ -16,6 +16,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 use fs_components_styles::theme_registry::ThemeRegistry;
+use fs_forms_run::OwnerFilter;
 use fs_settings::{
     CatalogFile, CatalogPlace, ChoiceSource, Coded, Owner, OwnerKind, SETTINGS_COMMAND,
     SettingCode, SettingsAnswer, SettingsView,
@@ -119,7 +120,16 @@ impl AppSettings {
 #[derive(Debug, Clone)]
 pub struct OwnerAsk {
     settings: Arc<AppSettings>,
-    owner: Option<Owner>,
+    served: Served,
+}
+
+/// Whose settings an [`OwnerAsk`] serves: closed unless said otherwise (A6).
+#[derive(Debug, Clone)]
+enum Served {
+    All,
+    Owner(Owner),
+    /// No owner is known (fail-closed): nothing is served.
+    Nobody,
 }
 
 impl OwnerAsk {
@@ -130,31 +140,57 @@ impl OwnerAsk {
     pub fn program(settings: Arc<AppSettings>, name: &str) -> Result<Self, Coded<SettingCode>> {
         Ok(Self {
             settings,
-            owner: Some(Owner::new(OwnerKind::Program, name)?),
+            served: Served::Owner(Owner::new(OwnerKind::Program, name)?),
         })
     }
 
-    /// No program (fs-settings itself): every owner.
+    /// fs-settings itself (the caller has recognised it, never "no program"): every owner.
     #[must_use]
     pub fn all(settings: Arc<AppSettings>) -> Self {
         Self {
             settings,
-            owner: None,
+            served: Served::All,
         }
     }
 
-    /// The owner this asks for (`None`: all).
+    /// No known owner (fail-closed, review A6): the list is empty, never the list of all.
+    #[must_use]
+    pub fn nobody(settings: Arc<AppSettings>) -> Self {
+        Self {
+            settings,
+            served: Served::Nobody,
+        }
+    }
+
+    /// The owner this asks for (`None`: all, or nobody).
     #[must_use]
     pub fn owner(&self) -> Option<&Owner> {
-        self.owner.as_ref()
+        match &self.served {
+            Served::Owner(o) => Some(o),
+            Served::All | Served::Nobody => None,
+        }
+    }
+
+    /// The filter of the list that goes with this ask (the same rule as the answer).
+    #[must_use]
+    pub fn filter(&self) -> OwnerFilter {
+        match &self.served {
+            Served::All => OwnerFilter::All,
+            Served::Owner(o) => OwnerFilter::Owner(o.clone()),
+            Served::Nobody => OwnerFilter::Many(Vec::new()),
+        }
     }
 }
 
 impl fs_forms_run::SettingsAsk for OwnerAsk {
     fn ask(&self) -> SettingsView {
-        self.settings
-            .answer_for(self.owner.as_ref(), SETTINGS_COMMAND, None)
-            .unwrap_or_default()
+        match &self.served {
+            Served::Nobody => SettingsView::default(),
+            _ => self
+                .settings
+                .answer_for(self.owner(), SETTINGS_COMMAND, None)
+                .unwrap_or_default(),
+        }
     }
 }
 

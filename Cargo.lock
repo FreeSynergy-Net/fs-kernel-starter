@@ -2321,7 +2321,7 @@ dependencies = [
 [[package]]
 name = "fs-forms-bind"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-forms?rev=5fd61a7dc23687953e93bc9267d01f9d9de57496#5fd61a7dc23687953e93bc9267d01f9d9de57496"
+source = "git+https://github.com/FreeSynergy-Net/fs-forms?rev=122a96aadc459ef2dcb19e2bf1989f3064f73198#122a96aadc459ef2dcb19e2bf1989f3064f73198"
 dependencies = [
  "fs-components-commands",
  "sha2 0.10.9",
@@ -2330,7 +2330,7 @@ dependencies = [
 [[package]]
 name = "fs-forms-client"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-forms?rev=5fd61a7dc23687953e93bc9267d01f9d9de57496#5fd61a7dc23687953e93bc9267d01f9d9de57496"
+source = "git+https://github.com/FreeSynergy-Net/fs-forms?rev=122a96aadc459ef2dcb19e2bf1989f3064f73198#122a96aadc459ef2dcb19e2bf1989f3064f73198"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2343,7 +2343,7 @@ dependencies = [
 [[package]]
 name = "fs-forms-exchange"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-forms?rev=5fd61a7dc23687953e93bc9267d01f9d9de57496#5fd61a7dc23687953e93bc9267d01f9d9de57496"
+source = "git+https://github.com/FreeSynergy-Net/fs-forms?rev=122a96aadc459ef2dcb19e2bf1989f3064f73198#122a96aadc459ef2dcb19e2bf1989f3064f73198"
 dependencies = [
  "fs-forms-layout",
  "toml_edit 0.22.27",
@@ -2352,7 +2352,7 @@ dependencies = [
 [[package]]
 name = "fs-forms-layout"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-forms?rev=5fd61a7dc23687953e93bc9267d01f9d9de57496#5fd61a7dc23687953e93bc9267d01f9d9de57496"
+source = "git+https://github.com/FreeSynergy-Net/fs-forms?rev=122a96aadc459ef2dcb19e2bf1989f3064f73198#122a96aadc459ef2dcb19e2bf1989f3064f73198"
 dependencies = [
  "semver",
  "sha2 0.10.9",
@@ -2361,7 +2361,7 @@ dependencies = [
 [[package]]
 name = "fs-forms-run"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-forms?rev=5fd61a7dc23687953e93bc9267d01f9d9de57496#5fd61a7dc23687953e93bc9267d01f9d9de57496"
+source = "git+https://github.com/FreeSynergy-Net/fs-forms?rev=122a96aadc459ef2dcb19e2bf1989f3064f73198#122a96aadc459ef2dcb19e2bf1989f3064f73198"
 dependencies = [
  "chrono",
  "fs-components",
@@ -2394,7 +2394,7 @@ dependencies = [
 [[package]]
 name = "fs-forms-testdata"
 version = "0.1.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-forms?rev=5fd61a7dc23687953e93bc9267d01f9d9de57496#5fd61a7dc23687953e93bc9267d01f9d9de57496"
+source = "git+https://github.com/FreeSynergy-Net/fs-forms?rev=122a96aadc459ef2dcb19e2bf1989f3064f73198#122a96aadc459ef2dcb19e2bf1989f3064f73198"
 dependencies = [
  "chrono",
  "fake",
