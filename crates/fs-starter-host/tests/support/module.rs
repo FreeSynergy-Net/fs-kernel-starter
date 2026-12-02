@@ -182,25 +182,24 @@ pub fn declared_commands(file: &str) -> Vec<DeclaredCommand> {
         .iter()
         .map(|c| {
             let key = c["capability"].as_str().unwrap().to_owned();
-            DeclaredCommand {
-                kind: if key == "task.create" {
-                    CommandKind::Set
-                } else {
-                    CommandKind::Record
-                },
-                params: c["params"]
-                    .as_array()
-                    .unwrap()
-                    .iter()
-                    .map(|p| fs_module::Param {
-                        name: p["path"].as_str().unwrap().to_owned(),
-                        required: p["required"] == true,
-                        ..Default::default()
-                    })
-                    .collect(),
-                key,
-                ..Default::default()
-            }
+            let kind = if key == "task.create" {
+                CommandKind::Set
+            } else {
+                CommandKind::Record
+            };
+            // `#[non_exhaustive]` (fs-module 0.5): built with `new` and the fields set.
+            let mut command = DeclaredCommand::new(key, kind);
+            command.params = c["params"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|p| {
+                    let mut param = fs_module::Param::new(p["path"].as_str().unwrap());
+                    param.required = p["required"] == true;
+                    param
+                })
+                .collect();
+            command
         })
         .collect()
 }

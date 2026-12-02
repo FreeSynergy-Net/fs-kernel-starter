@@ -38,51 +38,48 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
     for (name, tag) in [
         ("fs-types", "REG:0.1.0"),
         ("fs-conformance", "REG:0.1.0"),
-        ("fs-interfaces", "REG:0.4.2"),
+        ("fs-interfaces", "REG:0.5.0"),
         ("fs-objects", "REG:0.1.0"),
-        ("fs-settings-rpc", "REG:0.2.1"),
-        (
-            "fs-settings",
-            "REV:4426a63a40a807eea0928fee4426bce410f858b5",
-        ),
+        ("fs-settings-rpc", "REG:0.3.0"),
+        ("fs-settings", "REV:85804e43c9d3c457af38c8a8fc448b0012bd3547"),
         (
             "fs-components-commands",
-            "REV:4426a63a40a807eea0928fee4426bce410f858b5",
+            "REV:85804e43c9d3c457af38c8a8fc448b0012bd3547",
         ),
-        ("fs-rpc", "REG:0.2.1"),
+        ("fs-rpc", "REG:0.3.0"),
         (
             "fs-components-kanban",
-            "REV:4426a63a40a807eea0928fee4426bce410f858b5",
+            "REV:85804e43c9d3c457af38c8a8fc448b0012bd3547",
         ),
-        ("fs-trusted-path", "REG:0.2.1"),
+        ("fs-trusted-path", "REG:0.3.0"),
         (
             "fs-forms-run",
-            "REV:a043886ef547d7f915a348d3d1350a8eb845563a",
+            "REV:704a872bc08ad4747bc2fbfca5958abb5b93fef9",
         ),
         (
             "fs-forms-bind",
-            "REV:a043886ef547d7f915a348d3d1350a8eb845563a",
+            "REV:704a872bc08ad4747bc2fbfca5958abb5b93fef9",
         ),
         (
             "fs-forms-testdata",
-            "REV:a043886ef547d7f915a348d3d1350a8eb845563a",
+            "REV:704a872bc08ad4747bc2fbfca5958abb5b93fef9",
         ),
         (
             "fs-forms-layout",
-            "REV:a043886ef547d7f915a348d3d1350a8eb845563a",
+            "REV:704a872bc08ad4747bc2fbfca5958abb5b93fef9",
         ),
         (
             "fs-forms-exchange",
-            "REV:a043886ef547d7f915a348d3d1350a8eb845563a",
+            "REV:704a872bc08ad4747bc2fbfca5958abb5b93fef9",
         ),
         (
             "fs-components",
-            "REV:4426a63a40a807eea0928fee4426bce410f858b5",
+            "REV:85804e43c9d3c457af38c8a8fc448b0012bd3547",
         ),
-        ("fs-module", "REG:0.4.2"),
-        ("fs-modules-planning", "REG:0.1.1"),
-        ("fs-tasks-core", "REG:0.1.1"),
-        ("fs-person", "REG:0.1.0"),
+        ("fs-module", "REG:0.5.0"),
+        ("fs-modules-planning", "REV:646abe7feebe6457dca9939a8aec0ce5f878e2ab"),
+        ("fs-tasks-core", "REV:646abe7feebe6457dca9939a8aec0ce5f878e2ab"),
+        ("fs-person", "REG:0.2.0"),
     ] {
         let source = source_of(name);
         // `REG:<version>`: the registry of our crates at exactly this version; `REV:<sha>`: the exact commit (fs-forms, fs-components: not in the registry yet).
