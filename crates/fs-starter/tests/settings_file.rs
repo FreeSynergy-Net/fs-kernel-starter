@@ -92,3 +92,33 @@ fn g4_every_choice_has_a_when_open_and_words_in_both_languages() {
     assert_eq!(fs_starter::WhenOpen::ALL.len(), list.len());
     assert_eq!(fs_starter::WhenOpen::from_choice("nonsense"), None);
 }
+
+/// Words of the file (settings.texts-both): every declared setting has `label`, `about` and the word of its group, and every choice
+/// that is fixed in the file has its `choice` word, in en AND de. Filled from an empty source: a choice from `enum-from` offers only its
+/// default (its other names are resource names, no words), so its default must have a word too.
+#[test]
+fn every_declared_setting_has_all_its_words_in_en_and_de() {
+    let declarations = scaffold_catalog(&NoNames)
+        .expect("filled")
+        .declarations()
+        .expect("declares");
+    assert!(declarations.len() >= 9, "the file declares at least nine");
+    for d in &declarations {
+        let mut ids = vec![
+            d.label_key(),
+            d.about_key(),
+            format!("setting-group-{}", d.group.as_str()),
+        ];
+        if let Kind::Choice { keys } = &d.kind {
+            ids.extend(keys.iter().map(|c| d.choice_key(c)));
+        }
+        for (language, text) in [("en", TEXT_EN), ("de", TEXT_DE)] {
+            for id in &ids {
+                assert!(
+                    text.lines().any(|l| l.starts_with(&format!("{id} = "))),
+                    "{language}: {id} is missing"
+                );
+            }
+        }
+    }
+}
