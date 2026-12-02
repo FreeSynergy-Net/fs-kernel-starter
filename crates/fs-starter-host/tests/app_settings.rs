@@ -296,3 +296,41 @@ fn a_program_sees_only_its_own_and_none_sees_all() {
         fs_starter_host::app_settings::OwnerAsk::program(std::sync::Arc::new(a), "tasks").unwrap();
     assert_eq!(keys(&ask.ask()), ["program.tasks.show"]);
 }
+
+/// A6 with installed package files: the window of `tasks` is served exactly `program.tasks.*` (not nobody, not all), fs-settings (package
+/// `settings`) everything, a window with no known owner nothing. (Mutants "program -> nobody" and "program -> all" are red.)
+#[test]
+fn the_owner_of_a_window_decides_what_it_is_served() {
+    let (top, places) = places();
+    let programs = top.path().join("programs");
+    write(&programs, "tasks", &plan_file("program.tasks"));
+    write(&programs, "tasks-extra", &plan_file("program.tasks-extra"));
+    let a = std::sync::Arc::new(
+        AppSettings::gather(
+            &registry(),
+            &places,
+            &[(OwnerKind::Program, programs.as_path())],
+        )
+        .expect("gathers"),
+    );
+    let keys = |program: Option<&str>| -> Vec<String> {
+        let v = fs_starter_host::settings_window::owner_ask(a.clone(), program).ask();
+        let mut k: Vec<String> = v
+            .groups
+            .iter()
+            .flat_map(|g| g.entries.iter().map(|e| e.key.clone()))
+            .collect();
+        k.sort();
+        k
+    };
+    assert_eq!(keys(Some("tasks")), ["program.tasks.show"]);
+    assert_eq!(keys(None), Vec::<String>::new());
+    let all = keys(Some("settings"));
+    for k in [
+        "program.tasks.show",
+        "program.tasks-extra.show",
+        "fs.mcp.enabled",
+    ] {
+        assert!(all.iter().any(|x| x == k), "{k} in {all:?}");
+    }
+}

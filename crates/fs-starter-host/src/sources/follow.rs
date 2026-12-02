@@ -7,7 +7,7 @@
 //!
 //! Pattern: Decorator (`Followed` over `FormRecords`, by `Deref`) + Observer (the choice tells the records); shared state behind one lock.
 
-use std::ops::{Deref, DerefMut};
+use std::ops::Deref;
 use std::sync::{Arc, PoisonError, RwLock};
 
 use fs_forms_run::FormRecords;
@@ -84,8 +84,10 @@ impl Deref for Followed {
     }
 }
 
-impl DerefMut for Followed {
-    fn deref_mut(&mut self) -> &mut FormRecords {
+#[cfg(test)]
+impl Followed {
+    /// The wrapped records, for a test that sets up values (the decorator itself never writes through).
+    pub(super) fn records_mut(&mut self) -> &mut FormRecords {
         &mut self.records
     }
 }

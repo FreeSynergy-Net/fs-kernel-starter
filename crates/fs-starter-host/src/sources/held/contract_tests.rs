@@ -69,7 +69,10 @@ fn every_method_with_a_default_says_what_the_wrapped_records_say() {
     let mut h = held();
     // values that differ from the defaults, so a method that is not passed on shows (a default says nothing)
     {
-        let inner = &mut Arc::get_mut(&mut h).expect("one owner").records;
+        let inner = Arc::get_mut(&mut h)
+            .expect("one owner")
+            .records
+            .records_mut();
         *inner.stale.write().unwrap_or_else(PoisonError::into_inner) =
             Some("host-notice-data-reload".to_owned());
         let moment = inner.clock().now();

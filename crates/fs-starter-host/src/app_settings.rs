@@ -162,15 +162,6 @@ impl OwnerAsk {
         }
     }
 
-    /// The owner this asks for (`None`: all, or nobody).
-    #[must_use]
-    pub fn owner(&self) -> Option<&Owner> {
-        match &self.served {
-            Served::Owner(o) => Some(o),
-            Served::All | Served::Nobody => None,
-        }
-    }
-
     /// The filter of the list that goes with this ask (the same rule as the answer).
     #[must_use]
     pub fn filter(&self) -> OwnerFilter {
@@ -184,13 +175,14 @@ impl OwnerAsk {
 
 impl fs_forms_run::SettingsAsk for OwnerAsk {
     fn ask(&self) -> SettingsView {
-        match &self.served {
-            Served::Nobody => SettingsView::default(),
-            _ => self
-                .settings
-                .answer_for(self.owner(), SETTINGS_COMMAND, None)
-                .unwrap_or_default(),
-        }
+        let owner = match &self.served {
+            Served::Nobody => return SettingsView::default(),
+            Served::All => None,
+            Served::Owner(o) => Some(o),
+        };
+        self.settings
+            .answer_for(owner, SETTINGS_COMMAND, None)
+            .unwrap_or_default()
     }
 }
 
