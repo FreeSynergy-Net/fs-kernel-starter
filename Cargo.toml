@@ -10,6 +10,6 @@ license = "MIT OR Apache-2.0"
 rust-version = "1.89"
 repository = "https://github.com/FreeSynergy-Net/fs-starter"
 
-# One source of fs-settings in the lock. The registry crates (fs-settings-rpc 0.3.0) name `fs-settings ^0.1` from the registry, while the host (fs-forms-run, fs-components at one rev) takes it from git: this entry puts the registry name on the same git rev (an entry in OUR workspace file, foreign code untouched). Still needed: fs-components is a tag (v0.1.4) but its crates are not in the registry (only fs-settings, -mf2, -words); it ends when they all are.
+# One source of fs-settings in the lock. The registry crates (fs-settings-rpc 0.3.0) name `fs-settings ^0.1` from the registry, while the host (fs-forms-run, fs-components at one rev) takes it from git: this entry puts the registry name on the same git rev (an entry in OUR workspace file, foreign code untouched). Still needed: fs-components is a tag (v0.1.5) but its crates are not in the registry (only fs-settings, -mf2, -words); it ends when they all are.
 [patch."https://github.com/FreeSynergy-Net/fs-crates"]
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "85804e43c9d3c457af38c8a8fc448b0012bd3547" }
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "2718c270c7140b90e264eded381ad0fbaf6ba7fc" }

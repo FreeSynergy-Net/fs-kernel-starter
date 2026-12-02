@@ -13,6 +13,7 @@
 use std::fs;
 use std::io::ErrorKind;
 use std::path::Path;
+use std::sync::Arc;
 
 use fs_components_styles::theme_registry::ThemeRegistry;
 use fs_settings::{
@@ -91,11 +92,69 @@ impl AppSettings {
         &self.skipped
     }
 
+    /// [`AppSettings::answer`] for ONE owner (`Some`: only the keys under `program.<name>.` / `module.<name>.`; `None`: all owners). A window of
+    /// a program asks with its owner, never with `None` (review A2); `None` is for fs-settings, which shows everything.
+    #[must_use]
+    pub fn answer_for(
+        &self,
+        owner: Option<&Owner>,
+        command: &str,
+        key: Option<&str>,
+    ) -> Option<SettingsView> {
+        (command == SETTINGS_COMMAND).then(|| self.answer.answer_for(owner, key))
+    }
+
     /// Answers `command` with the optional `key` (a declared setting or a group id; see `SettingsAnswer::answer`). `None`: not the command of this
     /// handler (`app.settings`), so the next handler may ask.
     #[must_use]
     pub fn answer(&self, command: &str, key: Option<&str>) -> Option<SettingsView> {
         (command == SETTINGS_COMMAND).then(|| self.answer.answer(key))
+    }
+}
+
+/// The port `SettingsAsk` of `fs-forms-run` answered by the host: `app.settings` of ONE owner (a program window) or, only without an
+/// owner (fs-settings itself), of all.
+///
+/// Pattern: Adapter (`SettingsAsk` of fs-forms-run over `AppSettings::answer_for`).
+#[derive(Debug, Clone)]
+pub struct OwnerAsk {
+    settings: Arc<AppSettings>,
+    owner: Option<Owner>,
+}
+
+impl OwnerAsk {
+    /// The window of the program `name`: only `program.<name>.*`.
+    ///
+    /// # Errors
+    /// `owner-invalid` of `Owner::new` (a name that is no program name).
+    pub fn program(settings: Arc<AppSettings>, name: &str) -> Result<Self, Coded<SettingCode>> {
+        Ok(Self {
+            settings,
+            owner: Some(Owner::new(OwnerKind::Program, name)?),
+        })
+    }
+
+    /// No program (fs-settings itself): every owner.
+    #[must_use]
+    pub fn all(settings: Arc<AppSettings>) -> Self {
+        Self {
+            settings,
+            owner: None,
+        }
+    }
+
+    /// The owner this asks for (`None`: all).
+    #[must_use]
+    pub fn owner(&self) -> Option<&Owner> {
+        self.owner.as_ref()
+    }
+}
+
+impl fs_forms_run::SettingsAsk for OwnerAsk {
+    fn ask(&self) -> SettingsView {
+        self.settings
+            .answer_for(self.owner.as_ref(), SETTINGS_COMMAND, None)
+            .unwrap_or_default()
     }
 }
 

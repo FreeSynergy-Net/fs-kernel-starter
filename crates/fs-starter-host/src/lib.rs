@@ -28,6 +28,7 @@ mod package;
 mod pending;
 mod program_arg;
 pub mod registry;
+pub mod settings_window;
 mod shell;
 pub mod slots;
 pub mod sources;

@@ -45,6 +45,8 @@ pub struct StarterSources {
     pub(super) slot: Option<u8>,
     /// Where the calendar names are (`dates/<tag>/names.blob`) and whether the line "no package" was said (`dates.rs`).
     pub(super) dates: super::dates::Place,
+    /// The contract `settings` (the scaffold's own, no module): set by the host for a settings window (`settings.rs`).
+    pub(super) settings: Option<std::sync::Arc<super::settings::SettingsHost>>,
 }
 
 impl StarterSources {
@@ -65,6 +67,7 @@ impl StarterSources {
             program: None,
             slot: None,
             dates: super::dates::Place::default(),
+            settings: None,
         }
     }
 

@@ -163,6 +163,9 @@ impl Sources for StarterSources {
         let first = wants
             .first()
             .ok_or_else(|| Coded::new("host-notice-source-unknown"))?;
+        if let Some(host) = self.settings_for(&first.range) {
+            return host.connect(&first.range, None, Path::new(""));
+        }
         let module = name_of(&first.range);
         let mut wanted = Vec::new();
         let mut foreign = Vec::new();
@@ -198,14 +201,20 @@ impl Sources for StarterSources {
         &self,
         wants: &[Want],
         described: &Described<'_>,
-        _: Option<&Path>,
-        _: &Path,
+        socket: Option<&Path>,
+        running: &Path,
     ) -> Result<Arc<dyn Records>, Coded> {
+        if let Some(host) = wants.first().and_then(|w| self.settings_for(&w.range)) {
+            return host.connect_sample(wants, described, socket, running);
+        }
         super::sample::connect(self, *described, wants).map(|held| held as Arc<dyn Records>)
     }
 
     /// The `socket` of the command line is NOT used: a module is reached only on its own socket (border 4).
     fn connect(&self, range: &str, _: Option<&Path>, _: &Path) -> Result<Arc<dyn Records>, Coded> {
+        if let Some(host) = self.settings_for(range) {
+            return host.connect(range, None, Path::new(""));
+        }
         self.connect_saying(range, |line| eprintln!("{line}"))
     }
 }

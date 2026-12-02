@@ -114,6 +114,11 @@ pub fn run(args: &[String]) -> ExitCode {
                 None => sources,
             };
             let sources = sources.slot(slot);
+            // a settings window: `app.settings` answered for the owner of the program (A2), the rows worded by the description
+            let sources = match crate::settings_window::host_for(&c, program.as_deref()) {
+                Some(host) => sources.with_settings(host),
+                None => sources,
+            };
             let sources = if c.picture.is_some() {
                 // `--picture` is a one-time command: a service it started itself is ended again
                 sources.ending_what_it_started()

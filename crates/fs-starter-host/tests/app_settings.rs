@@ -248,3 +248,52 @@ fn an_unreadable_root_is_listed() {
     let left: Vec<&str> = a.skipped().iter().map(|(l, _)| l.as_str()).collect();
     assert_eq!(left, if root { vec![] } else { vec!["program/"] });
 }
+
+/// The owner filter (review A2): the answer for `program.tasks` holds ONLY `program.tasks.*` (no `fs.*`, no `module.*`, no other program);
+/// without an owner (fs-settings) everything is there.
+#[test]
+fn a_program_sees_only_its_own_and_none_sees_all() {
+    use fs_settings::Owner;
+    let (top, places) = places();
+    let modules = top.path().join("modules");
+    let programs = top.path().join("programs");
+    write(&modules, "plan", &plan_file("module.plan"));
+    write(&programs, "tasks", &plan_file("program.tasks"));
+    write(&programs, "tasks-extra", &plan_file("program.tasks-extra"));
+    let a = AppSettings::gather(
+        &registry(),
+        &places,
+        &[
+            (OwnerKind::Module, modules.as_path()),
+            (OwnerKind::Program, programs.as_path()),
+        ],
+    )
+    .expect("gathers");
+    assert_eq!(a.skipped().len(), 0, "{:?}", a.skipped());
+    let keys = |v: &SettingsView| -> Vec<String> {
+        v.groups
+            .iter()
+            .flat_map(|g| g.entries.iter().map(|e| e.key.clone()))
+            .collect()
+    };
+    let tasks = Owner::new(OwnerKind::Program, "tasks").unwrap();
+    let own = a
+        .answer_for(Some(&tasks), "app.settings", None)
+        .expect("answered");
+    assert_eq!(keys(&own), ["program.tasks.show"]);
+    assert_eq!(a.answer_for(Some(&tasks), "app.undo", None), None);
+    let all = keys(&a.answer_for(None, "app.settings", None).unwrap());
+    for k in [
+        "program.tasks.show",
+        "program.tasks-extra.show",
+        "module.plan.show",
+        "fs.mcp.enabled",
+    ] {
+        assert!(all.iter().any(|x| x == k), "{k} in {all:?}");
+    }
+    // the port of fs-forms-run: a program window asks with its owner
+    use fs_forms_run::SettingsAsk;
+    let ask =
+        fs_starter_host::app_settings::OwnerAsk::program(std::sync::Arc::new(a), "tasks").unwrap();
+    assert_eq!(keys(&ask.ask()), ["program.tasks.show"]);
+}
