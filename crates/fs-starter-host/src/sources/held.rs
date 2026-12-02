@@ -215,4 +215,6 @@ pub(super) fn hold_module(
 #[cfg(test)]
 mod contract_tests;
 #[cfg(test)]
+mod run_tests;
+#[cfg(test)]
 mod tests;

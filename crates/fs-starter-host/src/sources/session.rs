@@ -18,6 +18,7 @@ use fs_rpc::{Hold, Job};
 use super::invoke::Written;
 use super::refusal::{kind_code, with_reason};
 use super::reply::{Reply, read_reply};
+use super::run_key::RunKey;
 use super::service::{UNREACHABLE, cause};
 use super::watch::Identity;
 
@@ -33,6 +34,7 @@ pub(super) struct Session {
     hold: Hold,
     module: String,
     me: Identity,
+    run: RunKey,
     limit: Duration,
     seq: AtomicU64,
     history: Mutex<History>,
@@ -50,6 +52,7 @@ impl Session {
         Self {
             hold,
             module: module.to_owned(),
+            run: RunKey::new(&me.instance),
             me,
             limit,
             seq: AtomicU64::new(0),
@@ -74,10 +77,11 @@ impl Session {
         }
     }
 
-    /// The step key of this call: the run is the instance, the step counts up, so a repeat of ONE call acts once.
-    fn step(&self) -> (String, String) {
+    /// The step key of this call: the run is unique for this session (`RunKey`: instance, process, start, serial), the step counts up,
+    /// so a repeat of ONE call acts once and a call of a later process never looks like a repeat of an earlier one.
+    pub(super) fn step(&self) -> (String, String) {
         let n = self.seq.fetch_add(1, Ordering::SeqCst) + 1;
-        (self.me.instance.clone(), n.to_string())
+        (self.run.as_str().to_owned(), n.to_string())
     }
 
     /// A job on the held connection, within the time of the window (`Hold::call`); an in-process source reads its pages the same way.
