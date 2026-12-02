@@ -2,7 +2,8 @@
 use std::fs;
 
 use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind};
-use fs_settings::{EntryKind, OwnerKind, SettingCode, SettingsView};
+use fs_forms_run::SettingsAsk;
+use fs_settings::{EntryKind, Owner, OwnerKind, SettingCode, SettingsView};
 use fs_starter::SystemPlaces;
 use fs_starter_host::app_settings::AppSettings;
 
@@ -253,7 +254,6 @@ fn an_unreadable_root_is_listed() {
 /// without an owner (fs-settings) everything is there.
 #[test]
 fn a_program_sees_only_its_own_and_none_sees_all() {
-    use fs_settings::Owner;
     let (top, places) = places();
     let modules = top.path().join("modules");
     let programs = top.path().join("programs");
@@ -292,7 +292,6 @@ fn a_program_sees_only_its_own_and_none_sees_all() {
         assert!(all.iter().any(|x| x == k), "{k} in {all:?}");
     }
     // the port of fs-forms-run: a program window asks with its owner
-    use fs_forms_run::SettingsAsk;
     let ask =
         fs_starter_host::app_settings::OwnerAsk::program(std::sync::Arc::new(a), "tasks").unwrap();
     assert_eq!(keys(&ask.ask()), ["program.tasks.show"]);
