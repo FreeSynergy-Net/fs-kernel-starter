@@ -21,7 +21,7 @@ jobs:
         uses: FreeSynergy-Net/fs-release/actions/plan@1da5351659cf46f81cdb698273bb1094000012ca
         with:
           # the Cargo version of this branch as the tag name (no tag exists; tag-on-main does nothing on a branch). ADJUST this line at every version bump.
-          tag: v0.0.11
+          tag: v0.0.12
           binaries: fs-starter
           cargo-package: fs-starter-host
           name: fs-starter

@@ -1,4 +1,4 @@
-# fs-starter v0.0.11
+# fs-starter v0.0.12
 
 **Arbeitsversion**
 
@@ -8,10 +8,10 @@ Das ist eine Arbeitsversion von FreeSynergy, gedacht zum Ausprobieren. Sie ist b
 
 This is a working version of FreeSynergy, meant for trying things out. So far it has only been tested lightly; the thorough security review is still to come. A lot can still change, including how data is stored – data from this version may not survive an update. Please do not trust it with anything you cannot afford to lose. If you notice something, we are glad to hear from you.
 
-What is new since v0.0.10 (details in CHANGELOG.md, section 0.0.11): the host reads `[[frontend]]` (the list) of a program's `scaffold.toml` and also the old single table `[frontend]`; v0.0.10 read only the old table, so a package with the list gave `layout none named`. Measured in a clean Fedora 45 container with the binary built from head 7e66a1bc: fs-tasks 0.0.13 (list) and fs-tasks 0.0.12 (old table) both open the layout `forms/board.toml`. Also in this version: calendar names in the window, the settings of the look (`fs.look.*`), the window starts the modules a module requires, fixes for dialogs and the tasks board, Windows tests and update hook, and pins moved up the FreeSynergy-Net chain. Written with the help of Claude (Anthropic).
+What is new since v0.0.11 (details in CHANGELOG.md, section 0.0.12): the libraries come as versions of the registry `freesynergy` (fs-rpc 0.3, fs-interfaces and fs-module 0.5, fs-types 0.1) and fs-forms e012d710 (empty state "new board", the form `settings`); the groups of the form `settings` show words instead of raw ids; `AppSettings` (the answer of `app.settings`) gathers the settings files of the installed modules and programs through the system places check. It is not wired to a window yet.
 
 Honest note: session, help, MCP and the update source are still placeholders (`--check-system` reports them yellow). The host does not find or start a module service on Windows yet; programs with modules do not run there. This is a pre-release, not for production use.
 
-Neu seit v0.0.10 (Details im CHANGELOG.md, Abschnitt 0.0.11): der Host liest `[[frontend]]` (die Liste) der `scaffold.toml` eines Programms und auch die alte einzelne Tabelle `[frontend]`; v0.0.10 las nur die alte Tabelle, ein Paket mit der Liste gab `layout none named`. Gemessen in einem sauberen Fedora-45-Container mit dem Binary aus dem head 7e66a1bc: fs-tasks 0.0.13 (Liste) und fs-tasks 0.0.12 (alte Tabelle) öffnen beide das Layout `forms/board.toml`. Außerdem in dieser Version: Kalendernamen im Fenster, die Einstellungen des Aussehens (`fs.look.*`), das Fenster startet die Module, die ein Modul braucht, Korrekturen an Dialogen und am Aufgaben-Board, Windows-Tests und Update-Hook, und Pins in der FreeSynergy-Net-Kette angehoben. Der Code wurde mit Hilfe von Claude (Anthropic) geschrieben.
+Neu seit v0.0.11 (Details im CHANGELOG.md, Abschnitt 0.0.12): die Bibliotheken kommen als Versionen des registry `freesynergy` (fs-rpc 0.3, fs-interfaces und fs-module 0.5, fs-types 0.1) und fs-forms e012d710 (Leerzustand "Neues Board", die Form `settings`); die Gruppen der Form `settings` zeigen Woerter statt roher Ids; `AppSettings` (die Antwort von `app.settings`) sammelt die Einstellungsdateien der installierten Module und Programme ueber die Pruefung der Systemorte. Noch an kein Fenster gebunden.
 
 Ehrlicher Hinweis: Sitzung, Hilfe, MCP und Update-Quelle sind noch Platzhalter (`--check-system` meldet sie gelb). Der Host findet und startet unter Windows noch keinen Modul-Dienst; Programme mit Modulen laufen dort noch nicht. Vorabversion, nicht für den Produktivbetrieb.

@@ -21,7 +21,7 @@ path = "src/main.rs"
 [dependencies]
 # The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
 fs-module = { version = "0.5.0", registry = "freesynergy" }
-fs-starter = { path = "../fs-starter", version = "0.0.11" }
+fs-starter = { path = "../fs-starter", version = "0.0.12" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
 fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "e012d7100887ad9d76b85f7692e026fe9b5ac881", version = "0.1.0" }
 fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "e012d7100887ad9d76b85f7692e026fe9b5ac881", version = "0.1.0" }
@@ -74,7 +74,7 @@ path = "examples/fake_module.rs"
 # Picture tests: the host binary draws the window without a window (`--picture`), the test reads the PNG back.
 [dev-dependencies]
 # The tests use `SystemPlaces::for_test` (the feature only here: a program never builds its own circle of trust).
-fs-starter = { path = "../fs-starter", version = "0.0.11", features = ["test-support"] }
+fs-starter = { path = "../fs-starter", version = "0.0.12", features = ["test-support"] }
 tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
