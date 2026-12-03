@@ -36,53 +36,41 @@ fn source_of(name: &str) -> String {
 #[test]
 fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
     for (name, tag) in [
-        ("fs-types", "REG:0.1.0"),
+        ("fs-types", "REG:0.1.2"),
         ("fs-conformance", "REG:0.1.0"),
         ("fs-interfaces", "REG:0.5.2"),
-        ("fs-objects", "REG:0.1.0"),
-        ("fs-settings-rpc", "REG:0.3.0"),
-        (
-            "fs-settings",
-            "REV:2718c270c7140b90e264eded381ad0fbaf6ba7fc",
-        ),
-        (
-            "fs-components-commands",
-            "REV:2718c270c7140b90e264eded381ad0fbaf6ba7fc",
-        ),
-        ("fs-rpc", "REG:0.3.0"),
-        (
-            "fs-components-kanban",
-            "REV:2718c270c7140b90e264eded381ad0fbaf6ba7fc",
-        ),
-        ("fs-trusted-path", "REG:0.3.0"),
+        ("fs-objects", "REG:0.1.2"),
+        ("fs-settings-rpc", "REG:0.4.0"),
+        ("fs-settings", "v0.2.3"),
+        ("fs-components-commands", "v0.2.3"),
+        ("fs-rpc", "REG:0.4.0"),
+        ("fs-components-kanban", "v0.2.3"),
+        ("fs-trusted-path", "REG:0.4.0"),
         (
             "fs-forms-run",
-            "REV:08baf1210efb7332379acc17b571fd2a58fcb887",
+            "REV:018aecec1831bcd71c98e0ceb8f3067c552053a1",
         ),
         (
             "fs-forms-bind",
-            "REV:08baf1210efb7332379acc17b571fd2a58fcb887",
+            "REV:018aecec1831bcd71c98e0ceb8f3067c552053a1",
         ),
         (
             "fs-forms-testdata",
-            "REV:08baf1210efb7332379acc17b571fd2a58fcb887",
+            "REV:018aecec1831bcd71c98e0ceb8f3067c552053a1",
         ),
         (
             "fs-forms-layout",
-            "REV:08baf1210efb7332379acc17b571fd2a58fcb887",
+            "REV:018aecec1831bcd71c98e0ceb8f3067c552053a1",
         ),
         (
             "fs-forms-exchange",
-            "REV:08baf1210efb7332379acc17b571fd2a58fcb887",
+            "REV:018aecec1831bcd71c98e0ceb8f3067c552053a1",
         ),
-        (
-            "fs-components",
-            "REV:2718c270c7140b90e264eded381ad0fbaf6ba7fc",
-        ),
+        ("fs-components", "v0.2.3"),
         ("fs-module", "REG:0.5.1"),
-        ("fs-modules-planning", "REG:0.1.2"),
-        ("fs-tasks-core", "REG:0.1.2"),
-        ("fs-person", "REG:0.2.0"),
+        ("fs-modules-planning", "REG:0.3.0"),
+        ("fs-tasks-core", "REG:0.3.0"),
+        ("fs-person", "REG:0.3.0"),
     ] {
         let source = source_of(name);
         // `REG:<version>`: the registry of our crates at exactly this version; `REV:<sha>`: the exact commit (fs-forms, fs-components: not in the registry yet).
@@ -95,10 +83,12 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
     }
 }
 
-/// `fs-conformance` lives in the repo fs-types: the same commit as `fs-types` (one source, and the right one).
+/// `fs-conformance` and `fs-types` both come from the registry of our crates (versions are pinned exactly in the test above; conformance 0.1.0 is the newest and needs `fs-types ^0.1`).
 #[test]
-fn the_conformance_is_the_commit_of_fs_types() {
-    assert_eq!(source_of("fs-conformance"), source_of("fs-types"));
+fn the_conformance_and_the_types_come_from_the_registry() {
+    let registry = "registry+https://github.com/FreeSynergy-Net/fs-crates@";
+    assert!(source_of("fs-conformance").starts_with(registry));
+    assert!(source_of("fs-types").starts_with(registry));
 }
 
 /// `fs-rpc` and `fs-trusted-path` are two crates of one repository: the same repository URL and the same commit (one source each).
@@ -106,4 +96,24 @@ fn the_conformance_is_the_commit_of_fs_types() {
 fn the_rpc_and_the_trusted_path_come_from_one_repository_at_one_commit() {
     assert_eq!(source_of("fs-rpc"), source_of("fs-trusted-path"));
     assert!(source_of("fs-rpc").contains("registry+https://github.com/FreeSynergy-Net/fs-crates@"));
+}
+
+/// The transition `[patch]` of the workspace (ends as soon as the core of fs-components is in the registry): exactly these three registry names on exactly the tag `v0.2.3`.
+#[test]
+fn the_transition_patch_names_exactly_the_three_crates_on_the_tag() {
+    let manifest = include_str!("../../../Cargo.toml");
+    let section = manifest
+        .split("[patch.\"https://github.com/FreeSynergy-Net/fs-crates\"]")
+        .nth(1)
+        .expect("the patch section of the registry");
+    let lines: Vec<&str> = section
+        .lines()
+        .take_while(|l| !l.starts_with('['))
+        .filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
+        .collect();
+    let want: Vec<String> = ["fs-settings", "fs-components-words", "fs-components-mf2"]
+        .iter()
+        .map(|n| format!("{n} = {{ git = \"https://github.com/FreeSynergy-Net/fs-components\", tag = \"v0.2.3\" }}"))
+        .collect();
+    assert_eq!(lines, want.iter().map(String::as_str).collect::<Vec<_>>());
 }
