@@ -3,13 +3,14 @@
 //!
 //! Pattern: Test Double (a `Writer` that says in which scopes it was asked to read).
 
+use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
 
 use fs_forms_bind::{FormRef, ModuleForm};
-use fs_forms_run::{Coded, FormData, FormRecords, Invocation, Records, SideItem, Writer};
+use fs_forms_run::{Coded, FormData, FormRecords, Invocation, Records, SideItem, Want, Writer};
 
 use super::super::entries::Wire;
-use super::{Followed, Wires};
+use super::{Followed, Wires, idle_at_start};
 
 const BOARD: &str = "urn:uuid:11111111-2222-3333-4444-555555555555";
 
@@ -56,9 +57,23 @@ fn wire(source: u32) -> Wire {
     }
 }
 
-/// Source 1 follows the choice in `boards`, source 2 reads everything.
-fn records(fail: bool) -> (Followed, Arc<Reads>) {
-    let wires = Wires::new(vec![wire(1), wire(2)]);
+fn want(n: u32, follows: Option<&str>, template: Option<&str>) -> Want {
+    Want {
+        n,
+        range: "planning@>=0.1.0, <0.2.0".into(),
+        data_type: "Task".into(),
+        scope: String::new(),
+        forms: Vec::new(),
+        follows: follows.map(str::to_owned),
+        template: template.map(str::to_owned),
+    }
+}
+
+/// Source 1 follows the choice in `boards` (`template`: with the scope template `lanes:column:{selected-list}`), source 2 reads everything.
+fn with_template(fail: bool, template: Option<&str>) -> (Followed, Arc<Reads>) {
+    let first = want(1, Some("boards"), template);
+    let idle = idle_at_start(std::slice::from_ref(&first));
+    let wires = Wires::new(vec![wire(1), wire(2)], idle);
     let reads = Arc::new(Reads {
         wires: wires.clone(),
         seen: Mutex::new(Vec::new()),
@@ -68,8 +83,12 @@ fn records(fail: bool) -> (Followed, Arc<Reads>) {
         writer: Some(Arc::clone(&reads) as Arc<dyn Writer>),
         ..FormRecords::default()
     };
-    let followed = Followed::new(held).following(vec![(1, "boards".into())], wires);
+    let followed = Followed::new(held).following(vec![first], wires);
     (followed, reads)
+}
+
+fn records(fail: bool) -> (Followed, Arc<Reads>) {
+    with_template(fail, None)
 }
 
 fn seen(r: &Reads) -> Vec<Vec<String>> {
@@ -127,4 +146,45 @@ fn the_macro_of_the_holder_reaches_the_rescope_of_the_records() {
     let holder = Holder { records };
     assert!(holder.rescope("boards", Some(BOARD)));
     assert_eq!(seen(&reads).len(), 1);
+}
+
+const TEMPLATE: &str = "lanes:column:{selected-list}";
+
+#[test]
+fn a_template_source_reads_the_scope_the_choice_makes_of_it() {
+    let (f, reads) = with_template(false, Some(TEMPLATE));
+    assert!(f.rescope("boards", Some(BOARD)));
+    assert_eq!(
+        seen(&reads),
+        [[format!("lanes:column:{BOARD}"), String::new()]]
+    );
+}
+
+#[test]
+fn a_template_source_with_nothing_chosen_is_not_read_at_all() {
+    let (f, reads) = with_template(false, Some(TEMPLATE));
+    // the start: nothing chosen, source 1 is not in the reads (its scope `""` would be "all", the tasks of every board)
+    assert_eq!(f.wires.snapshot().len(), 1);
+    assert!(f.rescope("boards", Some(BOARD)));
+    assert!(f.rescope("boards", None));
+    // after the cleared choice only source 2 is read, never source 1 with `""`
+    assert_eq!(seen(&reads)[1], [String::new()]);
+    assert_eq!(f.wires.snapshot()[0].source, 2);
+}
+
+#[test]
+fn the_start_leaves_idle_the_sources_that_read_nothing() {
+    let plain = want(1, Some("boards"), None);
+    let templated = want(2, Some("boards"), Some(TEMPLATE));
+    let slip = want(3, None, Some("lanes:{nope}"));
+    let fixed = want(4, None, None);
+    let idle = idle_at_start(&[plain, templated, slip, fixed]);
+    assert_eq!(idle, BTreeSet::from([2, 3]));
+}
+
+#[test]
+fn a_choice_no_source_follows_reads_nothing_with_a_template_too() {
+    let (f, reads) = with_template(false, Some(TEMPLATE));
+    assert!(!f.rescope("labels", Some(BOARD)));
+    assert_eq!(seen(&reads), Vec::<Vec<String>>::new());
 }
