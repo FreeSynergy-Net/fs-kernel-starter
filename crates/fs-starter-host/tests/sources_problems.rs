@@ -73,3 +73,35 @@ fn want_forms_reach_the_selection_through_connect_wanted() {
         .len();
     assert_eq!(none, 0, "named forms limit the read");
 }
+
+/// A source that follows a choice (`selected-list`) through a scope template reads NOTHING while nothing is chosen (its scope `""` would
+/// be "all", the tasks of every board); the same source without a template reads (a plain `selected-list` means "all" until chosen).
+#[test]
+fn a_template_source_with_nothing_chosen_is_not_read_through_connect_wanted() {
+    let s = setup("groups", GOOD_FORMS, &commands("groups", "0.1.0"), 300);
+    let mut w = want(1, "Group", "");
+    w.follows = Some("boards".into());
+    let plain = s
+        .sources
+        .connect_wanted(&[w.clone()], None, Path::new("x"))
+        .unwrap();
+    assert!(!plain.forms().is_empty(), "no template: read as all");
+    w.template = Some("groups:{selected-list}".into());
+    let templated = s
+        .sources
+        .connect_wanted(&[w.clone()], None, Path::new("x"))
+        .unwrap();
+    assert_eq!(
+        templated.forms().len(),
+        0,
+        "template, nothing chosen: not read"
+    );
+    // a slip (unknown word) never follows and never reads
+    w.follows = None;
+    w.template = Some("groups:{nope}".into());
+    let slip = s
+        .sources
+        .connect_wanted(&[w], None, Path::new("x"))
+        .unwrap();
+    assert_eq!(slip.forms().len(), 0, "a slip is not read");
+}
