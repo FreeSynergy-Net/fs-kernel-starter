@@ -12,7 +12,9 @@ use std::sync::Arc;
 
 use super::entries::Wire;
 use fs_components_kanban::{Answer, Reason};
-use fs_forms_run::{ChangeCounter, Coded, FormData, FormRecords, Records, SideItem, UndoState};
+use fs_forms_run::{
+    ChangeCounter, Coded, FormData, FormRecords, Records, SideItem, UndoState, Want,
+};
 use fs_rpc::{Hold, hold, hold_calling};
 
 use super::answer::Limits;
@@ -82,11 +84,11 @@ impl HeldRecords {
         reload(&self.records);
     }
 
-    /// The sources that follow a choice of the page (`(source number, scope name)`) and the reads they are made of: after a choice
+    /// The sources that follow a choice of the page (`Want::follows`) and the reads they are made of: after a choice
     /// the records read those again ([`Records::rescope`]).
     #[must_use]
-    pub(super) fn following(mut self, follows: Vec<(u32, String)>, wires: Wires) -> Self {
-        self.records = self.records.following(follows, wires);
+    pub(super) fn following(mut self, wants: Vec<Want>, wires: Wires) -> Self {
+        self.records = self.records.following(wants, wires);
         self
     }
 

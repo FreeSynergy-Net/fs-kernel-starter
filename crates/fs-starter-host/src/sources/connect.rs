@@ -7,6 +7,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use fs_components_form::page_scope::NoScope;
 use fs_components_mf2::DateData;
 use fs_forms_run::{
     Coded, Described, FormRecords, Records, Sources, Want, name_of, session_locale,
@@ -14,7 +15,7 @@ use fs_forms_run::{
 
 use super::end::EndOnDrop;
 use super::entries::{Wanted, select};
-use super::follow::Wires;
+use super::follow::{Wires, idle_at_start};
 use super::held::{Held, HeldRecords, Wish, hold_module};
 use super::level;
 use super::service::socket_of;
@@ -77,7 +78,7 @@ impl StarterSources {
         range: &str,
         wanted: &[Wanted],
         foreign: Vec<(u32, Coded)>,
-        follows: Vec<(u32, String)>,
+        wants: Vec<Want>,
         say: impl Fn(String) + Send + 'static,
     ) -> Result<HeldRecords, Coded> {
         // a source that is not there is said on stderr too (the window shows it as a notice): never silent
@@ -90,8 +91,10 @@ impl StarterSources {
         let (needs, needed) = self.bring_up_needs(&known.name);
         let chosen = select(&entries, wanted);
         chosen.say(&known.name);
-        let forms = chosen.wires;
         let unserved = chosen.problems;
+        // a source that reads nothing yet (a template with nothing chosen) is not read: `""` would read everything
+        let wires = Wires::new(chosen.wires, idle_at_start(&wants));
+        let forms = wires.snapshot();
         let began = std::time::Instant::now();
         // a one-time run reads WITHOUT ending: it holds the module like a window, and the guard ends what it started itself
         let (got, started) = if self.end_started {
@@ -134,7 +137,6 @@ impl StarterSources {
         // the writer never ends a service: the hold stands and the guard of the records does it
         let mut sources = self.clone();
         sources.end_started = false;
-        let wires = Wires::new(forms);
         let writer = ModuleWriter::new(sources, &known.name, wires.clone(), session);
         Ok(HeldRecords::new(
             FormRecords {
@@ -145,7 +147,7 @@ impl StarterSources {
             end,
             needs,
         )
-        .following(follows, wires))
+        .following(wants, wires))
     }
 }
 
@@ -173,14 +175,18 @@ impl Sources for StarterSources {
         let module = name_of(&first.range);
         let mut wanted = Vec::new();
         let mut foreign = Vec::new();
+        let mut own = Vec::new();
         for w in wants {
             if name_of(&w.range) == module {
+                // nothing is chosen yet: a source that follows a choice starts in the scope that makes of it (`Want::scoped`)
+                let start = w.scoped(&NoScope);
                 wanted.push(Wanted {
                     n: w.n,
                     data_type: w.data_type.clone(),
-                    scope: w.scope.clone(),
+                    scope: start.scope,
                     forms: w.forms.clone(),
                 });
+                own.push(w.clone());
             } else {
                 foreign.push((
                     w.n,
@@ -195,13 +201,7 @@ impl Sources for StarterSources {
                 );
             }
         }
-        // the sources that follow a choice of the page (`scope = "selected-list"`): read again at `Records::rescope`
-        let follows = wants
-            .iter()
-            .filter(|w| name_of(&w.range) == module)
-            .filter_map(|w| w.follows.clone().map(|name| (w.n, name)))
-            .collect();
-        self.connect_with(&first.range, &wanted, foreign, follows, |line| {
+        self.connect_with(&first.range, &wanted, foreign, own, |line| {
             eprintln!("{line}");
         })
         .map(|held| Arc::new(held) as Arc<dyn Records>)
