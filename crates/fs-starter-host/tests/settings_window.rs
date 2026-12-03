@@ -23,6 +23,7 @@ fn want() -> Want {
         scope: String::new(),
         forms: Vec::new(),
         follows: None,
+        template: None,
     }
 }
 

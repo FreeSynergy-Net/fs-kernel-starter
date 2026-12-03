@@ -38,7 +38,7 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
     for (name, tag) in [
         ("fs-types", "REG:0.1.0"),
         ("fs-conformance", "REG:0.1.0"),
-        ("fs-interfaces", "REG:0.5.0"),
+        ("fs-interfaces", "REG:0.5.2"),
         ("fs-objects", "REG:0.1.0"),
         ("fs-settings-rpc", "REG:0.3.0"),
         (
@@ -57,29 +57,29 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ("fs-trusted-path", "REG:0.3.0"),
         (
             "fs-forms-run",
-            "REV:170c4068c5ce57f97abc2b001646d6687b3da9a5",
+            "REV:08baf1210efb7332379acc17b571fd2a58fcb887",
         ),
         (
             "fs-forms-bind",
-            "REV:170c4068c5ce57f97abc2b001646d6687b3da9a5",
+            "REV:08baf1210efb7332379acc17b571fd2a58fcb887",
         ),
         (
             "fs-forms-testdata",
-            "REV:170c4068c5ce57f97abc2b001646d6687b3da9a5",
+            "REV:08baf1210efb7332379acc17b571fd2a58fcb887",
         ),
         (
             "fs-forms-layout",
-            "REV:170c4068c5ce57f97abc2b001646d6687b3da9a5",
+            "REV:08baf1210efb7332379acc17b571fd2a58fcb887",
         ),
         (
             "fs-forms-exchange",
-            "REV:170c4068c5ce57f97abc2b001646d6687b3da9a5",
+            "REV:08baf1210efb7332379acc17b571fd2a58fcb887",
         ),
         (
             "fs-components",
             "REV:2718c270c7140b90e264eded381ad0fbaf6ba7fc",
         ),
-        ("fs-module", "REG:0.5.0"),
+        ("fs-module", "REG:0.5.1"),
         ("fs-modules-planning", "REG:0.1.2"),
         ("fs-tasks-core", "REG:0.1.2"),
         ("fs-person", "REG:0.2.0"),

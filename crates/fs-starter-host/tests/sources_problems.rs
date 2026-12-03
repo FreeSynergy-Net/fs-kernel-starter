@@ -21,6 +21,7 @@ fn want(n: u32, t: &str, scope: &str) -> Want {
         scope: scope.into(),
         forms: Vec::new(),
         follows: None,
+        template: None,
     }
 }
 
