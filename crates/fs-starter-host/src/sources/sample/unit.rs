@@ -112,6 +112,8 @@ fn wires_of(declared: &[ModuleForm], source: u32, wants: &[Want]) -> Vec<Wire> {
         .map(|w| Wanted {
             n: w.n,
             data_type: w.data_type.clone(),
+            // NOT `Want::scoped`: the sample road follows no choice (the sample module ignores the scope of list forms); when `rescope` comes
+            // here, apply the same rule as `connect_wanted` (`idle_at_start`: a source with `Want::reads_nothing` is not read)
             scope: w.scope.clone(),
             forms: w.forms.clone(),
         })
