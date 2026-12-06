@@ -14,6 +14,8 @@
 
 #[path = "fake_module/groups.rs"]
 mod groups;
+#[path = "fake_module/readlog.rs"]
+mod readlog;
 
 mod service {
     use std::time::Duration;
@@ -119,17 +121,9 @@ mod service {
                     .await
                     .map_err(as_problem);
             }
-            // like a module with a one-record form: its scope is ALWAYS a record id, a read without one is refused (404); the scope
-            // `gone` is a record that was deleted
             let single = name == "single-record";
             let scope = params.get()?.get_scope()?.to_str()?;
-            if (single && scope.is_empty()) || scope == "gone" {
-                let said = "the scope is no record of this module";
-                return Err(
-                    Problem::new("form-source-unknown-scope", "unknown-scope", said, 404)
-                        .into_error(),
-                );
-            }
+            super::readlog::refuse_scope(name, scope, single)?;
             let Some(rows) = self.groups.read(if single { "rows" } else { name }).await else {
                 return Err(unknown_form());
             };

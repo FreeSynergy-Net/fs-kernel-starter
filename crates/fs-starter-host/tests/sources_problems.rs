@@ -10,7 +10,7 @@ mod support;
 use std::path::Path;
 
 use fs_forms_run::{Sources, Want};
-use support::inproc::setup;
+use support::inproc::{reads_in, setup};
 use support::install::{GOOD_FORMS, commands};
 
 fn want(n: u32, t: &str, scope: &str) -> Want {
@@ -129,7 +129,14 @@ fn a_following_source_whose_chosen_record_is_gone_rests_and_the_next_choice_read
     assert!(records.rescope("boards", Some("gone")), "read again");
     assert_eq!(records.stale(), None, "no failed reload");
     assert!(!read(&records), "the source rests while its choice is gone");
+    // the source rests: a second read again (`reread` = `ModuleWriter::reload`) does NOT ask the module for the gone record again
+    let asked = reads_in("gone");
+    assert!(asked >= 1, "the gone record was asked once");
+    records.reread().unwrap();
+    assert_eq!(reads_in("gone"), asked, "the resting source is not read");
+    assert_eq!(reads_in("home"), 0);
     // the window took the choice back: the next choice reads it again
     assert!(records.rescope("boards", Some("home")), "read again");
     assert!(read(&records), "read again in the new scope");
+    assert!(reads_in("home") >= 1, "read in the scope of the new choice");
 }

@@ -71,6 +71,24 @@ pub fn is_up(socket: &Path) -> bool {
 
 /// The socket of the service of `module`: its file in the runtime folder (Unix) or its pipe (Windows).
 #[cfg(unix)]
+/// The file in which the fake module notes every read (`form scope`, one line each); one per test binary.
+pub fn read_log() -> PathBuf {
+    RUNTIME
+        .get_or_init(|| tempfile::Builder::new().prefix("hr").tempdir().unwrap())
+        .path()
+        .join("reads.log")
+}
+
+/// How often `scope` was read so far (all forms).
+#[must_use]
+pub fn reads_in(scope: &str) -> usize {
+    std::fs::read_to_string(read_log()).map_or(0, |t| {
+        t.lines()
+            .filter(|l| l.split(' ').nth(1) == Some(scope))
+            .count()
+    })
+}
+
 fn socket_for(runtime: &Path, module: &str) -> PathBuf {
     runtime.join("freesynergy").join(format!("{module}.sock"))
 }
@@ -98,6 +116,7 @@ pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc 
             std::env::set_var("XDG_RUNTIME_DIR", &runtime);
             std::env::set_var("FAKE_MODULE", module);
             std::env::set_var("FAKE_IDLE_MS", idle_ms.to_string());
+            std::env::set_var("FAKE_READ_LOG", read_log());
             std::env::remove_var("FAKE_MODE");
         }
     });
@@ -144,6 +163,7 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
             std::env::set_var("XDG_RUNTIME_DIR", &runtime);
             std::env::set_var("FAKE_MODULE", "by-folder");
             std::env::set_var("FAKE_IDLE_MS", idle_ms.to_string());
+            std::env::set_var("FAKE_READ_LOG", read_log());
             std::env::remove_var("FAKE_MODE");
         }
     });
