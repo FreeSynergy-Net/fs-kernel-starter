@@ -53,7 +53,7 @@ pub(super) fn with_reason(coded: Coded, title: &str, detail: &str, status: u16) 
 
 /// The refusal "the scope is not known" (`form-source-unknown-scope`): the chosen record (board ...) is gone.
 ///
-/// Pattern: Value Object - the one place that knows the code (never a string compare elsewhere).
+/// Pattern: Specification - a predicate over `Coded` (`is`); the one place that knows the code (never a string compare elsewhere).
 #[derive(Clone, Copy, Debug)]
 pub(super) struct UnknownScope;
 

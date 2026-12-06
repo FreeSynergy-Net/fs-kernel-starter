@@ -31,6 +31,16 @@ pub fn read_lines(module: &str, records: &FormRecords, took: std::time::Duration
         .collect()
 }
 
+/// The line of a source that gave a problem when the forms were read again (never silent):
+/// `fs-starter: reload module=M source=N problem=<code key=value ...>`.
+#[must_use]
+pub(super) fn reload_problem(module: &str, source: u32, code: &Coded) -> String {
+    format!(
+        "fs-starter: reload module={module} source={source} problem={}",
+        line(code)
+    )
+}
+
 /// A code with its parameters as one line (`code key=value ...`).
 #[must_use]
 pub fn line(c: &Coded) -> String {
@@ -38,4 +48,18 @@ pub fn line(c: &Coded) -> String {
     format!("{} {}", c.code, params.join(" "))
         .trim_end()
         .to_owned()
+}
+
+#[cfg(test)]
+mod reload_tests {
+    use super::*;
+
+    #[test]
+    fn a_problem_of_a_reload_is_one_line_with_the_module_the_source_and_the_code() {
+        let code = Coded::new("form-source-unknown-scope").with("module", "planning");
+        assert_eq!(
+            reload_problem("planning", 1, &code),
+            "fs-starter: reload module=planning source=1 problem=form-source-unknown-scope module=planning"
+        );
+    }
 }

@@ -239,3 +239,15 @@ fn a_follower_refused_for_its_gone_choice_rests_until_the_next_choice_and_others
     let reading: Vec<u32> = wires.snapshot().iter().map(|w| w.source).collect();
     assert_eq!(reading, [2]);
 }
+
+#[test]
+fn only_the_sources_that_follow_a_choice_are_marked_as_followers() {
+    let wires = Wires::new(vec![wire(1), wire(2)], BTreeSet::new())
+        .following(&[want(1, Some("boards"), None), want(2, None, None)]);
+    let marked: Vec<(u32, bool)> = wires
+        .snapshot()
+        .iter()
+        .map(|w| (w.source, w.follows))
+        .collect();
+    assert_eq!(marked, [(1, true), (2, false)]);
+}

@@ -5,6 +5,7 @@
 //! Pattern: Adapter - the port `fs_forms_run::Writer` on `FormSource.invoke` (args, problem, result).
 
 use super::follow::Wires;
+use super::lines::reload_problem;
 use fs_forms_run::{Coded, FormData, Invocation, Writer};
 
 use std::sync::Arc;
@@ -58,6 +59,9 @@ impl Writer for ModuleWriter {
             .sources
             .read_forms(&self.module, &self.forms.snapshot())?;
         // a source that follows a choice whose record is gone reads nothing until the window chooses again (`rescope`)
+        for (source, code) in &read.problems {
+            eprintln!("{}", reload_problem(&self.module, *source, code));
+        }
         self.forms.rest_gone(&read.problems);
         Ok(read.forms)
     }

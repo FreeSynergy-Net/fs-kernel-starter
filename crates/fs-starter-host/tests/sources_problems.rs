@@ -105,3 +105,31 @@ fn a_template_source_with_nothing_chosen_is_not_read_through_connect_wanted() {
         .unwrap();
     assert_eq!(slip.forms().len(), 0, "a slip is not read");
 }
+
+/// The road a window takes: `connect_wanted` marks the source that follows a choice, a delete of the chosen record (the module refuses the
+/// scope `gone`) is a problem of THAT source and not a failure of the whole read, the source rests, and the next choice reads it again.
+#[test]
+fn a_following_source_whose_chosen_record_is_gone_rests_and_the_next_choice_reads_it_again() {
+    use fs_forms_run::Records;
+    use std::sync::Arc;
+    let s = setup("groups", GOOD_FORMS, &commands("groups", "0.1.0"), 300);
+    let mut w = want(1, "Group", "");
+    w.follows = Some("boards".into());
+    let records = s
+        .sources
+        .connect_wanted(&[w], None, Path::new("x"))
+        .unwrap();
+    let read = |r: &Arc<dyn Records>| {
+        r.forms()
+            .iter()
+            .any(|f| f.source == 1 && !f.rows.is_empty())
+    };
+    assert!(read(&records), "nothing chosen: read as all");
+    // the chosen record is gone: the read again succeeds (a problem of the source, not an error), the source reads nothing
+    assert!(records.rescope("boards", Some("gone")), "read again");
+    assert_eq!(records.stale(), None, "no failed reload");
+    assert!(!read(&records), "the source rests while its choice is gone");
+    // the window took the choice back: the next choice reads it again
+    assert!(records.rescope("boards", Some("home")), "read again");
+    assert!(read(&records), "read again in the new scope");
+}

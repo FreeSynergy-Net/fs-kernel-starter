@@ -119,6 +119,16 @@ mod service {
                     .await
                     .map_err(as_problem);
             }
+            // a record that is gone (the test says "gone"): the scope is refused as by a module whose board was deleted
+            if params.get()?.get_scope()?.to_str()? == "gone" {
+                return Err(Problem::new(
+                    "form-source-unknown-scope",
+                    "unknown-scope",
+                    "no such record",
+                    404,
+                )
+                .into_error());
+            }
             // like a module with a one-record form: its scope is ALWAYS a record id, a read without one is refused (404)
             let single = name == "single-record";
             if single && params.get()?.get_scope()?.to_str()?.is_empty() {

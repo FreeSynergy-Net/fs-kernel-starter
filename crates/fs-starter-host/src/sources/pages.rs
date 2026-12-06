@@ -82,9 +82,9 @@ pub struct Pages {
 }
 
 /// The pages of `wires` on `client`, in the order of `wires`; the scope of each page is the scope of its wire (never a word of the
-/// form name). The answer is refused (`Err`) when it is over a border. A wire of source 2 or higher that the service refuses (scope
-/// unknown, board gone ...), or a wire that follows a choice whose record is gone (`Wire::tolerates`), is NOT a failure of the whole read: it becomes a problem of that source and the others are read (the port
-/// `Sources` says so). A wire of the first source (or without a layout, source 0) stays an error: without it there is nothing to draw.
+/// form name). The answer is refused (`Err`) when it is over a border. A refusal that `Wire::tolerates` (source 2 or higher; a
+/// following source whose chosen record is gone) is NOT a failure of the whole read: it becomes a problem of that source and the
+/// others are read (the port `Sources` says so). Any other refusal of the first source (or of source 0, no layout) stays an error.
 ///
 /// # Errors
 /// `host-notice-data-answer` (cause `page`, `limit`, `may`) or the refusal of the service as its code, for the first source.
