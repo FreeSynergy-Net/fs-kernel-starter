@@ -69,8 +69,6 @@ pub fn is_up(socket: &Path) -> bool {
         .is_ok()
 }
 
-/// The socket of the service of `module`: its file in the runtime folder (Unix) or its pipe (Windows).
-#[cfg(unix)]
 /// The file in which the fake module notes every read (`form scope`, one line each); one per test binary.
 pub fn read_log() -> PathBuf {
     RUNTIME
@@ -89,6 +87,8 @@ pub fn reads_in(scope: &str) -> usize {
     })
 }
 
+/// The socket of the service of `module`: its file in the runtime folder (Unix) or its pipe (Windows).
+#[cfg(unix)]
 fn socket_for(runtime: &Path, module: &str) -> PathBuf {
     runtime.join("freesynergy").join(format!("{module}.sock"))
 }
