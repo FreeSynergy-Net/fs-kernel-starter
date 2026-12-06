@@ -9,6 +9,7 @@ use fs_interfaces::formsource_capnp::form_source;
 
 use super::answer::Limits;
 use super::entries::Wire;
+use super::lines::SourceRead;
 use super::range::Version;
 use super::refusal::refusal_or;
 use super::service::{ANSWER, UNREACHABLE, cause, text};
@@ -98,7 +99,16 @@ pub async fn read_pages(
     let mut out = Pages::default();
     for wire in wires {
         match read_one(client, module, wire, limits, &mut bytes).await {
-            Ok(data) => out.forms.push(data),
+            Ok(data) => {
+                let read = SourceRead {
+                    form: &wire.form.form.name,
+                    source: wire.source,
+                    scope: &wire.scope,
+                    records: data.rows.len(),
+                };
+                eprintln!("{}", read.line());
+                out.forms.push(data);
+            }
             Err(code) if wire.source >= 2 => out.problems.push((wire.source, code)),
             Err(code) => return Err(code),
         }

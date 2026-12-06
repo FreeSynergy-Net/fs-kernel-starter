@@ -10,6 +10,7 @@ use fs_forms_bind::{FormRef, ModuleForm};
 use fs_forms_run::{Coded, FormData, FormRecords, Invocation, Records, SideItem, Want, Writer};
 
 use super::super::entries::Wire;
+use super::super::lines::SourceRead;
 use super::{Followed, Wires, idle_at_start};
 
 const BOARD: &str = "urn:uuid:11111111-2222-3333-4444-555555555555";
@@ -187,4 +188,25 @@ fn a_choice_no_source_follows_reads_nothing_with_a_template_too() {
     let (f, reads) = with_template(false, Some(TEMPLATE));
     assert!(!f.rescope("labels", Some(BOARD)));
     assert_eq!(seen(&reads), Vec::<Vec<String>>::new());
+}
+
+#[test]
+fn the_line_of_a_template_source_names_the_source_and_the_filled_scope() {
+    let (f, reads) = with_template(false, Some(TEMPLATE));
+    assert!(f.rescope("boards", Some(BOARD)));
+    let wires = reads.wires.snapshot();
+    let w = wires.iter().find(|w| w.source == 1).unwrap();
+    let line = SourceRead {
+        form: &w.form.form.name,
+        source: w.source,
+        scope: &w.scope,
+        records: 4,
+    }
+    .line();
+    assert!(line.contains("source=1"), "{line}");
+    assert!(
+        line.contains(&format!("scope=lanes:column:{BOARD}")),
+        "{line}"
+    );
+    assert!(line.ends_with("records=4"), "{line}");
 }

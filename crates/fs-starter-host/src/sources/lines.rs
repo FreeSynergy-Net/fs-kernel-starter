@@ -31,6 +31,34 @@ pub fn read_lines(module: &str, records: &FormRecords, took: std::time::Duration
         .collect()
 }
 
+/// What ONE source of the layout gave: `fs-starter: read form=F source=N scope=S records=R` (the scope as it went on the wire, a filled
+/// template included), so an acceptance can tell "the host did not read `lanes:column:<iri>`" from "the module gave nothing". A source
+/// that reads nothing is not read and so has no line.
+///
+/// Pattern: Value Object (one source read, one stable text line; no decision about the kind of source).
+#[derive(Clone, Copy, Debug)]
+pub struct SourceRead<'a> {
+    /// The name of the form read.
+    pub form: &'a str,
+    /// The number of the source in the layout (counts from 1; `0` = no layout asked).
+    pub source: u32,
+    /// The scope asked on the wire.
+    pub scope: &'a str,
+    /// The number of records that came back.
+    pub records: usize,
+}
+
+impl SourceRead<'_> {
+    /// The line as it goes to stderr.
+    #[must_use]
+    pub fn line(&self) -> String {
+        format!(
+            "fs-starter: read form={} source={} scope={} records={}",
+            self.form, self.source, self.scope, self.records
+        )
+    }
+}
+
 /// A code with its parameters as one line (`code key=value ...`).
 #[must_use]
 pub fn line(c: &Coded) -> String {
