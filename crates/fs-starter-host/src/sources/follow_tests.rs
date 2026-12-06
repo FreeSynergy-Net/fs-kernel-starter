@@ -10,6 +10,7 @@ use fs_forms_bind::{FormRef, ModuleForm};
 use fs_forms_run::{Coded, FormData, FormRecords, Invocation, Records, SideItem, Want, Writer};
 
 use super::super::entries::Wire;
+use super::super::lines::SourceRead;
 use super::{Followed, Wires, idle_at_start};
 
 const BOARD: &str = "urn:uuid:11111111-2222-3333-4444-555555555555";
@@ -250,4 +251,25 @@ fn only_the_sources_that_follow_a_choice_are_marked_as_followers() {
         .map(|w| (w.source, w.follows))
         .collect();
     assert_eq!(marked, [(1, true), (2, false)]);
+}
+
+#[test]
+fn the_line_of_a_template_source_names_the_source_and_the_filled_scope() {
+    let (f, reads) = with_template(false, Some(TEMPLATE));
+    assert!(f.rescope("boards", Some(BOARD)));
+    let wires = reads.wires.snapshot();
+    let w = wires.iter().find(|w| w.source == 1).unwrap();
+    let line = SourceRead {
+        form: &w.form.form.name,
+        source: w.source,
+        scope: &w.scope,
+        records: 4,
+    }
+    .line();
+    assert!(line.contains("source=1"), "{line}");
+    assert!(
+        line.contains(&format!("scope=lanes:column:{BOARD}")),
+        "{line}"
+    );
+    assert!(line.ends_with("records=4"), "{line}");
 }
