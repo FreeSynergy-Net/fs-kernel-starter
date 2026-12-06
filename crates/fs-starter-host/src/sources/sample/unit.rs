@@ -126,6 +126,7 @@ fn wires_of(declared: &[ModuleForm], source: u32, wants: &[Want]) -> Vec<Wire> {
                 data_type: form.data_type.clone(),
                 form: form.clone(),
                 scope: String::new(),
+                follows: false,
             })
             .collect();
     }

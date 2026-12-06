@@ -54,8 +54,12 @@ impl Writer for ModuleWriter {
     }
 
     fn reload(&self) -> Result<Vec<FormData>, Coded> {
-        self.sources
-            .read_forms(&self.module, &self.forms.snapshot())
+        let read = self
+            .sources
+            .read_forms(&self.module, &self.forms.snapshot())?;
+        // a source that follows a choice whose record is gone reads nothing until the window chooses again (`rescope`)
+        self.forms.rest_gone(&read.problems);
+        Ok(read.forms)
     }
 }
 

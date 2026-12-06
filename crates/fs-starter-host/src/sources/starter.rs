@@ -22,7 +22,7 @@ use super::{
 };
 
 use fs_forms_bind::ModuleForm;
-use fs_forms_run::{Coded, FormData, FormRecords, name_of};
+use fs_forms_run::{Coded, FormRecords, name_of};
 
 pub use super::lines::{line, read_lines};
 
@@ -226,12 +226,12 @@ impl StarterSources {
     ///
     /// # Errors
     /// `host-notice-source-unknown`, else the codes of the connection.
-    pub(super) fn read_forms(&self, module: &str, wires: &[Wire]) -> Result<Vec<FormData>, Coded> {
+    pub(super) fn read_forms(&self, module: &str, wires: &[Wire]) -> Result<FormRecords, Coded> {
         let known = self
             .modules
             .find(module)
             .ok_or_else(|| Coded::new("host-notice-source-unknown").with("contract", module))?;
-        Ok(self.read(known, wires)?.forms)
+        self.read(known, wires)
     }
 
     /// The raw contract keys of the command set of `module` (what a form may bind a command channel to).

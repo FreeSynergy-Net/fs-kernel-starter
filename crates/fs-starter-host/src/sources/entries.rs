@@ -8,6 +8,8 @@
 use fs_forms_bind::ModuleForm;
 use fs_forms_run::Coded;
 
+use super::refusal::UnknownScope;
+
 /// One entry of `forms.json`: the form the module keeps and the data type of its records.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
@@ -48,6 +50,18 @@ pub struct Wire {
     pub data_type: String,
     /// The scope on the wire.
     pub scope: String,
+    /// The scope comes from a choice of the page (`scope = "selected-list"`): the chosen record can be gone when it is read again.
+    pub follows: bool,
+}
+
+impl Wire {
+    /// Is the refusal `code` of this read only a problem of its source (the others are read), not a failure of the whole read?
+    /// The sources from number 2 always; a source that follows a choice when the chosen record is gone ([`UnknownScope`]): the window
+    /// then takes the choice back. Every other refusal of a first source stays an error (without it there is nothing to draw).
+    #[must_use]
+    pub(super) fn tolerates(&self, code: &Coded) -> bool {
+        self.source >= 2 || (self.follows && UnknownScope::is(code))
+    }
 }
 
 /// What [`select`] chose: the reads, and one line for everything it left out or could not place (never silent).
@@ -128,6 +142,7 @@ fn wire(e: &Entry, source: u32, scope: &str) -> Wire {
         form: e.form.clone(),
         data_type: e.data_type.clone(),
         scope: scope.to_owned(),
+        follows: false,
     }
 }
 

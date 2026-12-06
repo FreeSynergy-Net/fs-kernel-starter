@@ -93,7 +93,7 @@ impl StarterSources {
         chosen.say(&known.name);
         let unserved = chosen.problems;
         // a source that reads nothing yet (a template with nothing chosen) is not read: `""` would read everything
-        let wires = Wires::new(chosen.wires, idle_at_start(&wants));
+        let wires = Wires::new(chosen.wires, idle_at_start(&wants)).following(&wants);
         let forms = wires.snapshot();
         let began = std::time::Instant::now();
         // a one-time run reads WITHOUT ending: it holds the module like a window, and the guard ends what it started itself

@@ -12,9 +12,10 @@ use std::ops::Deref;
 use std::sync::{Arc, PoisonError, RwLock};
 
 use fs_components_form::page_scope::{MemoryScope, NoScope, PageScope};
-use fs_forms_run::{FormRecords, Want};
+use fs_forms_run::{Coded, FormRecords, Want};
 
 use super::entries::Wire;
+use super::refusal::UnknownScope;
 
 /// What the reads of a window stand on: the reads and the sources that read NOTHING now (`Want::reads_nothing`).
 #[derive(Debug, Default)]
@@ -33,11 +34,34 @@ impl Wires {
         Self(Arc::new(RwLock::new(State { wires, idle })))
     }
 
+    /// Mark the reads of the sources that follow a choice of the page (`Want::follows`).
+    pub(super) fn following(self, wants: &[Want]) -> Self {
+        {
+            let mut state = self.0.write().unwrap_or_else(PoisonError::into_inner);
+            for w in &mut state.wires {
+                w.follows = wants.iter().any(|x| x.n == w.source && x.follows.is_some());
+            }
+        }
+        self
+    }
+
     /// The reads as they stand now, without those of an idle source.
     pub(super) fn snapshot(&self) -> Vec<Wire> {
         let state = self.0.read().unwrap_or_else(PoisonError::into_inner);
         let reading = |w: &&Wire| !state.idle.contains(&w.source);
         state.wires.iter().filter(reading).cloned().collect()
+    }
+
+    /// The sources of `problems` that follow a choice and were refused for the record that is gone are put to rest (nothing is read for
+    /// them, as with `Want::reads_nothing`) until the next choice (`retarget`) gives them a scope again.
+    pub(super) fn rest_gone(&self, problems: &[(u32, Coded)]) {
+        let mut state = self.0.write().unwrap_or_else(PoisonError::into_inner);
+        let State { wires, idle } = &mut *state;
+        for (source, code) in problems {
+            if UnknownScope::is(code) && wires.iter().any(|w| w.source == *source && w.follows) {
+                idle.insert(*source);
+            }
+        }
     }
 
     /// Take `now` (the want as the choice makes it, `Want::scoped`) into every read of its source: its scope, and whether it reads at all.

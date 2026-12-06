@@ -51,6 +51,22 @@ pub(super) fn with_reason(coded: Coded, title: &str, detail: &str, status: u16) 
     }
 }
 
+/// The refusal "the scope is not known" (`form-source-unknown-scope`): the chosen record (board ...) is gone.
+///
+/// Pattern: Value Object - the one place that knows the code (never a string compare elsewhere).
+#[derive(Clone, Copy, Debug)]
+pub(super) struct UnknownScope;
+
+impl UnknownScope {
+    const CODE: &'static str = "form-source-unknown-scope";
+
+    /// Is `code` this refusal?
+    #[must_use]
+    pub(super) fn is(code: &Coded) -> bool {
+        code.code == Self::CODE
+    }
+}
+
 /// The refusal of a failed call: the code of the problem the error carries (`form-source-unknown-form`), else `fallback`.
 pub(super) fn refusal_or(error: &capnp::Error, module: &str, why: &str, fallback: &str) -> Coded {
     let problem = Problem::from_error(error);

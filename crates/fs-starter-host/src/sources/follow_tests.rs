@@ -54,6 +54,7 @@ fn wire(source: u32) -> Wire {
         },
         data_type: "Task".into(),
         scope: String::new(),
+        follows: false,
     }
 }
 
@@ -187,4 +188,54 @@ fn a_choice_no_source_follows_reads_nothing_with_a_template_too() {
     let (f, reads) = with_template(false, Some(TEMPLATE));
     assert!(!f.rescope("labels", Some(BOARD)));
     assert_eq!(seen(&reads), Vec::<Vec<String>>::new());
+}
+
+fn refused(code: &str) -> Coded {
+    Coded::new(code)
+}
+
+#[test]
+fn only_a_gone_choice_is_a_problem_of_a_first_source_that_follows_and_every_other_refusal_stays_an_error()
+ {
+    let mut follower = wire(1);
+    follower.follows = true;
+    let plain = wire(1);
+    let second = wire(2);
+    let gone = refused("form-source-unknown-scope");
+    let other = refused("form-source-unknown-form");
+    assert!(
+        follower.tolerates(&gone),
+        "the chosen record is gone: a problem of the source"
+    );
+    assert!(
+        !follower.tolerates(&other),
+        "another refusal of a follower is not swallowed"
+    );
+    assert!(
+        !plain.tolerates(&gone),
+        "a first source without a choice stays an error"
+    );
+    assert!(second.tolerates(&other), "sources from 2 on as before");
+}
+
+#[test]
+fn a_follower_refused_for_its_gone_choice_rests_until_the_next_choice_and_others_are_read() {
+    let mut first = wire(1);
+    first.follows = true;
+    let wires = Wires::new(vec![first, wire(2)], BTreeSet::new());
+    wires.rest_gone(&[(2, refused("form-source-unknown-scope"))]);
+    assert_eq!(
+        wires.snapshot().len(),
+        2,
+        "source 2 follows nothing: it keeps reading"
+    );
+    wires.rest_gone(&[(1, refused("form-source-unknown-form"))]);
+    assert_eq!(
+        wires.snapshot().len(),
+        2,
+        "another refusal does not put it to rest"
+    );
+    wires.rest_gone(&[(1, refused("form-source-unknown-scope"))]);
+    let reading: Vec<u32> = wires.snapshot().iter().map(|w| w.source).collect();
+    assert_eq!(reading, [2]);
 }

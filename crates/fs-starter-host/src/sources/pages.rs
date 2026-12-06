@@ -83,7 +83,7 @@ pub struct Pages {
 
 /// The pages of `wires` on `client`, in the order of `wires`; the scope of each page is the scope of its wire (never a word of the
 /// form name). The answer is refused (`Err`) when it is over a border. A wire of source 2 or higher that the service refuses (scope
-/// unknown, board gone ...) is NOT a failure of the whole read: it becomes a problem of that source and the others are read (the port
+/// unknown, board gone ...), or a wire that follows a choice whose record is gone (`Wire::tolerates`), is NOT a failure of the whole read: it becomes a problem of that source and the others are read (the port
 /// `Sources` says so). A wire of the first source (or without a layout, source 0) stays an error: without it there is nothing to draw.
 ///
 /// # Errors
@@ -99,7 +99,7 @@ pub async fn read_pages(
     for wire in wires {
         match read_one(client, module, wire, limits, &mut bytes).await {
             Ok(data) => out.forms.push(data),
-            Err(code) if wire.source >= 2 => out.problems.push((wire.source, code)),
+            Err(code) if wire.tolerates(&code) => out.problems.push((wire.source, code)),
             Err(code) => return Err(code),
         }
     }
