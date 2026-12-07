@@ -75,6 +75,27 @@ pub(super) mod linux {
         }
     }
 
+    /// What is done with the listening service.
+    #[derive(Debug, PartialEq, Eq)]
+    pub(super) enum Act {
+        Use,
+        End,
+        /// Not used, not ended: the code of the notice and its cause.
+        Refuse(&'static str, &'static str),
+    }
+
+    /// The pure mapping after [`judge`]. A bundled module (a build next to the host) may be served by another build; a packaged one
+    /// only by its own file.
+    pub(super) fn act(seen: &Seen, packaged: bool) -> Act {
+        match seen {
+            Seen::Current => Act::Use,
+            Seen::Replaced => Act::End,
+            Seen::Stranger if !packaged => Act::Use,
+            Seen::Stranger => Act::Refuse(OUTDATED, "other-program"),
+            Seen::ForeignUser => Act::Refuse(UNREACHABLE, "foreign-user"),
+        }
+    }
+
     /// When the process `pid` started (ticks since boot); `None` = no such process, or only its remains.
     fn started(pid: i32) -> Option<u64> {
         let text = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
@@ -158,19 +179,16 @@ pub(super) mod linux {
         let Some(own) = own(installed) else {
             return Err(outdated("installed-unreadable"));
         };
-        match judge(&peer, &own) {
-            Seen::Current => Ok(()),
-            Seen::Replaced => tokio::time::timeout(limit, end(module, socket, &peer))
+        match act(&judge(&peer, &own), known.packaged) {
+            Act::Use => Ok(()),
+            Act::End => tokio::time::timeout(limit, end(module, socket, &peer))
                 .await
                 .unwrap_or_else(|_| Err("end-timeout".to_owned()))
                 .map_err(|why| {
                     eprintln!("fs-starter: update-module-kept module={module} why={why}");
                     outdated("not-ended")
                 }),
-            // a bundled module (a build next to the host) may be served by another build; a packaged one only by its own file
-            Seen::Stranger if !known.packaged => Ok(()),
-            Seen::Stranger => Err(outdated("other-program")),
-            Seen::ForeignUser => Err(cause(UNREACHABLE, module, "foreign-user")),
+            Act::Refuse(code, why) => Err(cause(code, module, why)),
         }
     }
 }

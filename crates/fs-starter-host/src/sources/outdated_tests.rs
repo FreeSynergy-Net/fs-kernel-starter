@@ -4,7 +4,9 @@
 
 use fs_rpc::{Image, Own, Peer};
 
-use super::linux::{Seen, judge};
+use super::OUTDATED;
+use super::linux::{Act, Seen, act, judge};
+use crate::sources::service::UNREACHABLE;
 
 const ME: u32 = 1000;
 const FILE: &str = "/usr/libexec/freesynergy/modules/planning/service";
@@ -44,5 +46,23 @@ fn only_a_replaced_file_of_this_user_and_this_module_is_ours_to_end() {
         (peer(u32::MAX, Some(image(9, FILE))), Seen::ForeignUser),
     ] {
         assert_eq!(judge(&peer, &own), seen, "{peer:?}");
+    }
+}
+
+#[test]
+fn after_the_judgement_only_a_replaced_one_is_ended_and_a_wrong_one_is_not_used() {
+    let other = Act::Refuse(OUTDATED, "other-program");
+    let foreign = || Act::Refuse(UNREACHABLE, "foreign-user");
+    for (seen, packaged, done) in [
+        (Seen::Current, true, Act::Use),
+        (Seen::Current, false, Act::Use),
+        (Seen::Replaced, true, Act::End),
+        (Seen::Replaced, false, Act::End),
+        (Seen::Stranger, false, Act::Use),
+        (Seen::Stranger, true, other),
+        (Seen::ForeignUser, true, foreign()),
+        (Seen::ForeignUser, false, foreign()),
+    ] {
+        assert_eq!(act(&seen, packaged), done, "{seen:?} packaged={packaged}");
     }
 }
