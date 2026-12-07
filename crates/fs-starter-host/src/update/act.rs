@@ -23,6 +23,8 @@ const STOP_LIMIT: Duration = Duration::from_secs(5);
 pub struct RpcAct {
     /// The own program file as it was at the start (never `current_exe` later: after a replacement it can read `... (deleted)`).
     pub own_exe: PathBuf,
+    /// The name the host was called by (`argv[0]`): `fs-<name>` stands for a program, so a restart keeps it.
+    pub called: OsString,
     /// The words the host was started with (without the program).
     pub args: Vec<OsString>,
     /// The mark the next start reads.
@@ -64,9 +66,7 @@ impl Act for RpcAct {
                 .map_err(|e| format!("marker-{:?}", e.kind()))?;
         }
         // only returns on failure
-        let e = std::process::Command::new(&self.own_exe)
-            .args(&self.args)
-            .exec();
+        let e = self.again().exec();
         Err(format!("exec-{:?}", e.kind()))
     }
 
@@ -76,9 +76,41 @@ impl Act for RpcAct {
     }
 }
 
+#[cfg(unix)]
+impl RpcAct {
+    /// The own file with the call name and the words of this start.
+    fn again(&self) -> std::process::Command {
+        use std::os::unix::process::CommandExt;
+        let mut command = std::process::Command::new(&self.own_exe);
+        command.arg0(&self.called).args(&self.args);
+        command
+    }
+}
+
 fn is_not_running(e: &io::Error) -> bool {
     matches!(
         e.kind(),
         io::ErrorKind::NotFound | io::ErrorKind::ConnectionRefused
     )
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_restart_keeps_the_name_the_host_was_called_by() {
+        // `current_exe` of a link is the real file: without the name a restarted `fs-tasks` would be a bare `fs-starter`
+        let act = RpcAct {
+            own_exe: "/usr/bin/fs-starter".into(),
+            called: "fs-tasks".into(),
+            args: vec!["--sample-data".into()],
+            marker: None,
+            version: String::new(),
+        };
+        assert_eq!(
+            format!("{:?}", act.again()),
+            r#"["/usr/bin/fs-starter"] "fs-tasks" "--sample-data""#
+        );
+    }
 }

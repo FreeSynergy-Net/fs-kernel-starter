@@ -3,9 +3,8 @@
 use std::process::ExitCode;
 
 fn main() -> ExitCode {
-    let args: Vec<String> = std::env::args_os()
-        .skip(1)
-        .map(|w| w.to_string_lossy().into_owned())
-        .collect();
-    fs_starter_host::run(&args)
+    let mut words = std::env::args_os();
+    let called = words.next().unwrap_or_default();
+    let args: Vec<String> = words.map(|w| w.to_string_lossy().into_owned()).collect();
+    fs_starter_host::run_as(&called, &args)
 }

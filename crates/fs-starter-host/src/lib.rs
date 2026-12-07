@@ -1,6 +1,6 @@
 //! `fs-starter-host`: the host. It opens the window of a program from its description (`--description PATH` or a bare PATH: a
 //! blueprint folder with `scaffold.toml`, a folder with `forms/*.toml`, or one file), without building the program. It has no
-//! program name and no special case; every word it does not know is handed to `fs-forms-run`, which owns the window.
+//! program name of its own and no special case (a call as `fs-<name>` is `--program <name>`, `invoked_as.rs`); every word it does not know is handed to `fs-forms-run`, which owns the window.
 //!
 //! The single instance is built, per program (`instance.rs`, ADR 0097): a second start hands its words to the running window.
 //! `--new-instance` opens a further window on its own endpoint (`slots.rs`).
@@ -19,6 +19,7 @@ mod check_sources;
 mod check_system;
 mod host;
 pub mod instance;
+mod invoked_as;
 pub mod look;
 mod look_apply;
 pub mod look_read;
@@ -35,6 +36,7 @@ pub mod sources;
 pub mod update;
 
 pub use host::{HELP, run, version_line};
+pub use invoked_as::run_as;
 pub use package::{FrontendRef, Package, line as package_line, read as read_package};
 pub use pending::{CODE, PENDING, note};
 pub use shell::NoopHook;

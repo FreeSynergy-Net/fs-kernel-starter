@@ -2,6 +2,14 @@
 
 Version = tag.
 
+## Unreleased
+
+### English
+- Called by a program's name (`unreviewed/starter-argv0`, busybox pattern): a link `fs-<name>` to `fs-starter` is the same as `fs-starter --program <name>` when a data package `<name>` is in the system place; `fs-starter`, other names and names without a package change nothing; only the name is taken from the call, never its folder; another `--program` is refused (`program-name-conflict`, exit 2). The restart of the update hook keeps the call name (the own file of a link is `fs-starter`). Not yet: no package installs such a link; not tried with a real installed link. Written with AI help (Claude Sonnet 5.5).
+
+### Deutsch
+- Aufruf mit dem Namen eines Programms (`unreviewed/starter-argv0`, busybox-Muster): ein Link `fs-<name>` auf `fs-starter` ist dasselbe wie `fs-starter --program <name>`, wenn ein Datenpaket `<name>` am Systemort liegt; `fs-starter`, andere Namen und Namen ohne Datenpaket ändern nichts; aus dem Aufruf wird nur der Name genommen, nie sein Ordner; ein anderes `--program` wird abgelehnt (`program-name-conflict`, Exit 2). Der Neustart des Update-Hakens behält den Aufrufnamen (die eigene Datei eines Links ist `fs-starter`). Noch nicht: kein package legt so einen Link an; mit einem echten installierten Link nicht ausprobiert. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.0.13
 
 ### English

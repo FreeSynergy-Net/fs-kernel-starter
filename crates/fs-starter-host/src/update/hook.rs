@@ -58,6 +58,7 @@ impl UpdateHook {
         let marker = Marker::standard(program, instance);
         let act = RpcAct {
             own_exe: std::env::current_exe().unwrap_or_default(),
+            called: std::env::args_os().next().unwrap_or_default(),
             args: std::env::args_os().skip(1).collect(),
             marker: marker.clone(),
             version: env!("CARGO_PKG_VERSION").to_owned(),
