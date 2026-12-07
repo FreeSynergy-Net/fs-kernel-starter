@@ -3,6 +3,7 @@
 Version = tag.
 
 ## 0.0.14
+- Pin: fs-forms* by the tag v0.2.1 (b44d4ec4 = adf542bc + version and CHANGELOG only) instead of the rev. / Pin: fs-forms* auf den Tag v0.2.1 statt auf den rev.
 
 ### English
 - Pin fs-forms* (run, bind, testdata, layout, exchange) 8d262198 -> adf542bc (fs-forms main, git rev): "+ Add card" on a page with several boards sends the chosen board; without a choice nothing is sent and one sentence says so. A page that binds such a command without a `select` for that choice can no longer create by this gesture. Shown by a test of fs-forms, not seen in a real window. Written with AI help (Claude Sonnet 5.5).
