@@ -7,7 +7,7 @@ use std::ffi::OsStr;
 use std::path::Path;
 use std::process::ExitCode;
 
-use fs_starter::{Exit, ProgramName, SystemPlaces, SystemRefusal};
+use fs_starter::{Exit, ProgramName, SystemPlaces};
 
 /// The commands of the host itself, told by the first word: they are not about one program, so the name adds nothing to them.
 const HOST_COMMANDS: [&str; 3] = ["mcp", "--check-system", "--list-commands"];
@@ -63,10 +63,8 @@ fn words(called: &OsStr, args: &[String], places: &SystemPlaces) -> Result<Vec<S
     {
         return unchanged();
     }
-    if matches!(
-        places.program_dir(name),
-        Err(SystemRefusal::Unreadable | SystemRefusal::NotSupported)
-    ) {
+    // presence, not the check: a place that does not pass would refuse every name, also one without a package
+    if !places.has_program(name) {
         return unchanged();
     }
     let mut named = false;
@@ -234,6 +232,17 @@ mod tests {
             ] {
                 assert_eq!(run("fs-tasks", args, &p).unwrap(), w(args));
             }
+        }
+
+        #[test]
+        fn a_place_that_does_not_pass_still_leaves_a_name_without_a_package_alone() {
+            let (dir, p) = places();
+            let programs = dir.path().join("programs");
+            std::fs::set_permissions(&programs, std::fs::Permissions::from_mode(0o777)).unwrap();
+            assert_eq!(
+                run("fs-nope", &["--version"], &p).unwrap(),
+                w(&["--version"])
+            );
         }
 
         #[test]
