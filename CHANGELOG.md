@@ -2,6 +2,14 @@
 
 Version = tag.
 
+## Unreleased
+
+### English
+- A new start is no longer handed to a window of a replaced program file (Linux): a window that stayed open during a package upgrade is passed by, and the start takes the next place (`<name>.window-2` .. `-9`) or reaches the window there. The old window is not touched and still runs the old program: please close it. Said as one sentence on stderr (en, de), also when a start is handed over or refused; a start from the desktop shows no stderr, so a person does not see these sentences there. Only a replaced starter is seen, not an upgrade of the description or frontend packages alone. Shown by tests with a stand-in process as the old window, not tried with a real window or a package upgrade. Written with AI help (Claude Sonnet 5.5).
+
+### Deutsch
+- Ein neuer Start wird nicht mehr an ein Fenster einer ersetzten Programmdatei übergeben (Linux): ein Fenster, das während eines Paket-Updates offen blieb, wird übergangen, und der Start nimmt den nächsten Platz (`<name>.window-2` .. `-9`) oder erreicht das Fenster dort. Das alte Fenster wird nicht angefasst und läuft mit dem alten Programm weiter: bitte schließen. Das steht als ein Satz auf stderr (en, de), auch wenn ein Start übergeben oder abgelehnt wird; ein Start vom Desktop zeigt kein stderr, dort sieht man diese Sätze nicht. Erkannt wird nur ein ersetzter Starter, nicht ein Update allein der Beschreibungs- oder frontend packages. Durch Tests mit einem Stellvertreter-Prozess als altem Fenster belegt, nicht mit einem echten Fenster oder einem Paket-Update ausprobiert. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.0.14
 - Pin: fs-forms* by the tag v0.2.1 (b44d4ec4 = adf542bc + version and CHANGELOG only) instead of the rev. / Pin: fs-forms* auf den Tag v0.2.1 statt auf den rev.
 

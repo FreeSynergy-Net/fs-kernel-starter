@@ -2,7 +2,8 @@
 //! blueprint folder with `scaffold.toml`, a folder with `forms/*.toml`, or one file), without building the program. It has no
 //! program name of its own and no special case (a call as `fs-<name>` is `--program <name>`, `invoked_as.rs`); every word it does not know is handed to `fs-forms-run`, which owns the window.
 //!
-//! The single instance is built, per program (`instance.rs`, ADR 0097): a second start hands its words to the running window.
+//! The single instance is built, per program (`instance.rs`, ADR 0097): a second start hands its words to the running window, but never
+//! to one of a replaced program file (`slots.rs`, Linux).
 //! `--new-instance` opens a further window on its own endpoint (`slots.rs`).
 //! The MCP switch is built (`McpOff`, see `shell.rs`: MCP is off) and the start hooks run (a no-op until `fs-update` is bound). What the
 //! starter shell of this crate's sibling `fs-starter` will add (session, update, help, MCP entry) is
@@ -18,6 +19,8 @@ mod check_one;
 mod check_program;
 mod check_sources;
 mod check_system;
+#[cfg(target_os = "linux")]
+mod holder;
 mod host;
 pub mod instance;
 mod invoked_as;

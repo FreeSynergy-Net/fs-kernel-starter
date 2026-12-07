@@ -1,23 +1,31 @@
 //! More windows of one program (`--new-instance`, ADR 0097 and the draft N3): the first window keeps the endpoint
 //! `<name>.window`; every further window takes the first FREE of `<name>.window-2` .. `<name>.window-9`. Who is free is decided
-//! by the lock of `fs_rpc::bind_socket` (through [`crate::instance::claim_free`]), never by a window. A start without the flag
-//! still hands its words to the first window.
+//! by the lock of `fs_rpc::bind_socket` (through [`crate::instance::claim_free`]), never by a window.
+//!
+//! A start without the flag walks the places `1..=9` ([`walk`]): a free one is taken, a window of a replaced program file (a package
+//! upgrade while it was open, Linux) is passed by, any other window gets the words. The old window is not touched.
 //!
 //! The name of a window for `introduce(instance)` is `<program>#<k>` ([`label`]; the first window is `#1`).
 //!
 //! Pattern: Strategy (the endpoint of slot `k` comes from a function) over the existing single-instance lock.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
+use fs_forms_run::session_locale;
 use fs_starter::{Exit, ProgramName};
 
-use crate::instance::{self, Check, Claim, Guard, InstanceTimes};
+use crate::instance::{self, Check, Guard, InstanceTimes};
+use crate::sources::outdated_words::said;
 
 /// The word of the host that asks for a new window next to the running ones.
 pub const FLAG: &str = "--new-instance";
-/// The code when all places `2..=9` are taken.
+/// The code when no place is left (`2..=9` taken; without the flag: `1..=9` all held by windows of a replaced file).
 pub const FULL: &str = "instance-slots-full";
+/// The sentences of the host about windows (`texts/`).
+const HANDED: &str = "host-notice-window-handed-over";
+const REPLACED: &str = "host-notice-window-replaced";
+const REFUSED: &str = "host-notice-window-refused";
 /// The first and the last place a further window can take.
 const FIRST: u8 = 2;
 const LAST: u8 = 9;
@@ -64,10 +72,80 @@ pub fn claim_next(
     Err(FULL.to_owned())
 }
 
+/// What a start finds at a place.
+///
+/// Pattern: Value Object (what [`walk`] decides over).
+#[derive(Debug)]
+enum Found<T> {
+    /// Nobody was there: the place is taken now.
+    Free(T),
+    /// A window of a replaced program file holds it: never handed to.
+    Replaced,
+    /// Any other window holds it: it gets the words.
+    Held,
+}
+
+/// Where the walk ends: the place `k`, taken or to hand over to.
+///
+/// Pattern: Value Object (the answer of [`walk`]).
+#[derive(Debug, PartialEq, Eq)]
+enum Step<T> {
+    Take(u8, T),
+    HandOver(u8),
+}
+
+/// The places `1..=9` in order, up to the first that is not held by a window of a replaced file.
+///
+/// Pattern: Chain of Responsibility (each place takes the start or passes it on); `look` is the Strategy that looks at one place.
+///
+/// # Errors
+/// [`FULL`] when every place is passed on, else what `look` says.
+fn walk<T>(mut look: impl FnMut(u8) -> Result<Found<T>, String>) -> Result<Step<T>, String> {
+    for k in 1..=LAST {
+        match look(k)? {
+            Found::Free(taken) => return Ok(Step::Take(k, taken)),
+            Found::Held => return Ok(Step::HandOver(k)),
+            Found::Replaced => {}
+        }
+    }
+    Err(FULL.to_owned())
+}
+
+/// Whether the window that listens on `socket` runs a file that stood where the file of this start stands now. Not known (nobody
+/// answers, this file cannot be read) is no.
+#[cfg(target_os = "linux")]
+fn replaced(socket: &Path) -> bool {
+    use crate::holder::{Seen, judge, listener, own};
+
+    let Some(own) = std::env::current_exe().ok().and_then(|exe| own(&exe)) else {
+        return false;
+    };
+    let Ok(runtime) = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+    else {
+        return false;
+    };
+    runtime
+        .block_on(listener(socket))
+        .is_some_and(|peer| judge(&peer, &own) == Seen::Replaced)
+}
+
+/// Elsewhere nothing is looked at.
+#[cfg(not(target_os = "linux"))]
+fn replaced(_: &Path) -> bool {
+    false
+}
+
+/// Say one sentence of the host to the person (`texts/`).
+fn tell(id: &str, program: &str) {
+    eprintln!("{}", said(id, program, &session_locale()));
+}
+
 /// What a start holds: the place of its window (until it is closed) and the number of that window (`#1` is the first).
 pub(crate) type Place = (Option<instance::Guard>, Option<u8>);
 
-/// The single instance of the program: the first window holds the place and is `#1`; with `--new-instance` the window takes the
+/// The single instance of the program: the window holds the place and is `#1` (`#k` behind windows of a replaced file); with `--new-instance` the window takes the
 /// smallest free place `2..=9` (`slots.rs`). Nothing to hold: no program, no endpoint, or a picture, which has no window to protect
 /// (a picture with `--new-instance` takes no place at all and hands nothing over). `Err(code)` this start ends (handed over: success).
 /// A start that draws a picture takes the place only to learn who has it: a running window gets the words, else it lets go at once.
@@ -97,20 +175,58 @@ pub(crate) fn single(
                 eprintln!("fs-starter: {}", instance::OFF);
                 Ok((None, None))
             }
-            Err(e) => Err(failed(&e)),
+            Err(e) => {
+                let code = failed(&e);
+                tell(REFUSED, name);
+                Err(code)
+            }
         };
     }
-    let endpoint = instance::endpoint_for(name).map_err(|e| failed(&e))?;
-    match instance::claim(endpoint.as_deref(), args, InstanceTimes::default()) {
-        Ok(Claim::First(guard)) => Ok(((!picture).then_some(guard), Some(1))),
-        Ok(Claim::HandedOver) => {
+    let Some(first) = instance::endpoint_for(name).map_err(|e| failed(&e))? else {
+        eprintln!("fs-starter: {}", instance::OFF);
+        return Ok((None, None));
+    };
+    // a good name, else `endpoint_for` had refused it
+    let program = ProgramName::parse(name)
+        .ok_or_else(|| failed(&format!("{}: {name}", instance::NAME_INVALID)))?;
+    let of = |k: u8| match k {
+        1 => Some(first.clone()),
+        _ => endpoint_of(&program, k),
+    };
+    let refused = |e: &str| {
+        let code = failed(e);
+        tell(REFUSED, name);
+        code
+    };
+    let mut passed = false;
+    let step = walk(|k| {
+        let path = of(k).ok_or_else(|| instance::OFF.to_owned())?;
+        Ok(
+            match instance::claim_free(&path, instance::words_are_a_start)? {
+                Some(guard) => Found::Free(guard),
+                None if replaced(&path) => {
+                    passed = true;
+                    Found::Replaced
+                }
+                None => Found::Held,
+            },
+        )
+    });
+    if passed {
+        tell(REPLACED, name);
+    }
+    match step.map_err(|e| refused(&e))? {
+        Step::Take(k, guard) => Ok(((!picture).then_some(guard), Some(k))),
+        Step::HandOver(k) => {
+            let path = of(k).ok_or_else(|| refused(instance::OFF))?;
+            instance::hand_over(&path, args, InstanceTimes::default()).map_err(|e| refused(&e))?;
             eprintln!("fs-starter: {}", instance::HANDED_OVER);
+            tell(HANDED, name);
             Err(ExitCode::from(Exit::DONE.code()))
         }
-        Ok(Claim::Off(code)) => {
-            eprintln!("fs-starter: {code}");
-            Ok((None, None))
-        }
-        Err(e) => Err(failed(&e)),
     }
 }
+
+#[cfg(test)]
+#[path = "slots_tests.rs"]
+mod tests;

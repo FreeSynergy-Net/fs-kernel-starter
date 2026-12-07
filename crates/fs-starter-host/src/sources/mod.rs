@@ -19,7 +19,7 @@ mod level;
 mod lines;
 pub mod order;
 mod outdated;
-mod outdated_words;
+pub(crate) mod outdated_words;
 pub mod pages;
 pub mod probe;
 pub mod range;

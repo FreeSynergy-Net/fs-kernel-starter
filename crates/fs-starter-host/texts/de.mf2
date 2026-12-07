@@ -1,2 +1,5 @@
 # Die Woerter des Hosts fuer Menschen, Deutsch (ADR 0057: MessageFormat 2). Jede Id braucht ihr englisches Gegenstueck in en.mf2.
 host-notice-service-outdated = {$program} wurde aktualisiert, bitte ab- und wieder anmelden
+host-notice-window-handed-over = {$program} ist schon offen, bitte such das Fenster
+host-notice-window-replaced = Das Fenster von {$program} von vor dem Update ist noch offen, bitte schließe es
+host-notice-window-refused = {$program} wurde nicht geöffnet, bitte schließe die offenen Fenster und starte es neu

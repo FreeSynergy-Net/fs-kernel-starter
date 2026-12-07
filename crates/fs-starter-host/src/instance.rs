@@ -257,8 +257,8 @@ fn not_there_yet(e: &io::Error) -> bool {
     )
 }
 
-/// Call `open(words)` on the first instance.
-fn hand_over(path: &Path, words: &[String], times: InstanceTimes) -> Result<(), String> {
+/// Call `open(words)` on the instance that listens on `path`.
+pub(crate) fn hand_over(path: &Path, words: &[String], times: InstanceTimes) -> Result<(), String> {
     let runtime = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()

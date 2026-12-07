@@ -5,7 +5,8 @@
 use fs_rpc::{Image, Own, Peer};
 
 use super::OUTDATED;
-use super::linux::{Act, Seen, act, judge};
+use super::linux::{Act, act};
+use crate::holder::{Seen, judge};
 use crate::sources::service::UNREACHABLE;
 
 const ME: u32 = 1000;

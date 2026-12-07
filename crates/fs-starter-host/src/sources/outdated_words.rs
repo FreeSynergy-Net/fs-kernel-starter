@@ -1,5 +1,5 @@
-//! The sentence a person gets when the old service could not be ended, from the texts of the host (`texts/`, ADR 0057): as the problem of
-//! the whole window (open) and as the reason of a refused gesture (a window that was open during the upgrade).
+//! The sentences of the host for a person, from its texts (`texts/`, ADR 0057). The one for an old service that could not be ended is shown
+//! as the problem of the whole window (open) and as the reason of a refused gesture; the ones about windows are said by `slots.rs`.
 //!
 //! Pattern: Factory over embedded `.mf2` files + Decorator ([`Telling`] adds the sentence to the words of a module, asked after them).
 
@@ -22,8 +22,13 @@ const TEXTS: &[Source] = &[
     },
 ];
 
-/// The sentence in `locale`, naming `program` (`tasks` is said `Tasks`).
+/// The sentence about the old service in `locale`, naming `program`.
 pub(super) fn sentence(program: &str, locale: &Locale) -> String {
+    said(OUTDATED, program, locale)
+}
+
+/// The sentence `id` in `locale`, naming `program` (`tasks` is said `Tasks`).
+pub(crate) fn said(id: &str, program: &str, locale: &Locale) -> String {
     let mut letters = program.chars();
     let name: String = letters
         .next()
@@ -33,7 +38,7 @@ pub(super) fn sentence(program: &str, locale: &Locale) -> String {
         .collect();
     let args = Args::new().text("program", name);
     Mf2Texts::new(TEXTS, locale)
-        .say(&TextId::new(OUTDATED), &args)
+        .say(&TextId::new(id), &args)
         .text()
         .to_owned()
 }
