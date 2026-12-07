@@ -21,12 +21,12 @@ path = "src/main.rs"
 [dependencies]
 # The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
 fs-module = { version = "0.5.1", registry = "freesynergy" }
-fs-starter = { path = "../fs-starter", version = "0.0.13" }
+fs-starter = { path = "../fs-starter", version = "0.0.14" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
-fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "8d2621980eda2f7e75233420415c4674776ea075", version = "0.2.0" }
-fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "8d2621980eda2f7e75233420415c4674776ea075", version = "0.2.0" }
+fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "adf542bc40b548a5c8ae6c91d8181463320d54d9", version = "0.2.0" }
+fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "adf542bc40b548a5c8ae6c91d8181463320d54d9", version = "0.2.0" }
 # The test data of `--sample-data` (a `SampleModule` made from the description, held in this process; ADR: sample data are a module). Same repo and rev as fs-forms-run (one source).
-fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "8d2621980eda2f7e75233420415c4674776ea075", version = "0.2.0" }
+fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "adf542bc40b548a5c8ae6c91d8181463320d54d9", version = "0.2.0" }
 toml = "0.8"
 # The one reader of module versions (`Version`), already in the lock; ranges are `fs_types::interface::InterfaceReq`.
 semver = "1.0.28"
@@ -45,7 +45,7 @@ fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = 
 same-file = "1"
 # The sort of the start order of the modules (`sources/order.rs`: `tarjan_scc`, depth first, cycles found by the same call); MIT OR Apache-2.0, pure Rust, Windows like Linux. Without default features (no `stable_graph`, `serde`, `rayon`).
 petgraph = { version = "0.8", default-features = false }
-# The words a module brings (`catalog/texts/`, packed: `Mf2Texts::from_packed`) and the `Words` they answer as; the same rev as fs-settings (one source). `compile` only for the host's own sentences in `fs-starter/texts/*.mf2` (`layouts.rs`) and `fs-starter-host/texts/*.mf2` (`sources/outdated_words.rs`) ( fs-forms-run switches it on already, nothing new in the graph); the words of a module stay the runtime way.
+# The words a module brings (`catalog/texts/`, packed: `Mf2Texts::from_packed`) and the `Words` they answer as; the same rev as fs-settings (one source). `compile` only for the host's own sentences in `fs-starter/texts/*.mf2` (`layouts.rs`) and `fs-starter-host/texts/*.mf2` (`sources/outdated_words.rs`) (fs-forms-run switches it on already, nothing new in the graph); the words of a module stay the runtime way.
 fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.5", version = "0.2.5", default-features = false, features = ["compile"] }
 fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.5", version = "0.2.5" }
 fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.5", version = "0.2.5" }
@@ -76,13 +76,13 @@ path = "examples/fake_module.rs"
 # Picture tests: the host binary draws the window without a window (`--picture`), the test reads the PNG back.
 [dev-dependencies]
 # The tests use `SystemPlaces::for_test` (the feature only here: a program never builds its own circle of trust).
-fs-starter = { path = "../fs-starter", version = "0.0.13", features = ["test-support"] }
+fs-starter = { path = "../fs-starter", version = "0.0.14", features = ["test-support"] }
 tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 # Reading a description in the host tests (the layout `Described` carries): the same rev as fs-forms-run.
-fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "8d2621980eda2f7e75233420415c4674776ea075", version = "0.2.0" }
-fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "8d2621980eda2f7e75233420415c4674776ea075", version = "0.2.0" }
+fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "adf542bc40b548a5c8ae6c91d8181463320d54d9", version = "0.2.0" }
+fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "adf542bc40b548a5c8ae6c91d8181463320d54d9", version = "0.2.0" }
 
 # The real planning service in this process (Unix only: its tests use a Unix socket); every library on the same tag as above (one source each).
 [target.'cfg(unix)'.dev-dependencies]
