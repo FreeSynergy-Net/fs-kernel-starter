@@ -78,6 +78,26 @@ fn facts_naming_another_user_are_refused() {
     }
 }
 
+/// `hidepid`: `/proc` hides the process of another user, so there are no facts. The walk cannot tell: the place counts as held
+/// and the start goes to the hand-over, it does not get [`FOREIGN`] here.
+#[cfg(target_os = "linux")]
+#[test]
+fn without_facts_from_proc_the_place_counts_as_held() {
+    let own = fs_rpc::Own {
+        pid: 100,
+        uid: 1000,
+        exe: fs_rpc::Image {
+            dev: 1,
+            ino: 2,
+            path: "/usr/bin/fs-starter".to_owned(),
+        },
+    };
+    assert_eq!(
+        walk::<()>(|_| Ok(super::found(None, &own))),
+        Ok(Step::HandOver(1))
+    );
+}
+
 #[test]
 fn an_error_at_a_place_ends_the_walk() {
     let end: Result<Step<()>, String> = walk(|_| Err("no".to_owned()));
