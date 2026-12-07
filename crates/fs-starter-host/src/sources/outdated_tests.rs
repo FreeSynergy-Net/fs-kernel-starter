@@ -1,13 +1,17 @@
 //! The decision over made-up facts: which listening process stays, which is ended, which is never touched.
 //!
-//! Pattern: Table test (one row per kind of process).
+//! Pattern: Table test (one row per kind of process); one run of `renew` over a real socket held by this test process.
+
+use std::time::Duration;
 
 use fs_rpc::{Image, Own, Peer};
 
 use super::OUTDATED;
-use super::linux::{Act, act};
+use super::linux::{Act, act, renew};
 use crate::holder::{Seen, judge};
-use crate::sources::service::UNREACHABLE;
+use crate::sources::known::Known;
+use crate::sources::range::version;
+use crate::sources::service::{UNREACHABLE, cause};
 
 const ME: u32 = 1000;
 const FILE: &str = "/usr/libexec/freesynergy/modules/planning/service";
@@ -52,18 +56,46 @@ fn only_a_replaced_file_of_this_user_and_this_module_is_ours_to_end() {
 
 #[test]
 fn after_the_judgement_only_a_replaced_one_is_ended_and_a_wrong_one_is_not_used() {
-    let other = Act::Refuse(OUTDATED, "other-program");
-    let foreign = || Act::Refuse(UNREACHABLE, "foreign-user");
+    let other = Err((OUTDATED, "other-program"));
+    let foreign = || Err((UNREACHABLE, "foreign-user"));
     for (seen, packaged, done) in [
-        (Seen::Current, true, Act::Use),
-        (Seen::Current, false, Act::Use),
-        (Seen::Replaced, true, Act::End),
-        (Seen::Replaced, false, Act::End),
-        (Seen::Stranger, false, Act::Use),
+        (Seen::Current, true, Ok(Act::Use)),
+        (Seen::Current, false, Ok(Act::Use)),
+        (Seen::Replaced, true, Ok(Act::End)),
+        (Seen::Replaced, false, Ok(Act::End)),
+        (Seen::Stranger, false, Ok(Act::Use)),
         (Seen::Stranger, true, other),
         (Seen::ForeignUser, true, foreign()),
         (Seen::ForeignUser, false, foreign()),
     ] {
         assert_eq!(act(&seen, packaged), done, "{seen:?} packaged={packaged}");
     }
+}
+
+/// The refusal leaves `renew` itself: this test process listens on the socket, so for a packaged module whose installed file is
+/// another one it is a stranger of the same user.
+#[tokio::test]
+async fn renew_passes_the_refusal_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let installed = dir.path().join("service");
+    std::fs::write(&installed, "").unwrap();
+    let socket = dir.path().join("s");
+    let _listening = tokio::net::UnixListener::bind(&socket).unwrap();
+    let known = |packaged| Known {
+        name: "planning".to_owned(),
+        version: version("1.0.0").unwrap(),
+        folder: dir.path().to_path_buf(),
+        packaged,
+    };
+    let limit = Duration::from_secs(1);
+    let refused = renew(&known(true), &installed, &socket, limit)
+        .await
+        .unwrap_err();
+    assert_eq!(refused, cause(OUTDATED, "planning", "other-program"));
+    // a bundled module may be served by another build
+    assert!(
+        renew(&known(false), &installed, &socket, limit)
+            .await
+            .is_ok()
+    );
 }

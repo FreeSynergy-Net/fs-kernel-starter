@@ -51,19 +51,23 @@ pub(super) mod linux {
     pub(super) enum Act {
         Use,
         End,
-        /// Not used, not ended: the code of the notice and its cause.
-        Refuse(&'static str, &'static str),
     }
+
+    /// Not used, not ended: the code of the notice and its cause.
+    pub(super) type Refused = (&'static str, &'static str);
 
     /// The pure mapping after [`judge`]. A bundled module (a build next to the host) may be served by another build; a packaged one
     /// only by its own file.
-    pub(super) fn act(seen: &Seen, packaged: bool) -> Act {
+    ///
+    /// # Errors
+    /// The service is neither used nor ended.
+    pub(super) fn act(seen: &Seen, packaged: bool) -> Result<Act, Refused> {
         match seen {
-            Seen::Current => Act::Use,
-            Seen::Replaced => Act::End,
-            Seen::Stranger if !packaged => Act::Use,
-            Seen::Stranger => Act::Refuse(OUTDATED, "other-program"),
-            Seen::ForeignUser => Act::Refuse(UNREACHABLE, "foreign-user"),
+            Seen::Current => Ok(Act::Use),
+            Seen::Replaced => Ok(Act::End),
+            Seen::Stranger if !packaged => Ok(Act::Use),
+            Seen::Stranger => Err((OUTDATED, "other-program")),
+            Seen::ForeignUser => Err((UNREACHABLE, "foreign-user")),
         }
     }
 
@@ -96,7 +100,9 @@ pub(super) mod linux {
         let Some(own) = own(installed) else {
             return Err(outdated("installed-unreadable"));
         };
-        match act(&judge(&peer, &own), known.packaged) {
+        let act = act(&judge(&peer, &own), known.packaged)
+            .map_err(|(code, why)| cause(code, module, why))?;
+        match act {
             Act::Use => Ok(()),
             Act::End => tokio::time::timeout(limit, end(module, socket, &peer))
                 .await
@@ -105,7 +111,6 @@ pub(super) mod linux {
                     eprintln!("fs-starter: update-module-kept module={module} why={why}");
                     outdated("not-ended")
                 }),
-            Act::Refuse(code, why) => Err(cause(code, module, why)),
         }
     }
 }
