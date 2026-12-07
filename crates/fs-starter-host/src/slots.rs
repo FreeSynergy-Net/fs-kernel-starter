@@ -22,6 +22,8 @@ use crate::sources::outdated_words::said;
 pub const FLAG: &str = "--new-instance";
 /// The code when no place is left (`2..=9` taken; without the flag: `1..=9` all held by windows of a replaced file).
 pub const FULL: &str = "instance-slots-full";
+/// The code when a process of another user listens on a place of this program's window.
+const FOREIGN: &str = "instance-foreign-user";
 /// The sentences of the host about windows (`texts/`).
 const HANDED: &str = "host-notice-window-handed-over";
 const REPLACED: &str = "host-notice-window-replaced";
@@ -76,6 +78,8 @@ pub fn claim_next(
 ///
 /// Pattern: Value Object (what [`walk`] decides over).
 #[derive(Debug)]
+// only Linux looks at who holds a place
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 enum Found<T> {
     /// Nobody was there: the place is taken now.
     Free(T),
@@ -83,6 +87,8 @@ enum Found<T> {
     Replaced,
     /// Any other window holds it: it gets the words.
     Held,
+    /// A process of another user listens there: nothing is handed over and the walk ends.
+    Foreign,
 }
 
 /// Where the walk ends: the place `k`, taken or to hand over to.
@@ -104,37 +110,49 @@ fn walk<T>(mut look: impl FnMut(u8) -> Result<Found<T>, String>) -> Result<Step<
     for k in 1..=LAST {
         match look(k)? {
             Found::Free(taken) => return Ok(Step::Take(k, taken)),
-            Found::Held => return Ok(Step::HandOver(k)),
+            Found::Held | Found::Foreign => return Ok(Step::HandOver(k)),
             Found::Replaced => {}
         }
     }
     Err(FULL.to_owned())
 }
 
-/// Whether the window that listens on `socket` runs a file that stood where the file of this start stands now. Not known (nobody
-/// answers, this file cannot be read) is no.
+/// What the judgement over the listener means for the walk. Not known (nobody answers) is an ordinary held place.
+///
+/// Pattern: Adapter (the verdict of [`crate::holder::judge`] as a finding of the walk); the one place that maps them.
 #[cfg(target_os = "linux")]
-fn replaced(socket: &Path) -> bool {
-    use crate::holder::{Seen, judge, listener, own};
+fn found<T>(peer: Option<&fs_rpc::Peer>, own: &fs_rpc::Own) -> Found<T> {
+    use crate::holder::{Seen, judge};
+
+    match peer.map(|peer| judge(peer, own)) {
+        Some(Seen::Replaced) => Found::Replaced,
+        Some(Seen::Current | Seen::Stranger | Seen::ForeignUser) | None => Found::Held,
+    }
+}
+
+/// Who holds the place at `socket`, seen from the file of this start (not known when that file cannot be read: held).
+///
+/// Builds a runtime of its own and blocks on it: it must never be reached from inside a runtime (tokio panics there).
+#[cfg(target_os = "linux")]
+fn holder_of<T>(socket: &Path) -> Found<T> {
+    use crate::holder::{listener, own};
 
     let Some(own) = std::env::current_exe().ok().and_then(|exe| own(&exe)) else {
-        return false;
+        return Found::Held;
     };
     let Ok(runtime) = tokio::runtime::Builder::new_current_thread()
         .enable_all()
         .build()
     else {
-        return false;
+        return Found::Held;
     };
-    runtime
-        .block_on(listener(socket))
-        .is_some_and(|peer| judge(&peer, &own) == Seen::Replaced)
+    found(runtime.block_on(listener(socket)).as_ref(), &own)
 }
 
 /// Elsewhere nothing is looked at.
 #[cfg(not(target_os = "linux"))]
-fn replaced(_: &Path) -> bool {
-    false
+fn holder_of<T>(_: &Path) -> Found<T> {
+    Found::Held
 }
 
 /// Say one sentence of the host to the person (`texts/`).
@@ -204,11 +222,11 @@ pub(crate) fn single(
         Ok(
             match instance::claim_free(&path, instance::words_are_a_start)? {
                 Some(guard) => Found::Free(guard),
-                None if replaced(&path) => {
-                    passed = true;
-                    Found::Replaced
+                None => {
+                    let found = holder_of(&path);
+                    passed |= matches!(found, Found::Replaced);
+                    found
                 }
-                None => Found::Held,
             },
         )
     });
