@@ -10,7 +10,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use fs_components_form::page_scope::NoScope;
 use fs_components_mf2::DateData;
 use fs_forms_run::{
-    Coded, Described, FormRecords, Records, Sources, Unavailable, Want, name_of, session_locale,
+    Coded, Described, FormRecords, Records, SettingsPort, Sources, Unavailable, Want, name_of,
+    session_locale,
 };
 
 use super::end::EndOnDrop;
@@ -161,6 +162,13 @@ impl Sources for StarterSources {
     /// The calendar names: the packages below `SHARE_DIR` (`dates.rs`), the language of the session; neutral and ONE line when missing.
     fn dates(&self) -> Arc<dyn DateData> {
         self.dates_for(&session_locale(), |line| eprintln!("{line}"))
+    }
+
+    /// Program > Settings: what `settings_port.rs` bound for this window (Adapter), else the line stays locked.
+    fn settings_port(&self) -> Option<Arc<dyn SettingsPort>> {
+        self.settings_port
+            .clone()
+            .map(|p| p as Arc<dyn SettingsPort>)
     }
 
     /// The sources of a layout: the module is the one of the FIRST source (the window draws from one module); every source brings its

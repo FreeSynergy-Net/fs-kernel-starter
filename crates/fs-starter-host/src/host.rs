@@ -126,6 +126,7 @@ pub fn run(args: &[String]) -> ExitCode {
             let layouts = layouts.as_ref();
             Layouts::say_no_frontend(layouts, &c);
             let sources = crate::settings_window::bind_in(sources, &c, program.as_deref(), layouts); // (A2)
+            let sources = crate::settings_port::bind(sources, program.as_deref());
             let sources = if c.picture.is_some() {
                 // `--picture` is a one-time command: a service it started itself is ended again
                 sources.ending_what_it_started()

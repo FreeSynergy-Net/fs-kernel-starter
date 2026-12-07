@@ -23,10 +23,10 @@ path = "src/main.rs"
 fs-module = { version = "0.5.1", registry = "freesynergy" }
 fs-starter = { path = "../fs-starter", version = "0.0.14" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
-fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.2.1", version = "0.2.1" }
-fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.2.1", version = "0.2.1" }
+fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "166fb11f08d2c28a84bf4e14ac2aec258a9899cd", version = "0.2.1" }
+fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "166fb11f08d2c28a84bf4e14ac2aec258a9899cd", version = "0.2.1" }
 # The test data of `--sample-data` (a `SampleModule` made from the description, held in this process; ADR: sample data are a module). Same repo and rev as fs-forms-run (one source).
-fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.2.1", version = "0.2.1" }
+fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "166fb11f08d2c28a84bf4e14ac2aec258a9899cd", version = "0.2.1" }
 toml = "0.8"
 # The one reader of module versions (`Version`), already in the lock; ranges are `fs_types::interface::InterfaceReq`.
 semver = "1.0.28"
@@ -81,8 +81,8 @@ tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 # Reading a description in the host tests (the layout `Described` carries): the same rev as fs-forms-run.
-fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.2.1", version = "0.2.1" }
-fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.2.1", version = "0.2.1" }
+fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "166fb11f08d2c28a84bf4e14ac2aec258a9899cd", version = "0.2.1" }
+fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "166fb11f08d2c28a84bf4e14ac2aec258a9899cd", version = "0.2.1" }
 
 # The real planning service in this process (Unix only: its tests use a Unix socket); every library on the same tag as above (one source each).
 [target.'cfg(unix)'.dev-dependencies]
@@ -106,6 +106,8 @@ assets = [
   { source = "packaging/dates/*/names.blob", dest = "/usr/share/freesynergy/dates/", mode = "644" },
   # The notice the Unicode License v3 asks for with the CLDR data above.
   { source = "packaging/LICENSE-UNICODE-CLDR", dest = "/usr/share/licenses/fs-starter/LICENSE-UNICODE-CLDR", mode = "644" },
+  # The window of Program > Settings (data, a copy of `forms/settings/S-F1-liste.toml` of fs-forms at the pinned commit): the file `settings_port.rs` points to; `tests/settings_port.rs` keeps dest and code together.
+  { source = "packaging/forms/settings/S-F1-liste.toml", dest = "/usr/share/freesynergy/starter/forms/settings/S-F1-liste.toml", mode = "644" },
 ]
 
 # The system folders every program and module package puts files in are owned by the package `freesynergy-filesystem` (Repository, INST-5); this package does not own them, it requires the package that does.
@@ -139,4 +141,6 @@ assets = [
   # The calendar names: the folders `<tag>/` below `dates/` are kept (cargo-deb: from the folder with the wildcard on); same place as the rpm.
   ["../../packaging/dates/*/names.blob", "usr/share/freesynergy/dates/", "644"],
   ["../../packaging/LICENSE-UNICODE-CLDR", "usr/share/doc/fs-starter/", "644"],
+  # The window of Program > Settings, same place as the rpm.
+  ["../../packaging/forms/settings/S-F1-liste.toml", "usr/share/freesynergy/starter/forms/settings/", "644"],
 ]

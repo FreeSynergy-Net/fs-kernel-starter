@@ -46,11 +46,26 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ("fs-rpc", "REG:0.4.0"),
         ("fs-components-kanban", "v0.2.5"),
         ("fs-trusted-path", "REG:0.4.0"),
-        ("fs-forms-run", "v0.2.1"),
-        ("fs-forms-bind", "v0.2.1"),
-        ("fs-forms-testdata", "v0.2.1"),
-        ("fs-forms-layout", "v0.2.1"),
-        ("fs-forms-exchange", "v0.2.1"),
+        (
+            "fs-forms-run",
+            "REV:166fb11f08d2c28a84bf4e14ac2aec258a9899cd",
+        ),
+        (
+            "fs-forms-bind",
+            "REV:166fb11f08d2c28a84bf4e14ac2aec258a9899cd",
+        ),
+        (
+            "fs-forms-testdata",
+            "REV:166fb11f08d2c28a84bf4e14ac2aec258a9899cd",
+        ),
+        (
+            "fs-forms-layout",
+            "REV:166fb11f08d2c28a84bf4e14ac2aec258a9899cd",
+        ),
+        (
+            "fs-forms-exchange",
+            "REV:166fb11f08d2c28a84bf4e14ac2aec258a9899cd",
+        ),
         ("fs-components", "v0.2.5"),
         ("fs-module", "REG:0.5.1"),
         ("fs-modules-planning", "REG:0.3.0"),

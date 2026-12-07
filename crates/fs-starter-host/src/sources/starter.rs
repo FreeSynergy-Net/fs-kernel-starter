@@ -48,6 +48,8 @@ pub struct StarterSources {
     pub(super) dates: super::dates::Place,
     /// The contract `settings` (the scaffold's own, no module): set by the host for a settings window (`settings.rs`).
     pub(super) settings: Option<std::sync::Arc<super::settings::SettingsHost>>,
+    /// The line `app.settings` of the window (`settings_port.rs`); `None`: the line stays locked.
+    pub(super) settings_port: Option<std::sync::Arc<crate::settings_port::InstalledSettings>>,
 }
 
 impl StarterSources {
@@ -69,6 +71,7 @@ impl StarterSources {
             slot: None,
             dates: super::dates::Place::default(),
             settings: None,
+            settings_port: None,
         }
     }
 

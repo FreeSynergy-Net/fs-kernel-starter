@@ -15,6 +15,7 @@ use fs_forms_run::{
 
 use super::starter::StarterSources;
 use crate::app_settings::OwnerAsk;
+use crate::settings_port::InstalledSettings;
 
 /// The words of the rows (MF2 keys of the description, see `description_words`).
 pub type Say = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
@@ -46,6 +47,13 @@ impl StarterSources {
     #[must_use]
     pub fn with_settings(mut self, host: SettingsHost) -> Self {
         self.settings = Some(Arc::new(host));
+        self
+    }
+
+    /// This host answers the line `app.settings` through `port`.
+    #[must_use]
+    pub fn with_settings_port(mut self, port: InstalledSettings) -> Self {
+        self.settings_port = Some(Arc::new(port));
         self
     }
 
