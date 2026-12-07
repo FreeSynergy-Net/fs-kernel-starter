@@ -3,3 +3,4 @@ host-notice-service-outdated = {$program} was updated, please log out and in aga
 host-notice-window-handed-over = {$program} is already open, please look for its window
 host-notice-window-replaced = The window of {$program} from before the update is still open, please close it
 host-notice-window-refused = {$program} did not open, please close its open windows and start it again
+host-notice-program-unknown = No program called {$word} is installed; to open a file or folder, give its path, like ./{$word}

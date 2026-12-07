@@ -1,6 +1,22 @@
-//! The word `--program NAME` of the host: the data package of an installed program, found only in the system place.
+//! The words of the host that name an installed program (`--program NAME`, or the bare word `NAME`): its data package, found only in
+//! the system place.
 //!
 //! Pattern: Adapter (words in, words out; the place check is `SystemPlaces`).
+
+use crate::sources::outdated_words::unknown_program;
+
+/// Both ways of naming an installed program, one after the other: [`with_bare_word`], then [`with_program`].
+///
+/// # Errors
+/// The line for the person: the sentence for an unknown bare word, else the code of [`with_program`].
+pub(crate) fn with_installed(
+    args: &[String],
+    places: &fs_starter::SystemPlaces,
+) -> Result<Vec<String>, String> {
+    let args = with_bare_word(args, places)
+        .map_err(|word| unknown_program(&word, &fs_forms_run::session_locale()))?;
+    with_program(&args, places)
+}
 
 /// `--program NAME`: the data package of an installed program, found in the system folder of the packages
 /// (`/usr/share/freesynergy/programs/<name>`) ONLY if the place passes the system check (`SystemPlaces::program_dir`: root's, no
@@ -31,6 +47,52 @@ pub(crate) fn with_program(
         ],
     );
     Ok(out)
+}
+
+/// A bare word where the window host takes a PATH is the name of an installed program (`tasks` is `--program tasks`); a path is
+/// written with a separator (`./tasks`) or after `--description`. So nothing is ever opened from the current folder by a name alone.
+/// Which word is the PATH is asked of the one reader of the words (`fs_forms_run::parse`), there is no second table of options.
+/// The pair goes to [`with_program`], which checks the place.
+///
+/// # Errors
+/// The word itself, when no program of that name is in the system place.
+pub(crate) fn with_bare_word(
+    args: &[String],
+    places: &fs_starter::SystemPlaces,
+) -> Result<Vec<String>, String> {
+    let mut out = args.to_vec();
+    if args.iter().any(|a| a == "--description") {
+        return Ok(out);
+    }
+    let Some(word) = path_of(args).filter(|w| !w.contains(std::path::is_separator)) else {
+        return Ok(out);
+    };
+    // the same text may also be the value of an option: the PATH is the one whose change the reader sees
+    let probe = std::path::MAIN_SEPARATOR_STR;
+    let at = (0..args.len()).find(|&i| {
+        let mut changed = args.to_vec();
+        probe.clone_into(&mut changed[i]);
+        args[i] == word && path_of(&changed).as_deref() == Some(probe)
+    });
+    let Some(at) = at else {
+        return Ok(out);
+    };
+    if !places.has_program(&word) {
+        return Err(word);
+    }
+    out.splice(at..=at, ["--program".to_owned(), word]);
+    Ok(out)
+}
+
+/// The PATH the window host would open with these words.
+fn path_of(args: &[String]) -> Option<String> {
+    use fs_forms_run::Command;
+    match fs_forms_run::parse(args) {
+        Ok(Command::Window(c) | Command::Check(c)) => c
+            .description
+            .and_then(|p| p.into_os_string().into_string().ok()),
+        _ => None,
+    }
 }
 
 #[cfg(all(test, unix))]
@@ -64,6 +126,55 @@ mod program_tests {
             with_program(&words(&["--sample-data"]), &p).unwrap(),
             ["--sample-data"]
         );
+    }
+
+    #[test]
+    fn a_bare_word_is_the_program_name_and_only_the_path_word_is_taken() {
+        let (_dir, p) = places();
+        for (given, taken) in [
+            (&["groups"][..], &["--program", "groups"][..]),
+            (
+                &["--sample-data", "groups", "--check"],
+                &["--sample-data", "--program", "groups", "--check"],
+            ),
+            (
+                &["--frontend", "groups", "groups"],
+                &["--frontend", "groups", "--program", "groups"],
+            ),
+        ] {
+            assert_eq!(with_bare_word(&words(given), &p).unwrap(), words(taken));
+        }
+    }
+
+    #[test]
+    fn a_path_a_description_and_words_that_are_no_start_stay_as_they_are() {
+        let (_dir, p) = places();
+        for given in [
+            &["./groups"][..],
+            &["/usr/share/x"],
+            &["groups/"],
+            &["--description", "groups"],
+            &["--program", "groups"],
+            &["--frontend", "groups", "--extends", "x"],
+            &["--version"],
+            &["groups", "--no-such-option"],
+            &[],
+        ] {
+            assert_eq!(with_bare_word(&words(given), &p).unwrap(), words(given));
+        }
+    }
+
+    #[test]
+    fn a_bare_word_without_a_package_is_given_back_and_a_bad_package_is_refused_as_before() {
+        let (dir, p) = places();
+        for word in ["nope", "scaffold.toml", "Groups", "..", ""] {
+            assert_eq!(with_bare_word(&words(&[word]), &p).unwrap_err(), word);
+        }
+        let folder = dir.path().join("programs/groups");
+        std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o777)).unwrap();
+        let named = with_bare_word(&words(&["groups"]), &p).unwrap();
+        let e = with_program(&named, &p).unwrap_err();
+        assert!(e.contains("writable"), "{e}");
     }
 
     #[test]

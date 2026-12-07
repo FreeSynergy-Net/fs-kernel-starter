@@ -43,6 +43,18 @@ pub(crate) fn said(id: &str, program: &str, locale: &Locale) -> String {
         .to_owned()
 }
 
+/// The sentence for a bare word that is no installed program, in `locale`. The word is said as typed and without the invisible
+/// direction marks of `MessageFormat`: the person copies the path in the sentence.
+pub(crate) fn unknown_program(word: &str, locale: &Locale) -> String {
+    let args = Args::new().text("word", word);
+    Mf2Texts::new(TEXTS, locale)
+        .say(&TextId::new("host-notice-program-unknown"), &args)
+        .text()
+        .chars()
+        .filter(|c| !('\u{2066}'..='\u{2069}').contains(c))
+        .collect()
+}
+
 /// The words of the module of `records` (if it brings any) also say the sentence for a refused gesture.
 pub(super) fn tell(records: &mut FormRecords, program: &str) {
     records.module_words = records.module_words.take().map(|module| {
@@ -92,5 +104,15 @@ mod tests {
         assert_eq!(fs_components_mf2::check_pairs(TEXTS), Vec::<String>::new());
         let said = sentence("tasks", &Locale::english());
         assert!(said.contains("Tasks") && said.contains("log out and in again"));
+        for (locale, start) in [
+            (Locale::english(), "No program"),
+            (Locale::parse("de-DE").unwrap(), "Es ist kein Programm"),
+        ] {
+            let said = unknown_program("nope", &locale);
+            assert!(
+                said.starts_with(start) && said.ends_with("./nope"),
+                "{said}"
+            );
+        }
     }
 }

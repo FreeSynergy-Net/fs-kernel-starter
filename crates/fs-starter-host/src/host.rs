@@ -10,18 +10,19 @@ use fs_forms_run::{Command, Config};
 use fs_starter::Exit;
 
 use crate::layouts::Layouts;
-use crate::program_arg::with_program;
+use crate::program_arg::with_installed;
 use crate::slots;
 use crate::sources::StarterSources;
 use crate::{package, pending, shell};
 
 /// The help text of the host (the words of the window host follow it).
-pub const HELP: &str = "fs-starter (--description PATH | --program NAME | PATH) [--frontend ID] [--style NAME] [--sample-data [--sample-now RFC3339]] [--new-instance] [--picture FILE.png [--steps FILE]]\n\
+pub const HELP: &str = "fs-starter (--description PATH | --program NAME | NAME | ./PATH) [--frontend ID] [--style NAME] [--sample-data [--sample-now RFC3339]] [--new-instance] [--picture FILE.png [--steps FILE]]\n\
     Opens the window of a program from its description, without building the program.\n\
     --steps FILE (only with --picture) plays the steps of FILE before the picture is taken.\n\
     --sample-data (only this word, never a default) makes the data of every [[source]] from the description itself: test data held in this process, marked as sample data in the status line; no service is started and no place, update hook or mark of the program is taken; nothing is written outside the process.\n\
     --sample-now T (only with --sample-data) takes T (RFC 3339, e.g. 2026-11-25T09:00:00Z) as the now of the view instead of the moment of the sample data; a value that is no RFC 3339 date-time is refused and nothing starts.\n\
     --program NAME takes the installed data package /usr/share/freesynergy/programs/NAME (only a place that passes the system check). Called as fs-NAME (a link to fs-starter) it is the same; another --program is then refused.\n\
+    A bare word without a slash is NAME of --program; write a file or folder with its path (./NAME).\n\
     --new-instance opens one more window of the program next to the running ones (window-2 .. window-9); without it a second start hands its words to the first window. With --picture it takes no place.\n\
 fs-starter --list-commands [--modules DIR]\n\
     Lists the commands the host knows: the shared app.* and those of the bundled modules (id, module, version).\n\
@@ -52,7 +53,7 @@ pub fn run(args: &[String]) -> ExitCode {
     }
     let (args, new_window) = slots::strip(args);
     let places = fs_starter::SystemPlaces::standard();
-    let args = &match with_program(&args, &places) {
+    let args = &match with_installed(&args, &places) {
         Ok(args) => package::with_standard_frontend(&args),
         Err(line) => {
             eprintln!("fs-starter: {line}");

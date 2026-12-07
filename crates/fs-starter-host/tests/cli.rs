@@ -162,3 +162,21 @@ fn the_update_hook_and_what_it_lacks_is_visible_next_to_the_pending_parts() {
         text(&out.stderr)
     );
 }
+
+/// The real binary and the real system place: a name nobody installed gets the one sentence, also when a file of that name lies in
+/// the current folder (never opened by its name alone).
+#[test]
+fn a_bare_word_that_is_no_installed_program_gets_one_sentence() {
+    let out = host(&["no-such-program-here", "--check"], "light");
+    assert_eq!(out.status.code(), Some(i32::from(Exit::FAILED.code())));
+    let err = text(&out.stderr);
+    assert_eq!(err.lines().count(), 1, "{err}");
+    assert!(err.contains("./no-such-program-here"), "{err}");
+    assert!(!err.contains("layout-missing"), "{err}");
+    let in_cwd = host(&["Cargo.toml", "--check"], "light");
+    let err = text(&in_cwd.stderr);
+    assert!(
+        err.contains("./Cargo.toml") && err.lines().count() == 1,
+        "{err}"
+    );
+}
