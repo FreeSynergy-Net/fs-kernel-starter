@@ -7,24 +7,22 @@
 use super::*;
 use fs_forms_exchange::{Format, read_layout};
 use fs_forms_layout::{Limits as LayoutLimits, OpenCatalog};
-use fs_forms_run::{
-    Described, FormAt, FormRow, Invocation, ModuleWords, NoRecords, SourceId, Writer,
-};
-use std::sync::{Mutex, PoisonError};
+use fs_forms_run::{Described, FormAt, SourceId};
+use std::sync::PoisonError;
 
 use crate::registry::SystemPackaged;
 use crate::sources::{Modules, StarterSources};
 
 const BOARD: &str = include_str!("../../../tests/data/board-sample.toml");
-const FORM: &str = "cards-in-columns";
+pub(super) const FORM: &str = "cards-in-columns";
 /// The sample module names its commands as the channels (`create`, `move`, `remove`); a real module says `task.create`, `card.move`.
-const CREATE: &str = "create";
+pub(super) const CREATE: &str = "create";
 /// The form of the one source of the sample board.
-const AT: FormAt<'_> = FormAt::new(SourceId::from_layout(1), FORM);
-const SOURCE: SourceId = SourceId::from_layout(1);
+pub(super) const AT: FormAt<'_> = FormAt::new(SourceId::from_layout(1), FORM);
+pub(super) const SOURCE: SourceId = SourceId::from_layout(1);
 
 /// Sample records held by this process, with the page allowed to create (`may`) and the command in the command set.
-fn held() -> Arc<HeldRecords> {
+pub(super) fn held() -> Arc<HeldRecords> {
     let layout = read_layout(
         &mut BOARD.as_bytes(),
         std::path::Path::new("board.toml"),
@@ -61,7 +59,7 @@ fn held() -> Arc<HeldRecords> {
     held
 }
 
-fn row_of(r: &HeldRecords) -> Option<String> {
+pub(super) fn row_of(r: &HeldRecords) -> Option<String> {
     r.forms()
         .iter()
         .find(|f| f.declared.form.name == FORM)
@@ -210,126 +208,4 @@ fn reread_reads_the_module_again() {
         .unwrap_or_else(PoisonError::into_inner) = Some("host-notice-data-reload".to_owned());
     assert_eq!(h.reread(), Ok(()));
     assert_eq!(h.stale(), None);
-}
-
-/// A connection that answers what no default of the port answers, and notes every call it gets.
-#[derive(Debug)]
-struct Probe {
-    forms: Vec<FormData>,
-    calls: Mutex<Vec<Invocation>>,
-}
-
-impl Writer for Probe {
-    fn invoke(&self, call: &Invocation) -> Result<(), Coded> {
-        self.calls.lock().expect("calls").push(call.clone());
-        Ok(())
-    }
-    fn reload(&self) -> Result<Vec<FormData>, Coded> {
-        Ok(self.forms.clone())
-    }
-    fn page(&self, _: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
-        Ok(Some(vec![FormRow::from_values(
-            scope,
-            Vec::<String>::new(),
-            &[],
-            Vec::<(String, String)>::new(),
-        )]))
-    }
-}
-
-#[derive(Debug)]
-struct SomeWords;
-
-impl ModuleWords for SomeWords {
-    fn in_locale(&self, _: &fs_components_words::Locale) -> Arc<dyn fs_components_words::Words> {
-        unreachable!("only the presence is asked")
-    }
-}
-
-/// EVERY method of the port whose wrapped answer can differ from the default of the trait: first the wrapped answer is checked against
-/// `NoRecords` (the defaults), so the comparison means something, then the holder must say the same. A method the holder does not
-/// pass on answers the default and is red here. Not here: `side` (no default), `unavailable` (the wrapped records never say it),
-/// `history`, `step_back`, `changed` (the session answers them, `tests/sample_data.rs`).
-#[test]
-fn no_method_of_the_port_falls_back_to_its_default() {
-    let mut h = held();
-    let probe = Arc::new(Probe {
-        forms: (*h.records.forms()).clone(),
-        calls: Mutex::new(Vec::new()),
-    });
-    {
-        let held = Arc::get_mut(&mut h).expect("one owner");
-        let inner = held.records.records_mut();
-        inner.writer = Some(Arc::clone(&probe) as Arc<dyn Writer>);
-        inner.module_words = Some(Arc::new(SomeWords));
-        let moment = inner.clock().now();
-        inner.clock = Some(Arc::new(fs_forms_run::FixedClock::new(moment)));
-        inner
-            .problems
-            .push((3, Coded::new("host-notice-data-unreachable")));
-        *inner.stale.write().unwrap_or_else(PoisonError::into_inner) =
-            Some("host-notice-data-reload".to_owned());
-        let mut create = fs_forms_run::declared(CREATE, vec![fs_forms_run::param("title", true)]);
-        create.revert = Some("task.restore".to_owned());
-        inner.declared.push(create);
-    }
-    let (w, d) = (&h.records, NoRecords);
-    let key = row_of(&h).expect("the sample has a row");
-    let rec = Some(key.as_str());
-
-    macro_rules! passed_on {
-        ($($m:ident($($a:expr),*)),* $(,)?) => {$(
-            assert_ne!(w.$m($($a),*), d.$m($($a),*), "the probe says nothing for {}", stringify!($m));
-            assert_eq!(h.$m($($a),*), w.$m($($a),*), "{} is not passed on", stringify!($m));
-        )*};
-    }
-    passed_on!(
-        is_sample(),
-        forms(),
-        command_of(AT, "move"),
-        channel_of(AT, "move"),
-        can_channel(AT, "move", rec),
-        can_command(AT, CREATE, None),
-        can_revert(SOURCE, CREATE),
-        prefill(AT, &key, "title"),
-        naming_field(AT),
-        page(AT, "lanes"),
-        source_problems(),
-    );
-    assert!(d.command_decl(SOURCE, CREATE).is_none());
-    assert!(h.command_decl(SOURCE, CREATE).is_some(), "command_decl");
-    assert_eq!(d.command_params(SOURCE, CREATE).len(), 0);
-    assert_eq!(h.command_params(SOURCE, CREATE).len(), 1, "command_params");
-    assert!(d.module_words().is_none());
-    assert!(h.module_words().is_some(), "module_words");
-    assert_eq!(h.clock().now(), w.clock().now(), "clock");
-    assert_eq!(h.stale().as_deref(), Some("host-notice-data-reload"));
-
-    // the two gestures reach the connection, with the source they were asked for
-    let column = [("column".to_owned(), "c".to_owned())];
-    assert_eq!(h.invoke(AT, "move", rec, &column), Answer::Accepted);
-    assert_eq!(
-        h.invoke_command(AT, CREATE, None, &column),
-        Answer::Accepted
-    );
-    let calls = probe.calls.lock().expect("calls");
-    assert_eq!(calls.len(), 2, "invoke and invoke_command");
-    assert!(calls.iter().all(|c| c.source == SOURCE), "{calls:?}");
-    drop(calls);
-
-    // a choice of the page: a source follows it, the records read again and say so
-    let follows = Want {
-        n: 1,
-        range: "planning@>=0.0.1, <0.1.0".into(),
-        data_type: "Task".into(),
-        scope: String::new(),
-        forms: Vec::new(),
-        follows: Some("boards".into()),
-        template: None,
-    };
-    let h = Arc::into_inner(h)
-        .expect("one owner")
-        .following(vec![follows], Wires::default());
-    assert!(!d.rescope("boards", Some("b1")));
-    assert!(h.rescope("boards", Some("b1")), "rescope");
 }
