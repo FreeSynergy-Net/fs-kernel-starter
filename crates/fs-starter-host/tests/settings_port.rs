@@ -112,13 +112,21 @@ fn a_description_that_does_not_pass_is_refused() {
     }
 }
 
-/// Without a program name the line stays locked; with one the port points below the shared system folder.
+/// What the host binds for a window, with or without a program name, offers no settings port: the line stays locked.
 #[test]
-fn only_a_window_of_a_program_gets_the_port() {
-    let none = bind(StarterSources::standard(), None);
-    assert!(none.settings_port().is_none());
-    let tasks = bind(StarterSources::standard(), Some("tasks"));
-    assert!(tasks.settings_port().is_some());
+fn the_host_offers_no_settings_port() {
+    for program in [None, Some("tasks")] {
+        let sources = bind(StarterSources::standard(), program);
+        assert!(sources.settings_port().is_none(), "{program:?}");
+    }
+}
+
+/// The port itself still plugs into the sources and points below the shared system folder.
+#[test]
+fn the_port_plugs_in_and_points_below_the_shared_folder() {
+    let port = InstalledSettings::standard("tasks").unwrap();
+    let sources = StarterSources::standard().with_settings_port(port);
+    assert!(sources.settings_port().is_some());
     let port = InstalledSettings::standard("tasks").unwrap();
     assert_eq!(
         port.description(),

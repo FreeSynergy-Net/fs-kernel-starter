@@ -105,10 +105,18 @@ impl SettingsPort for InstalledSettings {
     }
 }
 
-/// `sources` with the line `app.settings` answered for the window of `program`; without a program name the line stays locked.
+/// LOCKED: the one switch for Program > Settings. `false` because the UI library draws a second window without its styles (black).
+/// Re-enable by setting `true` (and turn `the_host_offers_no_settings_port` in `tests/settings_port.rs` around).
+const OFFERED: bool = false;
+
+/// `sources` with the line `app.settings` answered for the window of `program`; without a program name, or while not [`OFFERED`],
+/// the line stays locked.
 #[must_use]
 pub fn bind(sources: StarterSources, program: Option<&str>) -> StarterSources {
-    match program.and_then(InstalledSettings::standard) {
+    match program
+        .filter(|_| OFFERED)
+        .and_then(InstalledSettings::standard)
+    {
         Some(port) => sources.with_settings_port(port),
         None => sources,
     }
