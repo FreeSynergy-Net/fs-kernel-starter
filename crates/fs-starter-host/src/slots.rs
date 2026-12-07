@@ -3,7 +3,8 @@
 //! by the lock of `fs_rpc::bind_socket` (through [`crate::instance::claim_free`]), never by a window.
 //!
 //! A start without the flag walks the places `1..=9` ([`walk`]): a free one is taken, a window of a replaced program file (a package
-//! upgrade while it was open, Linux) is passed by, any other window gets the words. The old window is not touched.
+//! upgrade while it was open, Linux) is passed by, a process of another user refuses the start (Linux), any other window gets the
+//! words. The old window is not touched.
 //!
 //! The name of a window for `introduce(instance)` is `<program>#<k>` ([`label`]; the first window is `#1`).
 //!
@@ -100,17 +101,18 @@ enum Step<T> {
     HandOver(u8),
 }
 
-/// The places `1..=9` in order, up to the first that is not held by a window of a replaced file.
+/// The places `1..=9` in order, up to the first that is not held by a window of a replaced file; a process of another user ends it.
 ///
 /// Pattern: Chain of Responsibility (each place takes the start or passes it on); `look` is the Strategy that looks at one place.
 ///
 /// # Errors
-/// [`FULL`] when every place is passed on, else what `look` says.
+/// [`FOREIGN`] at a place of another user, [`FULL`] when every place is passed on, else what `look` says.
 fn walk<T>(mut look: impl FnMut(u8) -> Result<Found<T>, String>) -> Result<Step<T>, String> {
     for k in 1..=LAST {
         match look(k)? {
             Found::Free(taken) => return Ok(Step::Take(k, taken)),
-            Found::Held | Found::Foreign => return Ok(Step::HandOver(k)),
+            Found::Held => return Ok(Step::HandOver(k)),
+            Found::Foreign => return Err(FOREIGN.to_owned()),
             Found::Replaced => {}
         }
     }
@@ -126,7 +128,8 @@ fn found<T>(peer: Option<&fs_rpc::Peer>, own: &fs_rpc::Own) -> Found<T> {
 
     match peer.map(|peer| judge(peer, own)) {
         Some(Seen::Replaced) => Found::Replaced,
-        Some(Seen::Current | Seen::Stranger | Seen::ForeignUser) | None => Found::Held,
+        Some(Seen::ForeignUser) => Found::Foreign,
+        Some(Seen::Current | Seen::Stranger) | None => Found::Held,
     }
 }
 
@@ -219,16 +222,12 @@ pub(crate) fn single(
     let mut passed = false;
     let step = walk(|k| {
         let path = of(k).ok_or_else(|| instance::OFF.to_owned())?;
-        Ok(
-            match instance::claim_free(&path, instance::words_are_a_start)? {
-                Some(guard) => Found::Free(guard),
-                None => {
-                    let found = holder_of(&path);
-                    passed |= matches!(found, Found::Replaced);
-                    found
-                }
-            },
-        )
+        if let Some(guard) = instance::claim_free(&path, instance::words_are_a_start)? {
+            return Ok(Found::Free(guard));
+        }
+        let found = holder_of(&path);
+        passed |= matches!(found, Found::Replaced);
+        Ok(found)
     });
     if passed {
         tell(REPLACED, name);
