@@ -149,3 +149,35 @@ fn the_packages_install_the_description_where_the_port_looks() {
             && a[1].as_str() == Some(format!("{folder}/").as_str())
     }));
 }
+
+/// The packaged description is a copy: it stays byte for byte the file of the fs-forms source this build takes its window from.
+#[test]
+fn the_packaged_description_is_the_one_of_the_pinned_fs_forms() {
+    let out = std::process::Command::new(env!("CARGO"))
+        .args(["metadata", "--format-version", "1", "--locked", "--offline"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let metadata: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    let manifest = metadata["packages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|p| p["name"] == "fs-forms-run")
+        .and_then(|p| p["manifest_path"].as_str())
+        .unwrap();
+    // `<checkout>/crates/fs-forms-run/Cargo.toml`
+    let checkout = Path::new(manifest).ancestors().nth(3).unwrap();
+    let original = checkout.join("forms/settings/S-F1-liste.toml");
+    assert_eq!(
+        fs::read_to_string(PACKAGED).unwrap(),
+        fs::read_to_string(&original).unwrap_or_else(|e| panic!("{}: {e}", original.display())),
+        "copy {} again",
+        original.display()
+    );
+}
