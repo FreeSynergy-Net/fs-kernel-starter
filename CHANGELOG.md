@@ -2,6 +2,14 @@
 
 Version = tag.
 
+## Unreleased
+
+### English
+- A module service left over from a replaced package is never used (Linux). Before the host talks to a service it compares the program file of the listening process with the installed `service`; a replaced one of this user and this module is asked to save, ended through `Control.stop` and the installed one is started. No signal is sent; another program or another user is never ended. If it cannot be ended the window says "Tasks was updated, please log out and in again". Not done: Windows. Written with AI help (Claude Sonnet 5.5).
+
+### Deutsch
+- Ein Modul-Dienst, der nach einem Paket-Update noch läuft, wird nie benutzt (Linux). Vor dem Gespräch vergleicht der Host die Programmdatei des lauschenden Prozesses mit der installierten `service`; ein ersetzter Dienst dieses Nutzers und dieses Moduls wird zum Speichern aufgefordert, über `Control.stop` beendet und der installierte gestartet. Es wird kein Signal geschickt; ein anderes Programm oder ein anderer Nutzer wird nie beendet. Lässt er sich nicht beenden, sagt das Fenster „Tasks wurde aktualisiert, bitte ab- und wieder anmelden“. Nicht gebaut: Windows. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.0.13
 
 ### English

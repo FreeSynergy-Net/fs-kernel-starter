@@ -5,7 +5,7 @@
 
 use std::ffi::OsString;
 use std::io;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use fs_rpc::{Saved, ask_save, stop_server};
@@ -18,6 +18,24 @@ const SAVE_LIMIT: Duration = Duration::from_secs(10);
 
 /// How long ending it may take (the call of fs-rpc has none of its own; `fs-rpc` `handshake.rs` wraps it the same way).
 const STOP_LIMIT: Duration = Duration::from_secs(5);
+
+/// Ask the service on `socket` to save (heartbeat `save`), then end it (`Control.stop`): the one road for the update watcher and for
+/// the check before a service is used. `Ok(None)`: no heartbeat is there, nothing was ended. Must run on a `LocalSet`.
+///
+/// # Errors
+/// A word that says why; a failed save leaves the service running.
+pub(crate) async fn end_service(socket: &Path) -> Result<Option<Saved>, String> {
+    match ask_save(socket, SAVE_LIMIT).await {
+        Ok(Saved::Failed) => Err("save-failed".to_owned()),
+        Ok(saved) => tokio::time::timeout(STOP_LIMIT, stop_server(socket))
+            .await
+            .map_err(|_| "end-timeout".to_owned())?
+            .map(|()| Some(saved))
+            .map_err(|e| format!("end-{:?}", e.kind())),
+        Err(e) if is_not_running(&e) => Ok(None),
+        Err(e) => Err(format!("save-{:?}", e.kind())),
+    }
+}
 
 /// The act of the host.
 pub struct RpcAct {
@@ -39,18 +57,7 @@ impl Act for RpcAct {
             .build()
             .map_err(|_| "runtime".to_owned())?;
         let local = tokio::task::LocalSet::new();
-        local.block_on(&runtime, async {
-            match ask_save(&socket, SAVE_LIMIT).await {
-                Ok(Saved::Failed) => Err("save-failed".to_owned()),
-                Ok(saved) => tokio::time::timeout(STOP_LIMIT, stop_server(&socket))
-                    .await
-                    .map_err(|_| "end-timeout".to_owned())?
-                    .map(|()| Some(saved))
-                    .map_err(|e| format!("end-{:?}", e.kind())),
-                Err(e) if is_not_running(&e) => Ok(None),
-                Err(e) => Err(format!("save-{:?}", e.kind())),
-            }
-        })
+        local.block_on(&runtime, end_service(&socket))
     }
 
     #[cfg(unix)]

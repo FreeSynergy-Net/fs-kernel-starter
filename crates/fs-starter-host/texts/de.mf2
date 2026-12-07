@@ -1,0 +1,2 @@
+# Die Woerter des Hosts fuer Menschen, Deutsch (ADR 0057: MessageFormat 2). Jede Id braucht ihr englisches Gegenstueck in en.mf2.
+host-notice-service-outdated = {$program} wurde aktualisiert, bitte ab- und wieder anmelden
