@@ -222,6 +222,42 @@ mod tests {
             );
         }
 
+        /// What the host makes of the words after the call name, up to the one reader of them.
+        fn read(args: &[&str], p: &SystemPlaces) -> Result<(), String> {
+            let words = run("fs-tasks", args, p)?;
+            let words = crate::program_arg::with_bare_word(&words, p)?;
+            let words = crate::program_arg::with_program(&words, p)?;
+            fs_forms_run::parse(&words).map(|_| ())
+        }
+
+        #[test]
+        fn a_path_next_to_the_call_name_is_refused_like_a_second_description() {
+            let (_dir, p) = places();
+            for path in ["/some/path", "./x", "starter"] {
+                assert_eq!(
+                    read(&[path], &p).unwrap_err(),
+                    format!("unknown option {path}")
+                );
+            }
+            assert_eq!(
+                read(&["--description", "/some/path"], &p).unwrap_err(),
+                "program-package-and-description"
+            );
+            assert_eq!(read(&[], &p), Ok(()));
+        }
+
+        #[test]
+        fn program_with_an_equals_sign_is_no_word_of_the_host() {
+            let (_dir, p) = places();
+            for word in ["--program=starter", "--program=tasks"] {
+                let refused = format!("unknown option {word}");
+                assert_eq!(read(&[word], &p).unwrap_err(), refused);
+                let alone = [word.to_owned()];
+                let alone = crate::program_arg::with_program(&alone, &p).unwrap();
+                assert_eq!(fs_forms_run::parse(&alone).unwrap_err(), refused);
+            }
+        }
+
         #[test]
         fn the_commands_of_the_host_are_left_alone() {
             let (_dir, p) = places();
