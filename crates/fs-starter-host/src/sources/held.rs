@@ -5,8 +5,8 @@
 //!
 //! Pattern: Decorator (the records of the read, plus the handle; the gesture side of the port `Records` is passed on to the wrapped
 //! `FormRecords` by the macro `delegate_gestures!`, the read side by hand, except `history`, `step_back` and `changed` (the session answers them) and
-//! `reread` (read through the writer); a method left out would silently fall back to the locked default of the trait, and the test
-//! `every_method_...` catches that only for a method whose answer in the sample differs from the default) + RAII (`Hold`: the handle is the registration) + Observer (`HoldEvent`).
+//! `reread` (read through the writer); a method left out would silently fall back to the locked default of the trait; the test
+//! `no_method_of_the_port_falls_back_to_its_default` is red for it, a method ADDED to the trait has to be put into that test too) + RAII (`Hold`: the handle is the registration) + Observer (`HoldEvent`).
 
 use std::sync::Arc;
 

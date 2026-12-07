@@ -72,6 +72,7 @@ mod tests {
     use super::*;
     use crate::registry::SystemPackaged;
     use crate::sources::{Limits, Modules};
+    use fs_forms_run::SourceId;
     use std::path::Path;
 
     /// The module `groups` with the one command `task.create` (file `commands.json`, as the registry reads it).
@@ -96,6 +97,7 @@ mod tests {
 
     fn call(command: &str) -> Invocation {
         Invocation {
+            source: SourceId::UNSAID,
             form: "tree".into(),
             command: command.into(),
             record: Some("r1".into()),

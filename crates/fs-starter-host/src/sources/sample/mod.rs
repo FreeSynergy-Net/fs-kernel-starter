@@ -8,7 +8,7 @@
 //!
 //! Pattern: Adapter (a sample module in place of a service behind the one road of the host: read, hold, session, writer) + Facade.
 
-mod bind;
+pub(in crate::sources) mod bind;
 mod make;
 mod unit;
 mod writer;

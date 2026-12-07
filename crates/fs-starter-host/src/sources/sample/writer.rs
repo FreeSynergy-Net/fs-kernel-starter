@@ -1,5 +1,6 @@
 //! The way of a gesture to a sample source: the port `Writer` over the units. A write goes as `invokeIf` over the held connection of the
-//! unit that serves the form, so it is part of its history; nothing else is reached (no socket, no store).
+//! unit of the SOURCE the call names (`Invocation::source`), so it is part of its history; nothing else is reached (no socket, no store).
+//! Two sources may serve a form of the same name: a call that names none then goes nowhere, never to "the first".
 //!
 //! Pattern: Adapter - the port `fs_forms_run::Writer` on `FormSource.invokeIf` of the in-process module.
 
@@ -47,13 +48,13 @@ impl SampleWriter {
 
 impl Writer for SampleWriter {
     fn invoke(&self, call: &Invocation) -> Result<(), Coded> {
-        let unit = self
+        let mut serving = self
             .units
             .iter()
-            .find(|u| u.serves(&call.form))
-            .ok_or_else(|| {
-                Coded::new("host-notice-sample-form-unknown").with("form", &call.form)
-            })?;
+            .filter(|u| u.serves(call.source, &call.form));
+        let (Some(unit), None) = (serving.next(), serving.next()) else {
+            return Err(Coded::new("host-notice-sample-form-unknown").with("form", &call.form));
+        };
         let record = call.record.as_deref().unwrap_or("");
         unit.session()
             .invoke_if(&call.command, record, &call.args)
@@ -64,3 +65,7 @@ impl Writer for SampleWriter {
         read_all(&self.units).map(|(forms, _)| forms)
     }
 }
+
+#[cfg(test)]
+#[path = "writer_tests.rs"]
+mod tests;

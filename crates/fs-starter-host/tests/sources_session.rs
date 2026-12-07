@@ -12,7 +12,7 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use fs_components_kanban::{Answer, Reason};
-use fs_forms_run::{Invocation, Records};
+use fs_forms_run::{Invocation, Records, SourceId};
 use fs_starter_host::sources::HeldRecords;
 use support::inproc::{commands_of, setup};
 
@@ -26,6 +26,7 @@ fn window(s: &support::inproc::InProc) -> HeldRecords {
 
 fn mv(w: &HeldRecords, card: &str, column: &str) {
     let call = Invocation {
+        source: SourceId::UNSAID,
         form: "cards-in-columns".into(),
         command: "card.move".into(),
         record: Some(card.into()),

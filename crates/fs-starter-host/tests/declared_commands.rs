@@ -9,7 +9,7 @@
 //! Pattern: Fixture (a module folder with the real catalog file, the fake as its service) + Tolerant Reader (the contract reader).
 
 mod support;
-use fs_forms_run::{Access, Records};
+use fs_forms_run::{Access, Records, SourceId};
 use support::inproc::setup;
 
 const FORMS: &str = r#"[{"name":"cards-in-columns","version":"1.0","type":"Card","map":{"label":"title"},"fields":{"title":"text"}}]"#;
@@ -24,20 +24,31 @@ fn the_dialogs_of_planning_come_from_its_commands_json() {
         .connect_held("planning@>=0.0.1, <0.1.0", |_| {})
         .expect("read and hold");
     let edit = records
-        .command_decl("task.edit")
+        .command_decl(SourceId::UNSAID, "task.edit")
         .expect("task.edit is declared by the module");
     let names: Vec<&str> = edit.params.iter().map(|p| p.name.as_str()).collect();
     assert_eq!(names, ["title", "description", "due", "priority"]);
-    assert_eq!(records.command_params("task.edit").len(), 4);
+    assert_eq!(
+        records.command_params(SourceId::UNSAID, "task.edit").len(),
+        4
+    );
     let delete = records
-        .command_decl("task.delete")
+        .command_decl(SourceId::UNSAID, "task.delete")
         .expect("task.delete is declared by the module");
     assert_eq!(
         delete.access,
         Some(Access::Delete),
         "what it does to the data"
     );
-    assert!(records.command_params("task.delete").is_empty());
+    assert!(
+        records
+            .command_params(SourceId::UNSAID, "task.delete")
+            .is_empty()
+    );
     // a command the module does not declare asks nothing
-    assert!(records.command_decl("task.nothing").is_none());
+    assert!(
+        records
+            .command_decl(SourceId::UNSAID, "task.nothing")
+            .is_none()
+    );
 }

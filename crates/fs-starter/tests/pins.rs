@@ -41,32 +41,32 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ("fs-interfaces", "REG:0.5.2"),
         ("fs-objects", "REG:0.1.2"),
         ("fs-settings-rpc", "REG:0.4.0"),
-        ("fs-settings", "v0.2.4"),
-        ("fs-components-commands", "v0.2.4"),
+        ("fs-settings", "v0.2.5"),
+        ("fs-components-commands", "v0.2.5"),
         ("fs-rpc", "REG:0.4.0"),
-        ("fs-components-kanban", "v0.2.4"),
+        ("fs-components-kanban", "v0.2.5"),
         ("fs-trusted-path", "REG:0.4.0"),
         (
             "fs-forms-run",
-            "REV:d674d57fe60641965b2d854e1aa3303240149042",
+            "REV:1c807d30e386626f219e4b4d2e0aa73797b95d15",
         ),
         (
             "fs-forms-bind",
-            "REV:d674d57fe60641965b2d854e1aa3303240149042",
+            "REV:1c807d30e386626f219e4b4d2e0aa73797b95d15",
         ),
         (
             "fs-forms-testdata",
-            "REV:d674d57fe60641965b2d854e1aa3303240149042",
+            "REV:1c807d30e386626f219e4b4d2e0aa73797b95d15",
         ),
         (
             "fs-forms-layout",
-            "REV:d674d57fe60641965b2d854e1aa3303240149042",
+            "REV:1c807d30e386626f219e4b4d2e0aa73797b95d15",
         ),
         (
             "fs-forms-exchange",
-            "REV:d674d57fe60641965b2d854e1aa3303240149042",
+            "REV:1c807d30e386626f219e4b4d2e0aa73797b95d15",
         ),
-        ("fs-components", "v0.2.4"),
+        ("fs-components", "v0.2.5"),
         ("fs-module", "REG:0.5.1"),
         ("fs-modules-planning", "REG:0.3.0"),
         ("fs-tasks-core", "REG:0.3.0"),
@@ -98,7 +98,7 @@ fn the_rpc_and_the_trusted_path_come_from_one_repository_at_one_commit() {
     assert!(source_of("fs-rpc").contains("registry+https://github.com/FreeSynergy-Net/fs-crates@"));
 }
 
-/// The transition `[patch]` of the workspace (ends as soon as the core of fs-components is in the registry): exactly these three registry names on exactly the tag `v0.2.4`.
+/// The transition `[patch]` of the workspace (ends as soon as the core of fs-components is in the registry): exactly these three registry names on exactly the tag `v0.2.5`.
 #[test]
 fn the_transition_patch_names_exactly_the_three_crates_on_the_tag() {
     let manifest = include_str!("../../../Cargo.toml");
@@ -113,7 +113,7 @@ fn the_transition_patch_names_exactly_the_three_crates_on_the_tag() {
         .collect();
     let want: Vec<String> = ["fs-settings", "fs-components-words", "fs-components-mf2"]
         .iter()
-        .map(|n| format!("{n} = {{ git = \"https://github.com/FreeSynergy-Net/fs-components\", tag = \"v0.2.4\" }}"))
+        .map(|n| format!("{n} = {{ git = \"https://github.com/FreeSynergy-Net/fs-components\", tag = \"v0.2.5\" }}"))
         .collect();
     assert_eq!(lines, want.iter().map(String::as_str).collect::<Vec<_>>());
 }

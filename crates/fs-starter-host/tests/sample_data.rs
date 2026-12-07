@@ -16,7 +16,9 @@ use std::sync::Arc;
 use fs_components_kanban::Answer;
 use fs_forms_exchange::{Format, read_layout};
 use fs_forms_layout::{Layout, Limits, OpenCatalog};
-use fs_forms_run::{Config, Described, Opened, Records, open, session_locale, view_of, words};
+use fs_forms_run::{
+    Config, Described, FormAt, Opened, Records, SourceId, open, session_locale, view_of, words,
+};
 use fs_starter_host::registry::SystemPackaged;
 use fs_starter_host::sources::{Limits as Borders, Modules, StarterSources};
 
@@ -232,7 +234,7 @@ fn a_command_stays_in_the_process_no_door_knocked_no_net_socket() {
     let (key, columns) = cards(&records).remove(0);
     let to = "column-that-is-not-there-yet".to_owned();
     let answer = records.invoke(
-        "cards-in-columns",
+        FormAt::new(SourceId::from_layout(1), "cards-in-columns"),
         "move",
         Some(&key),
         &[("column".to_owned(), to.clone())],

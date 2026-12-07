@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use capnp::capability::FromClientHook;
 use fs_forms_bind::ModuleForm;
-use fs_forms_run::{ChangeCounter, Coded, Want};
+use fs_forms_run::{ChangeCounter, Coded, SourceId, Want};
 use fs_forms_testdata::{SampleModule, SampleSet};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::Actor;
@@ -36,6 +36,7 @@ fn person() -> PersonRef {
 
 /// A sample source of the description (`source` counts from 1) and the reads that go with it.
 pub(super) struct Unit {
+    source: u32,
     session: Arc<Session>,
     wires: Vec<Wire>,
     limits: Limits,
@@ -71,6 +72,7 @@ impl Unit {
         ));
         introduce(&session, me)?;
         Ok(Self {
+            source,
             session,
             wires,
             limits,
@@ -81,9 +83,10 @@ impl Unit {
         &self.session
     }
 
-    /// Whether this source serves the form `name`.
-    pub(super) fn serves(&self, name: &str) -> bool {
-        self.wires.iter().any(|w| w.form.form.name == name)
+    /// Whether a call on the form `name` of `source` can go here: this source serves the form, and the call names this source or none.
+    pub(super) fn serves(&self, source: SourceId, name: &str) -> bool {
+        (source == SourceId::UNSAID || source.number() == self.source)
+            && self.wires.iter().any(|w| w.form.form.name == name)
     }
 
     /// The pages of every form of this source, read through the module.
