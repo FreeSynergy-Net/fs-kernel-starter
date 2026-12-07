@@ -14,12 +14,14 @@
 #![warn(clippy::pedantic)]
 
 pub mod app_settings;
+mod check_one;
 mod check_program;
 mod check_sources;
 mod check_system;
 mod host;
 pub mod instance;
 mod invoked_as;
+mod layouts;
 pub mod look;
 mod look_apply;
 pub mod look_read;

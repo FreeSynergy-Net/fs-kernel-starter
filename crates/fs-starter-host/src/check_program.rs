@@ -2,10 +2,12 @@
 //!
 //! Pattern: Adapter (the data package and the `--check` match in, lines of the report out).
 
-use fs_forms_run::{Command, FileLink, LayoutLink, session_locale};
+use fs_forms_run::{Command, session_locale};
+use fs_starter::SystemPlaces;
 
 use crate::check_sources::{Finding, findings};
 use crate::check_system::{Report, val};
+use crate::layouts::Layouts;
 use crate::sources::StarterSources;
 
 /// One program: every `[[frontend]]` of its package is matched on its own (one result line each, with `frontend=ID`); a folder
@@ -22,16 +24,30 @@ pub(crate) fn check_program(name: &str, dir: &str, sources: &StarterSources, r: 
             return;
         }
     };
+    let layouts = match Layouts::of(std::path::Path::new(dir), &SystemPlaces::standard()) {
+        Ok(layouts) => layouts,
+        Err(why) => {
+            let line = format!("program-refused program={} why={}", val(name), val(&why));
+            r.say("red", &line);
+            return;
+        }
+    };
     if ids.is_empty() {
-        check_frontend(name, dir, "", sources, r);
+        check_frontend((name, dir), &layouts, "", sources, r);
     }
     for id in &ids {
-        check_frontend(name, dir, id, sources, r);
+        check_frontend((name, dir), &layouts, id, sources, r);
     }
 }
 
 /// The `--check` match of one frontend (`""`: the one the folder has); the lines name it when it is named.
-fn check_frontend(name: &str, dir: &str, frontend: &str, sources: &StarterSources, r: &mut Report) {
+fn check_frontend(
+    (name, dir): (&str, &str),
+    layouts: &Layouts,
+    frontend: &str,
+    sources: &StarterSources,
+    r: &mut Report,
+) {
     let words = ["--check", "--description", dir].map(String::from);
     let Ok(Command::Check(c)) = fs_forms_run::parse(&words) else {
         r.say(
@@ -45,12 +61,14 @@ fn check_frontend(name: &str, dir: &str, frontend: &str, sources: &StarterSource
     } else {
         format!("program={} frontend={}", val(name), val(frontend))
     };
-    let lang = session_locale().primary().to_owned();
-    match FileLink::new(dir, lang).resolve(&c.extends, frontend) {
-        Err(e) => r.say(
-            "red",
-            &format!("program-unreadable {who} why={}", val(&e.to_string())),
-        ),
+    match layouts.found(&c.extends, frontend) {
+        Err(e) => {
+            let line = format!("program-unreadable {who} why={}", val(&e.to_string()));
+            r.say("red", &line);
+            if let Some(line) = layouts.no_frontend(&e, &session_locale()) {
+                eprintln!("{line}");
+            }
+        }
         Ok(view) => {
             let mut red = false;
             for f in findings(&view.sources, sources) {

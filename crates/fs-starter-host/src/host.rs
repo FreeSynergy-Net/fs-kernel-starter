@@ -6,10 +6,10 @@
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use fs_forms_run::{Command, Config, FileLink, LayoutLink, SocketLink, session_locale};
+use fs_forms_run::{Command, Config};
 use fs_starter::Exit;
 
-use crate::check_sources::check_sources;
+use crate::layouts::Layouts;
 use crate::program_arg::with_program;
 use crate::slots;
 use crate::sources::StarterSources;
@@ -80,13 +80,22 @@ pub fn run(args: &[String]) -> ExitCode {
             if let Err(code) = announce(&c) {
                 return code;
             }
-            check(&c)
+            match Layouts::of_words(&c, &places) {
+                Ok(layouts) => crate::check_one::run(&c, layouts.as_ref()),
+                Err(code) => code,
+            }
         }
         Ok(Command::Window(c)) => {
             let program = match announce(&c) {
                 Ok(program) => program,
                 Err(code) => return code,
             };
+            // before anything is started: a frontend place that is refused ends here
+            let layouts = match Layouts::of_words(&c, &places) {
+                Ok(layouts) => layouts,
+                Err(code) => return code,
+            };
+            let frontends = layouts.as_ref().map_or(&[][..], Layouts::places);
             // `--sample-data` is no window of the program: it takes no place (a later normal start must not hand over to it, a normal
             // window must not get its words), watches no module service and writes no mark (see `own_window`)
             let own = own_window(&c);
@@ -114,7 +123,9 @@ pub fn run(args: &[String]) -> ExitCode {
                 None => sources,
             };
             let sources = sources.slot(slot);
-            let sources = crate::settings_window::bind(sources, &c, program.as_deref()); // settings window (A2)
+            let layouts = layouts.as_ref();
+            Layouts::say_no_frontend(layouts, &c);
+            let sources = crate::settings_window::bind_in(sources, &c, program.as_deref(), layouts); // (A2)
             let sources = if c.picture.is_some() {
                 // `--picture` is a one-time command: a service it started itself is ended again
                 sources.ending_what_it_started()
@@ -126,7 +137,7 @@ pub fn run(args: &[String]) -> ExitCode {
                 slot,
                 &c.frontend,
                 c.resumed,
-                || fs_forms_run::run_code_with(args, &sources),
+                || fs_forms_run::run_code_in(args, &sources, frontends),
             )
         }
         // `Command` grows (`#[non_exhaustive]`): a command this host has no code for is said, never ignored
@@ -177,36 +188,6 @@ fn announce(c: &Config) -> Result<Option<String>, ExitCode> {
 /// real) are not.
 fn own_window(c: &Config) -> bool {
     c.picture.is_none() && !c.sample_data
-}
-
-/// `--check`: only fetch the description, say whether it is there. Fatal (the contract is not there) is the contract code.
-fn check(c: &Config) -> ExitCode {
-    let found = match &c.description {
-        Some(path) => {
-            let lang = session_locale().primary().to_owned();
-            FileLink::new(path, lang).resolve(&c.extends, &c.frontend)
-        }
-        None => SocketLink::open(c.forms_socket.as_deref())
-            .and_then(|link| link.resolve(&c.extends, &c.frontend)),
-    };
-    match found {
-        Ok(view) => {
-            println!(
-                "fs-starter: the description of the frontend {} is there",
-                view.frontend
-            );
-            check_sources(&view.sources, &StarterSources::standard())
-        }
-        Err(e) => {
-            eprintln!("fs-starter: {e}");
-            let exit = if e.fatal() {
-                Exit::CONTRACT
-            } else {
-                Exit::FAILED
-            };
-            ExitCode::from(exit.code())
-        }
-    }
 }
 
 /// `--list-commands [--modules DIR]`: the registry (`app.*` plus the bundled modules' sets) as lines, one per command. The folder

@@ -10,11 +10,11 @@
 
 use std::sync::Arc;
 
-use fs_forms_run::{
-    Config, FileLink, SETTINGS_CONTRACT, description_words, name_of, session_locale,
-};
+use fs_forms_run::{Config, SETTINGS_CONTRACT, description_words, name_of, session_locale};
+use fs_starter::SystemPlaces;
 
 use crate::app_settings::{AppSettings, OwnerAsk};
+use crate::layouts::Layouts;
 use crate::look_registry;
 use crate::sources::{SettingsHost, StarterSources};
 
@@ -45,19 +45,38 @@ pub fn owner_ask(settings: Arc<AppSettings>, program: Option<&str>) -> OwnerAsk 
 /// `sources` with the contract `settings` answered, if the window `c` asks for it.
 #[must_use]
 pub fn bind(sources: StarterSources, c: &Config, program: Option<&str>) -> StarterSources {
-    match host_for(c, program) {
+    bind_in(sources, c, program, layouts_of(c).as_ref())
+}
+
+/// [`bind`] over the one link of the window (the host hands its own in).
+pub(crate) fn bind_in(
+    sources: StarterSources,
+    c: &Config,
+    program: Option<&str>,
+    layouts: Option<&Layouts>,
+) -> StarterSources {
+    match layouts.and_then(|l| host_in(l, c, program)) {
         Some(host) => sources.with_settings(host),
         None => sources,
     }
+}
+
+/// The link of the description of `c`; a refused frontend place gives none (the host has said it and ended before).
+fn layouts_of(c: &Config) -> Option<Layouts> {
+    Layouts::of(c.description.as_deref()?, &SystemPlaces::standard()).ok()
 }
 
 /// The settings host for the window `c`, or `None` when the description names no `settings` source (or does not read: the window says
 /// that itself).
 #[must_use]
 pub fn host_for(c: &Config, program: Option<&str>) -> Option<SettingsHost> {
-    let path = c.description.as_ref()?;
+    host_in(&layouts_of(c)?, c, program)
+}
+
+fn host_in(layouts: &Layouts, c: &Config, program: Option<&str>) -> Option<SettingsHost> {
     let lang = session_locale().primary().to_owned();
-    let loaded = FileLink::new(path, lang.clone())
+    let loaded = layouts
+        .link(lang.clone())
         .load(&c.extends, &c.frontend)
         .ok()?;
     let wants = loaded

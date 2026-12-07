@@ -1,4 +1,4 @@
-# Die Woerter der Einstellungen, die das Geruest in fs-starter deklariert, Deutsch (ADR 0057: MessageFormat 2). Jede Id braucht ihr englisches Gegenstueck in en.mf2.
+# Die Woerter von fs-starter (die Einstellungen des Geruests und was der Host einem Menschen sagt), Deutsch (ADR 0057: MessageFormat 2). Jede Id braucht ihr englisches Gegenstueck in en.mf2.
 setting-label-fs-rpc-single-ask = Vor dem Beenden eines schweigenden Programms fragen
 setting-about-fs-rpc-single-ask = Antwortet ein Programm der gleichen Art nicht und liess sich nicht beenden, wird zuerst gefragt (warten, ersetzen, abbrechen). Ohne Fenster oder Terminal entscheidet das Programm.
 setting-label-fs-mcp-enabled = KI-Eingang (lokal) offen
@@ -33,3 +33,5 @@ setting-group-look = Aussehen
 setting-group-open = Oeffnen
 setting-group-system = System
 setting-choice-fs-look-theme-admin = Admin
+starter-no-frontend = Das Frontend von {$program} ist nicht installiert. Installiere eines und starte dann neu: sudo dnf install 'fs-frontend({$program})'
+starter-no-frontend-windows = Das Frontend von {$program} ist nicht installiert. Fuehre den Installer von {$program} noch einmal aus und starte dann neu.

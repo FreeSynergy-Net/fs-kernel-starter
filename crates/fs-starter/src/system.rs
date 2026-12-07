@@ -15,6 +15,8 @@ use std::path::{Component, Path, PathBuf};
 
 use fs_trusted_path::{Level, PlaceRefusal, Trust};
 
+mod frontends;
+
 /// The folder of the starter binary of the rpm.
 #[cfg(unix)]
 pub const STARTER_DIR: &str = "/usr/bin";
