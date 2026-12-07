@@ -1,0 +1,91 @@
+//! The sentence a person gets when the old service could not be ended, from the texts of the host (`texts/`, ADR 0057): as the problem of
+//! the whole window (open) and as the reason of a refused gesture (a window that was open during the upgrade).
+//!
+//! Pattern: Factory over embedded `.mf2` files + Decorator ([`Telling`] adds the sentence to the words of a module, asked after them).
+
+use std::sync::Arc;
+
+use fs_components_mf2::{Mf2Texts, Source};
+use fs_components_words::{Args, Locale, Said, TextId, Words};
+use fs_forms_run::{FormRecords, ModuleWords};
+
+use super::outdated::OUTDATED;
+
+const TEXTS: &[Source] = &[
+    Source {
+        language: "en",
+        text: include_str!("../../texts/en.mf2"),
+    },
+    Source {
+        language: "de",
+        text: include_str!("../../texts/de.mf2"),
+    },
+];
+
+/// The sentence in `locale`, naming `program` (`tasks` is said `Tasks`).
+pub(super) fn sentence(program: &str, locale: &Locale) -> String {
+    let mut letters = program.chars();
+    let name: String = letters
+        .next()
+        .into_iter()
+        .flat_map(char::to_uppercase)
+        .chain(letters)
+        .collect();
+    let args = Args::new().text("program", name);
+    Mf2Texts::new(TEXTS, locale)
+        .say(&TextId::new(OUTDATED), &args)
+        .text()
+        .to_owned()
+}
+
+/// The words of the module of `records` (if it brings any) also say the sentence for a refused gesture.
+pub(super) fn tell(records: &mut FormRecords, program: &str) {
+    records.module_words = records.module_words.take().map(|module| {
+        Arc::new(Telling {
+            module,
+            program: program.to_owned(),
+        }) as Arc<dyn ModuleWords>
+    });
+}
+
+/// The words of a module, and the sentence under the key a refused gesture is asked with.
+#[derive(Debug)]
+struct Telling {
+    module: Arc<dyn ModuleWords>,
+    program: String,
+}
+
+struct Told {
+    module: Arc<dyn Words>,
+    sentence: String,
+}
+
+impl Words for Told {
+    fn say(&self, id: &TextId, args: &Args) -> Said {
+        if id.as_str().strip_prefix("kanban.refused.") == Some(OUTDATED) {
+            return Said::found(id, self.sentence.clone());
+        }
+        self.module.say(id, args)
+    }
+}
+
+impl ModuleWords for Telling {
+    fn in_locale(&self, locale: &Locale) -> Arc<dyn Words> {
+        Arc::new(Told {
+            module: self.module.in_locale(locale),
+            sentence: sentence(&self.program, locale),
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn both_languages_have_the_sentence() {
+        assert_eq!(fs_components_mf2::check_pairs(TEXTS), Vec::<String>::new());
+        let said = sentence("tasks", &Locale::english());
+        assert!(said.contains("Tasks") && said.contains("log out and in again"));
+    }
+}

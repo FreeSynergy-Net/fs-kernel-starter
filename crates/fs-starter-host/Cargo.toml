@@ -45,7 +45,7 @@ fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = 
 same-file = "1"
 # The sort of the start order of the modules (`sources/order.rs`: `tarjan_scc`, depth first, cycles found by the same call); MIT OR Apache-2.0, pure Rust, Windows like Linux. Without default features (no `stable_graph`, `serde`, `rayon`).
 petgraph = { version = "0.8", default-features = false }
-# The words a module brings (`catalog/texts/`, packed: `Mf2Texts::from_packed`) and the `Words` they answer as; the same rev as fs-settings (one source). `compile` only for the host's own sentences in `fs-starter/texts/*.mf2` (`layouts.rs`; fs-forms-run switches it on already, nothing new in the graph); the words of a module stay the runtime way.
+# The words a module brings (`catalog/texts/`, packed: `Mf2Texts::from_packed`) and the `Words` they answer as; the same rev as fs-settings (one source). `compile` only for the host's own sentences in `fs-starter/texts/*.mf2` (`layouts.rs`) and `fs-starter-host/texts/*.mf2` (`sources/outdated_words.rs`) ( fs-forms-run switches it on already, nothing new in the graph); the words of a module stay the runtime way.
 fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.5", version = "0.2.5", default-features = false, features = ["compile"] }
 fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.5", version = "0.2.5" }
 fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.5", version = "0.2.5" }

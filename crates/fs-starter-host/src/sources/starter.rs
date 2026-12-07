@@ -29,6 +29,7 @@ pub use super::lines::{line, read_lines};
 use super::describe::describe;
 use super::entries::{Entry, Wire, select};
 use super::invoke::Written;
+use super::outdated_words;
 
 /// The sources of the starter.
 #[derive(Clone, Debug)]
@@ -205,7 +206,9 @@ impl StarterSources {
         for data in &mut records.forms {
             data.commands.clone_from(&keys);
         }
-        describe(known, records)
+        describe(known, records)?;
+        outdated_words::tell(records, self.program.as_deref().unwrap_or(&known.name));
+        Ok(())
     }
 
     /// [`Self::read_level`] for a held one-time run: the service is NOT ended; the flag says that this read started it.

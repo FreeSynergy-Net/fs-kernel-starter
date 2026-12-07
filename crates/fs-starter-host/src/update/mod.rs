@@ -22,6 +22,7 @@ mod stamp;
 mod watch;
 
 pub use act::RpcAct;
+pub(crate) use act::end_service;
 pub use hook::{ACTIVE_CODE, ACTIVE_NOTE, UpdateHook};
 #[cfg(windows)]
 pub use installer::Installer;

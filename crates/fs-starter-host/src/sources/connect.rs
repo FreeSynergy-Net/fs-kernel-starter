@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use fs_components_form::page_scope::NoScope;
 use fs_components_mf2::DateData;
 use fs_forms_run::{
-    Coded, Described, FormRecords, Records, Sources, Want, name_of, session_locale,
+    Coded, Described, FormRecords, Records, Sources, Unavailable, Want, name_of, session_locale,
 };
 
 use super::end::EndOnDrop;
@@ -18,6 +18,8 @@ use super::entries::{Wanted, select};
 use super::follow::{Wires, idle_at_start};
 use super::held::{Held, HeldRecords, Wish, hold_module};
 use super::level;
+use super::outdated::OUTDATED;
+use super::outdated_words;
 use super::service::socket_of;
 use super::starter::{StarterSources, line, read_lines};
 use super::watch::Identity;
@@ -89,6 +91,10 @@ impl StarterSources {
         let (known, entries) = self.declared_entries(range).map_err(said)?;
         // the modules this one needs come up FIRST, each after the modules it needs (`requires`); a need that cannot be met is a notice
         let (needs, needed) = self.bring_up_needs(&known.name);
+        // a needed module that is stuck on its old service stops the window like its own would
+        if let Some(old) = needed.iter().find(|c| c.code == OUTDATED) {
+            return Err(old.clone());
+        }
         let chosen = select(&entries, wanted);
         chosen.say(&known.name);
         let unserved = chosen.problems;
@@ -201,10 +207,10 @@ impl Sources for StarterSources {
                 );
             }
         }
-        self.connect_with(&first.range, &wanted, foreign, own, |line| {
+        let held = self.connect_with(&first.range, &wanted, foreign, own, |line| {
             eprintln!("{line}");
-        })
-        .map(|held| Arc::new(held) as Arc<dyn Records>)
+        });
+        self.told(module, held.map(|h| Arc::new(h) as Arc<dyn Records>))
     }
 
     /// `--sample-data`: the sources are made from the description itself and held in this process ([`super::sample`]); no module is
@@ -227,7 +233,27 @@ impl Sources for StarterSources {
         if let Some(host) = self.settings_for(range) {
             return host.connect(range, None, Path::new(""));
         }
-        self.connect_saying(range, |line| eprintln!("{line}"))
+        let held = self.connect_saying(range, |line| eprintln!("{line}"));
+        self.told(name_of(range), held)
+    }
+}
+
+impl StarterSources {
+    /// The old service that could not be ended is said as a sentence for people: records that are not there and say why
+    /// (`Unavailable`), because the window has no words of its own for this code. Every other answer is passed on.
+    fn told(
+        &self,
+        module: &str,
+        got: Result<Arc<dyn Records>, Coded>,
+    ) -> Result<Arc<dyn Records>, Coded> {
+        match got {
+            Err(code) if code.code == OUTDATED => {
+                let program = self.program.as_deref().unwrap_or(module);
+                let said = outdated_words::sentence(program, &session_locale());
+                Ok(Arc::new(Unavailable(said)))
+            }
+            other => other,
+        }
     }
 }
 
