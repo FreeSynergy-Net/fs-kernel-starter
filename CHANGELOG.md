@@ -5,6 +5,7 @@ Version = tag.
 ## Unreleased
 
 - Tests: the nextest profile `security` runs everything except the picture binaries (before: only `xdg_trust`). Written with AI help (Claude Sonnet 5.5). / Tests: das nextest-Profil `security` führt alles außer den Bild-Binaries aus (vorher: nur `xdg_trust`). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+- Tests: the host takes its system places as a value (`SystemPlaces`; the shipped binary only makes the standard ones). The tests start the example `fs-starter-test-host` over made-up places and no longer read or start what is installed on the machine. The check that the shipped binary ignores such a folder runs on Unix only. Written with AI help (Claude Sonnet 5.5). / Tests: der Host bekommt seine Systemorte als Wert (`SystemPlaces`; das ausgelieferte Programm macht nur die Standardorte). Die Tests starten das Beispiel `fs-starter-test-host` über erfundene Orte und lesen oder starten nicht mehr, was auf der Maschine installiert ist. Die Prüfung, dass das ausgelieferte Programm so einen Ordner nicht beachtet, läuft nur unter Unix. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 ## 0.0.15
 - Pin: fs-forms* by the tag v0.2.2 (7e5b1cad = 166fb11f plus version lines, README and changelog heading only) instead of the rev. / Pin: fs-forms* auf den Tag v0.2.2 statt auf den rev.
