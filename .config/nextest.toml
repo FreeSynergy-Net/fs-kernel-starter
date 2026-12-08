@@ -1,12 +1,11 @@
-# cargo-nextest profiles for fs-starter (workflow testlauf, CLAUDE.md §4: little but often). Naming convention as fs-forms/fs-components.
-# Checked with `cargo nextest list` (C4 Batch 3). Assignment by binary name.
-# Stages (each chooses a subset; quick and security overlap on purpose, new stages are additive):
-#   quick    unit/model tests, without picture (never drawn pictures)
-#   picture  drawn pictures (GPU/software Vulkan), never in quick
-#   security trust of install places (xdg_trust; CLAUDE.md §4 hard limit 2)
+# cargo-nextest profiles for fs-starter (workflow testlauf, CLAUDE.md §4: little but often). Assignment by binary name only.
+# Stages (security runs the same set as quick on purpose, with other limits; new stages are additive):
+#   quick    everything except the binaries with picture/theme in their name (unit, process and socket tests; some start the host and draw)
+#   picture  the pixel tests of those binaries (GPU/software Vulkan), never in quick or security
+#   security CLAUDE.md §4 hard limit 2, see the line at the profile
 #   release  CI only, everything
-# time/socket/platform are deliberately not defined: no unique hit on Linux (nextest refuses an empty set). `system_windows` is
-# cfg(windows) and appears in `nextest list` only on Windows; a `platform` profile needs a Windows list first.
+# time/socket/platform are not defined: no binary naming convention marks such tests. `system_windows` is cfg(windows) and appears
+# in `nextest list` only on Windows; a `platform` profile needs a Windows list first.
 
 [profile.default]
 fail-fast = false
@@ -23,8 +22,9 @@ fail-fast = false
 retries = 0
 slow-timeout = { period = "60s", terminate-after = 5 }
 
+# security = login, rights, sockets, trust, human-only: checked all over both crates, so all but the picture binaries runs, new tests too.
 [profile.security]
-default-filter = "binary_id(/^fs-starter::xdg_trust$/)"
+default-filter = "not binary_id(/picture|theme/)"
 fail-fast = false
 retries = 0
 slow-timeout = { period = "60s", terminate-after = 5 }

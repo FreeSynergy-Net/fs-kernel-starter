@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Tests: the nextest profile `security` runs everything except the picture binaries (before: only `xdg_trust`). Written with AI help (Claude Sonnet 5.5). / Tests: das nextest-Profil `security` führt alles außer den Bild-Binaries aus (vorher: nur `xdg_trust`). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ### English
 - A bare word without a slash is the name of an installed program (`fs-starter tasks` = `fs-starter --program tasks`, same system check); it no longer opens a file or folder of that name in the current folder: write `./NAME` or `--description NAME`. A name that is not installed gets one sentence (English or German) instead of `layout-missing`. Shown by tests with a test system place and, for the unknown name, with the binary; the start of a really installed program by its bare word was not tried. Written with AI help (Claude Sonnet 5.5).
 - A start that finds a process of another user listening on a window place of its program (Linux) is refused at once (`instance-foreign-user` and the sentence for a refused start): nothing is handed over, no further place is tried. The words did not reach such a process before either: the connect of fs-rpc refuses a server of another user; now the host decides it itself. Not covered: `--new-instance` hands nothing over and takes the next free place as before. Shown by tests with made-up process facts, not with a second user. Written with AI help (Claude Sonnet 5.5).
