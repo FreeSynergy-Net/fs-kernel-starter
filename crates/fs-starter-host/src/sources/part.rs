@@ -5,6 +5,7 @@
 //! Pattern: Proxy over `fs_rpc::Hold` + Strategy ([`Upkeep`]: what the way that opened the part has to keep in order).
 
 use std::io;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::{Duration, Instant};
 
@@ -75,6 +76,7 @@ pub(super) struct Part {
     upkeep: Mutex<Arc<dyn Upkeep>>,
     again: Option<Again>,
     end: Mutex<Option<EndOnDrop>>,
+    closed: AtomicBool,
 }
 
 fn locked<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -95,6 +97,7 @@ impl Part {
             upkeep: Mutex::new(upkeep),
             again,
             end: Mutex::new(end),
+            closed: AtomicBool::new(false),
         }
     }
 
@@ -119,6 +122,14 @@ impl Part {
     /// A connection that is all there is (in this process: nothing to keep in order, nothing to open again).
     pub(super) fn standing(module: &str, hold: Hold) -> Self {
         Self::with(module, Some(Arc::new(hold)), Arc::new(NoUpkeep), None, None)
+    }
+
+    /// Let the part go for good, in the order of a drop: the connection, then the service this run started. No job opens it again.
+    pub(super) fn close(&self) {
+        let mut hold = self.hold.write().unwrap_or_else(PoisonError::into_inner);
+        self.closed.store(true, Ordering::SeqCst);
+        *hold = None;
+        locked(&self.end).take();
     }
 
     /// A job on the connection as it stands.
@@ -204,6 +215,9 @@ impl Part {
             return Err(cause(UNREACHABLE, &self.module, "hold"));
         };
         let mut hold = self.hold.write().unwrap_or_else(PoisonError::into_inner);
+        if self.closed.load(Ordering::SeqCst) {
+            return Err(cause(UNREACHABLE, &self.module, "hold"));
+        }
         // the old connection goes first: its thread must not start a service beside the new opening
         *hold = None;
         let opening = Arc::new(Opening::default());

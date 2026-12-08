@@ -37,6 +37,7 @@ pub struct StarterSources {
     pub(super) limits: Limits,
     /// A one-time command (`--picture`, `--check-system`): a service this run started is ended when the run is done.
     pub(super) end_started: bool,
+    pub(super) once: super::once::Once, // the parts opened so far, for the end of a one-time run (`once.rs`)
     /// What the composition root registered: the check of module services and who keeps what a one-time run started (`kept.rs`).
     pub(super) registered: crate::Registered,
     pub(super) link: fs_interfaces::object::LinkPlan, // `fs:link` of the program (`ways.rs`)
@@ -67,6 +68,7 @@ impl StarterSources {
             modules,
             limits,
             end_started: false,
+            once: super::once::Once::default(),
             registered: crate::Registered::default(),
             link: fs_interfaces::object::LinkPlan::default(),
             program: None,
@@ -99,8 +101,7 @@ impl StarterSources {
     /// # Errors
     /// As [`Self::declared`].
     pub fn declared_entries(&self, range: &str) -> Result<(&Known, Vec<Entry>), Coded> {
-        // the blank form (`groups >=0.1 <0.2`) has no `@`: its first word still names the module, so the refusal below says how a need is
-        // written instead of "unknown source"
+        // the blank form `groups >=0.1 <0.2` (no `@`) names its module by the first word: the refusal says how a need is written
         let name = name_of(range).split_whitespace().next().unwrap_or("");
         let contract = |why: &str| {
             Coded::new("host-notice-data-contract")

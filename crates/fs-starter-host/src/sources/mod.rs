@@ -23,6 +23,7 @@ mod lines;
 #[cfg(feature = "linked")]
 mod linked;
 mod links;
+mod once;
 mod opening;
 pub mod order;
 mod outdated;

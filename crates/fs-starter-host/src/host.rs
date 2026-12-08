@@ -104,14 +104,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 Err(code) => return code,
             };
             let frontends = layouts.as_ref().map_or(&[][..], Layouts::places);
-            let sources =
-                StarterSources::new(registered.modules.modules(places), Limits::default())
-                    .registered(registered);
-            let sources = match program.as_deref() {
-                Some(name) => sources.named(name),
-                None => sources,
-            };
-            let sources = sources.linked_by(link);
+            let sources = sources_of(registered, places, program.as_deref()).linked_by(link);
             // a link plan this build cannot follow ends here too
             if let Err(code) = plan_gate::run(&sources, &c, layouts.as_ref()) {
                 return code;
@@ -149,7 +142,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             } else {
                 sources
             };
-            shell::around_window(
+            let code = shell::around_window(
                 registered.watch.as_ref(),
                 places,
                 program.as_deref().filter(|_| own),
@@ -157,10 +150,27 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 &c.frontend,
                 c.resumed,
                 || fs_forms_run::run_code_in(args, &sources, frontends),
-            )
+            );
+            // not left to the drop of the records: the window may keep them alive
+            sources.end_what_it_started();
+            code
         }
         // `Command` grows (`#[non_exhaustive]`): a command this host has no code for is said, never ignored
         Ok(other) => not_built(&other),
+    }
+}
+
+/// The sources of a window of `program`, over what the build registered.
+fn sources_of(
+    registered: &Registered,
+    places: &SystemPlaces,
+    program: Option<&str>,
+) -> StarterSources {
+    let sources = StarterSources::new(registered.modules.modules(places), Limits::default())
+        .registered(registered);
+    match program {
+        Some(name) => sources.named(name),
+        None => sources,
     }
 }
 

@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- A `--picture` run now ends the module services it started (before they stayed running, because the drawn window keeps the records alive). Written with AI help (Claude Sonnet 5.5). / Ein `--picture`-Lauf beendet jetzt die Modul-Dienste, die er selbst gestartet hat (vorher liefen sie weiter, weil das gezeichnete Fenster die Datensätze festhält). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - A window whose link plan has no way to a part of its start (`no-link-way`) no longer opens: no window, no picture, exit 3. Written with AI help (Claude Sonnet 5.5). / Ein Fenster, dessen Linkplan zu einem Teil seines Starts keinen Weg hat (`no-link-way`), öffnet nicht mehr: kein Fenster, kein Bild, Ende mit Code 3. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - Security (S-7, 0.6.0 line, does not build from published crates yet): the way `linked` names its links. Only the link of the window to each module is the person who runs the program (a fixed actor named per link, the caller id is the id of that user); the root names no other link. Needs fs-rpc with `Composition::with_link_actor`. The tests follow the contract 0.6.0 (fs-module with `fake`), and the pins of fs-kernel-components move to 1bc8aa24. Written with AI help (Claude Sonnet 5.5). / Sicherheit: Der Weg `linked` benennt seine Verbindungen; nur die Verbindung des Fensters ist die Person. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 

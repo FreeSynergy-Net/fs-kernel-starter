@@ -41,7 +41,9 @@ impl StarterSources {
             let hold = open_part(&self.link, part, &ways, &opening)?;
             let opened = Opened::of(*hold, &opening, part);
             let again = self.again(part, Wish::default());
-            links.put(part, Held::Plain(Arc::new(Part::open(opened, again))));
+            let shared = Arc::new(Part::open(opened, again));
+            self.once.note(&shared);
+            links.put(part, Held::Plain(shared));
         }
         Ok(Start {
             opening,
@@ -90,7 +92,9 @@ impl StarterSources {
         let ways = self.ways_for(module, &start.opening);
         let hold = open_part(&self.link, module, &ways, &start.opening)?;
         let opened = Opened::of(*hold, &start.opening, module);
-        Ok(Arc::new(Part::open(opened, self.again(module, wish))))
+        let part = Arc::new(Part::open(opened, self.again(module, wish)));
+        self.once.note(&part);
+        Ok(part)
     }
 
     /// How this window opens `part` once more. A service started then is never ended by the host: the first opening's guard is the one.
