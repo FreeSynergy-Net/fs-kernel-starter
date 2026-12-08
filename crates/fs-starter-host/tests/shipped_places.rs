@@ -2,8 +2,13 @@
 //! changes nothing. Mutant: a shipped binary that takes its places from next to its file would find the made-up program.
 //!
 //! Pattern: Characterization test (the same folder and words, the shipped binary and the test host).
+//! Unix only: a temp folder of the Windows runner is writable by others, so the test host refuses the package there (and `main.rs` is
+//! the same on every system).
+
+#![cfg(unix)]
 
 mod support;
+use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::Command;
 
@@ -16,9 +21,7 @@ fn answer(binary: &Path) -> String {
     let package = dir.path().join("test-system").join("programs").join(NAME);
     std::fs::create_dir_all(&package).unwrap();
     std::fs::write(package.join("scaffold.toml"), "[program]\nname = \"x\"\n").unwrap();
-    #[cfg(unix)]
     for folder in package.ancestors().take(3) {
-        use std::os::unix::fs::PermissionsExt;
         std::fs::set_permissions(folder, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
     let file = fs_starter::program_file(dir.path(), "fs-starter");
