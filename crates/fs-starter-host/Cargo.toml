@@ -131,6 +131,8 @@ assets = [
   { source = "packaging/LICENSE-UNICODE-CLDR", dest = "/usr/share/licenses/fs-starter/LICENSE-UNICODE-CLDR", mode = "644" },
   # The window of Program > Settings (data, a copy of `forms/settings/S-F1-liste.toml` of fs-forms at the pinned commit): the file `settings_port.rs` points to; `tests/settings_port.rs` keeps dest and code together.
   { source = "packaging/forms/settings/S-F1-liste.toml", dest = "/usr/share/freesynergy/starter/forms/settings/S-F1-liste.toml", mode = "644" },
+  # Scaffold data for all programs, taken from the pinned crates by `packaging/prepare-scaffold.sh`: the declarations of the framework (`fs.look.style`, `fs.shell.frontend`, ...; the settings module reads them) and the built-in styles. `tests/scaffold_package.rs` keeps the places.
+  { source = "packaging/scaffold/catalog/settings.toml", dest = "/usr/share/freesynergy/scaffold/catalog/settings.toml", mode = "644" },
 ]
 
 # The system folders every program and module package puts files in are owned by the package `freesynergy-filesystem` (Repository, INST-5); this package does not own them, it requires the package that does.
@@ -166,4 +168,6 @@ assets = [
   ["../../packaging/LICENSE-UNICODE-CLDR", "usr/share/doc/fs-starter/", "644"],
   # The window of Program > Settings, same place as the rpm.
   ["../../packaging/forms/settings/S-F1-liste.toml", "usr/share/freesynergy/starter/forms/settings/", "644"],
+  # Scaffold data for all programs, same places as the rpm.
+  ["../../packaging/scaffold/catalog/settings.toml", "usr/share/freesynergy/scaffold/catalog/", "644"],
 ]

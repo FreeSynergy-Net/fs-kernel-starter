@@ -11,5 +11,5 @@ echo "$SHA  $ICON" | sha256sum -c -
 # The calendar names are for the Linux packages only (the Windows installer does not take them): no packer install on the Windows runner.
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*) echo "prepare: Windows, calendar names skipped (not in the msi)" ;;
-  *) ./prepare-dates.sh ;;
+  *) ./prepare-dates.sh && ./prepare-scaffold.sh ;;
 esac
