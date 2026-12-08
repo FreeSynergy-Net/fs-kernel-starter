@@ -1,53 +1,59 @@
-//! The contract `settings` of the host: the answer of `app.settings` served as the records of the form `settings` of fs-forms. The
-//! contract is no module: it is the scaffold's own (`fs-settings`), so it is answered here and never looked up in the registry.
+//! The contract `settings` at the border of a window: it is answered by the settings MODULE (fs-module-setting), connected like every
+//! other module. What stays the host's is only WHO may open that connection (review A2/A6): the module's door serves every owner and
+//! takes changes, so a window's own description never gets it. The rights themselves are the door's.
 //!
-//! A program window gets ONLY its owner (`program.<name>`, review A2); fs-settings (no program) gets all.
+//! Open: the window of an installed program the Scaffold names (`settings_writers.rs`; never a name a description gives itself),
+//! and the page behind `app.settings` (`settings_port.rs`), which `fs-forms-run` keeps read only. Closed: every other window.
 //!
-//! Pattern: Adapter (`Sources` of fs-forms-run, contract `settings`) delegating to `SettingsSources` over `OwnerAsk`.
+//! Pattern: Strategy ([`Admission`] for the one contract `settings`): closed unless the host says otherwise.
 
-use std::fmt;
 use std::path::Path;
 use std::sync::Arc;
 
-use fs_forms_run::{
-    Coded, Described, Records, SETTINGS_CONTRACT, SettingsSources, Sources, Want, name_of,
-};
-
+use super::admission::{Admission, FirstSourceOnly, ModuleName, Need};
+use super::settings_writers::SettingsWriters;
 use super::starter::StarterSources;
-use crate::app_settings::OwnerAsk;
 use crate::settings_port::InstalledSettings;
 
-/// The words of the rows (MF2 keys of the description, see `description_words`).
-pub type Say = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
+/// No window's description reaches the contract `settings`, whatever it declares.
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct ClosedToDescriptions;
 
-/// What answers the contract `settings` in a host.
-pub struct SettingsHost {
-    sources: SettingsSources<OwnerAsk>,
-}
-
-impl fmt::Debug for SettingsHost {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("SettingsHost")
+impl Admission for ClosedToDescriptions {
+    fn admits(&self, _: &ModuleName, _: &ModuleName) -> Option<Need> {
+        None
     }
 }
 
-impl SettingsHost {
-    /// The host for `ask`, worded by `words`; with an owner only that owner's settings are served (the same filter twice: the answer and the list).
-    #[must_use]
-    pub fn new(ask: OwnerAsk, words: Say) -> Self {
-        let filter = ask.filter();
-        Self {
-            sources: SettingsSources::new(ask, words).only(filter),
-        }
+/// The Scaffold itself opened it: the settings program, or the settings page of a window.
+#[derive(Clone, Copy, Debug)]
+struct OpenedByTheHost;
+
+impl Admission for OpenedByTheHost {
+    fn admits(&self, _: &ModuleName, _: &ModuleName) -> Option<Need> {
+        Some(Need::Required)
     }
 }
 
 impl StarterSources {
-    /// This host also answers the contract `settings` (the settings window of a program, or of fs-settings).
+    /// The window of `description` is told to the border: only an installed program of `SettingsWriters` gets the contract `settings`.
     #[must_use]
-    pub fn with_settings(mut self, host: SettingsHost) -> Self {
-        self.settings = Some(Arc::new(host));
+    pub fn window_of_description(mut self, description: Option<&Path>) -> Self {
+        let places = self.modules.places();
+        if description.is_some_and(|d| SettingsWriters::shipped().installed_at(d, places)) {
+            self.settings = Arc::new(OpenedByTheHost);
+        }
         self
+    }
+
+    /// These sources for the settings page of a window: the contract `settings` and no other module.
+    #[must_use]
+    pub(crate) fn for_settings_page(&self) -> Self {
+        let mut page = self.clone();
+        page.settings = Arc::new(OpenedByTheHost);
+        page.admission = Arc::new(FirstSourceOnly);
+        page.settings_port = None;
+        page
     }
 
     /// This host answers the line `app.settings` through `port`.
@@ -55,34 +61,5 @@ impl StarterSources {
     pub fn with_settings_port(mut self, port: InstalledSettings) -> Self {
         self.settings_port = Some(Arc::new(port));
         self
-    }
-
-    /// The settings host, if `range` names the contract `settings` and one is set.
-    pub(super) fn settings_for(&self, range: &str) -> Option<&SettingsHost> {
-        self.settings
-            .as_deref()
-            .filter(|_| name_of(range) == SETTINGS_CONTRACT)
-    }
-}
-
-impl SettingsHost {
-    pub(super) fn connect(
-        &self,
-        range: &str,
-        socket: Option<&Path>,
-        running: &Path,
-    ) -> Result<Arc<dyn Records>, Coded> {
-        self.sources.connect(range, socket, running)
-    }
-
-    pub(super) fn connect_sample(
-        &self,
-        wants: &[Want],
-        described: &Described<'_>,
-        socket: Option<&Path>,
-        running: &Path,
-    ) -> Result<Arc<dyn Records>, Coded> {
-        self.sources
-            .connect_sample(wants, described, socket, running)
     }
 }

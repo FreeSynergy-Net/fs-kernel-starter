@@ -131,6 +131,17 @@ pub fn system_bin() -> Option<&'static Path> {
     (!cfg!(windows)).then(|| Path::new("/usr/bin"))
 }
 
+/// The program of the settings MODULE, installed like every module (`<modules>/settings/service`): the one server of the socket
+/// [`SOCKET_PROGRAM`], the same file a window of the module starts. Asked only for the real system (`usr_bin` is [`system_bin`]), so
+/// a test that names its own folder never reads what the machine has installed. Without the module the older program is looked for.
+fn module_service(usr_bin: Option<&Path>) -> Option<PathBuf> {
+    usr_bin.filter(|d| Some(*d) == system_bin())?;
+    crate::sources::Modules::in_places(&fs_starter::SystemPlaces::standard())
+        .find(SOCKET_PROGRAM)?
+        .service()
+        .ok()
+}
+
 /// The service program beside `running`, else in `system_bin`. Only absolute folders are asked.
 #[must_use]
 pub fn service_program(running: &Path, system_bin: Option<&Path>) -> Option<PathBuf> {
@@ -154,7 +165,7 @@ pub fn open_settings(
     usr_bin: Option<&Path>,
     times: &SingleTimes,
 ) -> Result<Settings, Coded<SettingCode>> {
-    let Some(exe) = service_program(running, usr_bin) else {
+    let Some(exe) = module_service(usr_bin).or_else(|| service_program(running, usr_bin)) else {
         return Err(unreachable_at(socket).with_text("cause", "no-server"));
     };
     let starter = CommandStarter::new(

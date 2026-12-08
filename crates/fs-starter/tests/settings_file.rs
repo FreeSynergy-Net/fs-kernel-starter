@@ -65,7 +65,7 @@ fn g4_the_file_gives_the_declarations_of_the_old_code() {
 fn g4_the_new_key_is_a_choice_of_the_four_words_and_asks_by_default() {
     let d = declared("fs.open.when-open");
     assert_eq!(d.default, Value::Choice("ask".to_owned()));
-    let Kind::Choice { keys: list } = &d.kind else {
+    let Some(list) = d.kind.choices() else {
         panic!("a choice, got {:?}", d.kind)
     };
     assert_eq!(list, &["ask", "switch", "tab", "window"]);
@@ -74,7 +74,7 @@ fn g4_the_new_key_is_a_choice_of_the_four_words_and_asks_by_default() {
 #[test]
 fn g4_every_choice_has_a_when_open_and_words_in_both_languages() {
     let d = declared("fs.open.when-open");
-    let Kind::Choice { keys: list } = &d.kind else {
+    let Some(list) = d.kind.choices() else {
         panic!("a choice")
     };
     for choice in list {
@@ -109,7 +109,7 @@ fn every_declared_setting_has_all_its_words_in_en_and_de() {
             d.about_key(),
             format!("setting-group-{}", d.group.as_str()),
         ];
-        if let Kind::Choice { keys } = &d.kind {
+        if let Some(keys) = d.kind.choices() {
             ids.extend(keys.iter().map(|c| d.choice_key(c)));
         }
         for (language, text) in [("en", TEXT_EN), ("de", TEXT_DE)] {

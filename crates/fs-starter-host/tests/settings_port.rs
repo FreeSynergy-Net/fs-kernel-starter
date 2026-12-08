@@ -1,7 +1,7 @@
-//! Program > Settings: the port `SettingsPort` of fs-forms-run answered by the host, asked through `SettingsOpener::page` (what the
-//! window shows), and the packages that install the description where the port looks for it.
+//! Program > Settings: the port `SettingsPort` of fs-forms-run answered by the host (what the page covers, which description, who
+//! connects the contract), and the packages that install the description where the port looks for it.
 //!
-//! Pattern: Contract test – host port and package layout against the reader of fs-forms-run; nothing is opened or drawn.
+//! Pattern: Contract test - host port and package layout against fs-forms-run; nothing is opened or drawn.
 
 #![cfg(unix)]
 
@@ -13,13 +13,10 @@ use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use fs_components_styles::theme_registry::{MemoryRegistry, Origin};
-use fs_components_words::Locale;
-use fs_forms_run::{BlincSurfaces, SettingsOpener, SettingsPort, Sources};
-use fs_settings::OwnerKind;
+use fs_forms_run::{SettingsPort, Sources};
+use fs_settings::{ProgramName, WriteScope};
 use fs_starter::{SHARE_DIR, SystemPlaces};
-use fs_starter_host::app_settings::AppSettings;
-use fs_starter_host::settings_port::{Gather, InstalledSettings, SETTINGS_DESCRIPTION, bind};
+use fs_starter_host::settings_port::{InstalledSettings, SETTINGS_DESCRIPTION, bind};
 
 const PACKAGED: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -40,62 +37,28 @@ fn places(top: &Path) -> SystemPlaces {
     SystemPlaces::for_test(vec![top.to_path_buf()], owner)
 }
 
-/// The scaffold's file and the program files below `<top>/programs`.
-fn gather(top: &Path) -> Gather {
-    let top = top.to_path_buf();
-    Arc::new(move || {
-        let programs = top.join("programs");
-        AppSettings::gather(
-            &MemoryRegistry::new(Origin::System),
-            &places(&top),
-            &[(OwnerKind::Program, programs.as_path())],
-        )
-    })
+fn tasks() -> ProgramName {
+    ProgramName::new("tasks").unwrap()
 }
 
-fn declare(top: &Path, program: &str) {
-    let dir = top.join("programs").join(program).join("catalog");
-    fs::create_dir_all(&dir).unwrap();
-    let owner = format!("program.{program}");
-    let text = format!(
-        "version = \"0.1\"\n[[setting]]\nowner = \"{owner}\"\nkey = \"{owner}.show\"\ngroup = \"look\"\n[setting.schema]\ntype = \"boolean\"\ndefault = true\n"
-    );
-    fs::write(dir.join("settings.toml"), text).unwrap();
-}
-
-fn keys(opener: &SettingsOpener) -> Vec<String> {
-    let (_, records) = opener.page().expect("the settings page");
-    records
-        .forms()
-        .iter()
-        .flat_map(|f| f.rows.iter().map(|r| r.key.clone()))
-        .collect()
-}
-
-fn opener(port: InstalledSettings) -> SettingsOpener {
-    SettingsOpener::new(
-        "net.freesynergy.Tasks",
-        Locale::parse("en").unwrap(),
-        Arc::new(port),
-        // `page` opens no window: the surfaces are never asked
-        Arc::new(BlincSurfaces::default()),
+fn port(description: &Path, trusted: &Path) -> InstalledSettings {
+    InstalledSettings::new(
+        tasks(),
+        Vec::new(),
+        description,
+        places(trusted),
+        Arc::new(no_system_sources()),
     )
 }
 
-/// The window of `tasks` shows its own settings only, and what is installed after the first open is there at the next.
+/// Inside a program the page covers that program only: a change would be the program's, never the global one.
 #[test]
-fn the_page_has_the_settings_of_the_calling_program_asked_at_every_open() {
+fn the_page_of_a_program_is_told_the_program_reach() {
     let (top, file) = installed();
-    declare(top.path(), "calendars");
-    let port = InstalledSettings::new("tasks", &file, places(top.path()), gather(top.path()));
-    let parts = port.settings().expect("parts");
-    assert_eq!(parts.program, "tasks");
+    let parts = port(&file, top.path()).settings().expect("parts");
+    assert_eq!(parts.reach.scope(), &WriteScope::Program(tasks()));
     assert_eq!(parts.description, file);
     assert_eq!(parts.frontend_places, Vec::<PathBuf>::new());
-    let opener = opener(port);
-    assert_eq!(keys(&opener), Vec::<String>::new());
-    declare(top.path(), "tasks");
-    assert_eq!(keys(&opener), ["program.tasks.show"]);
 }
 
 /// A description that is not installed, or lies outside the system places, is a coded answer, never read.
@@ -107,9 +70,10 @@ fn a_description_that_does_not_pass_is_refused() {
         (top.path().join("starter/none.toml"), top.path()),
         (file, other.path()),
     ] {
-        let port =
-            InstalledSettings::new("tasks", description, places(trusted), gather(top.path()));
-        let why = port.settings().err().expect("refused");
+        let why = port(&description, trusted)
+            .settings()
+            .err()
+            .expect("refused");
         assert_eq!(why.code, "host-notice-frontend-missing");
     }
 }
@@ -118,7 +82,7 @@ fn a_description_that_does_not_pass_is_refused() {
 #[test]
 fn the_host_offers_no_settings_port() {
     for program in [None, Some("tasks")] {
-        let sources = bind(no_system_sources(), program);
+        let sources = bind(no_system_sources(), program, Vec::new());
         assert!(sources.settings_port().is_none(), "{program:?}");
     }
 }
@@ -126,12 +90,19 @@ fn the_host_offers_no_settings_port() {
 /// The port itself still plugs into the sources and points below the shared system folder.
 #[test]
 fn the_port_plugs_in_and_points_below_the_shared_folder() {
-    let port = InstalledSettings::standard("tasks").unwrap();
-    let sources = no_system_sources().with_settings_port(port);
+    let make = || {
+        InstalledSettings::in_places(
+            tasks(),
+            Vec::new(),
+            &SystemPlaces::standard(),
+            Arc::new(no_system_sources()),
+        )
+        .unwrap()
+    };
+    let sources = no_system_sources().with_settings_port(make());
     assert!(sources.settings_port().is_some());
-    let port = InstalledSettings::standard("tasks").unwrap();
     assert_eq!(
-        port.description(),
+        make().description(),
         Path::new(SHARE_DIR).join(SETTINGS_DESCRIPTION)
     );
 }

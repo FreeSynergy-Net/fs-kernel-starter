@@ -1,6 +1,6 @@
 //! Which modules a window may connect to (rule 1 of the cut "several modules per window"): exactly the ones its description
 //! declares. A description cannot make the window talk to any socket it likes. The whole border is in this file: the host's own
-//! contract (`settings`), the declared modules with how much the window needs each, and everything else.
+//! contract `settings`, the declared modules with how much the window needs each, and everything else.
 //!
 //! Pattern: Strategy (one question, "may this window connect to this module", answered by the declaration of a package or, for a
 //! description that is no package, by its first source alone).
@@ -9,8 +9,8 @@ use std::collections::BTreeMap;
 use std::fmt;
 
 use fs_forms_run::name_of;
+use fs_settings::{Owner, OwnerKind};
 
-use super::settings::SettingsHost;
 use super::starter::StarterSources;
 
 /// The name of a module as a source or a `[[module]]` row says it.
@@ -61,25 +61,28 @@ pub(super) trait Admission: fmt::Debug + Send + Sync {
 }
 
 /// What the border of a window says about one module its sources name.
-pub(super) enum Pass<'a> {
-    /// The host's own contract: the host answers it, no `[[module]]` row, no module, no socket of its own.
-    Host(&'a SettingsHost),
-    /// A declared module.
+pub(super) enum Pass {
+    /// A module this window may connect to.
     Module(Need),
     /// Not declared: never looked up, never started, never connected.
     Refused,
 }
 
 impl StarterSources {
-    /// The one answer of the border for the module `range` names (`module` is that name, `first` the one of the first source).
-    pub(super) fn pass(&self, range: &str, module: &ModuleName, first: &ModuleName) -> Pass<'_> {
-        match self.settings_for(range) {
-            Some(host) => Pass::Host(host),
-            None => self
-                .admission
-                .admits(module, first)
-                .map_or(Pass::Refused, Pass::Module),
-        }
+    /// The one answer of the border for `module` (`first` is the one of the first source). The contract `settings` has its own
+    /// border (`settings.rs`): a declaration of the window never opens it.
+    pub(super) fn admits(&self, module: &ModuleName, first: &ModuleName) -> Option<Need> {
+        let border = if module.as_str() == crate::open_setting::SOCKET_PROGRAM {
+            &self.settings
+        } else {
+            &self.admission
+        };
+        border.admits(module, first)
+    }
+
+    pub(super) fn pass(&self, module: &ModuleName, first: &ModuleName) -> Pass {
+        self.admits(module, first)
+            .map_or(Pass::Refused, Pass::Module)
     }
 }
 
@@ -115,6 +118,17 @@ impl DeclaredModules {
             *held = need.max(*held);
         }
         Self(out)
+    }
+}
+
+impl DeclaredModules {
+    /// The declared modules as owners of settings (a name that is no owner adds nothing).
+    #[must_use]
+    pub fn setting_owners(&self) -> Vec<Owner> {
+        self.0
+            .keys()
+            .filter_map(|name| Owner::new(OwnerKind::Module, name.as_str()).ok())
+            .collect()
     }
 }
 

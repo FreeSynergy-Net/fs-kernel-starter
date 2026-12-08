@@ -1,0 +1,3 @@
+# The programs whose installed window may reach the settings module and change settings for everything (the folder name below
+# `programs/` of the system). The Scaffold says this, never a program about itself; the same list is what G-3 will read.
+programs = ["settings"]

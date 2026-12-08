@@ -7,6 +7,7 @@ use std::process::ExitCode;
 
 use fs_forms_run::{Command, Config};
 use fs_interfaces::object::LinkPlan;
+use fs_settings::Owner;
 use fs_starter::{Exit, SystemPlaces};
 
 use crate::identity::{self, Identity};
@@ -105,8 +106,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             };
             let frontends = layouts.as_ref().map_or(&[][..], Layouts::places);
             let sources = sources_of(registered, places, program.as_deref()).linked_by(link);
-            let sources = admitting(sources, modules);
-            // a link plan this build cannot follow ends here too
+            let (sources, owners) = admitting(sources, modules, &c);
             if let Err(code) = plan_gate::run(&sources, &c, layouts.as_ref()) {
                 return code;
             }
@@ -135,8 +135,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             let args = &looked;
             let layouts = layouts.as_ref();
             Layouts::say_no_frontend(layouts, &c);
-            let sources = crate::settings_window::bind_in(sources, &c, program.as_deref(), layouts); // (A2)
-            let sources = crate::settings_port::bind(sources, program.as_deref());
+            let sources = crate::settings_port::bind(sources, program.as_deref(), owners);
             let sources = if c.picture.is_some() {
                 // `--picture` is a one-time command: a service it started itself is ended again
                 sources.ending_what_it_started()
@@ -175,12 +174,25 @@ fn sources_of(
     }
 }
 
-/// A data package says which modules its window may connect to; any other description reaches one only (`admission.rs`).
-fn admitting(sources: StarterSources, modules: Option<DeclaredModules>) -> StarterSources {
-    match modules {
+/// A data package says which modules its window may connect to; any other description reaches one only (`admission.rs`). The settings
+/// module is reached only by the installed settings program (A2/A6, `sources/settings.rs`). Also: the declared modules as owners of
+/// settings, for the settings page.
+fn admitting(
+    sources: StarterSources,
+    modules: Option<DeclaredModules>,
+    c: &Config,
+) -> (StarterSources, Vec<Owner>) {
+    let owners = modules
+        .as_ref()
+        .map_or_else(Vec::new, DeclaredModules::setting_owners);
+    let sources = match modules {
         Some(modules) => sources.declaring(modules),
         None => sources,
-    }
+    };
+    (
+        sources.window_of_description(c.description.as_deref()),
+        owners,
+    )
 }
 
 /// The settings of this start: the registered ones, unless the program's link plan has no way to their service in this build (then

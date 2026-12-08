@@ -49,8 +49,8 @@ pub struct StarterSources {
     pub(super) slot: Option<u8>,
     /// Where the calendar names are (`dates/<tag>/names.blob`) and whether the line "no package" was said (`dates.rs`).
     pub(super) dates: super::dates::Place,
-    /// The contract `settings` (the scaffold's own, no module): set by the host for a settings window (`settings.rs`).
-    pub(super) settings: Option<std::sync::Arc<super::settings::SettingsHost>>,
+    /// Who may reach the settings module (`settings.rs`): closed unless the host opens it.
+    pub(super) settings: std::sync::Arc<dyn super::admission::Admission>,
     /// The line `app.settings` of the window (`settings_port.rs`); `None`: the line stays locked.
     pub(super) settings_port: Option<std::sync::Arc<crate::settings_port::InstalledSettings>>,
 }
@@ -76,7 +76,7 @@ impl StarterSources {
             admission: std::sync::Arc::new(super::admission::FirstSourceOnly),
             program: None,
             slot: None,
-            settings: None,
+            settings: std::sync::Arc::new(super::settings::ClosedToDescriptions),
             settings_port: None,
         }
     }

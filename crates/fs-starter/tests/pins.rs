@@ -39,23 +39,23 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ("fs-types", "REG:0.1.7"),
         ("fs-conformance", "REG:0.1.0"),
         ("fs-interfaces", "REG:0.6.1"),
-        ("fs-objects", "REG:0.2.0"),
+        ("fs-objects", "REV:503c139c6affded5c2d363557942555a49f854a0"),
         (
             "fs-settings-rpc",
-            "REV:2fa2b10f6ddf747c933d8f791c198b8e0c89540f",
+            "REV:1fdc2a74ac044467c24069822afbcd3dbe084787",
         ),
         (
             "fs-settings",
-            "REV:519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7",
+            "REV:3feceefd36f77dd1499b3e33809955f83106e879",
         ),
         (
             "fs-components-commands",
-            "REV:519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7",
+            "REV:3feceefd36f77dd1499b3e33809955f83106e879",
         ),
         ("fs-rpc", "REV:2fa2b10f6ddf747c933d8f791c198b8e0c89540f"),
         (
             "fs-components-kanban",
-            "REV:519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7",
+            "REV:3feceefd36f77dd1499b3e33809955f83106e879",
         ),
         (
             "fs-trusted-path",
@@ -63,27 +63,27 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ),
         (
             "fs-forms-run",
-            "REV:04812107a271822338fb30f86997a09fd679a961",
+            "REV:31f887f4d5dae4710ef4a44f89ca200242c8d158",
         ),
         (
             "fs-forms-bind",
-            "REV:04812107a271822338fb30f86997a09fd679a961",
+            "REV:31f887f4d5dae4710ef4a44f89ca200242c8d158",
         ),
         (
             "fs-forms-testdata",
-            "REV:04812107a271822338fb30f86997a09fd679a961",
+            "REV:31f887f4d5dae4710ef4a44f89ca200242c8d158",
         ),
         (
             "fs-forms-layout",
-            "REV:04812107a271822338fb30f86997a09fd679a961",
+            "REV:31f887f4d5dae4710ef4a44f89ca200242c8d158",
         ),
         (
             "fs-forms-exchange",
-            "REV:04812107a271822338fb30f86997a09fd679a961",
+            "REV:31f887f4d5dae4710ef4a44f89ca200242c8d158",
         ),
         (
             "fs-components",
-            "REV:519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7",
+            "REV:3feceefd36f77dd1499b3e33809955f83106e879",
         ),
         ("fs-module", "REG:0.6.1"),
         (
@@ -149,7 +149,6 @@ fn the_registry_patch_names_exactly_these_crates_on_these_commits() {
             &[
                 "fs-rpc",
                 "fs-trusted-path",
-                "fs-settings-rpc",
                 "fs-kernel-service-kit",
             ],
         ),
@@ -158,9 +157,24 @@ fn the_registry_patch_names_exactly_these_crates_on_these_commits() {
             "d863b8b32ca19ea4249a651b4c07407c5a03c734",
             &["fs-modules-planning", "fs-tasks-core"],
         ),
+        // SN-11: the settings module is a local head (not on origin yet), the others are heads of the settings chain
+        ["fs-settings-rpc", "fs-setting-service"]
+            .iter()
+            .map(|n| format!("{n} = {{ git = \"file:///srv/FreeSynergy/.scratch/c3/sm-r/repo\", rev = \"1fdc2a74ac044467c24069822afbcd3dbe084787\" }}"))
+            .collect(),
+        at(
+            "fs-kernel-interfaces",
+            "2a8aeab2f0bc730ed54f762c6f96f72fccaa2abb",
+            &["fs-kernel-decision", "fs-kernel-registry"],
+        ),
+        at(
+            "fs-kernel-objects",
+            "503c139c6affded5c2d363557942555a49f854a0",
+            &["fs-objects"],
+        ),
         at(
             "fs-kernel-components",
-            "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7",
+            "3feceefd36f77dd1499b3e33809955f83106e879",
             &["fs-settings", "fs-components-words", "fs-components-mf2"],
         ),
     ]

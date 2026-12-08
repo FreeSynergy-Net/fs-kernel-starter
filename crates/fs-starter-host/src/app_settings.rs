@@ -124,10 +124,10 @@ impl AppSettings {
     }
 }
 
-/// The port `SettingsAsk` of `fs-forms-run` answered by the host: `app.settings` of ONE owner (a program window) or, only without an
+/// `app.settings` of ONE owner (a program window) or, only without an
 /// owner (fs-settings itself), of all.
 ///
-/// Pattern: Adapter (`SettingsAsk` of fs-forms-run over `AppSettings::answer_for`).
+/// Pattern: Adapter (one owner over `AppSettings::answer_for`).
 #[derive(Debug, Clone)]
 pub struct OwnerAsk {
     settings: Arc<AppSettings>,
@@ -184,8 +184,10 @@ impl OwnerAsk {
     }
 }
 
-impl fs_forms_run::SettingsAsk for OwnerAsk {
-    fn ask(&self) -> SettingsView {
+impl OwnerAsk {
+    /// The answer for the owner of this ask.
+    #[must_use]
+    pub fn ask(&self) -> SettingsView {
         let owner = match &self.served {
             Served::Nobody => return SettingsView::default(),
             Served::All => None,

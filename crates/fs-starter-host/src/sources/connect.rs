@@ -178,26 +178,16 @@ impl Sources for StarterSources {
         &self,
         wants: &[Want],
         described: &Described<'_>,
-        socket: Option<&Path>,
-        running: &Path,
+        _: Option<&Path>,
+        _: &Path,
     ) -> Result<Arc<dyn Records>, Coded> {
-        // only a window of the settings alone is the host's own; in a window with modules too, every source gets made-up data
-        let host = wants.first().and_then(|w| self.settings_for(&w.range));
-        if let Some(host) =
-            host.filter(|_| wants.iter().all(|w| self.settings_for(&w.range).is_some()))
-        {
-            return host.connect_sample(wants, described, socket, running);
-        }
         super::sample::connect(self, *described, wants).map(|held| held as Arc<dyn Records>)
     }
 
     /// The `socket` of the command line is NOT used: a module is reached only on its own socket (border 4).
     fn connect(&self, range: &str, _: Option<&Path>, _: &Path) -> Result<Arc<dyn Records>, Coded> {
-        if let Some(host) = self.settings_for(range) {
-            return host.connect(range, None, Path::new(""));
-        }
         let module = ModuleName::of_range(range);
-        if self.admission.admits(&module, &module).is_none() {
+        if self.admits(&module, &module).is_none() {
             return Err(Coded::new(NOT_DECLARED).with("contract", module.as_str()));
         }
         let held = self.connect_saying(range, |line| eprintln!("{line}"));

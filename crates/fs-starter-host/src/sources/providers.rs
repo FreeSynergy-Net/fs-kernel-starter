@@ -4,23 +4,19 @@
 //! One module that is not there is the problem of ITS sources only; the window fails as before only when every group failed, with
 //! the error of a module it requires. A recommended module that is not installed is never the error of the window.
 //!
-//! Pattern: Strategy (a declared module, a recommended one that is not installed, the settings of the host, a module that is not
+//! Pattern: Strategy (a declared module, a recommended one that is not installed, a module that is not
 //! declared) + Builder of the Composite.
 
-use std::path::Path;
 use std::sync::Arc;
 
 use fs_components_form::page_scope::NoScope;
-use fs_forms_run::{
-    Coded, CompositeRecords, Records, RecordsPart, SETTINGS_CONTRACT, SourceId, Want,
-};
+use fs_forms_run::{Coded, CompositeRecords, Records, RecordsPart, SourceId, Want};
 
 use super::admission::{ModuleName, Need, Pass};
 use super::entries::Wanted;
 use super::known_versions::TOO_OLD;
 use super::outdated::OUTDATED;
 use super::service::{ANSWER, UNREACHABLE};
-use super::settings::SettingsHost;
 use super::starter::{StarterSources, line};
 use super::watch::Identity;
 
@@ -76,18 +72,6 @@ impl Provider for FromModule<'_> {
         self.sources
             .connect_with(&self.range, &wanted, self.wants.clone(), me.clone(), say)
             .map(|held| Arc::new(held) as Arc<dyn Records>)
-    }
-}
-
-/// The contract the host answers itself (`settings`): no module, no socket of its own.
-struct FromHost<'a> {
-    host: &'a SettingsHost,
-    range: String,
-}
-
-impl Provider for FromHost<'_> {
-    fn connect(&self, _: &Identity) -> Result<Arc<dyn Records>, Coded> {
-        self.host.connect(&self.range, None, Path::new(""))
     }
 }
 
@@ -155,8 +139,7 @@ impl StarterSources {
                 // `first` is there whenever a group is
                 let first = first.as_ref().unwrap_or(&module);
                 let (need, provider): (Need, Box<dyn Provider + '_>) =
-                    match self.pass(&range, &module, first) {
-                        Pass::Host(host) => (Need::Required, Box::new(FromHost { host, range })),
+                    match self.pass(&module, first) {
                         Pass::Module(need @ Need::Recommended)
                             if self.modules.absent(module.as_str()) =>
                         {
@@ -195,8 +178,6 @@ impl StarterSources {
     pub(crate) fn plan_reaches_all(&self, wants: &[Want]) -> Result<(), Coded> {
         self.groups(wants)
             .iter()
-            // the settings are the host's own (`settings_of` of the host asks the plan for their service)
-            .filter(|g| g.module.as_str() != SETTINGS_CONTRACT)
             .try_for_each(|g| g.provider.reachable())
     }
 
