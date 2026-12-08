@@ -18,10 +18,10 @@ use std::time::Duration;
 
 use fs_components_mf2::{DateData, LoadError, PackageFiles, PackedBytes};
 use fs_forms_run::{Coded, ModuleWords};
-use fs_interfaces::module::Refusal;
+use fs_interfaces::module::{Actor, Refusal};
 use fs_interfaces::object::{Keyed, LINKED, Registry, Reply, Way};
 use fs_rpc::{
-    CatalogFile, Composition, Hold, Job, Maker, OnAttach, OsUserIsPerson, hold_linked, own_user_id,
+    CatalogFile, Composition, FixedActor, Hold, Job, Maker, OnAttach, hold_linked, own_user_id,
 };
 use fs_starter::SystemPlaces;
 use fs_types::describe::TypeRegistry;
@@ -64,8 +64,10 @@ impl LinkedModules {
             .ok_or_else(|| io::Error::other("the system does not say who runs this process"))?;
         let mut composition = Composition::new(owner_from, places).as_os_user(me);
         // The handle of each module is the window's link to it and stays in the host: these links, and no other, are the person.
+        // A fixed answer, as fs-rpc says for a program of one person: a module also asks it about itself (the source of persons
+        // does before it bears "me"), and no socket leads to these doors.
         for maker in makers.iter() {
-            composition = composition.with_link_actor(maker.key(), OsUserIsPerson);
+            composition = composition.with_link_actor(maker.key(), FixedActor(Actor::Person));
         }
         Ok(Self {
             makers: Arc::new(makers),
