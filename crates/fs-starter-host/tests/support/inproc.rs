@@ -43,7 +43,7 @@ pub struct InProc {
     pub sources: StarterSources,
     /// The socket the service of the module is reached on.
     pub socket: PathBuf,
-    _dir: TempDir,
+    dir: TempDir,
     #[cfg(windows)]
     _one: std::sync::MutexGuard<'static, ()>,
 }
@@ -139,7 +139,7 @@ pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc 
         sources: StarterSources::new(modules, Limits::default())
             .registered(&super::composition::registered()),
         socket: socket_for(&runtime, module),
-        _dir: dir,
+        dir,
         #[cfg(windows)]
         _one: one,
     }
@@ -187,7 +187,7 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
         sources: StarterSources::new(loaded, Limits::default())
             .registered(&super::composition::registered()),
         socket: runtime.join("freesynergy"),
-        _dir: dir,
+        dir,
         #[cfg(windows)]
         _one: one,
     }
@@ -196,7 +196,7 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
 impl InProc {
     /// Take the program file of `module` away: it stays known, its service cannot be started.
     pub fn break_service(&self, module: &str) {
-        let folder = self._dir.path().join(module);
+        let folder = self.dir.path().join(module);
         std::fs::remove_file(fs_starter::program_file(&folder, fs_starter::SERVICE_STEM)).unwrap();
     }
 

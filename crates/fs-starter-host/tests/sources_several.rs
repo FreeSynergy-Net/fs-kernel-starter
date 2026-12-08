@@ -85,7 +85,7 @@ fn two_modules_with_the_same_form_and_command_are_read_written_and_undone_each_i
     )
     .expect("both");
     assert!(rows_of(&window, 1) > 0 && rows_of(&window, 2) > 0);
-    assert!(window.source_problems().is_empty());
+    assert_eq!(window.source_problems(), []);
     // a watcher on each module: only the module that was written to tells it
     let watch = |m: &str| {
         s.sources

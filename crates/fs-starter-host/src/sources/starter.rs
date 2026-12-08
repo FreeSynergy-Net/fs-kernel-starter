@@ -41,8 +41,7 @@ pub struct StarterSources {
     /// What the composition root registered: the check of module services and who keeps what a one-time run started (`kept.rs`).
     pub(super) registered: crate::Registered,
     pub(super) link: fs_interfaces::object::LinkPlan, // `fs:link` of the program (`ways.rs`)
-    /// Which modules a window of these sources may connect to (`admission.rs`).
-    pub(super) admission: std::sync::Arc<dyn super::admission::Admission>,
+    pub(super) admission: std::sync::Arc<dyn super::admission::Admission>, // who may be connected (`admission.rs`)
     /// The name this host says in `introduce` (the program it opens); empty = `fs-starter`.
     pub(super) program: Option<String>,
     /// The number of this window of the program (`#k`, `slots.rs`); `None` = a window of the process counter only.
@@ -130,14 +129,6 @@ impl StarterSources {
         }
         let forms = declared::entries_in(known.catalog().as_ref()).map_err(contract)?;
         Ok((known, forms))
-    }
-
-    /// The modules the data package of this window declares: no other one is connected. Without this (a description that is no
-    /// package) a window reaches the module of its first source only.
-    #[must_use]
-    pub fn declaring(mut self, modules: super::admission::DeclaredModules) -> Self {
-        self.admission = std::sync::Arc::new(modules);
-        self
     }
 
     /// The program this host opens: the name `introduce` says for its windows (history and the line `by=`), never a right.
@@ -282,27 +273,6 @@ impl StarterSources {
         let key = self.own_key(module, command)?;
         let part = self.part_later(module);
         invoke::call(&part, module, &key, record, args, &self.limits)
-    }
-
-    /// The raw contract key of `command` if it is a command of the OWN name space of `module` that is in its set (border 6).
-    ///
-    /// # Errors
-    /// `host-notice-invoke-foreign`.
-    pub(super) fn own_key(&self, module: &str, command: &str) -> Result<String, Coded> {
-        // only a command of the OWN name space that is in the set goes through; the service gets the raw contract key, never the id
-        let key = self
-            .modules
-            .commands(module)
-            .find(|e| e.command.id.as_str() == command)
-            .and_then(|e| e.key.as_deref());
-        let own = command
-            .strip_prefix(module)
-            .is_some_and(|r| r.starts_with('.'));
-        key.filter(|_| own).map(str::to_owned).ok_or_else(|| {
-            Coded::new("host-notice-invoke-foreign")
-                .with("module", module)
-                .with("command", command)
-        })
     }
 }
 

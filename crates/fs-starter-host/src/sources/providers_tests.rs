@@ -1,3 +1,7 @@
+//! What a window keeps of a failed module.
+//!
+//! Pattern: Characterization test of the one function that makes the stable code.
+
 use super::*;
 
 #[test]

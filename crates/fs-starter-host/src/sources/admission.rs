@@ -84,6 +84,16 @@ impl Admission for DeclaredModules {
     }
 }
 
+impl super::starter::StarterSources {
+    /// The modules the data package of this window declares: no other one is connected. Without this (a description that is no
+    /// package) a window reaches the module of its first source only.
+    #[must_use]
+    pub fn declaring(mut self, modules: super::admission::DeclaredModules) -> Self {
+        self.admission = std::sync::Arc::new(modules);
+        self
+    }
+}
+
 /// A description that is no package declares nothing: it reaches the module of its first source and no other.
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct FirstSourceOnly;

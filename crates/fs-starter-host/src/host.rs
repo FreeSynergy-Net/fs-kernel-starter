@@ -105,11 +105,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             };
             let frontends = layouts.as_ref().map_or(&[][..], Layouts::places);
             let sources = sources_of(registered, places, program.as_deref()).linked_by(link);
-            // a data package says which modules its window may connect to; any other description reaches one (`admission.rs`)
-            let sources = match modules {
-                Some(modules) => sources.declaring(modules),
-                None => sources,
-            };
+            let sources = admitting(sources, modules);
             // a link plan this build cannot follow ends here too
             if let Err(code) = plan_gate::run(&sources, &c, layouts.as_ref()) {
                 return code;
@@ -175,6 +171,14 @@ fn sources_of(
         .registered(registered);
     match program {
         Some(name) => sources.named(name),
+        None => sources,
+    }
+}
+
+/// A data package says which modules its window may connect to; any other description reaches one only (`admission.rs`).
+fn admitting(sources: StarterSources, modules: Option<DeclaredModules>) -> StarterSources {
+    match modules {
+        Some(modules) => sources.declaring(modules),
         None => sources,
     }
 }
