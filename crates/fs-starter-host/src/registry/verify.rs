@@ -10,6 +10,7 @@ use fs_starter::SystemPlaces;
 
 use super::model::ModuleSet;
 use super::names::word;
+use super::read;
 
 /// The signature check of a package loaded later (`fs-update`, not bound yet). The default says no: nothing counts as signed until a
 /// real check is bound. There is no public flag a caller could set; only an implementation of this trait can accept.
@@ -32,8 +33,8 @@ pub struct Unbound;
 
 impl Verifier for Unbound {}
 
-/// The check "the package manager brought this": the commands file of the module lies in the system folder of the modules
-/// (`/usr/libexec/freesynergy/modules/<module>/catalog/commands.json`), and every part of the way is root's, no symlink, not writable
+/// The check "the package manager brought this": the set is what the commands file of the module in the system folder of the modules
+/// (`/usr/libexec/freesynergy/modules/<module>/catalog/commands.json`) says, and every part of the way is root's, no symlink, not writable
 /// by anyone else (see [`SystemPlaces`]). dnf checked the signature of the package; there is no second check. Everything else stays
 /// refused: a module on user level, a folder a user can write, a link, a folder outside the system places.
 #[derive(Clone, Debug)]
@@ -90,21 +91,33 @@ impl Verifier for SystemPackaged {
         word(&set.module) && self.places.check(path).is_ok() && same_file(path, file)
     }
 
+    /// The set must be what the system file of its module says: the file is checked, opened once, read from that handle and compared
+    /// with `set`; then the handle passes [`Verifier::verify_file`] like on the way of `load_packages`. That a file is there is not
+    /// enough: a set made by the caller and named like an installed module is refused.
     fn verify(&self, set: &ModuleSet) -> bool {
-        // the name is a folder name of the modules folder: no way out of it
         let Some(modules) = &self.modules else {
             return false;
         };
-        word(&set.module)
-            && self
-                .places
-                .check(
-                    &modules
-                        .join(&set.module)
-                        .join("catalog")
-                        .join("commands.json"),
-                )
-                .is_ok()
+        // the name is a folder name of the modules folder: no way out of it
+        if !word(&set.module) {
+            return false;
+        }
+        let path = modules
+            .join(&set.module)
+            .join("catalog")
+            .join("commands.json");
+        // checked before the open too: nothing that is not root's is ever opened here
+        if self.places.check(&path).is_err() {
+            return false;
+        }
+        let Ok(file) = read::open_plain(&path) else {
+            return false;
+        };
+        let said = file
+            .try_clone()
+            .ok()
+            .and_then(|copy| read::read_handle(copy, &set.module).ok());
+        said.as_ref() == Some(set) && self.verify_file(set, &path, &file)
     }
 }
 

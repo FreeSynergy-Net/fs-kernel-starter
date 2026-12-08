@@ -19,6 +19,7 @@
 pub mod app_settings;
 mod check_one;
 mod check_program;
+mod check_report;
 mod check_sources;
 mod check_system;
 #[cfg(target_os = "linux")]

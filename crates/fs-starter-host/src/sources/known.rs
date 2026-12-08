@@ -14,7 +14,7 @@ use super::catalog::ModuleCatalog;
 use super::home::{FolderHome, ModuleHome};
 use super::range::{Version, version};
 use super::{order, types, words};
-use crate::registry::{Entry, Refusal, Registry, SystemPackaged};
+use crate::registry::{Cause, Entry, Refusal, Registry, SystemPackaged};
 use fs_types::describe::TypeRegistry;
 
 /// A module the registry knows.
@@ -179,7 +179,7 @@ impl Modules {
                 );
                 self.refused.push((
                     String::new(),
-                    vec![Refusal::Unreadable(format!("folder: {e}"))],
+                    vec![Refusal::Unreadable(Cause::Folder(e.to_string()))],
                 ));
             }
         }
@@ -196,7 +196,7 @@ impl Modules {
             .join("; ");
         let cause = if why.contains(&Refusal::TooOld) {
             "too-old"
-        } else if why.contains(&Refusal::Unreadable("version".to_owned())) {
+        } else if why.contains(&Refusal::Unreadable(Cause::Version)) {
             "version-unreadable"
         } else {
             "refused"
@@ -245,7 +245,7 @@ impl Modules {
         );
         self.refused.push((
             String::new(),
-            vec![Refusal::Unreadable("folder: not absolute".to_owned())],
+            vec![Refusal::Unreadable(Cause::Folder("not absolute".to_owned()))],
         ));
         None
     }

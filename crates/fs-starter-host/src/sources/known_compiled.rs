@@ -3,6 +3,7 @@
 //! Pattern: Factory Method (a second way to make the registry view [`Modules`], over the same registry and rules).
 
 use super::{Arc, ModuleCatalog, ModuleHome, Modules, Path, Refusal, SystemPackaged, SystemPlaces};
+use crate::registry::Cause;
 use crate::sources::home::CompiledHome;
 
 impl Modules {
@@ -18,8 +19,8 @@ impl Modules {
             let before = me.names();
             let added = match catalog.text("commands.json") {
                 Ok(Some(text)) => me.registry.add_compiled(&text, &name),
-                Ok(None) => Err(vec![Refusal::Unreadable("commands".to_owned())]),
-                Err(why) => Err(vec![Refusal::Unreadable(why.to_owned())]),
+                Ok(None) => Err(vec![Refusal::Unreadable(Cause::Commands)]),
+                Err(why) => Err(vec![Refusal::Unreadable(cause_of(why))]),
             };
             let refused = added.err().map(|why| vec![(name.clone(), why)]);
             me.report(Path::new("linked"), Ok(refused.unwrap_or_default()));
@@ -28,5 +29,14 @@ impl Modules {
             });
         }
         me
+    }
+}
+
+/// The code a [`ModuleCatalog`] answers, as the cause of the refusal (the words of the careful read; anything else: not readable).
+fn cause_of(why: &str) -> Cause {
+    match why {
+        "symlink" => Cause::Symlink,
+        "too-large" => Cause::TooLarge,
+        _ => Cause::ReadFailed,
     }
 }

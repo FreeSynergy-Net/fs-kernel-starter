@@ -8,12 +8,13 @@
 //!
 //! Pattern: Adapter (registry, sources and the `--check` match in, lines and an exit code out).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use fs_starter::{Exit, SystemPlaces};
 
 use crate::check_program::check_program;
+use crate::check_report::{Report, Verdict, val};
 use crate::registered::Registered;
 use crate::sources::{Limits, Modules, StarterSources};
 use crate::{pending, shell};
@@ -45,29 +46,6 @@ fn words(args: &[String]) -> Result<Words, String> {
     Ok(w)
 }
 
-/// The lines, counted.
-#[derive(Default)]
-pub(crate) struct Report {
-    red: usize,
-    yellow: usize,
-}
-
-impl Report {
-    pub(crate) fn say(&mut self, level: &str, line: &str) {
-        match level {
-            "red" => self.red += 1,
-            "yellow" => self.yellow += 1,
-            _ => {}
-        }
-        println!("{level} {line}");
-    }
-}
-
-/// A free text as one value of a line (quoted, so it can never start a second line or a second pair).
-pub(crate) fn val(text: &str) -> String {
-    format!("{text:?}")
-}
-
 /// Run `--check-system` (`args[0]` is the word itself) over the system places `places`.
 pub(crate) fn run(registered: &Registered, places: &SystemPlaces, args: &[String]) -> ExitCode {
     let w = match words(args) {
@@ -90,19 +68,7 @@ pub(crate) fn run(registered: &Registered, places: &SystemPlaces, args: &[String
     check_pending(registered, &mut r);
     check_programs(&w, &sources, &mut r);
     sources.end_kept();
-    let level = if r.red > 0 { "red" } else { "ok" };
-    println!(
-        "{level} check-system-done red={} yellow={}",
-        r.red, r.yellow
-    );
-    ExitCode::from(
-        if r.red > 0 {
-            Exit::CONTRACT
-        } else {
-            Exit::DONE
-        }
-        .code(),
-    )
+    ExitCode::from(r.done().code())
 }
 
 /// The registry, then every module: service up, heartbeat, forms read (one `read` line per form, as the window writes it).
@@ -111,7 +77,7 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
     for (name, why) in modules.refused() {
         let why: Vec<String> = why.iter().map(ToString::to_string).collect();
         r.say(
-            "red",
+            Verdict::Red,
             &format!(
                 "module-refused module={} why={}",
                 val(name),
@@ -122,7 +88,7 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
     // a command of a newer module this host does not know: only that command is left out, the module stays (yellow, with the cause)
     for (module, key) in modules.skipped() {
         r.say(
-            "yellow",
+            Verdict::Yellow,
             &format!(
                 "command-refused module={} command={} why=capability-unknown",
                 val(module),
@@ -131,22 +97,19 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
         );
     }
     if modules.known().is_empty() && modules.refused().is_empty() {
-        r.say("yellow", "no-module-installed");
+        r.say(Verdict::Yellow, "no-module-installed");
     }
     // a module after the modules it requires: the services this run starts stay up until the run is done, so the next one finds them
     let (in_order, findings) = modules.start_order();
     for finding in &findings {
-        r.say(
-            if finding.is_red() { "red" } else { "yellow" },
-            &finding.line(),
-        );
+        r.say(Verdict::of_finding(finding.is_red()), &finding.line());
     }
     for known in in_order {
         let began = std::time::Instant::now();
         match sources.probe(&known.name) {
             Ok(probed) => {
                 r.say(
-                    "ok",
+                    Verdict::Ok,
                     &format!(
                         "module-up module={} version={} contract_version={} heartbeat=ok ms={}",
                         known.name,
@@ -156,14 +119,17 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
                     ),
                 );
                 for line in &probed.read {
-                    r.say("ok", line.strip_prefix("fs-starter: ").unwrap_or(line));
+                    r.say(
+                        Verdict::Ok,
+                        line.strip_prefix("fs-starter: ").unwrap_or(line),
+                    );
                 }
                 for line in probed.not_probed_lines(&known.name) {
-                    r.say("yellow", &line);
+                    r.say(Verdict::Yellow, &line);
                 }
             }
             Err(code) => r.say(
-                "red",
+                Verdict::Red,
                 &format!(
                     "module-down module={} {}",
                     known.name,
@@ -178,11 +144,11 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
 fn check_mcp(r: &mut Report) {
     if shell::mcp_enabled() {
         r.say(
-            "red",
+            Verdict::Red,
             "mcp-enabled note=\"MCP must be off after installation\"",
         );
     } else {
-        r.say("ok", "mcp-disabled");
+        r.say(Verdict::Ok, "mcp-disabled");
     }
 }
 
@@ -190,12 +156,12 @@ fn check_mcp(r: &mut Report) {
 fn check_pending(registered: &Registered, r: &mut Report) {
     for part in pending::PENDING {
         r.say(
-            "yellow",
+            Verdict::Yellow,
             &format!("{} part={part} note=\"not there yet\"", pending::CODE),
         );
     }
     if let Some(note) = registered.watch.note() {
-        r.say("yellow", note);
+        r.say(Verdict::Yellow, note);
     }
 }
 
@@ -219,15 +185,15 @@ fn check_programs(w: &Words, sources: &StarterSources, r: &mut Report) {
         targets.push((name, dir));
     }
     if targets.is_empty() {
-        r.say("yellow", "no-program-installed");
+        r.say(Verdict::Yellow, "no-program-installed");
     }
     for (name, dir) in targets {
         match dir {
             Err(why) => r.say(
-                "red",
+                Verdict::Red,
                 &format!("program-refused program={} why={}", val(&name), val(&why)),
             ),
-            Ok(dir) => check_program(&name, &dir, sources, r),
+            Ok(dir) => check_program(&name, Path::new(&dir), sources, r),
         }
     }
 }

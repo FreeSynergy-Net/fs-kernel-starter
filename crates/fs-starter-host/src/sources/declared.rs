@@ -113,7 +113,7 @@ pub(super) fn read_catalog_text(folder: &Path, name: &str) -> Result<Option<Stri
         Ok(false) => return Ok(None),
         Ok(true) => {}
         Err(crate::registry::Refusal::Unreadable(c)) => {
-            return Err(if c == "symlink" {
+            return Err(if c == crate::registry::Cause::Symlink {
                 "symlink"
             } else {
                 "too-large"

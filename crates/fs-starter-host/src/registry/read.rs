@@ -12,16 +12,18 @@ use std::path::Path;
 use fs_components_commands::Command;
 use serde_json::Value;
 
-use super::model::{Access, Help, Item, ModuleSet, Refusal};
+use super::model::{Access, Cause, Help, Item, ModuleSet, Refusal};
 use super::read_ids;
 use crate::sources::range::version as three_parts;
 
-fn bad(c: &str) -> Refusal {
-    Refusal::Unreadable(c.to_owned())
+fn bad(c: Cause) -> Refusal {
+    Refusal::Unreadable(c)
 }
 
-fn text<'a>(v: &'a Value, key: &str, cause: &str) -> Result<&'a str, Refusal> {
-    v.get(key).and_then(Value::as_str).ok_or_else(|| bad(cause))
+fn text<'a>(v: &'a Value, key: &str, cause: &Cause) -> Result<&'a str, Refusal> {
+    v.get(key)
+        .and_then(Value::as_str)
+        .ok_or_else(|| bad(cause.clone()))
 }
 
 /// Read the exchange file of a set of the module in the folder `folder`.
@@ -30,45 +32,45 @@ fn text<'a>(v: &'a Value, key: &str, cause: &str) -> Result<&'a str, Refusal> {
 /// [`Refusal::Unreadable`] with the cause (`json`, `module`, `version`, `contract_version`, `contract`, `scope`, `commands`, `command-id`,
 /// `command-id-differs`, `command-capability`, `command-capability-unknown` (files read from disk only), `command-access`, `command-help`); [`Refusal::ModuleName`] if `module` is not the folder name; [`Refusal::TooOld`] without `contract_version`.
 pub fn parse(text_in: &str, folder: &str) -> Result<ModuleSet, Refusal> {
-    let doc: Value = serde_json::from_str(text_in).map_err(|_| bad("json"))?;
-    let module = text(&doc, "module", "module")?;
+    let doc: Value = serde_json::from_str(text_in).map_err(|_| bad(Cause::Json))?;
+    let module = text(&doc, "module", &Cause::Module)?;
     if module != folder {
         return Err(Refusal::ModuleName(module.to_owned()));
     }
-    let version = text(&doc, "version", "version")?;
+    let version = text(&doc, "version", &Cause::Version)?;
     if !super::valid_version(version) {
-        return Err(bad("version"));
+        return Err(bad(Cause::Version));
     }
-    if text(&doc, "contract", "contract")? != module {
-        return Err(bad("contract"));
+    if text(&doc, "contract", &Cause::Contract)? != module {
+        return Err(bad(Cause::Contract));
     }
-    if text(&doc, "scope", "scope")? != "own-contract" {
-        return Err(bad("scope"));
+    if text(&doc, "scope", &Cause::Scope)? != "own-contract" {
+        return Err(bad(Cause::Scope));
     }
     let list = doc
         .get("commands")
         .and_then(Value::as_array)
         .filter(|a| !a.is_empty())
-        .ok_or_else(|| bad("commands"))?;
+        .ok_or_else(|| bad(Cause::Commands))?;
     // The identity of the module is the folder the file was read from (`module == folder` is checked above), never a field the file
     // sets freely. The id is derived from it and from the key `capability`; a given `id` must equal it (see `read_ids`).
     let mut items = Vec::new();
     for c in list {
-        let key = text(c, "capability", "command-capability")?;
+        let key = text(c, "capability", &Cause::CommandCapability)?;
         let id = read_ids::derive(folder, key);
         read_ids::check_explicit(c, folder, &id)?;
         // a key twice in one file is refused here, not only when the set is added
         if items.iter().any(|i: &Item| i.command.id.as_str() == id) {
             return Err(Refusal::Conflict(id.as_str().into()));
         }
-        let access = Access::parse(text(c, "access", "command-access")?)
-            .ok_or_else(|| bad("command-access"))?;
-        let h = c.get("help").ok_or_else(|| bad("command-help"))?;
-        let t = h.get("text").ok_or_else(|| bad("command-help"))?;
+        let access = Access::parse(text(c, "access", &Cause::CommandAccess)?)
+            .ok_or_else(|| bad(Cause::CommandAccess))?;
+        let h = c.get("help").ok_or_else(|| bad(Cause::CommandHelp))?;
+        let t = h.get("text").ok_or_else(|| bad(Cause::CommandHelp))?;
         let help = Help {
-            topic: text(h, "topic", "command-help")?.to_owned(),
-            en: text(t, "en", "command-help")?.to_owned(),
-            de: text(t, "de", "command-help")?.to_owned(),
+            topic: text(h, "topic", &Cause::CommandHelp)?.to_owned(),
+            en: text(t, "en", &Cause::CommandHelp)?.to_owned(),
+            de: text(t, "de", &Cause::CommandHelp)?.to_owned(),
         };
         items.push(Item {
             command: Command::new(id.as_str(), help.topic.as_str()),
@@ -84,7 +86,7 @@ pub fn parse(text_in: &str, folder: &str) -> Result<ModuleSet, Refusal> {
         .ok_or(Refusal::TooOld)?
         .as_str()
         .and_then(|t| three_parts(t).ok())
-        .ok_or_else(|| bad("contract_version"))?;
+        .ok_or_else(|| bad(Cause::ContractVersion))?;
     Ok(ModuleSet {
         module: folder.to_owned(),
         version: version.to_owned(),
@@ -110,25 +112,25 @@ pub(crate) const MAX_BYTES: u64 = 256 * 1024;
 /// something that is not a plain file, or a file over [`MAX_BYTES`] is refused, never followed.
 pub(crate) fn check(folder: &Path, file: &Path) -> Result<bool, Refusal> {
     let link = |p: &Path| fs::symlink_metadata(p);
-    let meta = link(folder).map_err(|_| bad("read-failed"))?;
+    let meta = link(folder).map_err(|_| bad(Cause::ReadFailed))?;
     if meta.file_type().is_symlink() {
-        return Err(bad("symlink"));
+        return Err(bad(Cause::Symlink));
     }
     if !meta.is_dir() {
         return Ok(false);
     }
     if link(&folder.join("catalog")).is_ok_and(|m| m.file_type().is_symlink()) {
-        return Err(bad("symlink"));
+        return Err(bad(Cause::Symlink));
     }
     let Ok(m) = link(file) else { return Ok(false) };
     if m.file_type().is_symlink() {
-        return Err(bad("symlink"));
+        return Err(bad(Cause::Symlink));
     }
     if !m.is_file() {
         return Ok(false);
     }
     if m.len() > MAX_BYTES {
-        return Err(bad("too-large"));
+        return Err(bad(Cause::TooLarge));
     }
     Ok(true)
 }
@@ -158,7 +160,7 @@ pub(crate) fn open_plain(file: &Path) -> std::io::Result<fs::File> {
 /// Read the file of one module (checked by [`check`]) as the set of the module `name` (the folder name): opened without following a
 /// link and read at most [`MAX_BYTES`] + 1 bytes, so a file swapped after the check is neither followed nor read without a limit.
 pub(super) fn read_folder(file: &Path, name: &str) -> Result<ModuleSet, Refusal> {
-    let f = open_plain(file).map_err(|_| bad("read-failed"))?;
+    let f = open_plain(file).map_err(|_| bad(Cause::ReadFailed))?;
     read_handle(f, name)
 }
 
@@ -167,11 +169,11 @@ pub(super) fn read_handle(f: fs::File, name: &str) -> Result<ModuleSet, Refusal>
     let mut bytes = Vec::new();
     f.take(MAX_BYTES + 1)
         .read_to_end(&mut bytes)
-        .map_err(|_| bad("read-failed"))?;
+        .map_err(|_| bad(Cause::ReadFailed))?;
     if bytes.len() as u64 > MAX_BYTES {
-        return Err(bad("too-large"));
+        return Err(bad(Cause::TooLarge));
     }
-    let text = String::from_utf8(bytes).map_err(|_| bad("read-failed"))?;
+    let text = String::from_utf8(bytes).map_err(|_| bad(Cause::ReadFailed))?;
     read_text(&text, name)
 }
 
@@ -187,7 +189,7 @@ pub(super) fn read_text(text: &str, name: &str) -> Result<ModuleSet, Refusal> {
         .into_iter()
         .partition(|i| fs_interfaces::capabilities::is_known(&i.key));
     if known.is_empty() && !unknown.is_empty() {
-        return Err(bad("command-capability-unknown"));
+        return Err(bad(Cause::CommandCapabilityUnknown));
     }
     set.items = known;
     set.skipped = unknown.into_iter().map(|i| i.key).collect();

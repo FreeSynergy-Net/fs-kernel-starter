@@ -7,16 +7,69 @@ use std::process::ExitCode;
 use fs_forms_run::{Coded, FormData, command_key};
 use fs_starter::Exit;
 
+use crate::check_report::{Report, Subject, Verdict};
+use crate::sources::range::Version;
 use crate::sources::{StarterSources, bare};
 
 /// One finding of the match: what `--check` prints and what `--check-system` turns into its own lines.
+///
+/// Pattern: Value object that renders itself for both words (a closed set, decided only here).
 pub(crate) enum Finding {
     /// A mismatch (the contract code 3).
     Red(String),
     /// Said, and the exit code stays 0.
     Yellow(String),
-    /// A source that was checked: `(module, version, forms, commands)`.
-    Checked(String, String, usize, usize),
+    /// A source that was checked.
+    Checked(CheckedSource),
+}
+
+/// A source that was checked, with how much it brought.
+pub(crate) struct CheckedSource {
+    module: String,
+    version: Version,
+    forms: usize,
+    commands: usize,
+}
+
+impl Finding {
+    pub(crate) fn is_red(&self) -> bool {
+        matches!(self, Self::Red(_))
+    }
+
+    /// The line of `--check`.
+    fn check_line(&self) -> String {
+        match self {
+            Self::Red(l) => format!("fs-starter: red {l}"),
+            Self::Yellow(l) => format!("fs-starter: yellow {l}"),
+            Self::Checked(CheckedSource {
+                module,
+                version,
+                forms,
+                commands,
+            }) => format!(
+                "fs-starter: source {module} {version} checked forms={forms} commands={commands} (no service started)"
+            ),
+        }
+    }
+
+    /// The line of `--check-system` for the program (and frontend) `who`.
+    pub(crate) fn report(&self, who: &Subject<'_>, r: &mut Report) {
+        match self {
+            Self::Red(l) => r.say(Verdict::Red, &format!("{who} {l}")),
+            Self::Yellow(l) => r.say(Verdict::Yellow, &format!("{who} {l}")),
+            Self::Checked(CheckedSource {
+                module,
+                version,
+                forms,
+                commands,
+            }) => r.say(
+                Verdict::Ok,
+                &format!(
+                    "source-checked {who} module={module} version={version} forms={forms} commands={commands}"
+                ),
+            ),
+        }
+    }
 }
 
 /// The match of every source the description names, WITHOUT starting a service: the module is looked up in the registry, its
@@ -26,16 +79,8 @@ pub(crate) enum Finding {
 pub(crate) fn check_sources(ranges: &[String], sources: &StarterSources) -> ExitCode {
     let mut red = false;
     for f in findings(ranges, sources) {
-        match f {
-            Finding::Red(l) => {
-                red = true;
-                println!("fs-starter: red {l}");
-            }
-            Finding::Yellow(l) => println!("fs-starter: yellow {l}"),
-            Finding::Checked(name, version, forms, commands) => println!(
-                "fs-starter: source {name} {version} checked forms={forms} commands={commands} (no service started)"
-            ),
-        }
+        red |= f.is_red();
+        println!("{}", f.check_line());
     }
     ExitCode::from(if red { Exit::CONTRACT } else { Exit::DONE }.code())
 }
@@ -86,12 +131,12 @@ pub(crate) fn findings(ranges: &[String], sources: &StarterSources) -> Vec<Findi
                         known.name, b.cause, b.reason
                     ))),
                 }
-                out.push(Finding::Checked(
-                    known.name.clone(),
-                    known.version.to_string(),
-                    records.forms.len(),
-                    keys.len(),
-                ));
+                out.push(Finding::Checked(CheckedSource {
+                    module: known.name.clone(),
+                    version: known.version.clone(),
+                    forms: records.forms.len(),
+                    commands: keys.len(),
+                }));
             }
         }
     }

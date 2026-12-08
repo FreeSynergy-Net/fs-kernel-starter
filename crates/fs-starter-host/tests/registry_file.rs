@@ -2,7 +2,7 @@
 
 mod support;
 
-use fs_starter_host::registry::{Access, Actor, Refusal, Registry, parse};
+use fs_starter_host::registry::{Access, Actor, Cause, Refusal, Registry, parse};
 
 /// A copy of `catalog/commands.json` of fs-capture @a9ca621.
 const RAW: &str = include_str!("data/fs-capture-catalog/capture/catalog/commands.json");
@@ -52,7 +52,7 @@ fn changed(from: &str, to: &str) -> String {
 #[test]
 fn a_file_that_misses_a_mandatory_field_or_breaks_a_rule_is_unreadable() {
     let cause = |text: String, folder: &str| match parse(&text, folder) {
-        Err(Refusal::Unreadable(c)) => c,
+        Err(Refusal::Unreadable(c)) => c.to_string(),
         other => format!("{other:?}"),
     };
     assert_eq!(cause("not json [".into(), "capture"), "json");
@@ -155,6 +155,6 @@ fn the_file_as_it_is_with_the_module_name_in_the_key_is_refused_there_is_no_alia
     // in the file (`capture.screens`) is not that one
     assert_eq!(
         parse(RAW, "capture"),
-        Err(Refusal::Unreadable("command-id-differs".to_owned()))
+        Err(Refusal::Unreadable(Cause::CommandIdDiffers))
     );
 }

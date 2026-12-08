@@ -20,7 +20,7 @@ use std::path::Path;
 use fs_components_commands::standard::PREFIX;
 use fs_components_commands::{Command, Commands, standard_commands};
 
-pub use model::{Access, Help, Item, ModuleSet, Refusal};
+pub use model::{Access, Cause, Help, Item, ModuleSet, Refusal};
 use names::{valid_id, valid_version, word};
 
 use crate::sources::range::Version;
@@ -156,7 +156,7 @@ impl Registry {
             bad.push(Refusal::ModuleName(set.module.clone()));
         }
         if !valid_version(&set.version) {
-            bad.push(Refusal::Unreadable("version".to_owned()));
+            bad.push(Refusal::Unreadable(Cause::Version));
         }
         let mut seen: Commands = self
             .entries
@@ -222,11 +222,11 @@ impl Registry {
     ) -> std::io::Result<Vec<(String, Vec<Refusal>)>> {
         // The file is opened once; the check looks at THAT file (path and handle), and the set is read from the same handle.
         self.load_folders(dir, |r, file, label| {
-            let handle = read::open_plain(file)
-                .map_err(|_| vec![Refusal::Unreadable("read-failed".to_owned())])?;
+            let handle =
+                read::open_plain(file).map_err(|_| vec![Refusal::Unreadable(Cause::ReadFailed)])?;
             let copy = handle
                 .try_clone()
-                .map_err(|_| vec![Refusal::Unreadable("read-failed".to_owned())])?;
+                .map_err(|_| vec![Refusal::Unreadable(Cause::ReadFailed)])?;
             let set = read::read_handle(handle, label).map_err(|e| vec![e])?;
             let signature_ok = verifier.verify_file(&set, file, &copy);
             r.add(Actor::Person, Origin::Package { signature_ok }, set)
@@ -243,10 +243,9 @@ impl Registry {
         for entry in fs::read_dir(dir)? {
             match entry {
                 Ok(e) => folders.push(e.path()),
-                Err(_) => refused.push((
-                    String::new(),
-                    vec![Refusal::Unreadable("entry-failed".to_owned())],
-                )),
+                Err(_) => {
+                    refused.push((String::new(), vec![Refusal::Unreadable(Cause::EntryFailed)]));
+                }
             }
         }
         folders.sort();
