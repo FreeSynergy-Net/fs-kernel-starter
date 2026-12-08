@@ -7,7 +7,8 @@ use std::sync::{Arc, Mutex};
 use super::{
     Mark, Marker, NoSignal, POLL, Role, RpcAct, Running, SETTLE, Say, State, Watched, Watcher,
 };
-use fs_starter::{Ended, HookOutcome, ResumeToken, StartCx, StartHook};
+use crate::registered::RunWatch;
+use fs_starter::{Ended, HookOutcome, ResumeToken, StartCx, StartHook, SystemPlaces};
 
 /// How long the end of the window waits for the watcher.
 const STOP_WAIT: std::time::Duration = std::time::Duration::from_secs(2);
@@ -17,6 +18,26 @@ pub const ACTIVE_CODE: &str = "update-hook-active";
 
 /// The line `--check-system` and the window start say: the hook is bound, the source of updates is not.
 pub const ACTIVE_NOTE: &str = "update-hook-active note=\"watches the own file and the module services; the source of updates (UPD-3, fs-update) and the session (SB-12) are not there; the own window waits for a calm signal\"";
+
+/// The run watch of a build whose files a package manager replaces: [`UpdateHook`] over the modules of the places.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct UpdateWatch;
+
+impl RunWatch for UpdateWatch {
+    fn hook(
+        &self,
+        program: &str,
+        instance: Option<u8>,
+        places: &SystemPlaces,
+    ) -> Box<dyn StartHook> {
+        let modules = crate::sources::Modules::in_places(places);
+        Box::new(UpdateHook::standard(program, instance, modules.known()))
+    }
+
+    fn note(&self) -> Option<&'static str> {
+        Some(ACTIVE_NOTE)
+    }
+}
 
 /// The hook: the marker of the last run, and the watcher of this run.
 pub struct UpdateHook {

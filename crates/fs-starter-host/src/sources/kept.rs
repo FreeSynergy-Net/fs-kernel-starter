@@ -4,36 +4,38 @@
 //!
 //! Pattern: RAII / Guard collection – the guards of [`super::end`], held together instead of dropped one by one.
 
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_forms_run::{Coded, FormRecords};
 
-use super::end::EndOnDrop;
 use super::entries::Wire;
 use super::known::Known;
 use super::part::{Again, Opened, Part};
 use super::process_way::{Opening, Wish};
 use super::starter::StarterSources;
 use super::ways::open_part;
+use crate::registered::Keeper;
 
-/// The guards of the services this run started (shared by the clones of the sources).
-#[derive(Clone, Debug, Default)]
-pub(super) struct Kept(Arc<Mutex<Vec<EndOnDrop>>>);
+/// The guards of the services this run started (shared by the clones of the sources, which share what is registered).
+#[derive(Default)]
+pub struct KeptServices(Mutex<Vec<Box<dyn Send>>>);
 
-impl Kept {
-    fn push(&self, guard: EndOnDrop) {
-        if let Ok(mut list) = self.0.lock() {
-            list.push(guard);
-        }
+impl Keeper for KeptServices {
+    fn keep(&self, guard: Box<dyn Send>) {
+        self.0
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .push(guard);
     }
 
     /// End every kept service, the one started last first.
-    pub(super) fn end_all(&self) {
-        let list: Vec<EndOnDrop> = self
+    fn end_all(&self) {
+        let list: Vec<Box<dyn Send>> = self
             .0
             .lock()
-            .map(|mut l| l.drain(..).collect())
-            .unwrap_or_default();
+            .unwrap_or_else(PoisonError::into_inner)
+            .drain(..)
+            .collect();
         for guard in list.into_iter().rev() {
             drop(guard);
         }
@@ -49,7 +51,7 @@ impl StarterSources {
         let opened = open_part(&self.link, &known.name, &ways, &opening);
         // kept even when the opening or the read fails: the service it started is up
         if let Some(guard) = opening.end(&known.name) {
-            self.kept.push(guard);
+            self.registered.keeper.keep(Box::new(guard));
         }
         let part = Part::open(
             Opened::of(*opened?, &opening, &known.name),
@@ -65,6 +67,6 @@ impl StarterSources {
 
     /// End the services this one-time run started and kept (last started first).
     pub fn end_kept(&self) {
-        self.kept.end_all();
+        self.registered.keeper.end_all();
     }
 }

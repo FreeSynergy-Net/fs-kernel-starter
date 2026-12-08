@@ -19,9 +19,9 @@ use super::answer::{Limits, clean};
 use super::declared;
 use super::known::Known;
 use super::level::{self, Levels};
-use super::outdated;
 use super::pages::read_pages;
 use super::part::Part;
+use crate::registered::ServiceCheck;
 
 pub(super) const UNREACHABLE: &str = "host-notice-data-unreachable";
 const CONTRACT: &str = "host-notice-data-contract";
@@ -61,16 +61,17 @@ pub(super) fn parts(known: &Known) -> Result<(PathBuf, Expected, CommandStarter)
 }
 
 /// A service that is up (started from the folder of the module if none runs; `ours` is set when THIS call started it) and the
-/// capability of `FormSource` on it. A service left over from a replaced package is ended first ([`outdated`]), never used.
+/// capability of `FormSource` on it. What `check` says goes first (a service left over from a replaced package is ended, never used).
 pub(super) async fn up(
     known: &Known,
     socket: &Path,
     limits: &Limits,
     ours: &std::cell::Cell<bool>,
+    check: &dyn ServiceCheck,
 ) -> Result<fs_rpc::Single<form_source::Client>, Coded> {
     let (exe, expected, inner) = parts(known)?;
     // half of the budget for the end of an old service, the rest for the start of the installed one
-    outdated::renew(known, &exe, socket, limits.time / 2).await?;
+    check.renew(known, &exe, socket, limits.time / 2).await?;
     let starter = Noted {
         inner,
         started: ours,

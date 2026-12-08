@@ -19,6 +19,13 @@ use super::starter::StarterSources;
 pub(super) type Ways = Registry<dyn Way<Hold>>;
 
 impl StarterSources {
+    /// What the composition root of this build registered; without it no service is checked and nothing is kept.
+    #[must_use]
+    pub fn registered(mut self, registered: &crate::Registered) -> Self {
+        self.registered = registered.clone();
+        self
+    }
+
     /// The link plan of the program this host opens (the value `fs:link` of its manifest, already read).
     #[must_use]
     pub fn linked_by(mut self, plan: LinkPlan) -> Self {
@@ -36,6 +43,17 @@ impl StarterSources {
             opening: Arc::clone(opening),
         }));
         ways
+    }
+}
+
+impl StarterSources {
+    /// Whether the program's link plan has a way to `part` in this build; nothing is opened.
+    ///
+    /// # Errors
+    /// As [`every_part_has_a_way`].
+    pub(crate) fn reaches(&self, part: &str) -> Result<(), Coded> {
+        let ways = self.ways(&Arc::new(Opening::default()));
+        every_part_has_a_way(&self.link, [part], &ways)
     }
 }
 

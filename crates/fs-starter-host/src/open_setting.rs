@@ -24,7 +24,11 @@ use fs_settings_rpc::{
 };
 use fs_starter::{StarterSettings, WHEN_OPEN, WhenOpen, scaffold_catalog};
 
+use crate::look::Wanted;
+use crate::look_read::wanted_for;
 use crate::look_registry::standard;
+use crate::registered::SettingsStart;
+use fs_components_styles::theme_registry::ThemeRegistry;
 
 /// The name of the socket of the person's settings service (`socket_program(false)` in fs-settings-server, `serve.rs:41`).
 pub const SOCKET_PROGRAM: &str = "settings";
@@ -209,4 +213,35 @@ pub fn line_for(program: &str) -> Option<String> {
         &SingleTimes::default(),
     );
     Some(got.lines().join("\n")).filter(|s| !s.is_empty())
+}
+
+/// The settings of this person over their settings service, which is started when it is installed and not running.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SettingsService;
+
+impl SettingsStart for SettingsService {
+    fn open_line(&self, program: &str) -> Option<String> {
+        line_for(program)
+    }
+
+    fn wanted(
+        &self,
+        word: Option<String>,
+        program: &ProgramName,
+        registry: &dyn ThemeRegistry,
+    ) -> (Wanted, Option<String>) {
+        match (
+            fs_rpc::default_socket(SOCKET_PROGRAM),
+            std::env::current_exe().ok(),
+        ) {
+            (Some(socket), Some(running)) => wanted_for(word, program, &socket, &running, registry),
+            _ => (
+                Wanted {
+                    word,
+                    ..Wanted::default()
+                },
+                None,
+            ),
+        }
+    }
 }

@@ -2,9 +2,11 @@
 
 use std::process::ExitCode;
 
+mod composition;
+
 fn main() -> ExitCode {
     let mut words = std::env::args_os();
     let called = words.next().unwrap_or_default();
     let args: Vec<String> = words.map(|w| w.to_string_lossy().into_owned()).collect();
-    fs_starter_host::run_as(&called, &args)
+    fs_starter_host::run_as(&composition::registered(), &called, &args)
 }

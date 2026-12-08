@@ -40,8 +40,8 @@ pub struct StarterSources {
     pub(super) limits: Limits,
     /// A one-time command (`--picture`, `--check-system`): a service this run started is ended when the run is done.
     pub(super) end_started: bool,
-    /// The services a one-time run started and keeps up until [`Self::end_kept`] (`kept.rs`).
-    pub(super) kept: super::kept::Kept,
+    /// What the composition root registered: the check of module services and who keeps what a one-time run started (`kept.rs`).
+    pub(super) registered: crate::Registered,
     pub(super) link: fs_interfaces::object::LinkPlan, // `fs:link` of the program (`ways.rs`)
     /// The name this host says in `introduce` (the program it opens); empty = `fs-starter`.
     pub(super) program: Option<String>,
@@ -70,7 +70,7 @@ impl StarterSources {
             modules,
             limits,
             end_started: false,
-            kept: super::kept::Kept::default(),
+            registered: crate::Registered::default(),
             link: fs_interfaces::object::LinkPlan::default(),
             program: None,
             slot: None,

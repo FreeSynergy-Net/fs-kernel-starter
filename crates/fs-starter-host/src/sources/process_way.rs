@@ -26,11 +26,11 @@ use super::end::EndOnDrop;
 use super::hold_spec::{observer_of, spec_of};
 use super::known::Known;
 use super::level::{self, HISTORY_FROM};
-use super::outdated;
 use super::part::{NoUpkeep, Upkeep};
 use super::service::{self, UNREACHABLE, cause, socket_of};
 use super::starter::StarterSources;
 use super::watch::Attach;
+use crate::registered::ServiceCheck;
 
 /// Where the lines of a hold go.
 pub(super) type Say = Arc<dyn Fn(String) + Send + Sync>;
@@ -84,6 +84,7 @@ struct Service {
     known: Known,
     socket: PathBuf,
     limits: Limits,
+    check: Arc<dyn ServiceCheck>,
 }
 
 impl Upkeep for Service {
@@ -93,7 +94,7 @@ impl Upkeep for Service {
         service::run(
             &self.limits,
             &self.known,
-            outdated::renew(&self.known, &exe, &self.socket, half),
+            self.check.renew(&self.known, &exe, &self.socket, half),
         )
     }
 
@@ -115,7 +116,9 @@ impl OnAttach for Greeting {
     fn attach(&self, client: Client) -> LocalBoxFuture<'_, io::Result<Box<dyn Any>>> {
         Box::pin(async move {
             let (exe, ..) = service::parts(&self.service.known).map_err(refused)?;
-            outdated::admit(&self.service.known, &exe, &self.service.socket)
+            self.service
+                .check
+                .admit(&self.service.known, &exe, &self.service.socket)
                 .await
                 .map_err(refused)?;
             if let Some(watch) = &self.watch
@@ -159,8 +162,9 @@ impl ProcessWay {
             .ok_or_else(|| Coded::new("host-notice-source-unknown").with("contract", part))?;
         let socket = socket_of(&known.name)?;
         let ours = Cell::new(false);
+        let check = &me.registered.services;
         let up = service::run(&me.limits, known, async {
-            service::up(known, &socket, &me.limits, &ours)
+            service::up(known, &socket, &me.limits, &ours, check.as_ref())
                 .await
                 .map(drop)?;
             service::beat(known, &socket).await.map(drop)
@@ -182,6 +186,7 @@ impl ProcessWay {
             known: known.clone(),
             socket: spec.socket.clone(),
             limits: me.limits,
+            check: Arc::clone(check),
         };
         let greeting = Greeting {
             service: upkeep.clone(),

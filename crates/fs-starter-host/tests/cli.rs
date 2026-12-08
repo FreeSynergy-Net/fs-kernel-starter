@@ -135,7 +135,7 @@ fn the_pending_parts_are_listed_in_one_place() {
     assert_eq!(fs_starter_host::CODE, "skeleton-part-pending");
     assert_eq!(fs_starter_host::PENDING.len(), 3);
     assert!(!fs_starter_host::PENDING.contains(&"single-instance"));
-    assert!(fs_starter_host::note().contains(fs_starter_host::CODE));
+    assert!(fs_starter_host::note(None).contains(fs_starter_host::CODE));
 }
 
 #[test]

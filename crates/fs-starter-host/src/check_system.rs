@@ -14,6 +14,7 @@ use std::process::ExitCode;
 use fs_starter::{Exit, SystemPlaces};
 
 use crate::check_program::check_program;
+use crate::registered::Registered;
 use crate::sources::{Limits, Modules, StarterSources};
 use crate::{pending, shell};
 
@@ -68,7 +69,7 @@ pub(crate) fn val(text: &str) -> String {
 }
 
 /// Run `--check-system` (`args[0]` is the word itself) over the system places `places`.
-pub(crate) fn run(places: &SystemPlaces, args: &[String]) -> ExitCode {
+pub(crate) fn run(registered: &Registered, places: &SystemPlaces, args: &[String]) -> ExitCode {
     let w = match words(args) {
         Ok(w) => w,
         Err(why) => {
@@ -80,11 +81,13 @@ pub(crate) fn run(places: &SystemPlaces, args: &[String]) -> ExitCode {
         || Modules::in_places(places),
         |dir| Modules::in_places_with_bundled(places, dir),
     );
-    let sources = StarterSources::new(modules, Limits::default()).ending_what_it_started();
+    let sources = StarterSources::new(modules, Limits::default())
+        .registered(registered)
+        .ending_what_it_started();
     let mut r = Report::default();
     check_modules(&sources, &mut r);
     check_mcp(&mut r);
-    check_pending(&mut r);
+    check_pending(registered, &mut r);
     check_programs(&w, &sources, &mut r);
     sources.end_kept();
     let level = if r.red > 0 { "red" } else { "ok" };
@@ -183,14 +186,16 @@ fn check_mcp(r: &mut Report) {
 }
 
 /// The parts of the starter shell that are not built: yellow, said, never silent and never red.
-fn check_pending(r: &mut Report) {
+fn check_pending(registered: &Registered, r: &mut Report) {
     for part in pending::PENDING {
         r.say(
             "yellow",
             &format!("{} part={part} note=\"not there yet\"", pending::CODE),
         );
     }
-    r.say("yellow", crate::update::ACTIVE_NOTE);
+    if let Some(note) = registered.watch.note() {
+        r.say("yellow", note);
+    }
 }
 
 /// Every program the words name, else every installed data package: the `--check` match, no second start.

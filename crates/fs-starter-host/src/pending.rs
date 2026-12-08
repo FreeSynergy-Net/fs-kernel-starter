@@ -9,12 +9,15 @@ pub const CODE: &str = "skeleton-part-pending";
 /// update hook is built (`crate::update`); what is missing of it is said by its own line (`update-hook-active`).
 pub const PENDING: [&str; 3] = ["session", "help", "mcp"];
 
-/// The line for the person: the code and the parts.
+/// The line for the person: the code and the parts, then the line of the registered run watch (`watch`), if there is one.
 #[must_use]
-pub fn note() -> String {
-    format!(
-        "fs-starter: {CODE}: {} (not built yet; this host only opens the window of a description; MCP stays off); {}",
-        PENDING.join(", "),
-        crate::update::ACTIVE_NOTE
-    )
+pub fn note(watch: Option<&str>) -> String {
+    let parts = format!(
+        "fs-starter: {CODE}: {} (not built yet; this host only opens the window of a description; MCP stays off)",
+        PENDING.join(", ")
+    );
+    match watch {
+        Some(watch) => format!("{parts}; {watch}"),
+        None => parts,
+    }
 }

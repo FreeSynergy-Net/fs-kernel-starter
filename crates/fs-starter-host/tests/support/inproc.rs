@@ -137,7 +137,8 @@ pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc 
     );
     assert!(modules.find(module).is_some(), "{:?}", modules.refused());
     InProc {
-        sources: StarterSources::new(modules, Limits::default()),
+        sources: StarterSources::new(modules, Limits::default())
+            .registered(&super::composition::registered()),
         socket: socket_for(&runtime, module),
         _dir: dir,
         #[cfg(windows)]
@@ -185,7 +186,8 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
         &SystemPackaged::new(),
     );
     InProc {
-        sources: StarterSources::new(loaded, Limits::default()),
+        sources: StarterSources::new(loaded, Limits::default())
+            .registered(&super::composition::registered()),
         socket: runtime.join("freesynergy"),
         _dir: dir,
         #[cfg(windows)]

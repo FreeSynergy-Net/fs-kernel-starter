@@ -1,0 +1,205 @@
+//! What the composition root of a binary registers beside the ways: the objects that only a build with module processes, an updatable
+//! file or a settings service needs. The host asks the object it was handed and knows nothing about the build; whatever is not
+//! registered is the object that does nothing, so a build leaves a part out by not naming it.
+//!
+//! Pattern: Strategy objects handed down by the Composition Root, each with a Null Object.
+
+use std::path::Path;
+use std::sync::Arc;
+use std::time::Duration;
+
+use fs_components_styles::theme_registry::ThemeRegistry;
+use fs_forms_run::Coded;
+use fs_settings::ProgramName;
+use fs_starter::{StartHook, SystemPlaces};
+use futures::future::{LocalBoxFuture, ready};
+
+use crate::look::Wanted;
+use crate::shell::NoopHook;
+use crate::sources::Known;
+
+/// Strategy: whether the process that listens on the socket of a module may be used. Null Object: [`UncheckedServices`].
+pub trait ServiceCheck: Send + Sync {
+    /// Before a module is used: a service that must give way to the `installed` file is ended within `limit`.
+    fn renew<'a>(
+        &'a self,
+        known: &'a Known,
+        installed: &'a Path,
+        socket: &'a Path,
+        limit: Duration,
+    ) -> LocalBoxFuture<'a, Result<(), Coded>>;
+
+    /// On every new connection: whether the listening program may be used at all; nothing is ended.
+    fn admit<'a>(
+        &'a self,
+        known: &'a Known,
+        installed: &'a Path,
+        socket: &'a Path,
+    ) -> LocalBoxFuture<'a, Result<(), Coded>>;
+}
+
+/// Nothing is looked at.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct UncheckedServices;
+
+impl ServiceCheck for UncheckedServices {
+    fn renew<'a>(
+        &'a self,
+        _: &'a Known,
+        _: &'a Path,
+        _: &'a Path,
+        _: Duration,
+    ) -> LocalBoxFuture<'a, Result<(), Coded>> {
+        Box::pin(ready(Ok(())))
+    }
+
+    fn admit<'a>(
+        &'a self,
+        _: &'a Known,
+        _: &'a Path,
+        _: &'a Path,
+    ) -> LocalBoxFuture<'a, Result<(), Coded>> {
+        Box::pin(ready(Ok(())))
+    }
+}
+
+/// Strategy: who holds what a one-time run started until the run is done. A guard ends its service when it is dropped. Null Object:
+/// [`KeepsNothing`].
+pub trait Keeper: Send + Sync {
+    /// Take the guard.
+    fn keep(&self, guard: Box<dyn Send>);
+    /// Drop every kept guard, the one taken last first.
+    fn end_all(&self);
+}
+
+/// A guard is dropped at once.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct KeepsNothing;
+
+impl Keeper for KeepsNothing {
+    fn keep(&self, guard: Box<dyn Send>) {
+        drop(guard);
+    }
+    fn end_all(&self) {}
+}
+
+/// Abstract Factory: what runs around the window of a program. Null Object: [`Unwatched`].
+pub trait RunWatch: Send + Sync {
+    /// The hook of one window of `program`.
+    fn hook(
+        &self,
+        program: &str,
+        instance: Option<u8>,
+        places: &SystemPlaces,
+    ) -> Box<dyn StartHook>;
+
+    /// The line that says the watch is there; `None`: there is none to say.
+    fn note(&self) -> Option<&'static str>;
+}
+
+/// No window is watched.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Unwatched;
+
+impl RunWatch for Unwatched {
+    fn hook(&self, _: &str, _: Option<u8>, _: &SystemPlaces) -> Box<dyn StartHook> {
+        Box::new(NoopHook)
+    }
+    fn note(&self) -> Option<&'static str> {
+        None
+    }
+}
+
+/// Strategy: what the host reads from the settings at the start of a window (and starts for it). Null Object: [`NoSettings`].
+pub trait SettingsStart: Send + Sync {
+    /// The line to say about `fs.open.when-open` for `program`, if there is one.
+    fn open_line(&self, program: &str) -> Option<String>;
+
+    /// The look asked for: the word of the start and the settings of `program`; the second value is the line to say.
+    fn wanted(
+        &self,
+        word: Option<String>,
+        program: &ProgramName,
+        registry: &dyn ThemeRegistry,
+    ) -> (Wanted, Option<String>);
+}
+
+/// No settings are read: only the word of the start counts.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct NoSettings;
+
+impl SettingsStart for NoSettings {
+    fn open_line(&self, _: &str) -> Option<String> {
+        None
+    }
+    fn wanted(
+        &self,
+        word: Option<String>,
+        _: &ProgramName,
+        _: &dyn ThemeRegistry,
+    ) -> (Wanted, Option<String>) {
+        (
+            Wanted {
+                word,
+                ..Wanted::default()
+            },
+            None,
+        )
+    }
+}
+
+/// The registered objects of one build. [`Self::default`] has none; the composition root names what its build needs.
+#[derive(Clone)]
+pub struct Registered {
+    pub(crate) services: Arc<dyn ServiceCheck>,
+    pub(crate) keeper: Arc<dyn Keeper>,
+    pub(crate) watch: Arc<dyn RunWatch>,
+    pub(crate) settings: Arc<dyn SettingsStart>,
+}
+
+impl Default for Registered {
+    fn default() -> Self {
+        Self {
+            services: Arc::new(UncheckedServices),
+            keeper: Arc::new(KeepsNothing),
+            watch: Arc::new(Unwatched),
+            settings: Arc::new(NoSettings),
+        }
+    }
+}
+
+impl Registered {
+    /// Register the check of module services.
+    #[must_use]
+    pub fn services(mut self, check: impl ServiceCheck + 'static) -> Self {
+        self.services = Arc::new(check);
+        self
+    }
+
+    /// Register who keeps what a one-time run started.
+    #[must_use]
+    pub fn keeper(mut self, keeper: impl Keeper + 'static) -> Self {
+        self.keeper = Arc::new(keeper);
+        self
+    }
+
+    /// Register what runs around a window.
+    #[must_use]
+    pub fn watch(mut self, watch: impl RunWatch + 'static) -> Self {
+        self.watch = Arc::new(watch);
+        self
+    }
+
+    /// Register the start of the settings.
+    #[must_use]
+    pub fn settings(mut self, settings: impl SettingsStart + 'static) -> Self {
+        self.settings = Arc::new(settings);
+        self
+    }
+}
+
+impl std::fmt::Debug for Registered {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Registered").finish_non_exhaustive()
+    }
+}

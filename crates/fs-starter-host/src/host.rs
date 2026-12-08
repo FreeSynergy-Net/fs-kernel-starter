@@ -3,7 +3,6 @@
 //!
 //! Pattern: Adapter: the command of `fs-forms-run` in, an exit code of the starter out.
 
-use std::path::PathBuf;
 use std::process::ExitCode;
 
 use fs_forms_run::{Command, Config};
@@ -13,6 +12,7 @@ use fs_starter::{Exit, SystemPlaces};
 use crate::identity::{self, Identity};
 use crate::layouts::Layouts;
 use crate::program_arg::with_installed;
+use crate::registered::{NoSettings, Registered, SettingsStart};
 use crate::slots;
 use crate::sources::{Limits, Modules, StarterSources};
 use crate::{package, pending, shell};
@@ -42,22 +42,22 @@ pub fn version_line() -> String {
 
 /// Run the words after the program name and return the exit code (0 done, 1 failed, 2 wrong words, 3 contract).
 #[must_use = "the exit code is the result of the program"]
-pub fn run(args: &[String]) -> ExitCode {
-    run_in(&SystemPlaces::standard(), args)
+pub fn run(registered: &Registered, args: &[String]) -> ExitCode {
+    run_in(registered, &SystemPlaces::standard(), args)
 }
 
 /// [`run`] over the given system places (every read of a system place goes through this value).
-pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
+pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[String]) -> ExitCode {
     // `mcp --as <actor>` is a word of the starter library, not of the window host: it ends in `mcp-disabled` (MCP is off).
     if args.first().map(String::as_str) == Some("mcp") {
         let words: Vec<std::ffi::OsString> = args.iter().map(std::ffi::OsString::from).collect();
         return shell::run_library(&words, &mut std::io::stdout().lock());
     }
     if args.first().map(String::as_str) == Some("--check-system") {
-        return crate::check_system::run(places, args);
+        return crate::check_system::run(registered, places, args);
     }
     if args.first().map(String::as_str) == Some("--list-commands") {
-        return list_commands(places, args);
+        return crate::list_commands::run(places, args);
     }
     let (args, new_window) = slots::strip(args);
     let args = &match with_installed(&args, places) {
@@ -85,7 +85,7 @@ pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
             ExitCode::from(Exit::of_frontend(fs_forms_run::run_code(args)).code())
         }
         Ok(Command::Check(c)) => {
-            if let Err(code) = announce(&c, places) {
+            if let Err(code) = announce(&c, registered, places) {
                 return code;
             }
             match Layouts::of_words(&c, places) {
@@ -94,7 +94,7 @@ pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
             }
         }
         Ok(Command::Window(c)) => {
-            let (program, link) = match announce(&c, places) {
+            let (program, link) = match announce(&c, registered, places) {
                 Ok(said) => said,
                 Err(code) => return code,
             };
@@ -116,20 +116,23 @@ pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
                 Ok(place) => place,
                 Err(code) => return code,
             };
-            // E3: the first reader of the settings. The value waits next to the start until `decide` (O4) takes it; without the service the
-            // default `ask` holds and one line says so. A one-time `--picture` starts no service.
-            if own && let Some(line) = program.as_deref().and_then(crate::open_setting::line_for) {
-                eprintln!("{line}");
-            }
-            // the look: word, then the program's setting, then the global one, then admin; the name goes to `fs-forms-run` as `--style`
-            let looked = crate::look_apply::apply(args, program.as_deref().filter(|_| own));
-            let args = &looked;
-            let sources = StarterSources::new(Modules::in_places(places), Limits::default());
+            let sources = StarterSources::new(Modules::in_places(places), Limits::default())
+                .registered(registered);
             let sources = match program.as_deref() {
                 Some(name) => sources.named(name),
                 None => sources,
             };
             let sources = sources.slot(slot).linked_by(link);
+            let settings = settings_of(&sources, registered, own);
+            // E3: the first reader of the settings. The value waits next to the start until `decide` (O4) takes it; without the service the
+            // default `ask` holds and one line says so. A one-time `--picture` starts no service.
+            if own && let Some(line) = program.as_deref().and_then(|p| settings.open_line(p)) {
+                eprintln!("{line}");
+            }
+            // the look: word, then the program's setting, then the global one, then admin; the name goes to `fs-forms-run` as `--style`
+            let looked =
+                crate::look_apply::apply(settings, args, program.as_deref().filter(|_| own));
+            let args = &looked;
             let layouts = layouts.as_ref();
             Layouts::say_no_frontend(layouts, &c);
             let sources = crate::settings_window::bind_in(sources, &c, program.as_deref(), layouts); // (A2)
@@ -141,6 +144,7 @@ pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
                 sources
             };
             shell::around_window(
+                registered.watch.as_ref(),
                 places,
                 program.as_deref().filter(|_| own),
                 slot,
@@ -151,6 +155,27 @@ pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
         }
         // `Command` grows (`#[non_exhaustive]`): a command this host has no code for is said, never ignored
         Ok(other) => not_built(&other),
+    }
+}
+
+/// The settings of this start: the registered ones, unless the program's link plan has no way to their service in this build (then
+/// nothing is started for them, and one line says so).
+fn settings_of<'a>(
+    sources: &StarterSources,
+    registered: &'a Registered,
+    own: bool,
+) -> &'a dyn SettingsStart {
+    match sources.reaches(crate::open_setting::SOCKET_PROGRAM) {
+        Ok(()) => registered.settings.as_ref(),
+        Err(code) => {
+            if own {
+                eprintln!(
+                    "fs-starter: yellow settings-not-started {}",
+                    crate::sources::line(&code)
+                );
+            }
+            &NoSettings
+        }
     }
 }
 
@@ -174,7 +199,11 @@ fn not_built_line(command: &impl std::fmt::Debug) -> String {
 /// `scaffold.toml` cannot be read ends here with the code of a failure, it is never opened as an empty window. Answers the
 /// identity of a package ([`identity::of`]; `None`: another kind of description, which has no program of its own, or one that
 /// only names an installed program), and its link plan.
-fn announce(c: &Config, places: &SystemPlaces) -> Result<(Option<String>, LinkPlan), ExitCode> {
+fn announce(
+    c: &Config,
+    registered: &Registered,
+    places: &SystemPlaces,
+) -> Result<(Option<String>, LinkPlan), ExitCode> {
     let mut program = None;
     let mut plan = LinkPlan::default();
     if let Some(path) = &c.description {
@@ -198,7 +227,7 @@ fn announce(c: &Config, places: &SystemPlaces) -> Result<(Option<String>, LinkPl
             }
         }
     }
-    eprintln!("{}", pending::note());
+    eprintln!("{}", pending::note(registered.watch.note()));
     Ok((program, plan))
 }
 
@@ -209,92 +238,6 @@ fn own_window(c: &Config) -> bool {
     c.picture.is_none() && !c.sample_data
 }
 
-/// `--list-commands [--modules DIR]`: the registry (`app.*` plus the bundled modules' sets) as lines, one per command. The folder
-/// of the bundled modules is `--modules DIR`, else `modules/` next to the binary. A set that is refused is said on stderr and left
-/// out; the exit code is then 1.
-fn list_commands(places: &SystemPlaces, args: &[String]) -> ExitCode {
-    // Only the default folder next to the binary may be missing; a folder that was named must be there (never silent).
-    let system = places.modules();
-    let (dir, named): (Option<PathBuf>, bool) = match args {
-        // no folder next to the binary is `None` (no empty path stands for it); where it is the system folder too (Windows install) it
-        // is read once, as a package
-        [_] => (
-            fs_starter::bundled_modules_dir().filter(|b| {
-                !system
-                    .as_deref()
-                    .is_some_and(|s| crate::registry::is_same_folder(b, s))
-            }),
-            false,
-        ),
-        [_, flag, dir] if flag == "--modules" => (Some(dir.into()), true),
-        _ => {
-            eprintln!(
-                "fs-starter: --list-commands takes only --modules DIR\nTry `fs-starter --help`."
-            );
-            return ExitCode::from(Exit::USAGE.code());
-        }
-    };
-    let mut registry = crate::registry::Registry::new();
-    let mut refused = match dir.as_deref().map(|d| registry.load_bundled(d)) {
-        None => Vec::new(),
-        Some(Ok(refused)) => refused,
-        Some(Err(e)) if !named && e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
-        Some(Err(e)) => {
-            eprintln!(
-                "fs-starter: modules folder {:?}: {e}",
-                dir.unwrap_or_default().to_string_lossy()
-            );
-            return ExitCode::from(Exit::FAILED.code());
-        }
-    };
-    // The modules of the package manager (system folder): only what `SystemPackaged` accepts; a missing folder is fine.
-    let more = system
-        .as_deref()
-        .map(|s| registry.load_packages(s, &crate::registry::SystemPackaged::in_places(places)));
-    match more {
-        None => {}
-        Some(Ok(more)) => refused.extend(more),
-        Some(Err(e)) if e.kind() == std::io::ErrorKind::NotFound => {}
-        Some(Err(e)) => {
-            eprintln!("fs-starter: system modules folder: {e}");
-            return ExitCode::from(Exit::FAILED.code());
-        }
-    }
-    for line in registry.lines() {
-        println!("{line}");
-    }
-    for (module, why) in &refused {
-        for r in why {
-            eprintln!("fs-starter: module {module:?}: {r}");
-        }
-    }
-    ExitCode::from(
-        if refused.is_empty() {
-            Exit::DONE
-        } else {
-            Exit::FAILED
-        }
-        .code(),
-    )
-}
-
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_command_this_host_does_not_build_is_said_and_ends_with_the_code_of_wrong_words() {
-        // the arm `Ok(other)` of `run`: `Command` grows (`#[non_exhaustive]`), a new command is never ignored or a panic
-        let line = not_built_line(&"Frobnicate");
-        assert!(
-            line.starts_with("fs-starter: command-not-built: "),
-            "{line}"
-        );
-        assert!(
-            line.contains("Frobnicate") && line.contains("--help"),
-            "{line}"
-        );
-        assert_eq!(NOT_BUILT.code(), Exit::USAGE.code());
-        assert_ne!(NOT_BUILT.code(), Exit::DONE.code());
-    }
-}
+#[path = "host_tests.rs"]
+mod tests;

@@ -17,8 +17,10 @@ use std::path::Path;
 use std::time::Duration;
 
 use fs_forms_run::Coded;
+use futures::future::LocalBoxFuture;
 
 use super::known::Known;
+use crate::registered::ServiceCheck;
 
 /// The code of "the service is the old one and could not be ended"; its sentence is in `texts/` ([`super::outdated_words`]).
 pub(super) const OUTDATED: &str = "host-notice-service-outdated";
@@ -46,6 +48,31 @@ pub(super) async fn admit(_: &Known, _: &Path, _: &Path) -> Result<(), Coded> {
 
 #[cfg(target_os = "linux")]
 pub(super) use linux::{admit, renew};
+
+/// The check of a build whose modules are processes of installed files (this module's rules).
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ReplacedServices;
+
+impl ServiceCheck for ReplacedServices {
+    fn renew<'a>(
+        &'a self,
+        known: &'a Known,
+        installed: &'a Path,
+        socket: &'a Path,
+        limit: Duration,
+    ) -> LocalBoxFuture<'a, Result<(), Coded>> {
+        Box::pin(renew(known, installed, socket, limit))
+    }
+
+    fn admit<'a>(
+        &'a self,
+        known: &'a Known,
+        installed: &'a Path,
+        socket: &'a Path,
+    ) -> LocalBoxFuture<'a, Result<(), Coded>> {
+        Box::pin(admit(known, installed, socket))
+    }
+}
 
 #[cfg(target_os = "linux")]
 pub(super) mod linux {

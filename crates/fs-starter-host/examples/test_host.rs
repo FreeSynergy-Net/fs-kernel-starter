@@ -8,13 +8,17 @@ use std::process::ExitCode;
 
 use fs_starter::SystemPlaces;
 
+#[path = "../src/composition.rs"]
+mod composition;
+
 fn main() -> ExitCode {
     let mut words = std::env::args_os();
     let called = words.next().unwrap_or_default();
     let args: Vec<String> = words.map(|w| w.to_string_lossy().into_owned()).collect();
     let me = std::env::current_exe().expect("the own file");
     let root = me.parent().expect("a folder").join("test-system");
-    fs_starter_host::run_as_in(&places(&me, vec![root]), &called, &args)
+    let places = places(&me, vec![root]);
+    fs_starter_host::run_as_in(&composition::registered(), &places, &called, &args)
 }
 
 /// The owner of the test places is the owner of this file (who built or copied it runs the test).

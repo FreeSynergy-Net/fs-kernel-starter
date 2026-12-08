@@ -7,7 +7,7 @@ use std::time::Duration;
 use fs_rpc::{Image, Own, Peer};
 
 use super::OUTDATED;
-use super::linux::{Act, act, renew};
+use super::linux::{Act, act, admit, renew};
 use crate::holder::{Seen, judge};
 use crate::sources::known::Known;
 use crate::sources::range::version;
@@ -97,5 +97,32 @@ async fn renew_passes_the_refusal_on() {
         renew(&known(false), &installed, &socket, limit)
             .await
             .is_ok()
+    );
+}
+
+/// `admit` refuses what `renew` refuses, and ends nothing: nobody listening is fine, a stranger of a packaged module is not.
+#[tokio::test]
+async fn admit_refuses_a_stranger_of_a_packaged_module_only() {
+    let dir = tempfile::tempdir().unwrap();
+    let installed = dir.path().join("service");
+    std::fs::write(&installed, "").unwrap();
+    let socket = dir.path().join("s");
+    let known = |packaged| Known {
+        name: "planning".to_owned(),
+        version: version("1.0.0").unwrap(),
+        folder: dir.path().to_path_buf(),
+        packaged,
+    };
+    assert!(admit(&known(true), &installed, &socket).await.is_ok());
+    let _listening = tokio::net::UnixListener::bind(&socket).unwrap();
+    assert_eq!(
+        admit(&known(true), &installed, &socket).await.unwrap_err(),
+        cause(OUTDATED, "planning", "other-program")
+    );
+    assert!(admit(&known(false), &installed, &socket).await.is_ok());
+    let gone = dir.path().join("gone");
+    assert_eq!(
+        admit(&known(false), &gone, &socket).await.unwrap_err(),
+        cause(OUTDATED, "planning", "installed-unreadable")
     );
 }

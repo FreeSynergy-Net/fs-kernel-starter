@@ -26,6 +26,7 @@ mod identity;
 pub mod instance;
 mod invoked_as;
 mod layouts;
+mod list_commands;
 pub mod look;
 mod look_apply;
 pub mod look_read;
@@ -34,6 +35,7 @@ pub mod open_setting;
 mod package;
 mod pending;
 mod program_arg;
+mod registered;
 pub mod registry;
 pub mod settings_port;
 pub mod settings_window;
@@ -46,5 +48,9 @@ pub use host::{HELP, run, version_line};
 pub use invoked_as::{run_as, run_as_in};
 pub use package::{FrontendRef, Package, line as package_line, read as read_package};
 pub use pending::{CODE, PENDING, note};
+pub use registered::{
+    Keeper, KeepsNothing, NoSettings, Registered, RunWatch, ServiceCheck, SettingsStart,
+    UncheckedServices, Unwatched,
+};
 pub use shell::NoopHook;
 pub use update::ACTIVE_CODE;
