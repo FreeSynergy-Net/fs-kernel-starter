@@ -11,7 +11,7 @@
 //!
 //! Pattern: Adapter (`Settings` of fs-settings in, the one value of the host out) + Null object (no service: the default).
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use std::ffi::OsStr;
@@ -120,14 +120,21 @@ pub fn read(settings: &Settings) -> OpenSetting {
     }
 }
 
-/// The place of the system programs the service program is looked for in, after the folder of `running` (never `PATH`).
+/// The place of the system programs the service program is looked for in, after the folder of `running` (never `PATH`). Windows has
+/// no such folder: `None`, never an empty path (that would be the current folder).
 #[must_use]
-pub fn system_bin() -> &'static Path {
-    if cfg!(windows) {
-        Path::new("")
-    } else {
-        Path::new("/usr/bin")
-    }
+pub fn system_bin() -> Option<&'static Path> {
+    (!cfg!(windows)).then(|| Path::new("/usr/bin"))
+}
+
+/// The service program beside `running`, else in `system_bin`. Only absolute folders are asked.
+#[must_use]
+pub fn service_program(running: &Path, system_bin: Option<&Path>) -> Option<PathBuf> {
+    let beside = running.parent().filter(|d| d.is_absolute());
+    let system = system_bin.filter(|d| d.is_absolute());
+    let first = beside.or(system)?;
+    // `find_service_program` asks two folders: without a system folder the first one stands for both
+    find_service_program(&first.join("fs-starter"), system.unwrap_or(first))
 }
 
 /// Starts (if needed) the service on `socket` and opens the settings of `program` with `catalog` over it. `running` is the file of this
@@ -140,10 +147,10 @@ pub fn open_settings(
     catalog: Catalog,
     socket: &Path,
     running: &Path,
-    usr_bin: &Path,
+    usr_bin: Option<&Path>,
     times: &SingleTimes,
 ) -> Result<Settings, Coded<SettingCode>> {
-    let Some(exe) = find_service_program(running, usr_bin) else {
+    let Some(exe) = service_program(running, usr_bin) else {
         return Err(unreachable_at(socket).with_text("cause", "no-server"));
     };
     let starter = CommandStarter::new(
@@ -174,7 +181,7 @@ pub fn connect(
     program: &ProgramName,
     socket: &Path,
     running: &Path,
-    usr_bin: &Path,
+    usr_bin: Option<&Path>,
     times: &SingleTimes,
 ) -> OpenSetting {
     let catalog = match catalog() {

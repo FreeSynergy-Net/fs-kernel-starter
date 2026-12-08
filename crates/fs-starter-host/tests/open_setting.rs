@@ -52,7 +52,7 @@ fn g6_without_a_service_the_value_is_ask_and_one_line_says_why() {
         &program(),
         &socket,
         &running,
-        &usr_bin,
+        Some(&usr_bin),
         &SingleTimes::default(),
     );
     assert_eq!(got.when_open, WhenOpen::Ask);
@@ -175,7 +175,7 @@ fn the_service_program_is_looked_for_in_the_named_folder_only() {
     std::fs::write(&exe, "#!/bin/sh\nexit 1\n").expect("script");
     std::fs::set_permissions(&exe, std::fs::Permissions::from_mode(0o755)).expect("mode");
     let times = SingleTimes::default();
-    let tried = connect(&program(), &socket, &running, &bin, &times);
+    let tried = connect(&program(), &socket, &running, Some(&bin), &times);
     let line = tried.line().expect("a line");
     assert!(
         !line.contains("no-server"),
