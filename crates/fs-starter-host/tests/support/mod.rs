@@ -2,6 +2,7 @@
 
 #![allow(dead_code)] // each test file uses a part
 
+pub mod examples; // the built examples (fake module, test host) and the empty test system
 pub mod inproc; // `setup`, `setup_many`, `is_up` on every system
 pub mod install; // portable: the symlink is made by `install::link`, the fake service runs on every system
 pub mod module;

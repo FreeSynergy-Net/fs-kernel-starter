@@ -12,7 +12,7 @@ use fs_starter::{Exit, SystemPlaces};
 use crate::layouts::Layouts;
 use crate::program_arg::with_installed;
 use crate::slots;
-use crate::sources::StarterSources;
+use crate::sources::{Limits, Modules, StarterSources};
 use crate::{package, pending, shell};
 
 /// The help text of the host (the words of the window host follow it).
@@ -122,7 +122,7 @@ pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
             // the look: word, then the program's setting, then the global one, then admin; the name goes to `fs-forms-run` as `--style`
             let looked = crate::look_apply::apply(args, program.as_deref().filter(|_| own));
             let args = &looked;
-            let sources = StarterSources::in_places(places);
+            let sources = StarterSources::new(Modules::in_places(places), Limits::default());
             let sources = match program.as_deref() {
                 Some(name) => sources.named(name),
                 None => sources,

@@ -18,8 +18,7 @@ pub fn run_as(called: &OsStr, args: &[String]) -> ExitCode {
     run_as_in(&SystemPlaces::standard(), called, args)
 }
 
-/// [`run_as`] over the given system places. The shipped binary calls [`run_as`] only; other places than the standard ones can be made
-/// only with the feature `test-support` of `fs-starter` (the example `fs-starter-test-host`).
+/// [`run_as`] over the given places; only the feature `test-support` can make others than the standard ones (the test host).
 #[must_use = "the exit code is the result of the program"]
 pub fn run_as_in(places: &SystemPlaces, called: &OsStr, args: &[String]) -> ExitCode {
     match words(called, args, places) {

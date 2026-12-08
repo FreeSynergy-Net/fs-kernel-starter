@@ -59,24 +59,17 @@ impl StarterSources {
         Self::new(Modules::standard(), Limits::default())
     }
 
-    /// Like [`Self::standard`], over the given system places.
-    #[must_use]
-    pub fn in_places(places: &fs_starter::SystemPlaces) -> Self {
-        Self::new(Modules::in_places(places), Limits::default())
-    }
-
     /// Given modules and borders (tests).
     #[must_use]
     pub fn new(modules: Modules, limits: Limits) -> Self {
-        let dates = super::dates::Place::of(modules.places());
         Self {
+            dates: super::dates::Place::of(modules.places()),
             modules,
             limits,
             end_started: false,
             kept: super::kept::Kept::default(),
             program: None,
             slot: None,
-            dates,
             settings: None,
             settings_port: None,
         }

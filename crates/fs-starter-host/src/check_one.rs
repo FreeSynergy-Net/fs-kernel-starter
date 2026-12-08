@@ -9,7 +9,7 @@ use fs_starter::{Exit, SystemPlaces};
 
 use crate::check_sources::check_sources;
 use crate::layouts::Layouts;
-use crate::sources::StarterSources;
+use crate::sources::{Limits, Modules, StarterSources};
 
 /// Fatal (the contract is not there) is the contract code.
 pub(crate) fn run(places: &SystemPlaces, c: &Config, layouts: Option<&Layouts>) -> ExitCode {
@@ -24,7 +24,10 @@ pub(crate) fn run(places: &SystemPlaces, c: &Config, layouts: Option<&Layouts>) 
                 "fs-starter: the description of the frontend {} is there",
                 view.frontend
             );
-            check_sources(&view.sources, &StarterSources::in_places(places))
+            check_sources(
+                &view.sources,
+                &StarterSources::new(Modules::in_places(places), Limits::default()),
+            )
         }
         Err(e) => {
             eprintln!("fs-starter: {e}");
