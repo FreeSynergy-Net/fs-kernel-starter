@@ -15,7 +15,7 @@ use crate::program_arg::with_installed;
 use crate::registered::{NoSettings, Registered, SettingsStart};
 use crate::slots;
 use crate::sources::{Limits, StarterSources};
-use crate::{package, pending, shell};
+use crate::{package, pending, plan_gate, shell};
 
 /// The help text of the host (the words of the window host follow it).
 pub const HELP: &str = "fs-starter (--description PATH | --program NAME | NAME | ./PATH) [--frontend ID] [--style NAME] [--sample-data [--sample-now RFC3339]] [--new-instance] [--picture FILE.png [--steps FILE]]\n\
@@ -104,6 +104,18 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 Err(code) => return code,
             };
             let frontends = layouts.as_ref().map_or(&[][..], Layouts::places);
+            let sources =
+                StarterSources::new(registered.modules.modules(places), Limits::default())
+                    .registered(registered);
+            let sources = match program.as_deref() {
+                Some(name) => sources.named(name),
+                None => sources,
+            };
+            let sources = sources.linked_by(link);
+            // a link plan this build cannot follow ends here too
+            if let Err(code) = plan_gate::run(&sources, &c, layouts.as_ref()) {
+                return code;
+            }
             // `--sample-data` is no window of the program: no place (no hand-over either way), no watched service, no mark (`own_window`)
             let own = own_window(&c);
             // held until the window is closed; a second start of the same program ends here (`HandedOver`)
@@ -116,14 +128,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 Ok(place) => place,
                 Err(code) => return code,
             };
-            let sources =
-                StarterSources::new(registered.modules.modules(places), Limits::default())
-                    .registered(registered);
-            let sources = match program.as_deref() {
-                Some(name) => sources.named(name),
-                None => sources,
-            };
-            let sources = sources.slot(slot).linked_by(link);
+            let sources = sources.slot(slot);
             let settings = settings_of(&sources, registered, own);
             // E3: the first reader of the settings. The value waits next to the start until `decide` (O4) takes it; without the service the
             // default `ask` holds and one line says so. A one-time `--picture` starts no service.

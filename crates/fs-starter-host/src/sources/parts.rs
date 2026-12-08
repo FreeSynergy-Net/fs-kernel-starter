@@ -7,6 +7,7 @@ use std::sync::Arc;
 
 use fs_forms_run::Coded;
 
+use super::known::Known;
 use super::links::{Held, Links};
 use super::opening::{Opening, Wish};
 use super::part::{Again, Opened, Part};
@@ -28,10 +29,7 @@ impl StarterSources {
     pub(super) fn open_needs(&self, module: &str) -> Result<Start, Coded> {
         let (chain, findings) = self.modules.needed_by(module);
         let opening = Arc::new(Opening::default());
-        let parts = chain.iter().map(|k| k.name.as_str()).chain([module]);
-        for part in parts {
-            every_part_has_a_way(&self.link, [part], &self.ways_for(part, &opening))?;
-        }
+        self.plan_covers(&chain, module, &opening)?;
         let mut notices = Vec::new();
         for finding in &findings {
             eprintln!("fs-starter: {}", finding.line());
@@ -50,6 +48,32 @@ impl StarterSources {
             links,
             notices,
         })
+    }
+
+    /// Whether the link plan reaches every part of the start of a window on `range`; nothing is opened. A range no module here
+    /// fits is `Ok`: the window says that itself.
+    ///
+    /// # Errors
+    /// `no-link-way` for the first part that has none.
+    pub(crate) fn plan_reaches(&self, range: &str) -> Result<(), Coded> {
+        let Ok((known, _)) = self.declared_entries(range) else {
+            return Ok(());
+        };
+        let (chain, _) = self.modules.needed_by(&known.name);
+        self.plan_covers(&chain, &known.name, &Arc::default())
+    }
+
+    /// Every part of the start (`chain`, then `module`) has a way in this build.
+    fn plan_covers(
+        &self,
+        chain: &[&Known],
+        module: &str,
+        opening: &Arc<Opening>,
+    ) -> Result<(), Coded> {
+        for part in chain.iter().map(|k| k.name.as_str()).chain([module]) {
+            every_part_has_a_way(&self.link, [part], &self.ways_for(part, opening))?;
+        }
+        Ok(())
     }
 
     /// Open the module of the window. `wish`: what its connection does besides standing (from level 2 on: introduce and watch).

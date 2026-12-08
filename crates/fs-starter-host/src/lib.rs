@@ -36,6 +36,7 @@ pub mod look_registry;
 pub mod open_setting;
 mod package;
 mod pending;
+mod plan_gate;
 mod program_arg;
 mod registered;
 pub mod registry;
