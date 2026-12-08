@@ -1,9 +1,9 @@
 //! The look of a start: asks the registered settings (only for a window of the program itself), decides with [`crate::look::resolve`], says the
-//! lines on stderr and hands the words to the window host (`--style NAME`, and `--color-scheme` / `--icon-set` as soon as it knows them).
+//! lines on stderr and hands the words to the window host (`--style NAME`, and `--color-scheme` / `--icon-set` when a setting names one; a word of the start wins over a setting).
 //!
 //! Pattern: Adapter (the words of the start in, the words of the start out).
 
-use fs_components_styles::StyleId;
+use fs_components_styles::theme_registry::{ThemeKind, ThemeRegistry};
 use fs_settings::ProgramName;
 
 use crate::look::{Wanted, hand_over, resolve, style_word};
@@ -33,7 +33,7 @@ pub(crate) fn apply(
     let (words, lines) = hand_over(
         args,
         &look,
-        &|name| StyleId::from_name(name).is_some(),
+        &|name| registry.names(ThemeKind::Style).iter().any(|n| n == name),
         &|word| fs_forms_run::HELP.contains(word),
     );
     unavailable

@@ -23,36 +23,36 @@ path = "src/main.rs"
 fs-module = { version = "0.5.1", registry = "freesynergy" }
 fs-starter = { path = "../fs-starter", version = "0.0.16" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
-fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.3.0", version = "0.3.0" }
-fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.3.0", version = "0.3.0" }
+fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "c25a60a0a0fed73859f0d74795bcc4f6307e0f71", version = "0.3.0" }
+fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "c25a60a0a0fed73859f0d74795bcc4f6307e0f71", version = "0.3.0" }
 # The test data of `--sample-data` (a `SampleModule` made from the description, held in this process; ADR: sample data are a module). Same repo and rev as fs-forms-run (one source).
-fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.3.0", version = "0.3.0" }
+fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "c25a60a0a0fed73859f0d74795bcc4f6307e0f71", version = "0.3.0" }
 toml = "0.8"
 # The one reader of module versions (`Version`), already in the lock; ranges are `fs_types::interface::InterfaceReq`.
 semver = "1.0.28"
 # The exchange file of a module (`catalog/commands.json` of fs-capture); already in the lock.
 serde_json = "1"
 # The command model (no dependencies of its own); the same tag as the one the scaffold settings come from (one source, lock check).
-fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1" }
+fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
 # Single instance (ADR 0097): the contract `Instance` of fs-interfaces, served and called through fs-rpc (the same pins as fs-forms-run).
 fs-interfaces = { version = "0.5.5", registry = "freesynergy" }
 fs-rpc = { version = "0.5.0", registry = "freesynergy" }
 # The client of the settings service (E3): `ensure_service` + `RpcSettingsStore`. Same repo and rev as fs-rpc (one source).
 fs-settings-rpc = { version = "0.5.0", registry = "freesynergy" }
 # `Settings::open`, `Catalog`, `CatalogFile` (E1): the same rev as fs-starter.
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1" }
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
 # Same file as an open handle (Unix: device + inode, Windows: volume + file index); instead of an own `same_file`. Already in the lock.
 same-file = "1"
 # The sort of the start order of the modules (`sources/order.rs`: `tarjan_scc`, depth first, cycles found by the same call); MIT OR Apache-2.0, pure Rust, Windows like Linux. Without default features (no `stable_graph`, `serde`, `rayon`).
 petgraph = { version = "0.8", default-features = false }
 # The words a module brings (`catalog/texts/`, packed: `Mf2Texts::from_packed`) and the `Words` they answer as; the same rev as fs-settings (one source). `compile` only for the host's own sentences in `fs-starter/texts/*.mf2` (`layouts.rs`) and `fs-starter-host/texts/*.mf2` (`sources/outdated_words.rs`) (fs-forms-run switches it on already, nothing new in the graph); the words of a module stay the runtime way.
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1", default-features = false, features = ["compile"] }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1" }
-fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1", default-features = false, features = ["compile"] }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
+fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
 # The choice of the page (`PageScope`, `MemoryScope`, `NoScope`): what `Want::scoped` of fs-forms-run takes; neutral part, no toolkit. Same rev (one source).
-fs-components-form = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1" }
+fs-components-form = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
 # The names of the themes and the other resource kinds (`ThemeRegistry`, `ThemeKind`, `default_registry`, `MemoryRegistry`): the same repo and rev as the other fs-components crates (one source).
-fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1", version = "0.3.1" }
+fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "08ea9edd02054d207e8b054c87f25ef05bb252fa", version = "0.3.1" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 futures = "0.3"
@@ -88,8 +88,8 @@ tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 # Reading a description in the host tests (the layout `Described` carries): the same rev as fs-forms-run.
-fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.3.0", version = "0.3.0" }
-fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.3.0", version = "0.3.0" }
+fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "c25a60a0a0fed73859f0d74795bcc4f6307e0f71", version = "0.3.0" }
+fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", rev = "c25a60a0a0fed73859f0d74795bcc4f6307e0f71", version = "0.3.0" }
 
 # The real planning service in this process (Unix only: its tests use a Unix socket); every library on the same tag as above (one source each).
 [target.'cfg(unix)'.dev-dependencies]

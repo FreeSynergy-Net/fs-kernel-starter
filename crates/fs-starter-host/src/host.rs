@@ -18,7 +18,7 @@ use crate::sources::{Limits, Modules, StarterSources};
 use crate::{package, pending, shell};
 
 /// The help text of the host (the words of the window host follow it).
-pub const HELP: &str = "fs-starter (--description PATH | --program NAME | NAME | ./PATH) [--frontend ID] [--style NAME] [--sample-data [--sample-now RFC3339]] [--new-instance] [--picture FILE.png [--steps FILE]]\n\
+pub const HELP: &str = "fs-starter (--description PATH | --program NAME | NAME | ./PATH) [--frontend ID] [--style NAME] [--color-scheme light|dark] [--icon-set NAME] [--sound-set NAME] [--sample-data [--sample-now RFC3339]] [--new-instance] [--picture FILE.png [--steps FILE]]\n\
     Opens the window of a program from its description, without building the program.\n\
     --steps FILE (only with --picture) plays the steps of FILE before the picture is taken.\n\
     --sample-data (only this word, never a default) makes the data of every [[source]] from the description itself: test data held in this process, marked as sample data in the status line; no service is started and no place, update hook or mark of the program is taken; nothing is written outside the process.\n\

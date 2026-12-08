@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+- `--style` takes any installed theme (before: only the built-in names, everything else was drawn as `admin`); `--color-scheme`, `--icon-set` and `--sound-set` go to the window host, and a word of the start wins over a setting. No sound is played yet. Written with AI help (Claude Sonnet 5.5). / `--style` nimmt jedes installierte theme; `--color-scheme`, `--icon-set` und `--sound-set` gehen an den Fenster-Host. Noch wird kein Ton gespielt. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+- Until the tags exist: fs-components* and fs-forms* pinned by commit (backport of the looks work onto 0.3.2 and 0.3.0).
+
 ## 0.0.16
 
 - Break for library users: `Refusal::Unreadable` now carries `registry::Cause` (a closed enum) instead of a text; what is printed is unchanged. Written with AI help (Claude Sonnet 5.5). / Bruch für Nutzer der Bibliothek: `Refusal::Unreadable` trägt jetzt `registry::Cause` (geschlossene Aufzählung) statt eines Textes; die Ausgabe bleibt gleich. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).

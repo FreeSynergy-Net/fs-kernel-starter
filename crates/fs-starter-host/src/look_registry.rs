@@ -1,5 +1,5 @@
 //! The registry of the host: the folders of this machine (system folder, user folder over it; `default_registry` of fs-components-styles)
-//! plus the built-in style names the window host draws today (`StyleId::ALL`). The folders bring the CSS themes and the icon sets, the
+//! plus the built-in style names (`StyleId::ALL`). The folders bring the CSS themes and the icon sets, the
 //! built-in names are there even when no folder exists (the system folder belongs to the package `freesynergy-filesystem`).
 //!
 //! Pattern: Composite/Adapter (`ThemeRegistry` over a `ThemeRegistry`): the names of the inner registry plus the built-in names. The same registry is the

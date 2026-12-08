@@ -172,6 +172,11 @@ fn the_words_go_to_the_window_host_when_it_knows_them() {
     let (out, lines) = hand_over(&args, &look, &|n| n == "admin", &|_| true);
     assert_eq!(&out[1..3], ["--style", "admin"]);
     assert!(lines[0].contains("look-not-drawable"), "{lines:?}");
+    // a word of the start wins over the setting
+    let said: Vec<String> = ["--icon-set", "mine"].map(str::to_owned).to_vec();
+    let (out, _) = hand_over(&said, &look, &draws_soft, &|_| true);
+    assert_eq!(out.iter().filter(|a| *a == "--icon-set").count(), 1);
+    assert_eq!(&out[..2], ["--icon-set", "mine"]);
     // defaults need no word
     let (out, _) = hand_over(
         &args,

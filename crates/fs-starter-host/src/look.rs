@@ -230,8 +230,8 @@ impl Locked {
 
 /// The words for the window host: `--style NAME` always (replaced, never doubled); `--color-scheme` and `--icon-set` only when the window host
 /// knows the word (`supports`, asked with the word itself). A value that cannot be handed over yet is said once (`yellow look-not-applied`),
-/// never dropped silently; the defaults (`system`, `style`) need no word. A theme the window host cannot draw by name yet (only
-/// the built-in names it knows) is drawn as `admin` with a line (`yellow look-not-drawable`).
+/// never dropped silently; the defaults (`system`, `style`) and a word the start already has need nothing. A theme the registry does not
+/// have (a locked name that is not installed) is drawn as `admin` with a line (`yellow look-not-drawable`).
 #[must_use]
 pub fn hand_over(
     args: &[String],
@@ -244,7 +244,7 @@ pub fn hand_over(
         look.theme.as_str()
     } else {
         lines.push(format!(
-            "fs-starter: yellow look-not-drawable name={} (the window host takes only its built-in names by --style; admin is drawn)",
+            "fs-starter: yellow look-not-drawable name={} (no installed theme and no built-in style of this name; admin is drawn)",
             look.theme
         ));
         THEME_FALLBACK
@@ -254,7 +254,8 @@ pub fn hand_over(
         ("--color-scheme", &look.scheme, SCHEME_SYSTEM),
         ("--icon-set", &look.icon_set, ICON_SET_OWN),
     ] {
-        if value == default {
+        // a word of the start wins over a setting and is never doubled
+        if value == default || args.iter().any(|a| a == word) {
             continue;
         }
         if supports(word) {

@@ -7,6 +7,7 @@ permissions:
   id-token: write
   attestations: write
   packages: write
+  actions: read
 jobs:
   release:
     uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@c71ee4f10ae54d50c67245da5c4a2f2e256ff5de
