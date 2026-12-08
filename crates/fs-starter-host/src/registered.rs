@@ -17,7 +17,7 @@ use futures::future::{LocalBoxFuture, ready};
 
 use crate::look::Wanted;
 use crate::shell::NoopHook;
-use crate::sources::{Known, ReplacedServices};
+use crate::sources::{InstalledFolders, Known, ModuleSource, ReplacedServices};
 
 /// Strategy: whether the process that listens on the socket of a module may be used. Default: [`ReplacedServices`]; Null Object:
 /// [`UncheckedServices`], only for a root that names it.
@@ -158,6 +158,9 @@ pub struct Registered {
     pub(crate) keeper: Arc<dyn Keeper>,
     pub(crate) watch: Arc<dyn RunWatch>,
     pub(crate) settings: Arc<dyn SettingsStart>,
+    pub(crate) modules: Arc<dyn ModuleSource>,
+    #[cfg(feature = "linked")]
+    pub(crate) linked: Option<Arc<crate::sources::LinkedModules>>,
 }
 
 impl Default for Registered {
@@ -167,6 +170,9 @@ impl Default for Registered {
             keeper: Arc::new(KeepsNothing),
             watch: Arc::new(Unwatched),
             settings: Arc::new(NoSettings),
+            modules: Arc::new(InstalledFolders),
+            #[cfg(feature = "linked")]
+            linked: None,
         }
     }
 }
@@ -190,6 +196,17 @@ impl Registered {
     #[must_use]
     pub fn watch(mut self, watch: impl RunWatch + 'static) -> Self {
         self.watch = Arc::new(watch);
+        self
+    }
+
+    /// Register the modules linked into this program: the way `linked` is handed their makers, and the modules the host knows are
+    /// theirs (the folders of installed modules are not read).
+    #[cfg(feature = "linked")]
+    #[must_use]
+    pub fn linked(mut self, linked: crate::sources::LinkedModules) -> Self {
+        let linked = Arc::new(linked);
+        self.modules = Arc::clone(&linked) as Arc<dyn ModuleSource>;
+        self.linked = Some(linked);
         self
     }
 

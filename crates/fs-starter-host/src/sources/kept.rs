@@ -10,8 +10,8 @@ use fs_forms_run::{Coded, FormRecords};
 
 use super::entries::Wire;
 use super::known::Known;
+use super::opening::{Opening, Wish};
 use super::part::{Again, Opened, Part};
-use super::process_way::{Opening, Wish};
 use super::starter::StarterSources;
 use super::ways::open_part;
 use crate::registered::Keeper;
@@ -47,7 +47,7 @@ impl StarterSources {
     /// [`Self::end_kept`]), so the modules started after it can find it.
     pub(super) fn read_probe(&self, known: &Known, wires: &[Wire]) -> Result<FormRecords, Coded> {
         let opening = Arc::new(Opening::default());
-        let ways = self.ways(&opening);
+        let ways = self.ways_for(&known.name, &opening);
         let opened = open_part(&self.link, &known.name, &ways, &opening);
         // kept even when the opening or the read fails: the service it started is up
         if let Some(guard) = opening.end(&known.name) {

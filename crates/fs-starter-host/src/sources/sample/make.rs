@@ -91,7 +91,8 @@ pub(in crate::sources) fn connect(
         .first()
         .and_then(|w| sources.modules().find(name_of(&w.range)))
     {
-        describe(known, &mut records)?;
+        let catalog = sources.modules().catalog(known);
+        describe(catalog.as_ref(), &known.name, &mut records)?;
     }
     // what was made, never silent (as for a real module): the person can tell sample lines from real ones
     for line in read_lines(NAME, &records, began.elapsed()) {

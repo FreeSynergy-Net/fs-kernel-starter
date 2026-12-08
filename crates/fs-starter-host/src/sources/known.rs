@@ -4,11 +4,13 @@
 //!
 //! Pattern: Registry view (the registry decides; this lists who brought which module and where its folder is).
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 use fs_starter::{SERVICE_STEM, SystemPlaces, bundled_modules_dir};
 
+use super::catalog::{FolderCatalog, ModuleCatalog};
 use super::order;
 use super::range::{Version, version};
 use crate::registry::{Entry, Refusal, Registry, SystemPackaged};
@@ -33,6 +35,8 @@ pub struct Modules {
     places: SystemPlaces,
     registry: Registry,
     known: Vec<Known>,
+    /// The catalogs that are not in a folder, by module name (compiled into this program).
+    compiled: BTreeMap<String, Arc<dyn ModuleCatalog>>,
     /// Folders the registry refused, with the reasons (the window names the cause, not "unknown source").
     refused: Vec<(String, Vec<Refusal>)>,
 }
@@ -55,6 +59,7 @@ impl Modules {
             places: verifier.places().clone(),
             registry: Registry::new(),
             known: Vec::new(),
+            compiled: BTreeMap::new(),
             refused: Vec::new(),
         };
         if let Some(bundled) = bundled {
@@ -107,6 +112,14 @@ impl Modules {
         )
     }
 
+    /// The catalog of `known`: compiled in, else the one of its folder.
+    pub(super) fn catalog(&self, known: &Known) -> Arc<dyn ModuleCatalog> {
+        match self.compiled.get(&known.name) {
+            Some(catalog) => Arc::clone(catalog),
+            None => Arc::new(FolderCatalog(known.folder.clone())),
+        }
+    }
+
     /// The system places of this view.
     #[must_use]
     pub fn places(&self) -> &SystemPlaces {
@@ -134,7 +147,7 @@ impl Modules {
             .map(|k| order::Planned {
                 name: k.name.clone(),
                 version: k.version.clone(),
-                needs: order::read_needs(&k.folder).map_err(str::to_owned),
+                needs: order::needs_in(self.catalog(k).as_ref()).map_err(str::to_owned),
             })
             .collect()
     }
@@ -272,3 +285,7 @@ impl Known {
         Ok(file)
     }
 }
+
+#[cfg(feature = "linked")]
+#[path = "known_compiled.rs"]
+mod compiled;

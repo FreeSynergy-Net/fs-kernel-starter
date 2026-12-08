@@ -16,6 +16,7 @@ use fs_rpc::{
 };
 
 use super::answer::{Limits, clean};
+use super::catalog::ModuleCatalog;
 use super::declared;
 use super::known::Known;
 use super::level::{self, Levels};
@@ -122,6 +123,7 @@ pub(super) async fn finish(socket: &Path, started: &std::cell::Cell<bool>, end: 
 pub(super) fn fetch(
     part: &Part,
     known: &Known,
+    catalog: &dyn ModuleCatalog,
     wires: &[Wire],
     limits: &Limits,
 ) -> Result<(FormRecords, Levels), Coded> {
@@ -131,7 +133,7 @@ pub(super) fn fetch(
         limits.time,
     )?;
     // what the module says of its commands (parameters, title, access, revert): the dialogs and the question before a delete come from it
-    records.declared = declared::read_commands(&known.folder)
+    records.declared = declared::commands_in(catalog)
         .map_err(|why| cause(CONTRACT, &known.name, "commands").with("reason", why))?;
     Ok((records, levels))
 }

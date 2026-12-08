@@ -11,6 +11,7 @@ use fs_forms_bind::{Basic, FormRef, ModuleForm};
 use fs_forms_run::{DeclaredCommand, FormData, FormRecords};
 use serde_json::Value;
 
+use super::catalog::{FolderCatalog, ModuleCatalog};
 use super::entries::Entry;
 use crate::registry::read::{MAX_BYTES, check, open_plain};
 
@@ -137,7 +138,14 @@ pub(super) fn read_catalog_text(folder: &Path, name: &str) -> Result<Option<Stri
 /// # Errors
 /// A cause word: the ones of [`parse`], `symlink` / `too-large` / `read-failed` for the file.
 pub fn read_entries(folder: &Path) -> Result<Vec<Entry>, &'static str> {
-    read_catalog_text(folder, "forms.json")?.map_or_else(|| Ok(Vec::new()), |t| parse_entries(&t))
+    entries_in(&FolderCatalog(folder.to_path_buf()))
+}
+
+/// [`read_entries`] of any catalog.
+pub(super) fn entries_in(catalog: &dyn ModuleCatalog) -> Result<Vec<Entry>, &'static str> {
+    catalog
+        .text("forms.json")?
+        .map_or_else(|| Ok(Vec::new()), |t| parse_entries(&t))
 }
 
 /// The declarations of the commands of the module in `folder` (`catalog/commands.json`): parameters with their art and limits, the
@@ -149,7 +157,14 @@ pub fn read_entries(folder: &Path) -> Result<Vec<Entry>, &'static str> {
 /// # Errors
 /// A cause word: `symlink` / `too-large` / `read-failed` for the file, `commands` for a text the contract reader refuses.
 pub fn read_commands(folder: &Path) -> Result<Vec<DeclaredCommand>, &'static str> {
-    match read_catalog_text(folder, "commands.json")? {
+    commands_in(&FolderCatalog(folder.to_path_buf()))
+}
+
+/// [`read_commands`] of any catalog.
+pub(super) fn commands_in(
+    catalog: &dyn ModuleCatalog,
+) -> Result<Vec<DeclaredCommand>, &'static str> {
+    match catalog.text("commands.json")? {
         None => Ok(Vec::new()),
         Some(text) => fs_module::read_commands(&text, |_| fs_module::CommandKind::default())
             .map_err(|_| "commands"),

@@ -14,7 +14,7 @@ use crate::layouts::Layouts;
 use crate::program_arg::with_installed;
 use crate::registered::{NoSettings, Registered, SettingsStart};
 use crate::slots;
-use crate::sources::{Limits, Modules, StarterSources};
+use crate::sources::{Limits, StarterSources};
 use crate::{package, pending, shell};
 
 /// The help text of the host (the words of the window host follow it).
@@ -89,7 +89,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 return code;
             }
             match Layouts::of_words(&c, places) {
-                Ok(layouts) => crate::check_one::run(places, &c, layouts.as_ref()),
+                Ok(layouts) => crate::check_one::run(registered, places, &c, layouts.as_ref()),
                 Err(code) => code,
             }
         }
@@ -116,8 +116,9 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 Ok(place) => place,
                 Err(code) => return code,
             };
-            let sources = StarterSources::new(Modules::in_places(places), Limits::default())
-                .registered(registered);
+            let sources =
+                StarterSources::new(registered.modules.modules(places), Limits::default())
+                    .registered(registered);
             let sources = match program.as_deref() {
                 Some(name) => sources.named(name),
                 None => sources,

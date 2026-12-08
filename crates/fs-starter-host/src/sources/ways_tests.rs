@@ -8,7 +8,7 @@ use fs_interfaces::module::Refusal;
 use fs_interfaces::object::{Keyed, LINKED, LinkPlan, PROCESS, Registry, Reply, Way};
 
 use super::{every_part_has_a_way, open_part};
-use crate::sources::process_way::Opening;
+use crate::sources::opening::Opening;
 
 type Calls = Arc<Mutex<Vec<String>>>;
 
@@ -91,4 +91,50 @@ fn the_second_way_is_not_tried_after_the_first_failed() {
     let no = open_part(&plan, "person", &ways, &Opening::default()).unwrap_err();
     assert!(crate::sources::line(&no).contains("not-linked-in"));
     assert_eq!(*calls.lock().unwrap(), ["linked person"]);
+}
+
+/// A part no maker is linked for has no way through `linked`: the host treats the settings service of such a build as not there.
+#[cfg(feature = "linked")]
+#[test]
+fn a_part_without_a_maker_is_absent_in_a_linked_build() {
+    use fs_interfaces::object::Registry as Makers;
+    use fs_rpc::{CatalogFile, Made, Maker, Start};
+
+    struct Only;
+    impl Keyed for Only {
+        fn key(&self) -> &'static str {
+            "person"
+        }
+    }
+    impl Maker for Only {
+        fn needs(&self) -> &[&str] {
+            &[]
+        }
+        fn catalog(&self) -> &'static [CatalogFile] {
+            &[]
+        }
+        fn make(
+            &self,
+            _: Start,
+        ) -> futures::future::LocalBoxFuture<'_, std::io::Result<Box<dyn Made>>> {
+            Box::pin(async { Err(std::io::ErrorKind::Other.into()) })
+        }
+    }
+
+    let mut makers: Makers<dyn Maker> = Makers::new();
+    makers.register(Box::new(Only)).unwrap();
+    let linked = crate::sources::LinkedModules::new("person", |key| key.into(), makers).unwrap();
+    let sources = crate::sources::StarterSources::new(
+        crate::sources::Modules::load(
+            std::path::Path::new("/nonexistent"),
+            std::path::Path::new("/nonexistent"),
+            &crate::registry::SystemPackaged::in_places(&fs_starter::SystemPlaces::standard()),
+        ),
+        crate::sources::Limits::default(),
+    )
+    .registered(&crate::Registered::default().linked(linked))
+    .linked_by(LinkPlan::read("*=linked").unwrap());
+    sources.reaches("person").unwrap();
+    let no = sources.reaches("settings").unwrap_err();
+    assert!(crate::sources::line(&no).contains("no-link-way"), "{no:?}");
 }

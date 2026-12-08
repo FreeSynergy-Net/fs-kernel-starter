@@ -1,0 +1,29 @@
+//! The modules of the way `linked`: learned from the catalogs compiled in, not from folders.
+//!
+//! Pattern: Factory Method (a second way to make the registry view [`Modules`], over the same registry and rules).
+
+use super::{Arc, ModuleCatalog, Modules, Path, Refusal, SystemPackaged, SystemPlaces};
+
+impl Modules {
+    /// The modules whose catalogs are compiled in (the way `linked`): the same registry reads each `commands.json` under the same
+    /// rules as a bundled folder (the name is the key of the maker). A module without a readable one is refused and said.
+    pub(in crate::sources) fn compiled(
+        places: &SystemPlaces,
+        catalogs: impl Iterator<Item = (String, Arc<dyn ModuleCatalog>)>,
+    ) -> Self {
+        let mut me = Self::load_places(None, None, &SystemPackaged::in_places(places));
+        for (name, catalog) in catalogs {
+            let before = me.names();
+            let added = match catalog.text("commands.json") {
+                Ok(Some(text)) => me.registry.add_compiled(&text, &name),
+                Ok(None) => Err(vec![Refusal::Unreadable("commands".to_owned())]),
+                Err(why) => Err(vec![Refusal::Unreadable(why.to_owned())]),
+            };
+            let refused = added.err().map(|why| vec![(name.clone(), why)]);
+            me.report(Path::new("linked"), Ok(refused.unwrap_or_default()));
+            me.take(&before, Path::new(""), false);
+            me.compiled.insert(name, catalog);
+        }
+        me
+    }
+}

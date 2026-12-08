@@ -28,6 +28,20 @@ pub(super) fn line(module: &str, service: u32, used: u32) -> String {
     format!("fs-starter: level module={module} service={service} used={used}")
 }
 
+/// Whether the service behind `client` says a level with history. A `hello` that fails says no here; the read says why.
+pub(super) async fn with_history(client: capnp::capability::Client) -> bool {
+    let source: fs_interfaces::formsource_capnp::form_source::Client =
+        capnp::capability::FromClientHook::new(client.hook);
+    let Ok(answer) = source.hello_request().send().promise.await else {
+        return false;
+    };
+    answer
+        .get()
+        .ok()
+        .and_then(|a| negotiate(a.get_level()))
+        .is_some_and(|used| used >= HISTORY_FROM)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

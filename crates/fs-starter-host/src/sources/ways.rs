@@ -2,6 +2,9 @@
 //! (before anything is started), and the opening itself. The plan picks, this file never does: no `match` over way words, and no
 //! second way after a failed one (contract rule 4).
 //!
+//! Which ways a build has is decided by cargo features (`process`, `linked`), never by a `cfg` of the system or a setting. A way is
+//! registered for a part only if it has that part, so an optional part the build cannot reach is absent like one not installed.
+//!
 //! Pattern: Strategy in a Registry (`LinkPlan` of the contract over `Registry<dyn Way<T>>`).
 
 use std::sync::Arc;
@@ -11,12 +14,12 @@ use fs_interfaces::module::Refusal;
 use fs_interfaces::object::{LinkPlan, Registry, Way};
 use fs_rpc::Hold;
 
-use super::process_way::{Opening, ProcessWay};
+use super::opening::Opening;
 use super::service::{UNREACHABLE, cause};
 use super::starter::StarterSources;
 
-/// The ways of a start.
-pub(super) type Ways = Registry<dyn Way<Hold>>;
+/// The ways to one part. The handle is shared: a way may give the same one to every opening.
+pub(super) type Ways = Registry<dyn Way<Arc<Hold>>>;
 
 impl StarterSources {
     /// What the composition root of this build registered; without it no service is checked and nothing is kept.
@@ -33,15 +36,26 @@ impl StarterSources {
         self
     }
 
-    /// THE place that registers the ways this build has: `process` only. A build with the parts linked in registers its own way
-    /// here by being handed it, never by a `cfg` or a setting.
-    pub(super) fn ways(&self, opening: &Arc<Opening>) -> Ways {
+    /// THE place that registers the ways this build has to `part`.
+    pub(super) fn ways_for(&self, part: &str, opening: &Arc<Opening>) -> Ways {
+        #[allow(unused_mut)] // a build with no way at all
         let mut ways = Ways::new();
-        // one key in an empty registry: it cannot be refused; if it ever were, every part is refused `no-link-way`
-        let _ = ways.register(Box::new(ProcessWay {
+        // one key each in an empty registry: it cannot be refused; if it ever were, the part is refused `no-link-way`
+        #[cfg(feature = "process")]
+        let _ = ways.register(Box::new(super::process_way::ProcessWay {
             sources: self.clone(),
             opening: Arc::clone(opening),
         }));
+        #[cfg(feature = "linked")]
+        if let Some(linked) = self.registered.linked.as_ref().filter(|l| l.has(part)) {
+            let _ = ways.register(Box::new(super::linked::LinkedWay {
+                linked: Arc::clone(linked),
+                opening: Arc::clone(opening),
+                limit: self.limits.time,
+            }));
+        }
+        #[cfg(not(feature = "linked"))]
+        let _ = part;
         ways
     }
 }
@@ -52,7 +66,7 @@ impl StarterSources {
     /// # Errors
     /// As [`every_part_has_a_way`].
     pub(crate) fn reaches(&self, part: &str) -> Result<(), Coded> {
-        let ways = self.ways(&Arc::new(Opening::default()));
+        let ways = self.ways_for(part, &Arc::new(Opening::default()));
         every_part_has_a_way(&self.link, [part], &ways)
     }
 }

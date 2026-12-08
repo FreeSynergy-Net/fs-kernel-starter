@@ -13,6 +13,8 @@
 
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
+// a build without the way `process` keeps its helpers compiled: they are not called there
+#![cfg_attr(not(feature = "process"), allow(dead_code))]
 
 pub mod app_settings;
 mod check_one;
@@ -53,4 +55,6 @@ pub use registered::{
     UncheckedServices, Unwatched,
 };
 pub use shell::NoopHook;
+#[cfg(feature = "linked")]
+pub use sources::LinkedModules;
 pub use update::ACTIVE_CODE;

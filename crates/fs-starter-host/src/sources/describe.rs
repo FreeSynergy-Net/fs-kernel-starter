@@ -2,28 +2,32 @@
 //! (`catalog/types.bin`) and the words (`catalog/texts/`). The ONE step for both roads of the host (a real module and `--sample-data`),
 //! so a head says the same words on both and no second source of the words exists.
 //!
-//! Pattern: Decorator – the records of a read are decorated with the package files of their module (readers: `types::read`, `PackedWords::of`).
+//! Pattern: Decorator – the records of a read are decorated with the package files of their module (the files come from the [`ModuleCatalog`] of the module).
 
 use fs_forms_run::{Coded, FormRecords};
 
-use super::known::Known;
-use super::{types, words};
+use super::catalog::ModuleCatalog;
+use super::types;
 
-/// `records` decorated with the description of the types and the words of the module `known`; a module without them is left as it is.
+/// `records` decorated with the description of the types and the words of the module `name`; a module without them is left as it is.
 ///
 /// # Errors
 /// `host-notice-data-contract` (cause `types-<cause>`) for a `types.bin` that cannot be used.
-pub(super) fn describe(known: &Known, records: &mut FormRecords) -> Result<(), Coded> {
-    match types::read(&known.folder) {
+pub(super) fn describe(
+    catalog: &dyn ModuleCatalog,
+    name: &str,
+    records: &mut FormRecords,
+) -> Result<(), Coded> {
+    match catalog.types() {
         Ok(Some(registry)) => types::attach(records, &registry),
         Ok(None) => {}
         Err(b) => {
             return Err(Coded::new("host-notice-data-contract")
-                .with("contract", known.name.clone())
+                .with("contract", name)
                 .with("cause", format!("types-{}", b.cause))
                 .with("reason", b.reason));
         }
     }
-    records.module_words = words::PackedWords::of(&known.folder, &known.name);
+    records.module_words = catalog.words(name);
     Ok(())
 }

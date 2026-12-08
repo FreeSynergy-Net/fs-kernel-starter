@@ -8,14 +8,13 @@ use std::sync::Arc;
 use fs_forms_run::Coded;
 
 use super::links::{Held, Links};
+use super::opening::{Opening, Wish};
 use super::part::{Again, Opened, Part};
-use super::process_way::{Opening, Wish};
 use super::starter::StarterSources;
-use super::ways::{Ways, every_part_has_a_way, open_part};
+use super::ways::{every_part_has_a_way, open_part};
 
-/// A start under way: the ways of the build, what is open so far and the needs the catalogs cannot meet.
+/// A start under way: what is open so far and the needs the catalogs cannot meet.
 pub(super) struct Start {
-    ways: Ways,
     pub opening: Arc<Opening>,
     pub links: Links,
     pub notices: Vec<Coded>,
@@ -29,9 +28,10 @@ impl StarterSources {
     pub(super) fn open_needs(&self, module: &str) -> Result<Start, Coded> {
         let (chain, findings) = self.modules.needed_by(module);
         let opening = Arc::new(Opening::default());
-        let ways = self.ways(&opening);
         let parts = chain.iter().map(|k| k.name.as_str()).chain([module]);
-        every_part_has_a_way(&self.link, parts, &ways)?;
+        for part in parts {
+            every_part_has_a_way(&self.link, [part], &self.ways_for(part, &opening))?;
+        }
         let mut notices = Vec::new();
         for finding in &findings {
             eprintln!("fs-starter: {}", finding.line());
@@ -39,13 +39,13 @@ impl StarterSources {
         }
         let mut links = Links::default();
         for part in chain.iter().map(|k| k.name.as_str()) {
+            let ways = self.ways_for(part, &opening);
             let hold = open_part(&self.link, part, &ways, &opening)?;
             let opened = Opened::of(*hold, &opening, part);
             let again = self.again(part, Wish::default());
             links.put(part, Held::Plain(Arc::new(Part::open(opened, again))));
         }
         Ok(Start {
-            ways,
             opening,
             links,
             notices,
@@ -63,7 +63,8 @@ impl StarterSources {
         wish: Wish,
     ) -> Result<Arc<Part>, Coded> {
         start.opening.wish(module, wish.clone());
-        let hold = open_part(&self.link, module, &start.ways, &start.opening)?;
+        let ways = self.ways_for(module, &start.opening);
+        let hold = open_part(&self.link, module, &ways, &start.opening)?;
         let opened = Opened::of(*hold, &start.opening, module);
         Ok(Arc::new(Part::open(opened, self.again(module, wish))))
     }

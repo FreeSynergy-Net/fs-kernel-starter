@@ -13,7 +13,7 @@ use fs_interfaces::formsource_capnp::form_source;
 use fs_rpc::{Hold, Job};
 
 use super::end::EndOnDrop;
-use super::process_way::{Opening, Wish};
+use super::opening::{Opening, Wish};
 use super::service::{UNREACHABLE, cause};
 use super::starter::StarterSources;
 use super::ways::open_part;
@@ -52,14 +52,14 @@ pub(super) struct Again {
 
 /// A part just opened: the connection, the upkeep of its way and the end of a service this opening started (one-time run).
 pub(super) struct Opened {
-    pub hold: Hold,
+    pub hold: Arc<Hold>,
     pub upkeep: Arc<dyn Upkeep>,
     pub end: Option<EndOnDrop>,
 }
 
 impl Opened {
     /// What the way left in `opening` for `part`, around its connection.
-    pub(super) fn of(hold: Hold, opening: &Opening, part: &str) -> Self {
+    pub(super) fn of(hold: Arc<Hold>, opening: &Opening, part: &str) -> Self {
         Self {
             hold,
             upkeep: opening.upkeep(part),
@@ -71,7 +71,7 @@ impl Opened {
 /// The handle. Field order is drop order: the connection goes first, then the guard that ends the service.
 pub(super) struct Part {
     module: String,
-    hold: RwLock<Option<Hold>>,
+    hold: RwLock<Option<Arc<Hold>>>,
     upkeep: Mutex<Arc<dyn Upkeep>>,
     again: Option<Again>,
     end: Mutex<Option<EndOnDrop>>,
@@ -84,7 +84,7 @@ fn locked<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
 impl Part {
     fn with(
         module: &str,
-        hold: Option<Hold>,
+        hold: Option<Arc<Hold>>,
         upkeep: Arc<dyn Upkeep>,
         again: Option<Again>,
         end: Option<EndOnDrop>,
@@ -118,7 +118,7 @@ impl Part {
 
     /// A connection that is all there is (in this process: nothing to keep in order, nothing to open again).
     pub(super) fn standing(module: &str, hold: Hold) -> Self {
-        Self::with(module, Some(hold), Arc::new(NoUpkeep), None, None)
+        Self::with(module, Some(Arc::new(hold)), Arc::new(NoUpkeep), None, None)
     }
 
     /// A job on the connection as it stands.
@@ -208,7 +208,7 @@ impl Part {
         *hold = None;
         let opening = Arc::new(Opening::default());
         opening.wish(&again.part, again.wish.clone());
-        let ways = again.sources.ways(&opening);
+        let ways = again.sources.ways_for(&again.part, &opening);
         let got = open_part(&again.sources.link, &again.part, &ways, &opening);
         // a service this opening started is ended with the handle, even when the opening failed
         if let Some(end) = opening.end(&again.part) {
