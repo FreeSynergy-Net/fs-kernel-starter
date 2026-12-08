@@ -8,10 +8,13 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_forms_run::{Coded, FormRecords};
 
+use super::declared::commands_in;
 use super::entries::Wire;
 use super::known::Known;
 use super::opening::{Opening, Wish};
 use super::part::{Again, Opened, Part};
+use super::probe::DeclaredScopes;
+use super::refusal::UnknownScope;
 use super::starter::StarterSources;
 use super::ways::open_part;
 use crate::registered::Keeper;
@@ -61,8 +64,20 @@ impl StarterSources {
                 wish: Wish::default(),
             },
         );
-        self.read_level(&part, known, wires)
-            .map(|(records, _)| records)
+        let read = |wires: &[Wire]| {
+            self.read_level(&part, known, wires)
+                .map(|(records, _)| records)
+        };
+        match read(wires) {
+            // a form served only in a scope of its own: take the word the module declares, then read again
+            Err(code) if UnknownScope::is(&code) => {
+                let declared = commands_in(known.catalog().as_ref()).unwrap_or_default();
+                let refused =
+                    |w: &Wire| read(std::slice::from_ref(w)).is_err_and(|c| UnknownScope::is(&c));
+                read(&DeclaredScopes(declared).place(wires, refused))
+            }
+            other => other,
+        }
     }
 
     /// End the services this one-time run started and kept (last started first).
