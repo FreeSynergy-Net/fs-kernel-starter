@@ -147,3 +147,25 @@ fn a_cycle_and_a_need_that_is_too_old_are_notices_never_silent() {
     let old = window(&s, "ev6");
     assert_eq!(codes(&old), ["module-requires-too-old"]);
 }
+
+#[test]
+fn a_need_whose_catalog_has_no_contract_version_is_said_as_too_old_not_as_missing() {
+    let (name, old) = module("pe7", "0.1.0", "[]");
+    let old = old.replacen(r#""contract_version":"0.1.0","#, "", 1);
+    let s = all(
+        &[
+            module("ev7", "0.1.0", &format!("[{}]", need("pe7", true, "0.1.0"))),
+            (name, old),
+        ],
+        1000,
+    );
+    let (chain, findings) = s.sources.modules().needed_by("ev7");
+    assert!(chain.is_empty(), "a refused module is never started");
+    assert_eq!(
+        findings.iter().map(|f| f.line()).collect::<Vec<_>>(),
+        [
+            "module-requires-too-old module=ev7 needs=pe7 required=true package=fs-module-pe7 action=update"
+        ]
+    );
+    assert_eq!(codes(&window(&s, "ev7")), ["module-requires-too-old"]);
+}

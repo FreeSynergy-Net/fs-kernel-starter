@@ -126,7 +126,7 @@ impl Modules {
     pub fn start_order(&self) -> (Vec<&Known>, Vec<order::Finding>) {
         let plan = order::plan(&self.planned());
         let known = plan.sequence.iter().filter_map(|n| self.find(n)).collect();
-        (known, plan.findings)
+        (known, self.outdated(plan.findings))
     }
 
     /// Every module with its version and what it needs (the input of [`order::plan`]).

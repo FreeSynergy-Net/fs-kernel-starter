@@ -6,6 +6,7 @@
 use fs_forms_run::Coded;
 
 use super::known::{Known, Modules};
+use super::order::Finding;
 
 /// The module is installed but its catalog has no `contract_version`: said as a sentence ("module too old").
 pub(super) const TOO_OLD: &str = "host-notice-module-too-old";
@@ -35,5 +36,24 @@ impl Modules {
                 .with("reason", reason),
             None => Coded::new("host-notice-source-unknown").with("contract", name),
         }
+    }
+
+    /// `findings` with every "missing" need whose folder is there but too old said as that: installed is never called missing.
+    pub(super) fn outdated(&self, findings: Vec<Finding>) -> Vec<Finding> {
+        findings
+            .into_iter()
+            .map(|f| match f {
+                Finding::Missing {
+                    module,
+                    needs,
+                    required,
+                } if matches!(self.refusal(&needs), Some(("too-old", _))) => Finding::Outdated {
+                    module,
+                    needs,
+                    required,
+                },
+                other => other,
+            })
+            .collect()
     }
 }

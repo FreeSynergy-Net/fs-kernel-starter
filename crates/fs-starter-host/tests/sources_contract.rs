@@ -4,6 +4,8 @@
 mod support;
 use std::path::Path;
 
+use fs_forms_run::Sources;
+
 use fs_starter_host::registry::SystemPackaged;
 use fs_starter_host::sources::{Limits, Modules, StarterSources};
 use support::install::{GOOD_FORMS, commands};
@@ -88,4 +90,20 @@ fn a_contract_version_that_cannot_be_read_refuses_the_module() {
         let line = refusal(&s).expect(bad);
         assert!(line.contains("contract_version"), "{bad}: {line}");
     }
+}
+
+#[test]
+fn the_window_says_in_a_sentence_that_the_module_is_too_old() {
+    let (_dir, s) = sources("0.1.1", None);
+    let records = Sources::connect(&s, NEED, None, Path::new("")).expect("records that say why");
+    let said = records.unavailable().expect("a sentence");
+    // the language is the one of the session
+    assert!(
+        [
+            "The module planning is too old, please update it",
+            "Das module planning ist zu alt, bitte aktualisiere es",
+        ]
+        .contains(&said.as_str()),
+        "{said}"
+    );
 }
