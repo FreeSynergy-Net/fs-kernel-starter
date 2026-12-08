@@ -72,6 +72,74 @@ pub struct ModuleSet {
     pub skipped: Vec<String>,
 }
 
+/// Why the file of a set cannot be read as one. A closed set; the words are printed and decided only here.
+///
+/// Pattern: Value object.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Cause {
+    /// Not JSON.
+    Json,
+    /// No `module`.
+    Module,
+    /// No `version` or not `Major.Minor`.
+    Version,
+    /// A `contract_version` that is not `x.y.z`.
+    ContractVersion,
+    /// No `contract` or not the module.
+    Contract,
+    /// No `scope` or not `own-contract`.
+    Scope,
+    /// No command.
+    Commands,
+    /// A given `id` that is not a text.
+    CommandId,
+    /// A given `id` that is not `<module>.<capability>`.
+    CommandIdDiffers,
+    /// A command without `capability`.
+    CommandCapability,
+    /// No command of the file has a known `capability`.
+    CommandCapabilityUnknown,
+    /// No `access` or an unknown word.
+    CommandAccess,
+    /// No whole `help`.
+    CommandHelp,
+    /// The file cannot be read.
+    ReadFailed,
+    /// A link where a plain folder or file belongs.
+    Symlink,
+    /// Over the size limit.
+    TooLarge,
+    /// An entry of the modules folder cannot be read.
+    EntryFailed,
+    /// The modules folder cannot be read (what the system said).
+    Folder(String),
+}
+
+impl fmt::Display for Cause {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Json => "json",
+            Self::Module => "module",
+            Self::Version => "version",
+            Self::ContractVersion => "contract_version",
+            Self::Contract => "contract",
+            Self::Scope => "scope",
+            Self::Commands => "commands",
+            Self::CommandId => "command-id",
+            Self::CommandIdDiffers => "command-id-differs",
+            Self::CommandCapability => "command-capability",
+            Self::CommandCapabilityUnknown => "command-capability-unknown",
+            Self::CommandAccess => "command-access",
+            Self::CommandHelp => "command-help",
+            Self::ReadFailed => "read-failed",
+            Self::Symlink => "symlink",
+            Self::TooLarge => "too-large",
+            Self::EntryFailed => "entry-failed",
+            Self::Folder(e) => return write!(f, "folder: {e}"),
+        })
+    }
+}
+
 /// Why a set was refused (all reasons are given at once; nothing is added then).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Refusal {
@@ -89,8 +157,8 @@ pub enum Refusal {
     Conflict(CommandId),
     /// An id with a character outside `[a-z0-9_-]` (segments split by dots) or not `<module>.<name>`: the whole set is refused.
     BadId(String),
-    /// The file cannot be read as a set (the cause is a short word).
-    Unreadable(String),
+    /// The file cannot be read as a set.
+    Unreadable(Cause),
     /// The file has no `contract_version`: the module is from before it and has to be updated.
     TooOld,
 }

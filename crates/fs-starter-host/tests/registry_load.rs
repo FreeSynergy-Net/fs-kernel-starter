@@ -4,7 +4,7 @@ mod support;
 use support::sets::{capture, ids, json, modules_dir, set};
 use support::{host, text};
 
-use fs_starter_host::registry::{Actor, Refusal, Registry};
+use fs_starter_host::registry::{Actor, Cause, Refusal, Registry};
 
 #[test]
 fn an_id_or_module_with_a_bad_character_refuses_the_whole_set() {
@@ -91,11 +91,11 @@ fn symlinks_are_not_read() {
     let cause = |m: &str| refused.iter().find(|(n, _)| n == m).map(|(_, w)| w.clone());
     assert_eq!(
         cause("linked"),
-        Some(vec![Refusal::Unreadable("symlink".into())])
+        Some(vec![Refusal::Unreadable(Cause::Symlink)])
     );
     assert_eq!(
         cause("filelink"),
-        Some(vec![Refusal::Unreadable("symlink".into())])
+        Some(vec![Refusal::Unreadable(Cause::Symlink)])
     );
     assert_eq!(refused.len(), 2, "{refused:?}");
     assert_eq!(ids(&r).len(), 7, "only capture.shot came in: {:?}", ids(&r));
@@ -121,7 +121,7 @@ fn big_files_and_hidden_folders_are_not_read() {
     let cause = |m: &str| refused.iter().find(|(n, _)| n == m).map(|(_, w)| w.clone());
     assert_eq!(
         cause("big"),
-        Some(vec![Refusal::Unreadable("too-large".into())])
+        Some(vec![Refusal::Unreadable(Cause::TooLarge)])
     );
     assert_eq!(
         refused.len(),

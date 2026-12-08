@@ -9,7 +9,7 @@
 use fs_components_commands::standard::PREFIX;
 use serde_json::Value;
 
-use super::model::Refusal;
+use super::model::{Cause, Refusal};
 
 /// The id the host binds for the key `key` of the module `module`: ALWAYS `<module>.<key>`. The host never interprets the key: a key
 /// that starts with the own module name is taken literally (module `people`, key `people.search` = `people.people.search`). The raw key
@@ -28,7 +28,7 @@ pub(super) fn check_explicit(command: &Value, module: &str, derived: &str) -> Re
     };
     let given = given
         .as_str()
-        .ok_or_else(|| Refusal::Unreadable("command-id".to_owned()))?;
+        .ok_or(Refusal::Unreadable(Cause::CommandId))?;
     if given == derived {
         Ok(())
     } else if given.starts_with(PREFIX) {
@@ -36,7 +36,7 @@ pub(super) fn check_explicit(command: &Value, module: &str, derived: &str) -> Re
     } else if !given.starts_with(&format!("{module}.")) {
         Err(Refusal::OutsideNamespace(given.into()))
     } else {
-        Err(Refusal::Unreadable("command-id-differs".to_owned()))
+        Err(Refusal::Unreadable(Cause::CommandIdDiffers))
     }
 }
 

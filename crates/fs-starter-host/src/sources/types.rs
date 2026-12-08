@@ -47,9 +47,9 @@ pub fn read(folder: &Path) -> Result<Option<TypeRegistry>, Broken> {
         Err(crate::registry::Refusal::Unreadable(c)) => {
             // `check` also says `read-failed` (the folder cannot be read): never a size problem
             return Err(broken(
-                match c.as_str() {
-                    "symlink" => "symlink",
-                    "too-large" => "too-large",
+                match c {
+                    crate::registry::Cause::Symlink => "symlink",
+                    crate::registry::Cause::TooLarge => "too-large",
                     _ => "read-failed",
                 },
                 "",

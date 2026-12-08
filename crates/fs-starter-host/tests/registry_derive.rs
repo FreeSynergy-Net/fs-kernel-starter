@@ -8,7 +8,7 @@
 mod support;
 use support::sets::json_keys;
 
-use fs_starter_host::registry::{Actor, Refusal, Registry, parse};
+use fs_starter_host::registry::{Actor, Cause, Refusal, Registry, parse};
 
 fn file(module: &str, command: &str) -> String {
     format!(
@@ -96,10 +96,10 @@ fn a_given_id_must_be_the_derived_one() {
     );
     assert_eq!(
         first_id(&other, "planning"),
-        Err(Refusal::Unreadable("command-id-differs".to_owned()))
+        Err(Refusal::Unreadable(Cause::CommandIdDiffers))
     );
     assert_eq!(
-        Refusal::Unreadable("command-id-differs".to_owned()).to_string(),
+        Refusal::Unreadable(Cause::CommandIdDiffers).to_string(),
         "command-set-unreadable: command-id-differs"
     );
 }
