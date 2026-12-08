@@ -1,5 +1,5 @@
-//! The need a description writes for a contract: `name@<req>` (`groups@>=0.1.0, <0.2.0`). The host compares the version of the module
-//! with it (ADR 0104 E3).
+//! The need a description writes for a contract: `name@<req>` (`groups@>=0.1.0, <0.2.0`). The host compares the contract version of
+//! the module (`Known::compared`) with it (ADR 0104 E3).
 //!
 //! ONE way of writing, read by the types of `fs-types::interface` (`InterfaceReq`, the grammar of `semver::VersionReq`, a comma between
 //! comparisons) and the version of a module by `semver::Version` (three parts: `0.1` is refused with a cause, never guessed). The older blank

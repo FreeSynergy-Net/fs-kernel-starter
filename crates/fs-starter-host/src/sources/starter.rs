@@ -2,7 +2,7 @@
 //! sections 2 to 4, order SQ-4). The window asks for the contract a description names (`groups@>=0.1.0, <0.2.0`); the host
 //!
 //! 1. looks the module up in the registry (bundled, or loaded only through the verifier `SystemPackaged`; border 1),
-//! 2. compares the contract and the version of the module with the range (border 2: `host-notice-data-contract`, never silent),
+//! 2. compares the name and the contract version of the module with the range (border 2: `host-notice-data-contract`, never silent),
 //! 3. reads `catalog/forms.json` of the module (what forms it offers, which field fills which channel),
 //! 4. starts and connects the service from the module folder only (border 3), on the socket `default_socket(module)` (border 4),
 //! 5. reads the pages, with the answers treated as foreign data (border 5), and
@@ -117,12 +117,12 @@ impl StarterSources {
                 None => Coded::new("host-notice-source-unknown").with("contract", name),
             });
         };
-        match range::fits(range, &known.version) {
+        match range::fits(range, known.compared()) {
             Ok(true) => {}
             Ok(false) => {
-                let c = contract("version").with("version", known.version.to_string());
+                let c = known.with_versions(contract("version"));
                 // the module is the old one: name its package and say what to do (ADR 0104: "please update", never silent)
-                return Err(if range::too_old(range, &known.version) {
+                return Err(if range::too_old(range, known.compared()) {
                     c.with("package", format!("fs-module-{name}"))
                         .with("action", "update")
                 } else {

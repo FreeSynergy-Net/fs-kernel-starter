@@ -6,6 +6,8 @@ use std::fmt;
 
 use fs_components_commands::{Command, CommandId};
 
+use crate::sources::range::Version;
+
 /// What a command may do with the data (the `access` of the exchange file).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Access {
@@ -61,6 +63,8 @@ pub struct ModuleSet {
     pub module: String,
     /// The version of the set (`Major.Minor`).
     pub version: String,
+    /// The version of the module's own contract (`contract_version`); `None` in a file of an older module.
+    pub contract_version: Option<Version>,
     /// The commands.
     pub items: Vec<Item>,
     /// Raw keys the contract list of this host does not know (a newer module): left out of `items`, never offered, said by

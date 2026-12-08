@@ -150,7 +150,7 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
                     &format!(
                         "module-up module={} version={} heartbeat=ok ms={}",
                         known.name,
-                        known.version,
+                        known.versions(),
                         began.elapsed().as_millis()
                     ),
                 );

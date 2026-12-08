@@ -84,6 +84,7 @@ async fn renew_passes_the_refusal_on() {
     let known = |packaged| Known {
         name: "planning".to_owned(),
         version: version("1.0.0").unwrap(),
+        contract_version: None,
         folder: dir.path().to_path_buf(),
         packaged,
     };
@@ -110,6 +111,7 @@ async fn admit_refuses_a_stranger_of_a_packaged_module_only() {
     let known = |packaged| Known {
         name: "planning".to_owned(),
         version: version("1.0.0").unwrap(),
+        contract_version: None,
         folder: dir.path().to_path_buf(),
         packaged,
     };
@@ -141,6 +143,7 @@ async fn admit_refuses_a_listener_that_went_away_behind_a_connection() {
     let known = Known {
         name: "planning".to_owned(),
         version: version("1.0.0").unwrap(),
+        contract_version: None,
         folder: dir.path().to_path_buf(),
         packaged: false,
     };
@@ -169,6 +172,7 @@ async fn the_default_of_a_build_checks_the_module_services() {
     let known = Known {
         name: "planning".to_owned(),
         version: version("1.0.0").unwrap(),
+        contract_version: None,
         folder: dir.path().to_path_buf(),
         packaged: true,
     };

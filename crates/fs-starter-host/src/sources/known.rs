@@ -18,8 +18,10 @@ use crate::registry::{Entry, Refusal, Registry, SystemPackaged};
 pub struct Known {
     /// The name of the module = its contract = the name of its folder.
     pub name: String,
-    /// The version of its catalog (`commands.json`).
+    /// The package version its catalog says (`commands.json`): shown to people, and what `requires` of a neighbour asks for.
     pub version: Version,
+    /// `contract_version` of its catalog: what the need of a description is compared with ([`Known::compared`]).
+    pub contract_version: Option<Version>,
     /// The folder of the module.
     pub folder: PathBuf,
     /// Brought by the package manager (checked as system place); else bundled with the binary.
@@ -212,6 +214,7 @@ impl Modules {
                 self.known.push(Known {
                     name: name.clone(),
                     version: v,
+                    contract_version: have.and_then(|e| e.contract_version.clone()),
                     folder: root.join(name),
                     packaged,
                 });
