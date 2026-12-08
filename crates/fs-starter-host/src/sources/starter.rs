@@ -23,13 +23,14 @@ use super::{
     range, service,
 };
 
+use super::admission::ModuleName;
 use super::describe::describe;
 use super::entries::{Entry, Wire, select};
 use super::invoke::Written;
 pub use super::lines::{line, read_lines};
 use super::outdated_words;
 use fs_forms_bind::ModuleForm;
-use fs_forms_run::{Coded, FormRecords, name_of};
+use fs_forms_run::{Coded, FormRecords};
 /// The sources of the starter.
 #[derive(Clone, Debug)]
 pub struct StarterSources {
@@ -104,7 +105,9 @@ impl StarterSources {
     /// As [`Self::declared`].
     pub fn declared_entries(&self, range: &str) -> Result<(&Known, Vec<Entry>), Coded> {
         // the blank form `groups >=0.1 <0.2` (no `@`) names its module by the first word: the refusal says how a need is written
-        let name = name_of(range).split_whitespace().next().unwrap_or("");
+        // the ONE derivation of the name, the same the border admits by (`admission.rs`)
+        let module = ModuleName::of_range(range);
+        let name = module.as_str();
         let contract = |why: &str| {
             Coded::new("host-notice-data-contract")
                 .with("contract", name)

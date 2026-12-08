@@ -33,7 +33,7 @@ pub struct Package {
     pub frontends: Vec<FrontendRef>,
     /// `[program] "fs:link"`: which way each part is reached; without the value every part is `process`.
     pub link: LinkPlan,
-    /// The `[[module]]` rows that are no component: the only modules a window of this package connects to.
+    /// The `[[module]]` rows of kind `standard`: the only modules a window of this package connects to.
     pub modules: DeclaredModules,
 }
 

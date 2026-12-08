@@ -1,19 +1,21 @@
 //! The window over several modules: the sources of a description grouped by module, one provider of records per group, and the one
 //! [`Records`] of the window made from what they gave. Nothing is joined and nothing is routed here: that is `CompositeRecords`.
 //!
-//! One module that is not there is the problem of ITS sources only; the window fails as before only when every group failed.
+//! One module that is not there is the problem of ITS sources only; the window fails as before only when every group failed, with
+//! the error of a module it requires. A recommended module that is not installed is never the error of the window.
 //!
-//! Pattern: Strategy (a declared module, the settings of the host, a module that is not declared) + Builder of the Composite.
+//! Pattern: Strategy (a declared module, a recommended one that is not installed, the settings of the host, a module that is not
+//! declared) + Builder of the Composite.
 
 use std::path::Path;
 use std::sync::Arc;
 
 use fs_components_form::page_scope::NoScope;
 use fs_forms_run::{
-    Coded, CompositeRecords, FormRecords, Records, RecordsPart, SETTINGS_CONTRACT, SourceId, Want,
+    Coded, CompositeRecords, Records, RecordsPart, SETTINGS_CONTRACT, SourceId, Want,
 };
 
-use super::admission::ModuleName;
+use super::admission::{ModuleName, Need, Pass};
 use super::entries::Wanted;
 use super::known_versions::TOO_OLD;
 use super::outdated::OUTDATED;
@@ -24,6 +26,9 @@ use super::watch::Identity;
 
 /// The code of a source whose module the description does not declare.
 pub(super) const NOT_DECLARED: &str = "host-notice-source-module-not-declared";
+
+/// The code of a source whose recommended module is not installed.
+pub(super) const NOT_INSTALLED: &str = "host-notice-module-not-installed";
 
 /// Where the records of the sources of ONE module come from.
 ///
@@ -37,9 +42,9 @@ trait Provider {
     /// The records, or why there are none.
     fn connect(&self, me: &Identity) -> Result<Arc<dyn Records>, Coded>;
 
-    /// `records` made fit to stand beside the records of other modules.
-    fn as_part(&self, records: Arc<dyn Records>) -> Arc<dyn Records> {
-        records
+    /// Why there are none, as the window of the other modules keeps it.
+    fn problem(&self, module: &ModuleName, why: &Coded) -> Coded {
+        stable(module, why)
     }
 }
 
@@ -84,20 +89,6 @@ impl Provider for FromHost<'_> {
     fn connect(&self, _: &Identity) -> Result<Arc<dyn Records>, Coded> {
         self.host.connect(&self.range, None, Path::new(""))
     }
-
-    /// The settings form of fs-forms-run says it is source 1 whatever the layout says; beside other parts its rows say no source,
-    /// so the composite gives them the numbers of THIS part. Those records are rows and a provider word, nothing else.
-    fn as_part(&self, records: Arc<dyn Records>) -> Arc<dyn Records> {
-        let mut forms = records.forms().to_vec();
-        for form in &mut forms {
-            form.source = 0;
-        }
-        Arc::new(FormRecords {
-            provider: SETTINGS_CONTRACT.to_owned(),
-            forms,
-            ..FormRecords::default()
-        })
-    }
 }
 
 /// A module the description does not declare: never looked up, never started, never connected.
@@ -113,10 +104,34 @@ impl Provider for NotDeclared {
     }
 }
 
+/// A recommended module that is not installed: nothing is looked for, fetched, installed or started. The notice names the package
+/// a person may install from the catalog.
+struct NotInstalled {
+    module: ModuleName,
+}
+
+impl Provider for NotInstalled {
+    fn connect(&self, _: &Identity) -> Result<Arc<dyn Records>, Coded> {
+        let module = self.module.as_str();
+        let code = Coded::new(NOT_INSTALLED)
+            .with("contract", module)
+            .with("package", format!("fs-module-{module}"))
+            .with("action", "install");
+        eprintln!("fs-starter: {}", line(&code));
+        Err(code)
+    }
+
+    /// Every word of it is the host's own: it is kept whole.
+    fn problem(&self, _: &ModuleName, why: &Coded) -> Coded {
+        why.clone()
+    }
+}
+
 /// The sources of one module of the description and who provides them.
 struct Group<'a> {
     module: ModuleName,
     numbers: Vec<SourceId>,
+    need: Need,
     provider: Box<dyn Provider + 'a>,
 }
 
@@ -137,23 +152,36 @@ impl StarterSources {
             .map(|(module, wants)| {
                 let numbers = wants.iter().map(|w| SourceId::from_layout(w.n)).collect();
                 let range = wants[0].range.clone();
-                let admitted = first
-                    .as_ref()
-                    .is_some_and(|f| self.admission.admits(&module, f));
-                let provider: Box<dyn Provider + '_> = match self.settings_for(&range) {
-                    Some(host) => Box::new(FromHost { host, range }),
-                    None if admitted => Box::new(FromModule {
-                        sources: self,
-                        wants,
-                        range,
-                    }),
-                    None => Box::new(NotDeclared {
-                        module: module.clone(),
-                    }),
-                };
+                // `first` is there whenever a group is
+                let first = first.as_ref().unwrap_or(&module);
+                let (need, provider): (Need, Box<dyn Provider + '_>) =
+                    match self.pass(&range, &module, first) {
+                        Pass::Host(host) => (Need::Required, Box::new(FromHost { host, range })),
+                        Pass::Module(need @ Need::Recommended)
+                            if self.modules.absent(module.as_str()) =>
+                        {
+                            let module = module.clone();
+                            (need, Box::new(NotInstalled { module }))
+                        }
+                        Pass::Module(need) => (
+                            need,
+                            Box::new(FromModule {
+                                sources: self,
+                                wants,
+                                range,
+                            }),
+                        ),
+                        Pass::Refused => (
+                            Need::Required,
+                            Box::new(NotDeclared {
+                                module: module.clone(),
+                            }),
+                        ),
+                    };
                 Group {
                     module,
                     numbers,
+                    need,
                     provider,
                 }
             })
@@ -175,8 +203,8 @@ impl StarterSources {
     /// The records of a window on `wants`: one part per module, as one [`Records`].
     ///
     /// # Errors
-    /// `host-notice-source-unknown` (no source), `no-link-way` (before anything is opened), the code of the first module when
-    /// EVERY module failed, `host-notice-source-twice`.
+    /// `host-notice-source-unknown` (no source), `no-link-way` (before anything is opened), the code of the first required module
+    /// when EVERY module failed, `host-notice-source-twice`.
     pub(super) fn window_of(
         &self,
         wants: &[Want],
@@ -195,16 +223,21 @@ impl StarterSources {
         if got.is_empty() {
             return Err(Coded::new("host-notice-source-unknown"));
         }
-        // one module alone, or none that is there: the answer of the first one, as for a window of one module
-        if got.len() == 1 || got.iter().all(|(_, records)| records.is_err()) {
-            let (group, records) = got.swap_remove(0);
+        // one module alone, or none that is there: the answer of the first one the window requires, as for a window of one module
+        if (got.len() == 1 || got.iter().all(|(_, records)| records.is_err()))
+            && let Some(at) = got.iter().position(|(g, _)| g.need == Need::Required)
+        {
+            let (group, records) = got.swap_remove(at);
             return self.told(group.module.as_str(), records);
         }
         let parts = got
             .into_iter()
             .map(|(group, records)| match records {
-                Ok(records) => RecordsPart::new(group.numbers, group.provider.as_part(records)),
-                Err(why) => RecordsPart::failed(group.numbers, stable(&group.module, &why)),
+                Ok(records) => RecordsPart::new(group.numbers, records),
+                Err(why) => {
+                    let why = group.provider.problem(&group.module, &why);
+                    RecordsPart::failed(group.numbers, why)
+                }
             })
             .collect();
         CompositeRecords::new(parts).map(|all| Arc::new(all) as Arc<dyn Records>)

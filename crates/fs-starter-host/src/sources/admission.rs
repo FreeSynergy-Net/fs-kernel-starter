@@ -1,13 +1,17 @@
 //! Which modules a window may connect to (rule 1 of the cut "several modules per window"): exactly the ones its description
-//! declares. A description cannot make the window talk to any socket it likes.
+//! declares. A description cannot make the window talk to any socket it likes. The whole border is in this file: the host's own
+//! contract (`settings`), the declared modules with how much the window needs each, and everything else.
 //!
 //! Pattern: Strategy (one question, "may this window connect to this module", answered by the declaration of a package or, for a
 //! description that is no package, by its first source alone).
 
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 use std::fmt;
 
 use fs_forms_run::name_of;
+
+use super::settings::SettingsHost;
+use super::starter::StarterSources;
 
 /// The name of a module as a source or a `[[module]]` row says it.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
@@ -39,52 +43,88 @@ impl fmt::Display for ModuleName {
     }
 }
 
+/// How much a window needs a module it declares. The order is the strength: of two rows of one module the stronger counts.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) enum Need {
+    /// `recommended = true`: the window works without it and says that it is not installed.
+    Recommended,
+    /// Every other row: its failure can be the answer of the window.
+    Required,
+}
+
 /// Who a window may connect to. `first` is the module of its first source.
 ///
 /// Pattern: Strategy.
 pub(super) trait Admission: fmt::Debug + Send + Sync {
-    /// `true` when the window may connect to `module`.
-    fn admits(&self, module: &ModuleName, first: &ModuleName) -> bool;
+    /// How much the window needs `module`; `None`: it may not connect to it.
+    fn admits(&self, module: &ModuleName, first: &ModuleName) -> Option<Need>;
 }
 
-/// The modules a data package declares: the `[[module]]` rows of its `scaffold.toml` that are no component.
+/// What the border of a window says about one module its sources name.
+pub(super) enum Pass<'a> {
+    /// The host's own contract: the host answers it, no `[[module]]` row, no module, no socket of its own.
+    Host(&'a SettingsHost),
+    /// A declared module.
+    Module(Need),
+    /// Not declared: never looked up, never started, never connected.
+    Refused,
+}
+
+impl StarterSources {
+    /// The one answer of the border for the module `range` names (`module` is that name, `first` the one of the first source).
+    pub(super) fn pass(&self, range: &str, module: &ModuleName, first: &ModuleName) -> Pass<'_> {
+        match self.settings_for(range) {
+            Some(host) => Pass::Host(host),
+            None => self
+                .admission
+                .admits(module, first)
+                .map_or(Pass::Refused, Pass::Module),
+        }
+    }
+}
+
+/// The modules a data package declares: the `[[module]]` rows of its `scaffold.toml` of kind `standard`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub struct DeclaredModules(BTreeSet<ModuleName>);
+pub struct DeclaredModules(BTreeMap<ModuleName, Need>);
 
 impl FromIterator<ModuleName> for DeclaredModules {
+    /// Every name as a required module.
     fn from_iter<I: IntoIterator<Item = ModuleName>>(names: I) -> Self {
-        Self(names.into_iter().collect())
+        Self(names.into_iter().map(|n| (n, Need::Required)).collect())
     }
 }
 
 impl DeclaredModules {
-    /// The rows of the `module` value of a `scaffold.toml`. A row of kind `component` is a part of the frontend, not a module
-    /// (`board` the component never admits `board` the module); a row without a name declares nothing.
+    /// The rows of the `module` value of a `scaffold.toml`. Only a row of kind `standard` declares a module (`board` the component
+    /// never admits `board` the module; a kind that is misspelt or missing admits nothing); a row without a name declares nothing.
+    /// `recommended = true` is the only value that weakens a row.
     pub(crate) fn from_rows(rows: Option<&toml::Value>) -> Self {
-        let text = |row: &toml::Value, key: &str| {
-            row.get(key)
-                .and_then(toml::Value::as_str)
-                .map(str::to_owned)
-        };
-        Self(
-            rows.and_then(toml::Value::as_array)
-                .into_iter()
-                .flatten()
-                .filter(|row| text(row, "kind").as_deref() != Some("component"))
-                .filter_map(|row| text(row, "name"))
-                .map(ModuleName)
-                .collect(),
-        )
+        let mut out = BTreeMap::new();
+        for row in rows.and_then(toml::Value::as_array).into_iter().flatten() {
+            if row.get("kind").and_then(toml::Value::as_str) != Some("standard") {
+                continue;
+            }
+            let Some(name) = row.get("name").and_then(toml::Value::as_str) else {
+                continue;
+            };
+            let need = match row.get("recommended").and_then(toml::Value::as_bool) {
+                Some(true) => Need::Recommended,
+                _ => Need::Required,
+            };
+            let held = out.entry(ModuleName(name.to_owned())).or_insert(need);
+            *held = need.max(*held);
+        }
+        Self(out)
     }
 }
 
 impl Admission for DeclaredModules {
-    fn admits(&self, module: &ModuleName, _: &ModuleName) -> bool {
-        self.0.contains(module)
+    fn admits(&self, module: &ModuleName, _: &ModuleName) -> Option<Need> {
+        self.0.get(module).copied()
     }
 }
 
-impl super::starter::StarterSources {
+impl StarterSources {
     /// The modules the data package of this window declares: no other one is connected. Without this (a description that is no
     /// package) a window reaches the module of its first source only.
     #[must_use]
@@ -99,26 +139,11 @@ impl super::starter::StarterSources {
 pub(super) struct FirstSourceOnly;
 
 impl Admission for FirstSourceOnly {
-    fn admits(&self, module: &ModuleName, first: &ModuleName) -> bool {
-        module == first
+    fn admits(&self, module: &ModuleName, first: &ModuleName) -> Option<Need> {
+        (module == first).then_some(Need::Required)
     }
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_component_row_and_a_row_without_a_name_declare_nothing() {
-        let doc: toml::Table = "[[module]]\nname = \"planning\"\nkind = \"standard\"\n\
-             [[module]]\nname = \"board\"\nkind = \"component\"\n[[module]]\nkind = \"standard\""
-            .parse()
-            .unwrap();
-        let declared = DeclaredModules::from_rows(doc.get("module"));
-        let name = |n: &str| ModuleName::of_range(n);
-        assert!(declared.admits(&name("planning@>=0.1"), &name("other")));
-        assert!(!declared.admits(&name("board"), &name("board")));
-        assert!(!declared.admits(&name(""), &name("")));
-        assert!(!DeclaredModules::from_rows(None).admits(&name("planning"), &name("planning")));
-    }
-}
+#[path = "admission_tests.rs"]
+mod tests;

@@ -22,6 +22,11 @@ impl Known {
 }
 
 impl Modules {
+    /// No folder of the module `name` at all: not known and not refused (a refused one IS installed).
+    pub(super) fn absent(&self, name: &str) -> bool {
+        self.find(name).is_none() && self.refusal(name).is_none()
+    }
+
     /// The notice for a module `name` that is not bound: too old, refused for another reason, or not there.
     pub(super) fn unbound(&self, name: &str) -> Coded {
         match self.refusal(name) {

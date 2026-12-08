@@ -197,7 +197,7 @@ impl Sources for StarterSources {
             return host.connect(range, None, Path::new(""));
         }
         let module = ModuleName::of_range(range);
-        if !self.admission.admits(&module, &module) {
+        if self.admission.admits(&module, &module).is_none() {
             return Err(Coded::new(NOT_DECLARED).with("contract", module.as_str()));
         }
         let held = self.connect_saying(range, |line| eprintln!("{line}"));
