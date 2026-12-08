@@ -133,6 +133,7 @@ assets = [
   { source = "packaging/forms/settings/S-F1-liste.toml", dest = "/usr/share/freesynergy/starter/forms/settings/S-F1-liste.toml", mode = "644" },
   # Scaffold data for all programs, taken from the pinned crates by `packaging/prepare-scaffold.sh`: the declarations of the framework (`fs.look.style`, `fs.shell.frontend`, ...; the settings module reads them) and the built-in styles. `tests/scaffold_package.rs` keeps the places.
   { source = "packaging/scaffold/catalog/settings.toml", dest = "/usr/share/freesynergy/scaffold/catalog/settings.toml", mode = "644" },
+  { source = "packaging/themes/styles/*/theme.toml", dest = "/usr/share/freesynergy/themes/styles/", mode = "644" },
 ]
 
 # The system folders every program and module package puts files in are owned by the package `freesynergy-filesystem` (Repository, INST-5); this package does not own them, it requires the package that does.
@@ -170,4 +171,5 @@ assets = [
   ["../../packaging/forms/settings/S-F1-liste.toml", "usr/share/freesynergy/starter/forms/settings/", "644"],
   # Scaffold data for all programs, same places as the rpm.
   ["../../packaging/scaffold/catalog/settings.toml", "usr/share/freesynergy/scaffold/catalog/", "644"],
+  ["../../packaging/themes/styles/*/theme.toml", "usr/share/freesynergy/themes/styles/", "644"],
 ]

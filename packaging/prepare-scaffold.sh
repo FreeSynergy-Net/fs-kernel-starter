@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Takes the Scaffold's shared data out of the pinned crates (one source, no copy here, not kept in git): the declarations of
-# `fs-settings` (`catalog/settings.toml`).
+# `fs-settings` (`catalog/settings.toml`) and the style descriptors of `fs-components-styles` (`themes/styles/`, as they are).
 set -euo pipefail
 cd "$(dirname "$0")"
 meta=$(cargo metadata --format-version 1 --locked)
@@ -10,6 +10,8 @@ crate_dir() {
   dirname "$manifest"
 }
 settings=$(crate_dir fs-settings)
-rm -rf scaffold
-mkdir -p scaffold/catalog
+styles=$(crate_dir fs-components-styles)
+rm -rf scaffold themes
+mkdir -p scaffold/catalog themes
 cp "$settings/catalog/settings.toml" scaffold/catalog/settings.toml
+cp -R "$styles/themes/styles" themes/styles
