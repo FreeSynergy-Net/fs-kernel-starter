@@ -20,7 +20,9 @@ use fs_components_mf2::{DateData, LoadError, PackageFiles, PackedBytes};
 use fs_forms_run::{Coded, ModuleWords};
 use fs_interfaces::module::Refusal;
 use fs_interfaces::object::{Keyed, LINKED, Registry, Reply, Way};
-use fs_rpc::{CatalogFile, Composition, Hold, Job, Maker, OnAttach, hold_linked};
+use fs_rpc::{
+    CatalogFile, Composition, Hold, Job, Maker, OnAttach, OsUserIsPerson, hold_linked, own_user_id,
+};
 use fs_starter::SystemPlaces;
 use fs_types::describe::TypeRegistry;
 use tokio::task::AbortHandle;
@@ -48,7 +50,8 @@ pub struct LinkedModules {
 
 impl LinkedModules {
     /// `owner_from`: the provider id of the module that is the source of persons; `places`: the data folder of the module with this
-    /// provider id; `makers`: the modules. Every connection counts as the person who runs this process, under their system id.
+    /// provider id; `makers`: the modules. The window's link to each module is named: it is the person who runs this process, under
+    /// their system id. Nothing else is named, so the root makes nothing else a person.
     ///
     /// # Errors
     /// The system does not say who runs this process.
@@ -57,7 +60,13 @@ impl LinkedModules {
         places: impl Fn(&str) -> PathBuf + Send + 'static,
         makers: Registry<dyn Maker>,
     ) -> io::Result<Self> {
-        let composition = Composition::new(owner_from, places).as_os_user()?;
+        let me = own_user_id()
+            .ok_or_else(|| io::Error::other("the system does not say who runs this process"))?;
+        let mut composition = Composition::new(owner_from, places).as_os_user(me);
+        // The handle of each module is the window's link to it and stays in the host: these links, and no other, are the person.
+        for maker in makers.iter() {
+            composition = composition.with_link_actor(maker.key(), OsUserIsPerson);
+        }
         Ok(Self {
             makers: Arc::new(makers),
             waiting: Mutex::new(Some(composition)),

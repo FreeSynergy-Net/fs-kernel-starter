@@ -21,7 +21,7 @@ fs-trusted-path = { version = "0.5.0", registry = "freesynergy" }
 # `coded` (error codes with typed parameters) comes from here (`fs_types::coded`).
 fs-types = { version = "0.1.0", registry = "freesynergy" }
 # The scaffold declares its own settings (ADR 0100 item 3); the library comes from fs-components, one tag.
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "644cde7ad6613c0b790ee832c5e1a649bf568682", version = "0.3.0" }
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "1bc8aa24a543f373976f221f94b549767a82ee9b", version = "0.3.0" }
 capnp = "0.27"
 tokio = { version = "1", features = ["rt"] }
 # New in this repo (already used by fs-packages-catalog); MIT OR Apache-2.0, no dependencies of its own.

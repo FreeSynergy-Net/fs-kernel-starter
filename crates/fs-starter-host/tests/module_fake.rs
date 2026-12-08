@@ -24,11 +24,24 @@ async fn the_suite_passes_on_the_fake_process_over_the_rpc_connection() {
             let second = Some(other.client.clone());
             let report = run_conformance(&FakeFixture(client, second)).await;
             assert!(report.failures.is_empty(), "{:#?}", report.failures);
-            // skipped by design (the suite says so): the locked set command, no image field, no way to black out a change
+            // skipped by design (the suite says so): the locked set command, no image field, no way to black out a change, and
+            // the rows of 0.6.0 for what this fake does not declare (people-only commands, a filter, a tree, function sets)
+            let by_design = [
+                "9 card.clear",
+                "20 blob",
+                "L2-9 gone",
+                "HR1 ",
+                "HR2 ",
+                "HR3 ",
+                "W1-W10 ",
+                "TC1-TC6 ",
+                "23 function sets",
+            ];
             assert!(
-                report.skipped.iter().all(|s| s.starts_with("9 card.clear")
-                    || s.starts_with("20 blob")
-                    || s.starts_with("L2-9 gone")),
+                report
+                    .skipped
+                    .iter()
+                    .all(|s| by_design.iter().any(|row| s.starts_with(row))),
                 "{:#?}",
                 report.skipped
             );

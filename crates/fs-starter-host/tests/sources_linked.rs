@@ -65,7 +65,7 @@ const PERSON: &[CatalogFile] = &[CatalogFile::new(
 #[derive(Default)]
 struct Seen {
     made: AtomicUsize,
-    /// The system id and the person of every write.
+    /// The system id (with whether the person acted themselves) and the person of every write.
     wrote: Mutex<Vec<(String, PersonRef)>>,
 }
 
@@ -119,11 +119,10 @@ impl ModuleRead for Cards {
 impl ModuleCore for Cards {
     async fn apply(&self, sent: &Stamped) -> Result<Applied, Refusal> {
         let who = sent.who();
-        self.seen
-            .wrote
-            .lock()
-            .unwrap()
-            .push((format!("{:?}", who.caller()), who.person().clone()));
+        self.seen.wrote.lock().unwrap().push((
+            format!("{:?} in_person={}", who.caller(), who.in_person()),
+            who.person().clone(),
+        ));
         *self.title.borrow_mut() = "moved".into();
         let mut applied = Applied::default();
         applied.record = "c1".into();
@@ -244,6 +243,7 @@ fn a_linked_module_is_read_and_written_as_the_person_who_runs_the_program() {
     let id = format!("system_id: \"{}\"", me_of_the_system());
     assert!(wrote[0].0.contains(&id), "{wrote:?}");
     assert_eq!(wrote[0].1, person(ME));
+    assert!(wrote[0].0.ends_with("in_person=true"), "{wrote:?}");
     // a second window of the same program gets the same modules, none is made again
     sources
         .connect_held("cards@>=0.1.0, <0.2.0", |_| {})

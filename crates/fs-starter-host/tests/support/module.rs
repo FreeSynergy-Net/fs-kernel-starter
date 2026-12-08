@@ -10,7 +10,7 @@ use std::time::{Duration, Instant};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_module::{
     CommandKind, DeclaredCommand, DeclaredForm, FakeSource, FormSourceFixture, LaneCase, Ordered,
-    Sample, ValueField, ValueKind,
+    Sample, ValueField,
 };
 
 /// A child process that is ended at the end of its test, also when the test fails.
@@ -109,39 +109,30 @@ impl FormSourceFixture for FakeFixture {
         vec![("cards-in-columns@1.0.0".into(), "due".into())]
     }
     fn ordered(&self) -> Option<Ordered> {
-        Some(Ordered {
-            command: "card.move".into(),
-            form: "cards-in-columns@1.0.0".into(),
-            record: "c1".into(),
-            neighbour: "c3".into(),
-            args: vec![("column".into(), "done".into())],
-        })
+        let mut ordered = Ordered::new("card.move", "cards-in-columns@1.0.0", "c1", "c3");
+        ordered.args = vec![("column".into(), "done".into())];
+        Some(ordered)
     }
     fn value_fields(&self) -> Vec<ValueField> {
+        // The words of the checks of the suite (`fs_module::ValueCheck`).
         [
-            ("description", ValueKind::Description),
-            ("color", ValueKind::Color),
-            ("estimated", ValueKind::Estimated),
-            ("column-limit", ValueKind::ColumnLimit),
-            ("priority", ValueKind::Priority),
+            "description",
+            "color",
+            "estimated",
+            "column-limit",
+            "priority",
         ]
         .into_iter()
-        .map(|(p, kind)| ValueField {
-            form: "cards-in-columns@1.0.0".into(),
-            path: p.into(),
-            kind,
-        })
+        .map(|word| ValueField::new("cards-in-columns@1.0.0", word, word))
         .collect()
     }
     fn create_without_lane(&self) -> Option<LaneCase> {
-        Some(LaneCase {
-            command: "card.create".into(),
-            args: vec![
-                ("title".into(), "No lane".into()),
-                ("column".into(), "todo".into()),
-            ],
-            accepted: true,
-        })
+        let mut case = LaneCase::new("card.create", true);
+        case.args = vec![
+            ("title".into(), "No lane".into()),
+            ("column".into(), "todo".into()),
+        ];
+        Some(case)
     }
 }
 
