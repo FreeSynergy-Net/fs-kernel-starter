@@ -18,9 +18,9 @@ use std::sync::{Arc, Mutex};
 use fs_components_words::{Args, Locale, TextId};
 use fs_forms_run::Records;
 use fs_interfaces::module::{
-    Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, CommandFacts, Context, Declaration,
-    HiddenReason, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal, RightsRules,
-    StepRef, Value, Verdict,
+    Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, CommandFacts, Context,
+    Declaration, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal,
+    RightsRules, StepRef, Value, Verdict,
 };
 use fs_interfaces::object::{Keyed, LinkPlan, Registry, Stamped};
 use fs_interfaces::owner::fake::person;
@@ -48,7 +48,7 @@ const CARDS: &[CatalogFile] = &[
     ),
     CatalogFile::new(
         "commands.json",
-        br#"{"module":"cards","version":"0.1.0","contract":"cards","scope":"own-contract","requires":[{"module":"person"}],"commands":[{"capability":"card.move","call":"x","access":"write","help":{"topic":"t","text":{"en":"e","de":"d"}}}]}"#,
+        br#"{"module":"cards","version":"0.1.0","contract_version":"0.1.0","contract":"cards","scope":"own-contract","requires":[{"module":"person"}],"commands":[{"capability":"card.move","call":"x","access":"write","help":{"topic":"t","text":{"en":"e","de":"d"}}}]}"#,
     ),
     CatalogFile::new(
         "forms.json",
@@ -58,7 +58,7 @@ const CARDS: &[CatalogFile] = &[
 
 const PERSON: &[CatalogFile] = &[CatalogFile::new(
     "commands.json",
-    br#"{"module":"person","version":"0.1.0","contract":"person","scope":"own-contract","commands":[{"capability":"card.move","call":"x","access":"write","help":{"topic":"t","text":{"en":"e","de":"d"}}}]}"#,
+    br#"{"module":"person","version":"0.1.0","contract_version":"0.1.0","contract":"person","scope":"own-contract","commands":[{"capability":"card.move","call":"x","access":"write","help":{"topic":"t","text":{"en":"e","de":"d"}}}]}"#,
 )];
 
 /// What the makers and the module saw.
@@ -128,8 +128,11 @@ impl ModuleCore for Cards {
         applied.record = "c1".into();
         Ok(applied)
     }
-    async fn revert(&self, _: &Context, _: &str, _: StepRef, _: Utc) -> Result<Applied, Refusal> {
+    async fn revert(&self, _: ClearedRevert<'_>, _: StepRef, _: Utc) -> Result<Applied, Refusal> {
         Ok(Applied::default())
+    }
+    async fn command_of(&self, _: &Context, _: &str) -> Result<Option<String>, Refusal> {
+        Ok(None)
     }
 }
 
