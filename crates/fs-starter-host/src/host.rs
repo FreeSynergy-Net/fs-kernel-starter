@@ -7,7 +7,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use fs_forms_run::{Command, Config};
-use fs_starter::Exit;
+use fs_starter::{Exit, SystemPlaces};
 
 use crate::layouts::Layouts;
 use crate::program_arg::with_installed;
@@ -40,20 +40,24 @@ pub fn version_line() -> String {
 /// Run the words after the program name and return the exit code (0 done, 1 failed, 2 wrong words, 3 contract).
 #[must_use = "the exit code is the result of the program"]
 pub fn run(args: &[String]) -> ExitCode {
+    run_in(&SystemPlaces::standard(), args)
+}
+
+/// [`run`] over the given system places (every read of a system place goes through this value).
+pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
     // `mcp --as <actor>` is a word of the starter library, not of the window host: it ends in `mcp-disabled` (MCP is off).
     if args.first().map(String::as_str) == Some("mcp") {
         let words: Vec<std::ffi::OsString> = args.iter().map(std::ffi::OsString::from).collect();
         return shell::run_library(&words, &mut std::io::stdout().lock());
     }
     if args.first().map(String::as_str) == Some("--check-system") {
-        return crate::check_system::run(args);
+        return crate::check_system::run(places, args);
     }
     if args.first().map(String::as_str) == Some("--list-commands") {
-        return list_commands(args);
+        return list_commands(places, args);
     }
     let (args, new_window) = slots::strip(args);
-    let places = fs_starter::SystemPlaces::standard();
-    let args = &match with_installed(&args, &places) {
+    let args = &match with_installed(&args, places) {
         Ok(args) => package::with_standard_frontend(&args),
         Err(line) => {
             eprintln!("fs-starter: {line}");
@@ -81,8 +85,8 @@ pub fn run(args: &[String]) -> ExitCode {
             if let Err(code) = announce(&c) {
                 return code;
             }
-            match Layouts::of_words(&c, &places) {
-                Ok(layouts) => crate::check_one::run(&c, layouts.as_ref()),
+            match Layouts::of_words(&c, places) {
+                Ok(layouts) => crate::check_one::run(places, &c, layouts.as_ref()),
                 Err(code) => code,
             }
         }
@@ -92,7 +96,7 @@ pub fn run(args: &[String]) -> ExitCode {
                 Err(code) => return code,
             };
             // before anything is started: a frontend place that is refused ends here
-            let layouts = match Layouts::of_words(&c, &places) {
+            let layouts = match Layouts::of_words(&c, places) {
                 Ok(layouts) => layouts,
                 Err(code) => return code,
             };
@@ -118,7 +122,7 @@ pub fn run(args: &[String]) -> ExitCode {
             // the look: word, then the program's setting, then the global one, then admin; the name goes to `fs-forms-run` as `--style`
             let looked = crate::look_apply::apply(args, program.as_deref().filter(|_| own));
             let args = &looked;
-            let sources = StarterSources::standard();
+            let sources = StarterSources::in_places(places);
             let sources = match program.as_deref() {
                 Some(name) => sources.named(name),
                 None => sources,
@@ -135,6 +139,7 @@ pub fn run(args: &[String]) -> ExitCode {
                 sources
             };
             shell::around_window(
+                places,
                 program.as_deref().filter(|_| own),
                 slot,
                 &c.frontend,
@@ -195,9 +200,9 @@ fn own_window(c: &Config) -> bool {
 /// `--list-commands [--modules DIR]`: the registry (`app.*` plus the bundled modules' sets) as lines, one per command. The folder
 /// of the bundled modules is `--modules DIR`, else `modules/` next to the binary. A set that is refused is said on stderr and left
 /// out; the exit code is then 1.
-fn list_commands(args: &[String]) -> ExitCode {
+fn list_commands(places: &SystemPlaces, args: &[String]) -> ExitCode {
     // Only the default folder next to the binary may be missing; a folder that was named must be there (never silent).
-    let system = fs_starter::system_modules_dir();
+    let system = places.modules();
     let (dir, named): (Option<PathBuf>, bool) = match args {
         // no folder next to the binary is `None` (no empty path stands for it); where it is the system folder too (Windows install) it
         // is read once, as a package
@@ -233,7 +238,7 @@ fn list_commands(args: &[String]) -> ExitCode {
     // The modules of the package manager (system folder): only what `SystemPackaged` accepts; a missing folder is fine.
     let more = system
         .as_deref()
-        .map(|s| registry.load_packages(s, &crate::registry::SystemPackaged::new()));
+        .map(|s| registry.load_packages(s, &crate::registry::SystemPackaged::in_places(places)));
     match more {
         None => {}
         Some(Ok(more)) => refused.extend(more),

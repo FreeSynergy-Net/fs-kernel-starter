@@ -6,6 +6,9 @@
 
 #![cfg(unix)]
 
+mod support;
+use support::install::no_system;
+
 use std::fs;
 use std::path::{Path, PathBuf};
 
@@ -133,7 +136,8 @@ fn the_host_port_gives_the_window_german_and_english_names() {
     use fs_forms_run::Sources;
     let dir = tempfile::tempdir().unwrap();
     installed(dir.path());
-    let sources = fs_starter_host::sources::StarterSources::standard().with_dates_root(dir.path());
+    let sources = fs_starter_host::sources::StarterSources::in_places(&no_system())
+        .with_dates_root(dir.path());
     let dates = Sources::dates(&sources);
     let de = date_names(&*dates, &Locale::parse("de").unwrap());
     assert_eq!(de.weekday(Weekday::Monday, Width::Long), "Montag");

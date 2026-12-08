@@ -5,11 +5,12 @@
 
 #![cfg(unix)]
 
+mod support;
 use std::os::unix::process::CommandExt;
 use std::process::Command;
 
 fn answer(called: &str, args: &[&str]) -> (Option<i32>, String, String) {
-    let out = Command::new(env!("CARGO_BIN_EXE_fs-starter"))
+    let out = Command::new(support::install::test_host())
         .arg0(called)
         .args(args)
         .output()

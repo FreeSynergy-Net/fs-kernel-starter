@@ -11,18 +11,16 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use fs_components_mf2::{DateData, DateDir, NoDates};
 use fs_components_words::Locale;
+use fs_starter::SystemPlaces;
 
 use super::starter::StarterSources;
 
-/// Where the packages of the system level are: `SHARE_DIR` (Unix); Windows has no such folder (its package brings no names).
-#[must_use]
-pub fn share_root() -> Option<PathBuf> {
-    #[cfg(unix)]
-    {
-        Some(PathBuf::from(fs_starter::SHARE_DIR))
-    }
-    #[cfg(not(unix))]
-    {
+/// Where the packages of the system level are: the shared folder of `places` (Unix: `SHARE_DIR`); Windows has no such folder (its
+/// package brings no names).
+fn share_root(places: &SystemPlaces) -> Option<PathBuf> {
+    if cfg!(unix) {
+        places.programs()?.parent().map(Path::to_path_buf)
+    } else {
         None
     }
 }
@@ -34,10 +32,11 @@ pub struct Place {
     said: Arc<AtomicBool>,
 }
 
-impl Default for Place {
-    fn default() -> Self {
+impl Place {
+    /// The packages of the system level of `places`.
+    pub(super) fn of(places: &SystemPlaces) -> Self {
         Self {
-            root: share_root(),
+            root: share_root(places),
             said: Arc::default(),
         }
     }

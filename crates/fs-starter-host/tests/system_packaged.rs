@@ -110,5 +110,5 @@ fn a_module_that_is_not_in_the_system_folder_is_refused() {
         assert!(!v.verify(&forged), "{name}");
     }
     // the real system folder: a test module is not there
-    assert!(!SystemPackaged::new().verify(&set("capture", &["capture.shot"])));
+    assert!(!SystemPackaged::new().verify(&set("no-such-module", &["no-such-module.shot"])));
 }

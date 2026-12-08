@@ -137,6 +137,7 @@ pub fn run_library(words: &[OsString], out: &mut dyn io::Write) -> ExitCode {
 /// A panic in `open` or a signal that ends the process skips `after_end`: the hook sees only a window that returned. A fall back after a
 /// crash needs a mark that the next start reads, not this hook. A code outside 0..=255 ends the process with 1 (`Exit::of_frontend`).
 pub fn around_window(
+    places: &fs_starter::SystemPlaces,
     program: Option<&str>,
     instance: Option<u8>,
     frontend: &str,
@@ -149,7 +150,7 @@ pub fn around_window(
             let hook = crate::update::UpdateHook::standard(
                 name,
                 instance,
-                crate::sources::Modules::standard().known(),
+                crate::sources::Modules::in_places(places).known(),
             );
             with_hooks(&[&hook], |parts| run_around(parts, frontend, resumed, open))
         }

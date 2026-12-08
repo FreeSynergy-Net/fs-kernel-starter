@@ -6,7 +6,7 @@
 use std::fs::File;
 use std::path::{Path, PathBuf};
 
-use fs_starter::{SystemPlaces, system_modules_dir};
+use fs_starter::SystemPlaces;
 
 use super::model::ModuleSet;
 use super::names::word;
@@ -47,10 +47,21 @@ impl SystemPackaged {
     /// The real system places (owner root) and the system folder of the modules (none where there is no package manager).
     #[must_use]
     pub fn new() -> Self {
+        Self::in_places(&SystemPlaces::standard())
+    }
+
+    /// The check over the given system places and their modules folder.
+    #[must_use]
+    pub fn in_places(places: &SystemPlaces) -> Self {
         Self {
-            places: SystemPlaces::standard(),
-            modules: system_modules_dir(),
+            places: places.clone(),
+            modules: places.modules(),
         }
+    }
+
+    /// The places this check looks at.
+    pub(crate) fn places(&self) -> &SystemPlaces {
+        &self.places
     }
 
     /// Other places and modules folder (tests only; see [`SystemPlaces::for_test`]).

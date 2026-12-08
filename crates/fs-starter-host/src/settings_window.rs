@@ -45,7 +45,8 @@ pub fn owner_ask(settings: Arc<AppSettings>, program: Option<&str>) -> OwnerAsk 
 /// `sources` with the contract `settings` answered, if the window `c` asks for it.
 #[must_use]
 pub fn bind(sources: StarterSources, c: &Config, program: Option<&str>) -> StarterSources {
-    bind_in(sources, c, program, layouts_of(c).as_ref())
+    let layouts = layouts_of(c, sources.modules().places());
+    bind_in(sources, c, program, layouts.as_ref())
 }
 
 /// [`bind`] over the one link of the window (the host hands its own in).
@@ -55,25 +56,41 @@ pub(crate) fn bind_in(
     program: Option<&str>,
     layouts: Option<&Layouts>,
 ) -> StarterSources {
-    match layouts.and_then(|l| host_in(l, c, program)) {
+    let places = sources.modules().places();
+    match layouts.and_then(|l| host_in(places, l, c, program)) {
         Some(host) => sources.with_settings(host),
         None => sources,
     }
 }
 
 /// The link of the description of `c`; a refused frontend place gives none (the host has said it and ended before).
-fn layouts_of(c: &Config) -> Option<Layouts> {
-    Layouts::of(c.description.as_deref()?, &SystemPlaces::standard()).ok()
+fn layouts_of(c: &Config, places: &SystemPlaces) -> Option<Layouts> {
+    Layouts::of(c.description.as_deref()?, places).ok()
 }
 
 /// The settings host for the window `c`, or `None` when the description names no `settings` source (or does not read: the window says
 /// that itself).
 #[must_use]
 pub fn host_for(c: &Config, program: Option<&str>) -> Option<SettingsHost> {
-    host_in(&layouts_of(c)?, c, program)
+    host_for_in(&SystemPlaces::standard(), c, program)
 }
 
-fn host_in(layouts: &Layouts, c: &Config, program: Option<&str>) -> Option<SettingsHost> {
+/// [`host_for`] over the given system places.
+#[must_use]
+pub fn host_for_in(
+    places: &SystemPlaces,
+    c: &Config,
+    program: Option<&str>,
+) -> Option<SettingsHost> {
+    host_in(places, &layouts_of(c, places)?, c, program)
+}
+
+fn host_in(
+    places: &SystemPlaces,
+    layouts: &Layouts,
+    c: &Config,
+    program: Option<&str>,
+) -> Option<SettingsHost> {
     let lang = session_locale().primary().to_owned();
     let loaded = layouts
         .link(lang.clone())
@@ -88,7 +105,7 @@ fn host_in(layouts: &Layouts, c: &Config, program: Option<&str>) -> Option<Setti
     if !wants {
         return None;
     }
-    let settings = match AppSettings::standard(&look_registry::standard()) {
+    let settings = match AppSettings::in_places(&look_registry::standard(), places) {
         Ok(s) => Arc::new(s),
         Err(why) => {
             eprintln!("fs-starter: settings: {why:?}");

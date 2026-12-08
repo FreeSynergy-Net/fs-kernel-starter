@@ -4,6 +4,9 @@
 //!
 //! Pattern: Characterization test - the port `Sources` of fs-forms-run against the answer of `AppSettings`.
 
+mod support;
+use support::install::no_system;
+
 use std::path::Path;
 use std::sync::Arc;
 
@@ -12,7 +15,7 @@ use fs_forms_run::{Config, SETTINGS_CONTRACT, Sources, Want};
 use fs_settings::OwnerKind;
 use fs_starter::SystemPlaces;
 use fs_starter_host::app_settings::{AppSettings, OwnerAsk};
-use fs_starter_host::settings_window::{SETTINGS_PROGRAM, bind, host_for, owner_ask};
+use fs_starter_host::settings_window::{SETTINGS_PROGRAM, bind, host_for_in, owner_ask};
 use fs_starter_host::sources::{Say, SettingsHost, StarterSources};
 
 fn want() -> Want {
@@ -63,7 +66,7 @@ fn keys(sources: &StarterSources) -> Vec<String> {
 #[test]
 fn without_a_program_every_setting_is_served_worded_by_the_description() {
     let host = SettingsHost::new(OwnerAsk::all(settings()), words());
-    let sources = StarterSources::standard().with_settings(host);
+    let sources = StarterSources::in_places(&no_system()).with_settings(host);
     let k = keys(&sources);
     assert!(k.iter().any(|k| k == "fs.mcp.enabled"), "{k:?}");
     let records = sources
@@ -77,14 +80,14 @@ fn without_a_program_every_setting_is_served_worded_by_the_description() {
 #[test]
 fn a_program_window_is_served_only_its_owner() {
     let host = SettingsHost::new(OwnerAsk::program(settings(), "tasks").unwrap(), words());
-    let sources = StarterSources::standard().with_settings(host);
+    let sources = StarterSources::in_places(&no_system()).with_settings(host);
     assert_eq!(keys(&sources), Vec::<String>::new());
 }
 
 /// Without `with_settings` the contract is no module: said as unknown, never answered with made-up rows.
 #[test]
 fn without_the_host_part_the_contract_is_unknown() {
-    let sources = StarterSources::standard();
+    let sources = StarterSources::in_places(&no_system());
     assert!(
         sources
             .connect_wanted(&[want()], None, Path::new(""))
@@ -96,7 +99,7 @@ fn without_the_host_part_the_contract_is_unknown() {
 #[test]
 fn only_fs_settings_is_served_all_and_an_unknown_owner_is_served_nothing() {
     let served = |program: Option<&str>| {
-        let sources = StarterSources::standard()
+        let sources = StarterSources::in_places(&no_system())
             .with_settings(SettingsHost::new(owner_ask(settings(), program), words()));
         keys(&sources)
     };
@@ -136,15 +139,22 @@ fn config(description: &str) -> Config {
 /// description or none gets no host and the sources stay as they are.
 #[test]
 fn host_for_builds_the_host_only_for_a_description_that_names_settings() {
-    assert!(host_for(&config(LIST), Some("tasks")).is_some());
+    assert!(host_for_in(&no_system(), &config(LIST), Some("tasks")).is_some());
     assert!(
-        host_for(&config(LIST), None).is_some(),
+        host_for_in(&no_system(), &config(LIST), None).is_some(),
         "no owner: a host that serves nothing, no module search"
     );
-    assert!(host_for(&config("tests/data/board-sample.toml"), Some("tasks")).is_none());
-    assert!(host_for(&Config::default(), Some("tasks")).is_none());
+    assert!(
+        host_for_in(
+            &no_system(),
+            &config("tests/data/board-sample.toml"),
+            Some("tasks")
+        )
+        .is_none()
+    );
+    assert!(host_for_in(&no_system(), &Config::default(), Some("tasks")).is_none());
     let none = bind(
-        StarterSources::standard(),
+        StarterSources::in_places(&no_system()),
         &config("tests/data/board-sample.toml"),
         Some("tasks"),
     );
@@ -152,9 +162,13 @@ fn host_for_builds_the_host_only_for_a_description_that_names_settings() {
         none.connect_wanted(&[want()], None, Path::new("")).is_err(),
         "unbound: the contract is unknown"
     );
-    let bound = bind(StarterSources::standard(), &config(LIST), Some("tasks"));
+    let bound = bind(
+        StarterSources::in_places(&no_system()),
+        &config(LIST),
+        Some("tasks"),
+    );
     assert_eq!(keys(&bound), Vec::<String>::new());
-    let loose = bind(StarterSources::standard(), &config(LIST), None);
+    let loose = bind(StarterSources::in_places(&no_system()), &config(LIST), None);
     assert_eq!(
         keys(&loose),
         Vec::<String>::new(),

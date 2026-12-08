@@ -67,8 +67,8 @@ pub(crate) fn val(text: &str) -> String {
     format!("{text:?}")
 }
 
-/// Run `--check-system` (`args[0]` is the word itself).
-pub(crate) fn run(args: &[String]) -> ExitCode {
+/// Run `--check-system` (`args[0]` is the word itself) over the system places `places`.
+pub(crate) fn run(places: &SystemPlaces, args: &[String]) -> ExitCode {
     let w = match words(args) {
         Ok(w) => w,
         Err(why) => {
@@ -76,10 +76,10 @@ pub(crate) fn run(args: &[String]) -> ExitCode {
             return ExitCode::from(Exit::USAGE.code());
         }
     };
-    let modules = w
-        .modules
-        .as_deref()
-        .map_or_else(Modules::standard, Modules::standard_with_bundled);
+    let modules = w.modules.as_deref().map_or_else(
+        || Modules::in_places(places),
+        |dir| Modules::in_places_with_bundled(places, dir),
+    );
     let sources = StarterSources::new(modules, Limits::default()).ending_what_it_started();
     let mut r = Report::default();
     check_modules(&sources, &mut r);
@@ -195,13 +195,13 @@ fn check_pending(r: &mut Report) {
 
 /// Every program the words name, else every installed data package: the `--check` match, no second start.
 fn check_programs(w: &Words, sources: &StarterSources, r: &mut Report) {
-    let places = SystemPlaces::standard();
+    let places = sources.modules().places();
     let mut targets: Vec<(String, Result<String, String>)> = Vec::new();
     for d in &w.descriptions {
         targets.push((d.clone(), Ok(d.clone())));
     }
     let names: Vec<String> = if w.programs.is_empty() && w.descriptions.is_empty() {
-        installed_programs()
+        installed_programs(places)
     } else {
         w.programs.clone()
     };
@@ -227,8 +227,8 @@ fn check_programs(w: &Words, sources: &StarterSources, r: &mut Report) {
 }
 
 /// The names of the folders in the data package place (a place that is not there has none).
-fn installed_programs() -> Vec<String> {
-    let Some(dir) = fs_starter::programs_dir() else {
+fn installed_programs(places: &SystemPlaces) -> Vec<String> {
+    let Some(dir) = places.programs() else {
         return Vec::new();
     };
     let mut names: Vec<String> = std::fs::read_dir(dir)
