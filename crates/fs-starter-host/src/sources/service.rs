@@ -1,9 +1,9 @@
 //! Talking to the module service: find the program in the module folder, make sure ONE service runs (`ensure_single`, the version
-//! handshake of fs-rpc, the heartbeat), say hello (`FormSource` level), read the pages of every form the module declares, or run one
-//! command. The socket is the one `default_socket(<module>)` gives in the runtime folder of this person, nothing else (border 4).
+//! handshake of fs-rpc, the heartbeat) for the way `process`; and the read as a job on the handle of the part: say hello (`FormSource`
+//! level), read the pages of every form the module declares. The socket is the one `default_socket(<module>)` gives in the runtime folder of this person, nothing else (border 4).
 //! Everything the service answers is foreign data: [`super::answer`] holds the borders.
 //!
-//! Pattern: Facade over fs-rpc (`ensure_single`, `connect`) + Adapter (records by field of the module in, rows by channel out).
+//! Pattern: Facade over fs-rpc (`ensure_single`) + Command (the read job) + Adapter (records by field of the module in, rows by channel out).
 
 use std::path::{Path, PathBuf};
 
@@ -11,7 +11,9 @@ use super::entries::Wire;
 use fs_forms_run::{Coded, FormRecords};
 use fs_interfaces::forms::FORM_SOURCE_MIN_LEVEL;
 use fs_interfaces::formsource_capnp::form_source;
-use fs_rpc::{CommandStarter, Expected, ServerStarter, SingleTimes, ensure_single, stop_server};
+use fs_rpc::{
+    CommandStarter, Expected, Job, ServerStarter, SingleTimes, ensure_single, stop_server,
+};
 
 use super::answer::{Limits, clean};
 use super::declared;
@@ -19,6 +21,7 @@ use super::known::Known;
 use super::level::{self, Levels};
 use super::outdated;
 use super::pages::read_pages;
+use super::part::Part;
 
 pub(super) const UNREACHABLE: &str = "host-notice-data-unreachable";
 const CONTRACT: &str = "host-notice-data-contract";
@@ -109,61 +112,70 @@ pub(super) async fn finish(socket: &Path, started: &std::cell::Cell<bool>, end: 
     }
 }
 
-pub(super) async fn read_all(
+/// Check and read over the handle of the part: the records of every declared form, as rows by channel, and the levels (what the
+/// service said and what the host works with: `min(level, its own)`; a service below the minimum is refused, cause `level`, with
+/// `level` and `minimum`).
+///
+/// # Errors
+/// A code `host-notice-data-*` with the module and the cause; nothing half read is returned.
+pub(super) fn fetch(
+    part: &Part,
     known: &Known,
     wires: &[Wire],
     limits: &Limits,
-    end: bool,
-) -> (Result<(FormRecords, Levels), Coded>, bool) {
-    let socket = match socket_of(&known.name) {
-        Ok(s) => s,
-        Err(e) => return (Err(e), false),
-    };
-    let started = std::cell::Cell::new(false);
-    let got = read_up(known, wires, limits, &socket, &started).await;
-    finish(&socket, &started, end).await;
-    (got, started.get())
+) -> Result<(FormRecords, Levels), Coded> {
+    let (mut records, levels) = part.read(
+        read_job(known.name.clone(), wires.to_vec(), *limits),
+        "hello",
+        limits.time,
+    )?;
+    // what the module says of its commands (parameters, title, access, revert): the dialogs and the question before a delete come from it
+    records.declared = declared::read_commands(&known.folder)
+        .map_err(|why| cause(CONTRACT, &known.name, "commands").with("reason", why))?;
+    Ok((records, levels))
 }
 
-async fn read_up(
-    known: &Known,
+fn read_job(
+    module: String,
+    wires: Vec<Wire>,
+    limits: Limits,
+) -> Job<Result<(FormRecords, Levels), Coded>> {
+    Box::new(move |client| {
+        Box::pin(async move {
+            let client: form_source::Client = capnp::capability::FromClientHook::new(client.hook);
+            Ok(read_from(&client, &module, &wires, &limits).await)
+        })
+    })
+}
+
+async fn read_from(
+    client: &form_source::Client,
+    module: &str,
     wires: &[Wire],
     limits: &Limits,
-    socket: &Path,
-    started: &std::cell::Cell<bool>,
 ) -> Result<(FormRecords, Levels), Coded> {
-    let socket = socket.to_path_buf();
-    let single = up(known, &socket, limits, started).await?;
-    beat(known, &socket).await?;
-    let client = single.connection.client.clone();
     let hello = client
         .hello_request()
         .send()
         .promise
         .await
-        .map_err(|_| cause(UNREACHABLE, &known.name, "hello"))?;
-    let hello = hello
-        .get()
-        .map_err(|_| cause(ANSWER, &known.name, "hello"))?;
+        .map_err(|_| cause(UNREACHABLE, module, "hello"))?;
+    let hello = hello.get().map_err(|_| cause(ANSWER, module, "hello"))?;
     // the gate is cumulative: every level >= the minimum is taken, the host uses min(level, its own) (`level`); below it: refused with the reason
     let said = hello.get_level();
     let Some(used) = level::negotiate(said) else {
-        return Err(cause(CONTRACT, &known.name, "level")
+        return Err(cause(CONTRACT, module, "level")
             .with("level", said.to_string())
             .with("minimum", FORM_SOURCE_MIN_LEVEL.to_string()));
     };
     let provider =
-        text(hello.get_provider(), 64).map_err(|()| cause(ANSWER, &known.name, "provider"))?;
-    let out = read_pages(&client, &known.name, wires, limits).await?;
-    // what the module says of its commands (parameters, title, access, revert): the dialogs and the question before a delete come from it
-    let declared = declared::read_commands(&known.folder)
-        .map_err(|why| cause(CONTRACT, &known.name, "commands").with("reason", why))?;
+        text(hello.get_provider(), 64).map_err(|()| cause(ANSWER, module, "provider"))?;
+    let out = read_pages(client, module, wires, limits).await?;
     Ok((
         FormRecords {
             provider,
             forms: out.forms,
             problems: out.problems,
-            declared,
             ..FormRecords::default()
         },
         Levels {
@@ -188,23 +200,6 @@ pub(super) fn run<T>(
             tokio::time::timeout(limits.time, work).await
         })
         .unwrap_or_else(|_| Err(cause(UNREACHABLE, &known.name, "time")))
-}
-
-/// Start (if needed), check and read: the records of every declared form, as rows by channel, and the levels (what the service said and
-/// what the host works with: `min(level, its own)`; a service below the minimum is refused, cause `level`, with `level` and `minimum`).
-///
-/// # Errors
-/// A code `host-notice-data-*` with the module and the cause; nothing half read is returned. `end`: end the service if this call
-/// started it (one-time commands).
-pub fn fetch_level(
-    known: &Known,
-    wires: &[Wire],
-    limits: &Limits,
-    end: bool,
-) -> Result<(FormRecords, Levels), Coded> {
-    run(limits, known, async {
-        read_all(known, wires, limits, end).await.0
-    })
 }
 
 #[cfg(test)]

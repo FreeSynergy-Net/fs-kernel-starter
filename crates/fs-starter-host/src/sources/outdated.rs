@@ -34,8 +34,18 @@ pub(super) async fn renew(_: &Known, _: &Path, _: &Path, _: Duration) -> Result<
     Ok(())
 }
 
+/// Whether the program that listens on `socket` may be used at all, asked on every new connection; nothing is ended here.
+///
+/// # Errors
+/// As [`renew`], for a service that [`renew`] would neither use nor end.
+#[cfg(not(target_os = "linux"))]
+#[allow(clippy::unused_async)] // the same call as on Linux
+pub(super) async fn admit(_: &Known, _: &Path, _: &Path) -> Result<(), Coded> {
+    Ok(())
+}
+
 #[cfg(target_os = "linux")]
-pub(super) use linux::renew;
+pub(super) use linux::{admit, renew};
 
 #[cfg(target_os = "linux")]
 pub(super) mod linux {
@@ -86,30 +96,47 @@ pub(super) mod linux {
         Ok(())
     }
 
+    /// What the rule says about the process that listens on `socket` now; `None` = nobody does.
+    async fn look(
+        known: &Known,
+        installed: &Path,
+        socket: &Path,
+    ) -> Result<Option<(Act, Peer)>, Coded> {
+        let Some(peer) = listener(socket).await else {
+            return Ok(None);
+        };
+        let module = &known.name;
+        let Some(own) = own(installed) else {
+            return Err(cause(OUTDATED, module, "installed-unreadable"));
+        };
+        let act = act(&judge(&peer, &own), known.packaged)
+            .map_err(|(code, why)| cause(code, module, why))?;
+        Ok(Some((act, peer)))
+    }
+
+    pub(in crate::sources) async fn admit(
+        known: &Known,
+        installed: &Path,
+        socket: &Path,
+    ) -> Result<(), Coded> {
+        look(known, installed, socket).await.map(drop)
+    }
+
     pub(in crate::sources) async fn renew(
         known: &Known,
         installed: &Path,
         socket: &Path,
         limit: Duration,
     ) -> Result<(), Coded> {
-        let Some(peer) = listener(socket).await else {
-            return Ok(());
-        };
         let module = &known.name;
-        let outdated = |why: &str| cause(OUTDATED, module, why);
-        let Some(own) = own(installed) else {
-            return Err(outdated("installed-unreadable"));
-        };
-        let act = act(&judge(&peer, &own), known.packaged)
-            .map_err(|(code, why)| cause(code, module, why))?;
-        match act {
-            Act::Use => Ok(()),
-            Act::End => tokio::time::timeout(limit, end(module, socket, &peer))
+        match look(known, installed, socket).await? {
+            None | Some((Act::Use, _)) => Ok(()),
+            Some((Act::End, peer)) => tokio::time::timeout(limit, end(module, socket, &peer))
                 .await
                 .unwrap_or_else(|_| Err("end-timeout".to_owned()))
                 .map_err(|why| {
                     eprintln!("fs-starter: update-module-kept module={module} why={why}");
-                    outdated("not-ended")
+                    cause(OUTDATED, module, "not-ended")
                 }),
         }
     }

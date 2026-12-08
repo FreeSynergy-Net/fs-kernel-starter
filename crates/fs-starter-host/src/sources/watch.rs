@@ -45,6 +45,7 @@ pub(super) fn is_mine(change: &Change, me: &Identity) -> bool {
 }
 
 /// The registration on a new connection.
+#[derive(Clone)]
 pub(super) struct Attach {
     pub module: String,
     pub me: Identity,

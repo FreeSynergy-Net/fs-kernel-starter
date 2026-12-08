@@ -5,15 +5,12 @@
 
 use std::sync::Arc;
 
-use fs_forms_run::{ChangeCounter, Coded};
+use fs_forms_run::Coded;
 
-use super::entries::Wire;
-use super::held::attach_of;
 use super::links::{Held, Links};
-use super::process_way::{Opening, Say, Wish};
-use super::session::Session;
+use super::part::{Again, Opened, Part};
+use super::process_way::{Opening, Wish};
 use super::starter::StarterSources;
-use super::watch::Identity;
 use super::ways::{Ways, every_part_has_a_way, open_part};
 
 /// A start under way: the ways of the build, what is open so far and the needs the catalogs cannot meet.
@@ -43,7 +40,9 @@ impl StarterSources {
         let mut links = Links::default();
         for part in chain.iter().map(|k| k.name.as_str()) {
             let hold = open_part(&self.link, part, &ways, &opening)?;
-            links.put(part, Held::Plain(*hold), opening.end(part));
+            let opened = Opened::of(*hold, &opening, part);
+            let again = self.again(part, Wish::default());
+            links.put(part, Held::Plain(Arc::new(Part::open(opened, again))));
         }
         Ok(Start {
             ways,
@@ -53,8 +52,7 @@ impl StarterSources {
         })
     }
 
-    /// Open the module of the window. With `history` (the forms to watch, level 2) the connection also introduces `me` and watches,
-    /// and the handle is a [`Session`]; without it the connection is only held.
+    /// Open the module of the window. `wish`: what its connection does besides standing (from level 2 on: introduce and watch).
     ///
     /// # Errors
     /// The code of the way that could not open the module.
@@ -62,24 +60,22 @@ impl StarterSources {
         &self,
         start: &Start,
         module: &str,
-        me: Identity,
-        history: Option<&[Wire]>,
-        say: Say,
-    ) -> Result<Held, Coded> {
-        let counter = ChangeCounter::new();
-        let attach = history.map(|forms| attach_of(module, me.clone(), forms, &counter));
-        let with_history = attach.is_some();
-        let wish = Wish {
-            attach,
-            say: Some(say),
-        };
-        start.opening.wish(module, wish);
-        let opened = *open_part(&self.link, module, &start.ways, &start.opening)?;
-        Ok(if with_history {
-            let session = Session::new(opened, module, me, self.limits.time, counter);
-            Held::Session(Arc::new(session))
-        } else {
-            Held::Plain(opened)
-        })
+        wish: Wish,
+    ) -> Result<Arc<Part>, Coded> {
+        start.opening.wish(module, wish.clone());
+        let hold = open_part(&self.link, module, &start.ways, &start.opening)?;
+        let opened = Opened::of(*hold, &start.opening, module);
+        Ok(Arc::new(Part::open(opened, self.again(module, wish))))
+    }
+
+    /// How this window opens `part` once more. A service started then is never ended by the host: the first opening's guard is the one.
+    fn again(&self, part: &str, wish: Wish) -> Again {
+        let mut sources = self.clone();
+        sources.end_started = false;
+        Again {
+            sources,
+            part: part.to_owned(),
+            wish,
+        }
     }
 }

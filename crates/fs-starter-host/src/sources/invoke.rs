@@ -1,18 +1,17 @@
-//! Running one command through the module service (`FormSource.invoke`, Level 1): the contract key, the record and the arguments by the
+//! Running one command through the module service (`FormSource.invoke`, Level 1), a job on the handle of the part: the contract key, the record and the arguments by the
 //! FIELD names of the module go up; a refusal comes back in the ANSWER (`failed` + `problem`) and becomes its kind as a code, a broken
 //! line or service (an RPC exception) is `host-notice-data-unreachable`. What the command made or changed (`result`) is given back.
 //!
 //! Pattern: Command (a value: key, record, arguments) sent over the port; the answer is read as foreign data (clean text, cut).
 
-use std::path::Path;
-
 use fs_forms_run::Coded;
 use fs_interfaces::formsource_capnp::form_source;
+use fs_rpc::Job;
 
 use super::answer::{Limits, clean};
-use super::known::Known;
+use super::part::Part;
 use super::refusal::{kind_code, with_reason};
-use super::service::{ANSWER, UNREACHABLE, cause, finish, run, socket_of, text, up};
+use super::service::{ANSWER, UNREACHABLE, cause, text};
 
 /// What a command made or changed, as the service says it (`WriteResult`): the record (empty for a delete) and a short text.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -23,41 +22,40 @@ pub struct Written {
     pub text: String,
 }
 
-/// Run `command` (the contract key) on `record` (empty = none) with `args` (field of the module, value as text) through the service
-/// (the check that it is a command of the own name space is made by the caller).
+/// Run `command` (the contract key) on `record` (empty = none) with `args` (field of the module, value as text) over the handle of
+/// the part (the check that it is a command of the own name space is made by the caller).
 ///
 /// # Errors
 /// The kind of the refusal as a code (`form-source-bad-arguments`, `form-source-forbidden` ...), `host-notice-invoke-failed` for a
 /// refusal that has no readable kind, else a code `host-notice-data-*`.
-pub fn call(
-    known: &Known,
+pub(super) fn call(
+    part: &Part,
+    module: &str,
     command: &str,
     record: &str,
     args: &[(String, String)],
     limits: &Limits,
-    end: bool,
 ) -> Result<Written, Coded> {
-    run(limits, known, async {
-        let socket = socket_of(&known.name)?;
-        let started = std::cell::Cell::new(false);
-        let got = call_up(known, command, record, args, limits, &socket, &started).await;
-        finish(&socket, &started, end).await;
-        got
-    })
+    let (module, command) = (module.to_owned(), command.to_owned());
+    let (record, args, borders) = (record.to_owned(), args.to_vec(), *limits);
+    let job: Job<Result<Written, Coded>> = Box::new(move |client| {
+        Box::pin(async move {
+            let client: form_source::Client = capnp::capability::FromClientHook::new(client.hook);
+            Ok(send(&client, &module, &command, &record, &args, &borders).await)
+        })
+    });
+    part.write(job, "invoke", limits.time)
 }
 
-async fn call_up(
-    known: &Known,
+async fn send(
+    client: &form_source::Client,
+    module: &str,
     command: &str,
     record: &str,
     args: &[(String, String)],
     limits: &Limits,
-    socket: &Path,
-    started: &std::cell::Cell<bool>,
 ) -> Result<Written, Coded> {
-    let socket = socket.to_path_buf();
-    let single = up(known, &socket, limits, started).await?;
-    let mut request = single.connection.client.invoke_request();
+    let mut request = client.invoke_request();
     {
         let mut p = request.get();
         p.set_command(command);
@@ -65,19 +63,17 @@ async fn call_up(
         let mut list = p.init_args(u32::try_from(args.len()).unwrap_or(u32::MAX));
         for (i, (path, value)) in (0..).zip(args) {
             let mut v = list.reborrow().get(i);
-            v.set_path(path);
-            v.set_text(value);
+            v.set_path(path.as_str());
+            v.set_text(value.as_str());
         }
     }
     let answer = request
         .send()
         .promise
         .await
-        .map_err(|_| cause(UNREACHABLE, &known.name, "invoke"))?;
-    let answer = answer
-        .get()
-        .map_err(|_| cause(ANSWER, &known.name, "invoke"))?;
-    read_answer(answer, &known.name, command, limits)
+        .map_err(|_| cause(UNREACHABLE, module, "invoke"))?;
+    let answer = answer.get().map_err(|_| cause(ANSWER, module, "invoke"))?;
+    read_answer(answer, module, command, limits)
 }
 
 /// The answer of `invoke` as the host takes it: a refusal is its kind as a code, a done command is what it wrote.

@@ -19,6 +19,7 @@ use super::make::{NAME, failed};
 use crate::sources::answer::Limits;
 use crate::sources::entries::{Entry, Wanted, Wire, select};
 use crate::sources::pages::{Pages, read_pages};
+use crate::sources::part::Part;
 use crate::sources::service::{UNREACHABLE, cause};
 use crate::sources::session::Session;
 use crate::sources::watch::Identity;
@@ -64,7 +65,7 @@ impl Unit {
         })
         .map_err(|_| cause(UNREACHABLE, NAME, "hold"))?;
         let session = Arc::new(Session::new(
-            hold,
+            Arc::new(Part::standing(NAME, hold)),
             NAME,
             me.clone(),
             limits.time,

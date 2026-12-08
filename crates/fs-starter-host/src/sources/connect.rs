@@ -4,25 +4,25 @@
 //! Pattern: Adapter (the port `Sources`) over the facade `StarterSources`; the hold is in [`HeldRecords`].
 
 use std::path::Path;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_components_form::page_scope::NoScope;
 use fs_components_mf2::DateData;
 use fs_forms_run::{
-    Coded, Described, FormRecords, Records, SettingsPort, Sources, Unavailable, Want, name_of,
-    session_locale,
+    ChangeCounter, Coded, Described, FormRecords, Records, SettingsPort, Sources, Unavailable,
+    Want, name_of, session_locale,
 };
 
-use super::end::EndOnDrop;
 use super::entries::{Wanted, select};
 use super::follow::{Wires, idle_at_start};
-use super::held::HeldRecords;
+use super::held::{HeldRecords, attach_of};
 use super::level::{self, HISTORY_FROM};
 use super::links::Held;
 use super::outdated::OUTDATED;
 use super::outdated_words;
-use super::service::socket_of;
+use super::process_way::{Say, Wish};
+use super::session::Session;
 use super::starter::{StarterSources, line, read_lines};
 use super::watch::Identity;
 use super::writer::ModuleWriter;
@@ -34,7 +34,7 @@ static WINDOWS: AtomicU32 = AtomicU32::new(0);
 impl StarterSources {
     /// [`Sources::connect`] with the words of the hold (`fs-starter: hold module=M attached` ...) given to `say` instead of stderr.
     ///
-    /// Like `connect` it blocks (the read, then the hold: both within the budget `limits.time`), so a window calls it off its drawing
+    /// Like `connect` it blocks (the hold, then the read over it: both within the budget `limits.time`), so a window calls it off its drawing
     /// thread, and it never sets longer waits for the hold.
     ///
     /// # Errors
@@ -98,17 +98,18 @@ impl StarterSources {
         // a source that reads nothing yet (a template with nothing chosen) is not read: `""` would read everything
         let wires = Wires::new(chosen.wires, idle_at_start(&wants)).following(&wants);
         let forms = wires.snapshot();
-        let began = std::time::Instant::now();
-        // a one-time run reads WITHOUT ending: it holds the module like a window, and the guard ends what it started itself
-        let (got, started) = if self.end_started {
-            self.read_keeping(known, &forms)
-        } else {
-            (self.read_level(known, &forms), false)
+        // every run holds its module (a window until it is dropped; the module ends by itself after its idle time), and reads over
+        // that handle. From level 2 on the connection also introduces `me` and watches, so its writes are in the history
+        // (`app.undo`). A one-time run's handle carries the guard that ends the service this run started.
+        let me = identity(self.program.as_deref(), self.slot);
+        let counter = ChangeCounter::new();
+        let wish = Wish {
+            attach: Some(attach_of(&known.name, me.clone(), &forms, &counter)),
+            say: Some(shared(say)),
         };
-        let end = started
-            .then(|| socket_of(&known.name).ok().map(EndOnDrop::new))
-            .flatten();
-        let (mut records, levels) = got.map_err(said)?;
+        let part = self.open_module(&start, &known.name, wish).map_err(said)?;
+        let began = std::time::Instant::now();
+        let (mut records, levels) = self.read_level(&part, known, &forms).map_err(said)?;
         // a source that could not be placed or read is a problem of that source, shown by the window (never a silent empty block)
         records.problems.extend(foreign);
         let first = wanted.first().map_or(0, |w| w.n);
@@ -122,25 +123,18 @@ impl StarterSources {
         }
         // the ONE line of the negotiated level (the service says its own; the host works with min(level, its own))
         eprintln!("{}", level::line(&known.name, levels.service, levels.used));
-        // every run holds its module (a window until it is dropped; the module ends by itself after its idle time). At level 2 the run
-        // also introduces itself and watches, so its writes are in the history (`app.undo`). A failed hold drops `end` and ends the
-        // service this run started.
-        let me = identity(self.program.as_deref(), self.slot);
-        let history = (levels.used >= HISTORY_FROM).then_some(forms.as_slice());
-        let held = self
-            .open_module(&start, &known.name, me, history, Box::new(say))
-            .map_err(said)?;
-        // a gesture of the window goes back to this module through the port `Writer`
-        let session = match &held {
-            Held::Session(s) => Some(Arc::clone(s)),
-            Held::Plain(_) => None,
+        let session = (levels.used >= HISTORY_FROM).then(|| {
+            let part = Arc::clone(&part);
+            let session = Session::new(part, &known.name, me, self.limits.time, counter);
+            Arc::new(session)
+        });
+        let held = match &session {
+            Some(s) => Held::Session(Arc::clone(s)),
+            None => Held::Plain(Arc::clone(&part)),
         };
-        let end = end.or_else(|| start.opening.end(&known.name));
-        start.links.put(&known.name, held, end);
-        // the writer never ends a service: the hold stands and the guard of the records does it
-        let mut sources = self.clone();
-        sources.end_started = false;
-        let writer = ModuleWriter::new(sources, &known.name, wires.clone(), session);
+        start.links.put(&known.name, held);
+        // a gesture of the window goes back to this module through the port `Writer`, over the same handle
+        let writer = ModuleWriter::new(self.clone(), &known.name, wires.clone(), part, session);
         Ok(HeldRecords::new(
             FormRecords {
                 writer: Some(Arc::new(writer)),
@@ -258,6 +252,12 @@ impl StarterSources {
             other => other,
         }
     }
+}
+
+/// The lines of a hold as a value every opening of the part can use.
+fn shared(say: impl Fn(String) + Send + 'static) -> Say {
+    let say = Mutex::new(say);
+    Arc::new(move |line| (say.lock().unwrap_or_else(PoisonError::into_inner))(line))
 }
 
 /// Who a window says it is: the program (or `fs-starter`) and `<program>#<k>` for a numbered window, else process id and counter.

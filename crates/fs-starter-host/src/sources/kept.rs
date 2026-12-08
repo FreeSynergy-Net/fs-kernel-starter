@@ -11,8 +11,10 @@ use fs_forms_run::{Coded, FormRecords};
 use super::end::EndOnDrop;
 use super::entries::Wire;
 use super::known::Known;
-use super::service::socket_of;
+use super::part::{Again, Opened, Part};
+use super::process_way::{Opening, Wish};
 use super::starter::StarterSources;
+use super::ways::open_part;
 
 /// The guards of the services this run started (shared by the clones of the sources).
 #[derive(Clone, Debug, Default)]
@@ -39,17 +41,26 @@ impl Kept {
 }
 
 impl StarterSources {
-    /// Read the forms of `known` for a probe. A one-time run keeps the service it started (ended by [`Self::end_kept`]), so the modules
-    /// started after it can find it; else the read ends it as before.
+    /// Read the forms of `known` for a probe, over a handle of its own. A one-time run keeps the service it started (ended by
+    /// [`Self::end_kept`]), so the modules started after it can find it.
     pub(super) fn read_probe(&self, known: &Known, wires: &[Wire]) -> Result<FormRecords, Coded> {
-        if !self.end_started {
-            return self.read(known, wires);
+        let opening = Arc::new(Opening::default());
+        let ways = self.ways(&opening);
+        let opened = open_part(&self.link, &known.name, &ways, &opening);
+        // kept even when the opening or the read fails: the service it started is up
+        if let Some(guard) = opening.end(&known.name) {
+            self.kept.push(guard);
         }
-        let (got, started) = self.read_keeping(known, wires);
-        if started && let Ok(socket) = socket_of(&known.name) {
-            self.kept.push(EndOnDrop::new(socket));
-        }
-        got.map(|(records, _)| records)
+        let part = Part::open(
+            Opened::of(*opened?, &opening, &known.name),
+            Again {
+                sources: self.clone(),
+                part: known.name.clone(),
+                wish: Wish::default(),
+            },
+        );
+        self.read_level(&part, known, wires)
+            .map(|(records, _)| records)
     }
 
     /// End the services this one-time run started and kept (last started first).

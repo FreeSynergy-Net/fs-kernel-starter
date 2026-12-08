@@ -17,7 +17,9 @@ use super::{
     declared, invoke,
     known::{Known, Modules},
     level::Levels,
+    part::{Again, Part},
     probe::{self, Probed},
+    process_way::Wish,
     range, service,
 };
 
@@ -184,19 +186,24 @@ impl StarterSources {
         })
     }
 
-    /// Read every form of `known` through the service, with the command set of the module on each form (what `allowed` asks).
-    pub(super) fn read(&self, known: &Known, wires: &[Wire]) -> Result<FormRecords, Coded> {
-        self.read_level(known, wires).map(|(records, _)| records)
+    /// A handle of `module` for a call without a window: opened by its first job, gone with the value.
+    pub(super) fn part_later(&self, module: &str) -> Part {
+        Part::later(Again {
+            sources: self.clone(),
+            part: module.to_owned(),
+            wish: Wish::default(),
+        })
     }
 
-    /// [`Self::read`] and the level the host works with for this service.
+    /// Read every form of `known` over its handle, with the command set of the module on each form (what `allowed` asks), and the
+    /// level the host works with for this service.
     pub(super) fn read_level(
         &self,
+        part: &Part,
         known: &Known,
         wires: &[Wire],
     ) -> Result<(FormRecords, Levels), Coded> {
-        let (mut records, level) =
-            service::fetch_level(known, wires, &self.limits, self.end_started)?;
+        let (mut records, level) = service::fetch(part, known, wires, &self.limits)?;
         self.decorate(known, &mut records)?;
         Ok((records, level))
     }
@@ -216,30 +223,22 @@ impl StarterSources {
         Ok(())
     }
 
-    /// [`Self::read_level`] for a held one-time run: the service is NOT ended; the flag says that this read started it.
-    pub(super) fn read_keeping(
-        &self,
-        known: &Known,
-        wires: &[Wire],
-    ) -> (Result<(FormRecords, Levels), Coded>, bool) {
-        let (got, started) = super::service_keep::fetch_keeping(known, wires, &self.limits);
-        let got = got.and_then(|(mut records, level)| {
-            self.decorate(known, &mut records)?;
-            Ok((records, level))
-        });
-        (got, started)
-    }
-
-    /// The forms of `module` read again (after an accepted call): what the port `Writer` gives the window to show.
+    /// The forms of `module` read again over its handle (after an accepted call): what the port `Writer` gives the window to show.
     ///
     /// # Errors
     /// `host-notice-source-unknown`, else the codes of the connection.
-    pub(super) fn read_forms(&self, module: &str, wires: &[Wire]) -> Result<FormRecords, Coded> {
+    pub(super) fn read_forms(
+        &self,
+        part: &Part,
+        module: &str,
+        wires: &[Wire],
+    ) -> Result<FormRecords, Coded> {
         let known = self
             .modules
             .find(module)
             .ok_or_else(|| Coded::new("host-notice-source-unknown").with("contract", module))?;
-        self.read(known, wires)
+        self.read_level(part, known, wires)
+            .map(|(records, _)| records)
     }
 
     /// The raw contract keys of the command set of `module` (what a form may bind a command channel to).
@@ -265,12 +264,12 @@ impl StarterSources {
         record: &str,
         args: &[(String, String)],
     ) -> Result<Written, Coded> {
-        let known = self
-            .modules
-            .find(module)
-            .ok_or_else(|| Coded::new("host-notice-source-unknown").with("contract", module))?;
+        if self.modules.find(module).is_none() {
+            return Err(Coded::new("host-notice-source-unknown").with("contract", module));
+        }
         let key = self.own_key(module, command)?;
-        invoke::call(known, &key, record, args, &self.limits, self.end_started)
+        let part = self.part_later(module);
+        invoke::call(&part, module, &key, record, args, &self.limits)
     }
 
     /// The raw contract key of `command` if it is a command of the OWN name space of `module` that is in its set (border 6).

@@ -3,39 +3,52 @@
 //!
 //! Pattern: Strategy (`Way<Hold>`, registered under `process`). Deviation: `open` of the contract takes only the part and answers
 //! a `Refusal`, so what the host's own words need besides (the code with its parameters, the guard of a service this call started)
-//! is left in the shared [`Opening`].
+//! is left in the shared [`Opening`], as is the [`Upkeep`] of this way (renew, heartbeat). Every connection of this way, also one made
+//! again by the hold, first asks whether the listening program may be used at all ([`Greeting`]).
 
+use std::any::Any;
 use std::cell::Cell;
 use std::collections::BTreeMap;
-use std::sync::Mutex;
+use std::io;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
 
+use capnp::capability::{Client, FromClientHook};
 use fs_forms_run::Coded;
+use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::module::Refusal;
 use fs_interfaces::object::{Keyed, PROCESS, Reply, Way};
-use fs_rpc::{Hold, hold, hold_calling};
+use fs_rpc::{Hold, OnAttach, hold_calling};
+use futures::future::LocalBoxFuture;
 
+use super::answer::Limits;
 use super::end::EndOnDrop;
 use super::hold_spec::{observer_of, spec_of};
+use super::known::Known;
+use super::level::{self, HISTORY_FROM};
+use super::outdated;
+use super::part::{NoUpkeep, Upkeep};
 use super::service::{self, UNREACHABLE, cause, socket_of};
 use super::starter::StarterSources;
 use super::watch::Attach;
 
 /// Where the lines of a hold go.
-pub(super) type Say = Box<dyn Fn(String) + Send>;
+pub(super) type Say = Arc<dyn Fn(String) + Send + Sync>;
 
 /// What ONE part wants besides a held connection (the window's own module at level 2: introduce and watch; its lines).
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct Wish {
     pub attach: Option<Attach>,
     pub say: Option<Say>,
 }
 
-/// What the ways of one start share with the host that opens: the wishes going in, the codes and end guards coming out.
+/// What the ways of one start share with the host that opens: the wishes going in, the codes, end guards and upkeeps coming out.
 #[derive(Default)]
 pub(super) struct Opening {
     wishes: Mutex<BTreeMap<String, Wish>>,
     failed: Mutex<BTreeMap<String, Coded>>,
     ends: Mutex<BTreeMap<String, EndOnDrop>>,
+    upkeeps: Mutex<BTreeMap<String, Arc<dyn Upkeep>>>,
 }
 
 fn locked<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -56,6 +69,80 @@ impl Opening {
     pub(super) fn end(&self, part: &str) -> Option<EndOnDrop> {
         locked(&self.ends).remove(part)
     }
+
+    /// The upkeep the way left for `part`; nothing to keep when it left none.
+    pub(super) fn upkeep(&self, part: &str) -> Arc<dyn Upkeep> {
+        locked(&self.upkeeps)
+            .remove(part)
+            .unwrap_or_else(|| Arc::new(NoUpkeep))
+    }
+}
+
+/// The upkeep of a module service: the program file behind the socket and its heartbeat.
+#[derive(Clone)]
+struct Service {
+    known: Known,
+    socket: PathBuf,
+    limits: Limits,
+}
+
+impl Upkeep for Service {
+    fn renew(&self) -> Result<(), Coded> {
+        let (exe, ..) = service::parts(&self.known)?;
+        let half = self.limits.time / 2;
+        service::run(
+            &self.limits,
+            &self.known,
+            outdated::renew(&self.known, &exe, &self.socket, half),
+        )
+    }
+
+    fn beat(&self) -> Result<(), Coded> {
+        service::run(&self.limits, &self.known, async {
+            service::beat(&self.known, &self.socket).await.map(drop)
+        })
+    }
+}
+
+/// What happens first on every connection of this way: the listening program is looked at (a foreign one is never used, the
+/// connection does not count), then, from the level that has history on, the window introduces itself and watches.
+struct Greeting {
+    service: Service,
+    watch: Option<Attach>,
+}
+
+impl OnAttach for Greeting {
+    fn attach(&self, client: Client) -> LocalBoxFuture<'_, io::Result<Box<dyn Any>>> {
+        Box::pin(async move {
+            let (exe, ..) = service::parts(&self.service.known).map_err(refused)?;
+            outdated::admit(&self.service.known, &exe, &self.service.socket)
+                .await
+                .map_err(refused)?;
+            if let Some(watch) = &self.watch
+                && with_history(client.clone()).await
+            {
+                return watch.attach(client).await;
+            }
+            Ok(Box::new(()) as Box<dyn Any>)
+        })
+    }
+}
+
+fn refused(code: Coded) -> io::Error {
+    io::Error::new(io::ErrorKind::PermissionDenied, code.code)
+}
+
+/// Whether the service says a level with history. A `hello` that fails says no here; the read says why.
+async fn with_history(client: Client) -> bool {
+    let source: form_source::Client = FromClientHook::new(client.hook);
+    let Ok(answer) = source.hello_request().send().promise.await else {
+        return false;
+    };
+    answer
+        .get()
+        .ok()
+        .and_then(|a| level::negotiate(a.get_level()))
+        .is_some_and(|used| used >= HISTORY_FROM)
 }
 
 pub(super) struct ProcessWay {
@@ -86,14 +173,24 @@ impl ProcessWay {
         let wish = locked(&self.opening.wishes)
             .remove(part)
             .unwrap_or_default();
-        let say = wish.say.unwrap_or_else(|| Box::new(|l| eprintln!("{l}")));
+        let say = wish
+            .say
+            .unwrap_or_else(|| Arc::new(|l: String| eprintln!("{l}")));
         let spec = spec_of(known, &me.limits)?;
-        let observer = observer_of(known, say);
-        match wish.attach {
-            None => hold(spec, observer),
-            Some(attach) => hold_calling(spec, move || Box::new(attach), observer),
-        }
-        .map_err(|_| cause(UNREACHABLE, &known.name, "hold"))
+        let observer = observer_of(known, move |l| say(l));
+        let upkeep = Service {
+            known: known.clone(),
+            socket: spec.socket.clone(),
+            limits: me.limits,
+        };
+        let greeting = Greeting {
+            service: upkeep.clone(),
+            watch: wish.attach,
+        };
+        let held = hold_calling(spec, move || Box::new(greeting), observer)
+            .map_err(|_| cause(UNREACHABLE, &known.name, "hold"))?;
+        locked(&self.opening.upkeeps).insert(part.to_owned(), Arc::new(upkeep));
+        Ok(held)
     }
 }
 

@@ -10,6 +10,8 @@ use fs_forms_run::{Coded, FormData, Invocation, Writer};
 
 use std::sync::Arc;
 
+use super::invoke;
+use super::part::Part;
 use super::session::Session;
 use super::starter::StarterSources;
 
@@ -19,6 +21,8 @@ pub(super) struct ModuleWriter {
     sources: StarterSources,
     module: String,
     forms: Wires,
+    /// The handle of the module: reads and writes go over it.
+    part: Arc<Part>,
     /// The held connection of a window at level 2: a write goes as `invokeIf` over it and is part of the history.
     session: Option<Arc<Session>>,
 }
@@ -28,12 +32,14 @@ impl ModuleWriter {
         sources: StarterSources,
         module: &str,
         forms: Wires,
+        part: Arc<Part>,
         session: Option<Arc<Session>>,
     ) -> Self {
         Self {
             sources,
             module: module.to_owned(),
             forms,
+            part,
             session,
         }
     }
@@ -44,12 +50,17 @@ impl Writer for ModuleWriter {
         // the key of the contract (`card.move`) lives in the name space of the module: the id the host bound for it
         let id = format!("{}.{}", self.module, call.command);
         let record = call.record.as_deref().unwrap_or("");
+        let key = self.sources.own_key(&self.module, &id)?;
         let written = match &self.session {
-            Some(session) => {
-                let key = self.sources.own_key(&self.module, &id)?;
-                session.invoke_if(&key, record, &call.args)
-            }
-            None => self.sources.invoke(&self.module, &id, record, &call.args),
+            Some(session) => session.invoke_if(&key, record, &call.args),
+            None => invoke::call(
+                &self.part,
+                &self.module,
+                &key,
+                record,
+                &call.args,
+                &self.sources.limits,
+            ),
         };
         written.map(|_| ())
     }
@@ -57,7 +68,7 @@ impl Writer for ModuleWriter {
     fn reload(&self) -> Result<Vec<FormData>, Coded> {
         let read = self
             .sources
-            .read_forms(&self.module, &self.forms.snapshot())?;
+            .read_forms(&self.part, &self.module, &self.forms.snapshot())?;
         // a source that follows a choice whose record is gone reads nothing until the window chooses again (`rescope`)
         for (source, code) in &read.problems {
             eprintln!("{}", reload_problem(&self.module, *source, code));
@@ -86,12 +97,9 @@ mod tests {
         )
         .unwrap();
         let m = Modules::load(b.path(), Path::new("/nonexistent"), &SystemPackaged::new());
-        let w = ModuleWriter::new(
-            StarterSources::new(m, Limits::default()),
-            "groups",
-            Wires::default(),
-            None,
-        );
+        let sources = StarterSources::new(m, Limits::default());
+        let part = Arc::new(sources.part_later("groups"));
+        let w = ModuleWriter::new(sources, "groups", Wires::default(), part, None);
         (b, w)
     }
 

@@ -5,23 +5,20 @@
 
 use std::sync::Arc;
 
-use fs_rpc::Hold;
-
-use super::end::EndOnDrop;
+use super::part::Part;
 use super::session::Session;
 
-/// How a part is held: level 1 only keeps the connection; level 2 is a [`Session`] (history, watch).
+/// How a part is held: level 1 is the handle alone; level 2 is a [`Session`] around it (history, watch).
 pub(super) enum Held {
-    /// RAII: the handle is the registration, only dropping it matters.
-    Plain(#[allow(dead_code)] Hold),
+    /// RAII: the handle is the registration.
+    Plain(#[allow(dead_code)] Arc<Part>),
     Session(Arc<Session>),
 }
 
-/// One line of the table. Field order is drop order: the hold goes first, then the guard that ends the service.
+/// One line of the table.
 struct Link {
     part: String,
     held: Held,
-    _end: Option<EndOnDrop>,
 }
 
 /// The table. A part stands in it once.
@@ -29,12 +26,11 @@ struct Link {
 pub(super) struct Links(Vec<Link>);
 
 impl Links {
-    /// Put the handle of `part` in; `end` ends the service when the handle is gone (a one-time run that started it).
-    pub(super) fn put(&mut self, part: &str, held: Held, end: Option<EndOnDrop>) {
+    /// Put the handle of `part` in.
+    pub(super) fn put(&mut self, part: &str, held: Held) {
         self.0.push(Link {
             part: part.to_owned(),
             held,
-            _end: end,
         });
     }
 

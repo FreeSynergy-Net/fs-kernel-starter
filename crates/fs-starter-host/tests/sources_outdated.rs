@@ -169,3 +169,18 @@ fn a_replaced_service_that_cannot_be_ended_gives_the_sentence_and_no_records() {
     assert!(records.forms().is_empty());
     assert_eq!(listener(&s.socket), child.pid());
 }
+
+/// The window is open and holds its module; then the package is upgraded. The next read goes over the same handle and must not be
+/// answered by the old process. Mutant: no upkeep before a job = the old process stays the listener (red).
+#[test]
+fn a_service_replaced_while_the_window_is_open_is_not_read_again() {
+    let (_one, s, service) = fixture();
+    let records = connect(&s);
+    let old = listener(&s.socket);
+    assert!(old.is_some());
+    upgrade(&service);
+    records.reread().expect("read again");
+    assert_eq!(records.stale(), None);
+    let new = listener(&s.socket);
+    assert!(new.is_some() && new != old, "old={old:?} new={new:?}");
+}

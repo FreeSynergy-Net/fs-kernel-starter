@@ -1,5 +1,5 @@
 //! The held connection of a window at level 2: writes go as `invokeIf` (with a step, so a repeat acts once), a step back or forward is
-//! `revert`, both over the held connection (`Hold::call`), and the changes of the window are kept as its own history (the units it
+//! `revert`, both over the handle of the part (`Hold::call`), and the changes of the window are kept as its own history (the units it
 //! made, newest last). A conflict (someone else changed the record) is a refusal with its code and a line on stderr naming who
 //! changed it, never an overwrite. `expect` is empty: the page has no revision to compare (compare-and-set of the module still holds
 //! for `revert`).
@@ -7,15 +7,16 @@
 //! Pattern: Command (jobs for the held connection) + Memento (the history holds references, the module the data) + Facade.
 
 use std::io;
-use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use fs_forms_run::{ChangeCounter, Coded, UndoState};
 use fs_interfaces::formsource_capnp::form_source;
-use fs_rpc::{Hold, Job};
+use fs_rpc::Job;
 
 use super::invoke::Written;
+use super::part::Part;
 use super::refusal::{kind_code, with_reason};
 use super::reply::{Reply, read_reply};
 use super::run_key::RunKey;
@@ -31,7 +32,7 @@ struct History {
 
 /// The held module of one window, at level 2.
 pub(super) struct Session {
-    hold: Hold,
+    part: Arc<Part>,
     module: String,
     me: Identity,
     run: RunKey,
@@ -43,14 +44,14 @@ pub(super) struct Session {
 
 impl Session {
     pub(super) fn new(
-        hold: Hold,
+        part: Arc<Part>,
         module: &str,
         me: Identity,
         limit: Duration,
         counter: ChangeCounter,
     ) -> Self {
         Self {
-            hold,
+            part,
             module: module.to_owned(),
             run: RunKey::new(&me.instance),
             me,
@@ -86,7 +87,7 @@ impl Session {
 
     /// A job on the held connection, within the time of the window (`Hold::call`); an in-process source reads its pages the same way.
     pub(super) fn run<T: Send + 'static>(&self, job: Job<T>) -> Result<T, Coded> {
-        self.hold.call(job, self.limit).map_err(|e: io::Error| {
+        self.part.call(job, self.limit).map_err(|e: io::Error| {
             cause(UNREACHABLE, &self.module, "hold").with("io", e.kind().to_string())
         })
     }
