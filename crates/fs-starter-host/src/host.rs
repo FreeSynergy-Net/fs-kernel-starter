@@ -9,6 +9,7 @@ use std::process::ExitCode;
 use fs_forms_run::{Command, Config};
 use fs_starter::{Exit, SystemPlaces};
 
+use crate::identity::{self, Identity};
 use crate::layouts::Layouts;
 use crate::program_arg::with_installed;
 use crate::slots;
@@ -23,6 +24,7 @@ pub const HELP: &str = "fs-starter (--description PATH | --program NAME | NAME |
     --sample-now T (only with --sample-data) takes T (RFC 3339, e.g. 2026-11-25T09:00:00Z) as the now of the view instead of the moment of the sample data; a value that is no RFC 3339 date-time is refused and nothing starts.\n\
     --program NAME takes the installed data package /usr/share/freesynergy/programs/NAME (only a place that passes the system check). Called as fs-NAME (a link to fs-starter) it is the same; another --program is then refused.\n\
     A bare word without a slash is NAME of --program; write a file or folder with its path (./NAME).\n\
+    A program is the folder name of the installed package: its scaffold.toml must name the same (else program-name-differs). Another description that names an installed program runs without that program's identity (no window place, no settings, no run mark).\n\
     --new-instance opens one more window of the program next to the running ones (window-2 .. window-9); without it a second start hands its words to the first window. With --picture it takes no place.\n\
 fs-starter --list-commands [--modules DIR]\n\
     Lists the commands the host knows: the shared app.* and those of the bundled modules (id, module, version).\n\
@@ -82,7 +84,7 @@ pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
             ExitCode::from(Exit::of_frontend(fs_forms_run::run_code(args)).code())
         }
         Ok(Command::Check(c)) => {
-            if let Err(code) = announce(&c) {
+            if let Err(code) = announce(&c, places) {
                 return code;
             }
             match Layouts::of_words(&c, places) {
@@ -91,7 +93,7 @@ pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
             }
         }
         Ok(Command::Window(c)) => {
-            let program = match announce(&c) {
+            let program = match announce(&c, places) {
                 Ok(program) => program,
                 Err(code) => return code,
             };
@@ -170,14 +172,22 @@ fn not_built_line(command: &impl std::fmt::Debug) -> String {
 
 /// Say what the path is (a data package: its program, skeleton and layout) and which parts are pending. A package whose
 /// `scaffold.toml` cannot be read ends here with the code of a failure, it is never opened as an empty window. Answers the
-/// program name of a package (`None`: another kind of description, which has no program of its own).
-fn announce(c: &Config) -> Result<Option<String>, ExitCode> {
+/// identity of a package ([`identity::of`]; `None`: another kind of description, which has no program of its own, or one that
+/// only names an installed program).
+fn announce(c: &Config, places: &SystemPlaces) -> Result<Option<String>, ExitCode> {
     let mut program = None;
     if let Some(path) = &c.description {
         match package::read(path) {
             Ok(Some(p)) => {
                 eprintln!("{}", package::line(&p));
-                program = Some(p.program);
+                match identity::of(path, &p.program, places) {
+                    Ok(Identity::Program(name)) => program = Some(name),
+                    Ok(Identity::Borrowed(name)) => eprintln!("{}", identity::borrowed_line(&name)),
+                    Err(line) => {
+                        eprintln!("fs-starter: {line}");
+                        return Err(ExitCode::from(Exit::FAILED.code()));
+                    }
+                }
             }
             Ok(None) => {}
             Err(e) => {

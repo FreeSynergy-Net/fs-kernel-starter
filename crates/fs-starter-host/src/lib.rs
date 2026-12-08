@@ -22,6 +22,7 @@ mod check_system;
 #[cfg(target_os = "linux")]
 mod holder;
 mod host;
+mod identity;
 pub mod instance;
 mod invoked_as;
 mod layouts;

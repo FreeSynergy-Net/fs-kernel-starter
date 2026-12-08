@@ -228,7 +228,11 @@ impl SystemPlaces {
     /// Is there anything at `<programs>/<name>`? Presence only, nothing is trusted or read by this: [`Self::program_dir`] decides.
     #[must_use]
     pub fn has_program(&self, name: &str) -> bool {
-        plain_name(name) && self.programs.join(name).symlink_metadata().is_ok()
+        // without a system folder the join would be a path in the current folder
+        plain_name(name)
+            && self
+                .programs()
+                .is_some_and(|p| p.join(name).symlink_metadata().is_ok())
     }
 
     /// The data package folder of a program: `<programs>/<name>`, only for a plain name, and only if it passes [`Self::check`].

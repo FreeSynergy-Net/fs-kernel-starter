@@ -20,7 +20,8 @@ fn answer(binary: &Path) -> String {
     let dir = tempfile::tempdir().unwrap();
     let package = dir.path().join("test-system").join("programs").join(NAME);
     std::fs::create_dir_all(&package).unwrap();
-    std::fs::write(package.join("scaffold.toml"), "[program]\nname = \"x\"\n").unwrap();
+    let scaffold = format!("[program]\nname = \"{NAME}\"\n");
+    std::fs::write(package.join("scaffold.toml"), scaffold).unwrap();
     for folder in package.ancestors().take(3) {
         std::fs::set_permissions(folder, std::fs::Permissions::from_mode(0o755)).unwrap();
     }

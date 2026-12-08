@@ -12,8 +12,17 @@ use crate::sources::StarterSources;
 /// One program: every `[[frontend]]` of its package is matched on its own (one result line each, with `frontend=ID`); a folder
 /// that lists none (a bare `forms/` folder, one file) is matched once, as before.
 pub(crate) fn check_program(name: &str, dir: &str, sources: &StarterSources, r: &mut Report) {
-    let ids: Vec<String> = match crate::package::read(std::path::Path::new(dir)) {
-        Ok(Some(p)) => p.frontends.into_iter().map(|f| f.id).collect(),
+    let path = std::path::Path::new(dir);
+    let ids: Vec<String> = match crate::package::read(path) {
+        Ok(Some(p)) => {
+            // what the start would refuse is not called checked
+            if let Err(why) = crate::identity::of(path, &p.program, sources.modules().places()) {
+                let line = format!("program-refused program={} why={}", val(name), val(&why));
+                r.say("red", &line);
+                return;
+            }
+            p.frontends.into_iter().map(|f| f.id).collect()
+        }
         Ok(None) => Vec::new(),
         Err(e) => {
             r.say(
@@ -23,7 +32,7 @@ pub(crate) fn check_program(name: &str, dir: &str, sources: &StarterSources, r: 
             return;
         }
     };
-    let layouts = match Layouts::of(std::path::Path::new(dir), sources.modules().places()) {
+    let layouts = match Layouts::of(path, sources.modules().places()) {
         Ok(layouts) => layouts,
         Err(why) => {
             let line = format!("program-refused program={} why={}", val(name), val(&why));
