@@ -2,6 +2,7 @@
 //!
 //! Pattern: Facade (declarations and re-exports only).
 
+mod admission;
 pub mod answer;
 mod catalog;
 mod connect;
@@ -34,6 +35,7 @@ mod parts;
 pub mod probe;
 #[cfg(feature = "process")]
 mod process_way;
+mod providers;
 pub mod range;
 mod refusal;
 mod reply;
@@ -55,6 +57,7 @@ mod ways;
 pub mod words;
 mod writer;
 
+pub use admission::{DeclaredModules, ModuleName};
 pub use answer::Limits;
 pub use catalog::{InstalledFolders, ModuleSource};
 pub use declared::bare;

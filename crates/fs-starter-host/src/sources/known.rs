@@ -245,7 +245,9 @@ impl Modules {
         );
         self.refused.push((
             String::new(),
-            vec![Refusal::Unreadable(Cause::Folder("not absolute".to_owned()))],
+            vec![Refusal::Unreadable(Cause::Folder(
+                "not absolute".to_owned(),
+            ))],
         ));
         None
     }

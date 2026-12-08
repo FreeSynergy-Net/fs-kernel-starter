@@ -8,6 +8,8 @@ use std::path::Path;
 
 use fs_interfaces::object::{LINK_KEY, LinkPlan};
 
+use crate::sources::DeclaredModules;
+
 /// One `[[frontend]]` of `scaffold.toml`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FrontendRef {
@@ -31,6 +33,8 @@ pub struct Package {
     pub frontends: Vec<FrontendRef>,
     /// `[program] "fs:link"`: which way each part is reached; without the value every part is `process`.
     pub link: LinkPlan,
+    /// The `[[module]]` rows that are no component: the only modules a window of this package connects to.
+    pub modules: DeclaredModules,
 }
 
 /// Read the package at `path`. `Ok(None)`: not a package (a file, or a folder without `scaffold.toml`: another kind of description).
@@ -66,6 +70,7 @@ pub fn read(path: &Path) -> Result<Option<Package>, String> {
         link_of(doc.get("program").and_then(|t| t.get(LINK_KEY))).map_err(|why| bad(&why))?;
     Ok(Some(Package {
         link,
+        modules: DeclaredModules::from_rows(doc.get("module")),
         program,
         skeleton: text_of("program", "skeleton").unwrap_or_default(),
         frontends,

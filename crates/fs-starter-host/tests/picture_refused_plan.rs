@@ -24,6 +24,10 @@ skeleton = "0.1.0"
 [[frontend]]
 standard = "groups"
 layout = "forms/groups.toml"
+[[module]]
+name = "groups"
+kind = "standard"
+version = "0.1.0"
 "#;
     std::fs::write(package.path().join("scaffold.toml"), manifest).unwrap();
     let picture = package.path().join("w.png");

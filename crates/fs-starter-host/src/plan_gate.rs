@@ -5,14 +5,15 @@
 
 use std::process::ExitCode;
 
-use fs_forms_run::{Config, SETTINGS_CONTRACT, name_of, session_locale};
+use fs_forms_run::{Config, session_locale};
 use fs_starter::Exit;
 
 use crate::layouts::Layouts;
 use crate::sources::{StarterSources, line};
 
-/// Ask the plan of `sources` for the module the window of `c` draws from: the one of its first source (`connect_wanted`). Nothing is
-/// asked for `--sample-data` and for the settings the host serves itself; a description that does not read is said by the window.
+/// Ask the plan of `sources` for every module the window of `c` would connect to (`connect_wanted`), before the first is opened.
+/// Nothing is asked for `--sample-data` and for the settings the host serves itself; a description that does not read is said by the
+/// window.
 ///
 /// # Errors
 /// The exit code of a refused plan, after its line was said.
@@ -26,12 +27,13 @@ pub(crate) fn run(
             .load(&c.extends, &c.frontend)
             .ok()
     });
-    let first = loaded.and_then(|l| l.view.wants_or_ranges().into_iter().next());
-    let Some(want) = first.filter(|w| name_of(&w.range) != SETTINGS_CONTRACT) else {
+    let Some(loaded) = loaded else {
         return Ok(());
     };
-    sources.plan_reaches(&want.range).map_err(|code| {
-        eprintln!("fs-starter: {}", line(&code));
-        ExitCode::from(Exit::CONTRACT.code())
-    })
+    sources
+        .plan_reaches_all(&loaded.view.wants_or_ranges())
+        .map_err(|code| {
+            eprintln!("fs-starter: {}", line(&code));
+            ExitCode::from(Exit::CONTRACT.code())
+        })
 }

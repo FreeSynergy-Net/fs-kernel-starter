@@ -7,13 +7,13 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use fs_components_form::page_scope::NoScope;
 use fs_components_mf2::DateData;
 use fs_forms_run::{
     ChangeCounter, Coded, Described, FormRecords, Records, SettingsPort, Sources, Unavailable,
     Want, name_of, session_locale,
 };
 
+use super::admission::ModuleName;
 use super::entries::{Wanted, select};
 use super::follow::{Wires, idle_at_start};
 use super::held::{HeldRecords, attach_of};
@@ -23,6 +23,7 @@ use super::links::Held;
 use super::opening::{Say, Wish};
 use super::outdated::OUTDATED;
 use super::outdated_words;
+use super::providers::NOT_DECLARED;
 use super::session::Session;
 use super::starter::{StarterSources, line, read_lines};
 use super::watch::Identity;
@@ -74,16 +75,17 @@ impl StarterSources {
         wanted: &[Wanted],
         say: impl Fn(String) + Send + 'static,
     ) -> Result<HeldRecords, Coded> {
-        self.connect_with(range, wanted, Vec::new(), Vec::new(), say)
+        let me = identity(self.program.as_deref(), self.slot);
+        self.connect_with(range, wanted, Vec::new(), me, say)
     }
 
-    /// [`Self::connect_for`] with `foreign`: sources the caller already set aside (another module), put in the `problems` of the records.
-    fn connect_with(
+    /// [`Self::connect_for`] with the `wants` the records follow, as the window `me` (one identity for all modules of a window).
+    pub(super) fn connect_with(
         &self,
         range: &str,
         wanted: &[Wanted],
-        foreign: Vec<(u32, Coded)>,
         wants: Vec<Want>,
+        me: Identity,
         say: impl Fn(String) + Send + 'static,
     ) -> Result<HeldRecords, Coded> {
         // a source that is not there is said on stderr too (the window shows it as a notice): never silent
@@ -102,7 +104,6 @@ impl StarterSources {
         // every run holds its module (a window until it is dropped; the module ends by itself after its idle time), and reads over
         // that handle. From level 2 on the connection also introduces `me` and watches, so its writes are in the history
         // (`app.undo`). A one-time run's handle carries the guard that ends the service this run started.
-        let me = identity(self.program.as_deref(), self.slot);
         let counter = ChangeCounter::new();
         let wish = Wish {
             attach: Some(attach_of(&known.name, me.clone(), &forms, &counter)),
@@ -112,7 +113,6 @@ impl StarterSources {
         let began = std::time::Instant::now();
         let (mut records, levels) = self.read_level(&part, known, &forms).map_err(said)?;
         // a source that could not be placed or read is a problem of that source, shown by the window (never a silent empty block)
-        records.problems.extend(foreign);
         let first = wanted.first().map_or(0, |w| w.n);
         records
             .problems
@@ -161,54 +161,15 @@ impl Sources for StarterSources {
             .map(|p| p as Arc<dyn SettingsPort>)
     }
 
-    /// The sources of a layout: the module is the one of the FIRST source (the window draws from one module); every source brings its
-    /// number, type and scope, so each read is numbered and scoped for ITS source ([`select`]). A source that names another module is
-    /// said and not read (never silent).
+    /// The sources of a layout: one part per module they name, as one [`Records`] (`providers.rs`). Every source brings its number,
+    /// type and scope, so each read is numbered and scoped for ITS source. Only a module the description declares is connected.
     fn connect_wanted(
         &self,
         wants: &[Want],
         _: Option<&Path>,
         _: &Path,
     ) -> Result<Arc<dyn Records>, Coded> {
-        let first = wants
-            .first()
-            .ok_or_else(|| Coded::new("host-notice-source-unknown"))?;
-        if let Some(host) = self.settings_for(&first.range) {
-            return host.connect(&first.range, None, Path::new(""));
-        }
-        let module = name_of(&first.range);
-        let mut wanted = Vec::new();
-        let mut foreign = Vec::new();
-        let mut own = Vec::new();
-        for w in wants {
-            if name_of(&w.range) == module {
-                // nothing is chosen yet: a source that follows a choice starts in the scope that makes of it (`Want::scoped`)
-                let start = w.scoped(&NoScope);
-                wanted.push(Wanted {
-                    n: w.n,
-                    data_type: w.data_type.clone(),
-                    scope: start.scope,
-                    forms: w.forms.clone(),
-                });
-                own.push(w.clone());
-            } else {
-                foreign.push((
-                    w.n,
-                    Coded::new("host-notice-source-other-module")
-                        .with("source", w.n.to_string())
-                        .with("contract", name_of(&w.range)),
-                ));
-                eprintln!(
-                    "fs-starter: forms module={module} source {} names another module ({}); not read",
-                    w.n,
-                    name_of(&w.range)
-                );
-            }
-        }
-        let held = self.connect_with(&first.range, &wanted, foreign, own, |line| {
-            eprintln!("{line}");
-        });
-        self.told(module, held.map(|h| Arc::new(h) as Arc<dyn Records>))
+        self.window_of(wants, &identity(self.program.as_deref(), self.slot))
     }
 
     /// `--sample-data`: the sources are made from the description itself and held in this process ([`super::sample`]); no module is
@@ -220,7 +181,11 @@ impl Sources for StarterSources {
         socket: Option<&Path>,
         running: &Path,
     ) -> Result<Arc<dyn Records>, Coded> {
-        if let Some(host) = wants.first().and_then(|w| self.settings_for(&w.range)) {
+        // only a window of the settings alone is the host's own; in a window with modules too, every source gets made-up data
+        let host = wants.first().and_then(|w| self.settings_for(&w.range));
+        if let Some(host) =
+            host.filter(|_| wants.iter().all(|w| self.settings_for(&w.range).is_some()))
+        {
             return host.connect_sample(wants, described, socket, running);
         }
         super::sample::connect(self, *described, wants).map(|held| held as Arc<dyn Records>)
@@ -231,6 +196,10 @@ impl Sources for StarterSources {
         if let Some(host) = self.settings_for(range) {
             return host.connect(range, None, Path::new(""));
         }
+        let module = ModuleName::of_range(range);
+        if !self.admission.admits(&module, &module) {
+            return Err(Coded::new(NOT_DECLARED).with("contract", module.as_str()));
+        }
         let held = self.connect_saying(range, |line| eprintln!("{line}"));
         self.told(name_of(range), held)
     }
@@ -239,7 +208,7 @@ impl Sources for StarterSources {
 impl StarterSources {
     /// A module that is too old, and the old service that could not be ended, are said as a sentence for people: records that are not there and say why
     /// (`Unavailable`), because the window has no words of its own for this code. Every other answer is passed on.
-    fn told(
+    pub(super) fn told(
         &self,
         module: &str,
         got: Result<Arc<dyn Records>, Coded>,

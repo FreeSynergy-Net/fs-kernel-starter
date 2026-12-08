@@ -194,6 +194,12 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
 }
 
 impl InProc {
+    /// Take the program file of `module` away: it stays known, its service cannot be started.
+    pub fn break_service(&self, module: &str) {
+        let folder = self._dir.path().join(module);
+        std::fs::remove_file(fs_starter::program_file(&folder, fs_starter::SERVICE_STEM)).unwrap();
+    }
+
     /// The socket of the service of `module` (for `setup_many`: `socket` is the folder on Unix; on Windows the pipe of the module).
     #[cfg(unix)]
     pub fn socket_of(&self, module: &str) -> PathBuf {

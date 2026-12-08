@@ -41,6 +41,8 @@ pub struct StarterSources {
     /// What the composition root registered: the check of module services and who keeps what a one-time run started (`kept.rs`).
     pub(super) registered: crate::Registered,
     pub(super) link: fs_interfaces::object::LinkPlan, // `fs:link` of the program (`ways.rs`)
+    /// Which modules a window of these sources may connect to (`admission.rs`).
+    pub(super) admission: std::sync::Arc<dyn super::admission::Admission>,
     /// The name this host says in `introduce` (the program it opens); empty = `fs-starter`.
     pub(super) program: Option<String>,
     /// The number of this window of the program (`#k`, `slots.rs`); `None` = a window of the process counter only.
@@ -71,6 +73,7 @@ impl StarterSources {
             once: super::once::Once::default(),
             registered: crate::Registered::default(),
             link: fs_interfaces::object::LinkPlan::default(),
+            admission: std::sync::Arc::new(super::admission::FirstSourceOnly),
             program: None,
             slot: None,
             settings: None,
@@ -127,6 +130,14 @@ impl StarterSources {
         }
         let forms = declared::entries_in(known.catalog().as_ref()).map_err(contract)?;
         Ok((known, forms))
+    }
+
+    /// The modules the data package of this window declares: no other one is connected. Without this (a description that is no
+    /// package) a window reaches the module of its first source only.
+    #[must_use]
+    pub fn declaring(mut self, modules: super::admission::DeclaredModules) -> Self {
+        self.admission = std::sync::Arc::new(modules);
+        self
     }
 
     /// The program this host opens: the name `introduce` says for its windows (history and the line `by=`), never a right.

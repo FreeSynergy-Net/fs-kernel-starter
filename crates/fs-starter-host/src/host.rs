@@ -14,7 +14,7 @@ use crate::layouts::Layouts;
 use crate::program_arg::with_installed;
 use crate::registered::{NoSettings, Registered, SettingsStart};
 use crate::slots;
-use crate::sources::{Limits, StarterSources};
+use crate::sources::{DeclaredModules, Limits, StarterSources};
 use crate::{package, pending, plan_gate, shell};
 
 /// The help text of the host (the words of the window host follow it).
@@ -94,7 +94,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             }
         }
         Ok(Command::Window(c)) => {
-            let (program, link) = match announce(&c, registered, places) {
+            let (program, link, modules) = match announce(&c, registered, places) {
                 Ok(said) => said,
                 Err(code) => return code,
             };
@@ -105,6 +105,11 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             };
             let frontends = layouts.as_ref().map_or(&[][..], Layouts::places);
             let sources = sources_of(registered, places, program.as_deref()).linked_by(link);
+            // a data package says which modules its window may connect to; any other description reaches one (`admission.rs`)
+            let sources = match modules {
+                Some(modules) => sources.declaring(modules),
+                None => sources,
+            };
             // a link plan this build cannot follow ends here too
             if let Err(code) = plan_gate::run(&sources, &c, layouts.as_ref()) {
                 return code;
@@ -214,19 +219,21 @@ fn not_built_line(command: &impl std::fmt::Debug) -> String {
 /// Say what the path is (a data package: its program, skeleton and layout) and which parts are pending. A package whose
 /// `scaffold.toml` cannot be read ends here with the code of a failure, it is never opened as an empty window. Answers the
 /// identity of a package ([`identity::of`]; `None`: another kind of description, which has no program of its own, or one that
-/// only names an installed program), and its link plan.
+/// only names an installed program), its link plan and the modules a package declares.
 fn announce(
     c: &Config,
     registered: &Registered,
     places: &SystemPlaces,
-) -> Result<(Option<String>, LinkPlan), ExitCode> {
+) -> Result<(Option<String>, LinkPlan, Option<DeclaredModules>), ExitCode> {
     let mut program = None;
+    let mut modules = None;
     let mut plan = LinkPlan::default();
     if let Some(path) = &c.description {
         match package::read(path) {
             Ok(Some(p)) => {
                 eprintln!("{}", package::line(&p));
                 plan = p.link.clone();
+                modules = Some(p.modules.clone());
                 match identity::of(path, &p.program, places) {
                     Ok(Identity::Program(name)) => program = Some(name),
                     Ok(Identity::Borrowed(name)) => eprintln!("{}", identity::borrowed_line(&name)),
@@ -244,7 +251,7 @@ fn announce(
         }
     }
     eprintln!("{}", pending::note(registered.watch.note()));
-    Ok((program, plan))
+    Ok((program, plan, modules))
 }
 
 /// Whether this window is one of the program itself: only then it holds the place of the single instance, the update hook watches the
