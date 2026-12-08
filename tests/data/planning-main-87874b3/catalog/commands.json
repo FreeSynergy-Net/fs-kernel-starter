@@ -1,6 +1,7 @@
 {
   "module": "planning",
   "version": "0.0.2",
+  "contract_version": "0.0.2",
   "contract": "planning",
   "scope": "own-contract",
   "commands": [

@@ -95,7 +95,7 @@ fn a_running_module_is_ok_with_its_read_line_and_is_ended_again() {
     assert!(
         has(
             &lines,
-            "ok module-up module=groups version=0.1.0 heartbeat=ok ms="
+            "ok module-up module=groups version=0.1.0 contract_version=0.1.0 heartbeat=ok ms="
         ),
         "{lines:?}"
     );

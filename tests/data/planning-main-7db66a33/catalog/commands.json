@@ -1,6 +1,7 @@
 {
   "module": "planning",
   "version": "0.0.3",
+  "contract_version": "0.0.3",
   "contract": "planning",
   "scope": "own-contract",
   "form_source_level": 2,

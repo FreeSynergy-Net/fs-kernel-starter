@@ -98,3 +98,32 @@ fn an_optional_module_that_is_not_installed_is_only_yellow() {
         "{lines:?}"
     );
 }
+
+#[test]
+fn an_installed_module_that_is_too_old_is_never_said_as_missing() {
+    for (required, colour) in [(true, "red"), (false, "yellow")] {
+        let i = Install::new();
+        module(
+            &i,
+            "event",
+            &format!(r#"[{{"module":"person","required":{required}}}]"#),
+        );
+        module(&i, "person", "[]");
+        let file = i.folder("person").join("catalog").join("commands.json");
+        let text = std::fs::read_to_string(&file).unwrap();
+        std::fs::write(
+            file,
+            text.replacen("\"contract_version\":\"0.1.0\",", "", 1),
+        )
+        .unwrap();
+        let (_, lines) = run(&i);
+        let want = format!(
+            "{colour} module-requires-too-old module=event needs=person required={required} package=fs-module-person action=update"
+        );
+        assert!(lines.contains(&want), "{lines:?}");
+        assert!(
+            !lines.iter().any(|l| l.contains("module-requires-missing")),
+            "{lines:?}"
+        );
+    }
+}

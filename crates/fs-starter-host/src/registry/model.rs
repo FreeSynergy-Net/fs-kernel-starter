@@ -6,6 +6,8 @@ use std::fmt;
 
 use fs_components_commands::{Command, CommandId};
 
+use crate::sources::range::Version;
+
 /// What a command may do with the data (the `access` of the exchange file).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Access {
@@ -61,6 +63,8 @@ pub struct ModuleSet {
     pub module: String,
     /// The version of the set (`Major.Minor`).
     pub version: String,
+    /// The version of the module's own contract (`contract_version`).
+    pub contract_version: Version,
     /// The commands.
     pub items: Vec<Item>,
     /// Raw keys the contract list of this host does not know (a newer module): left out of `items`, never offered, said by
@@ -87,6 +91,8 @@ pub enum Refusal {
     BadId(String),
     /// The file cannot be read as a set (the cause is a short word).
     Unreadable(String),
+    /// The file has no `contract_version`: the module is from before it and has to be updated.
+    TooOld,
 }
 
 impl fmt::Display for Refusal {
@@ -100,6 +106,7 @@ impl fmt::Display for Refusal {
             Self::Conflict(id) => write!(f, "command-conflict: {:?}", id.as_str()),
             Self::BadId(id) => write!(f, "command-bad-id: {id:?}"),
             Self::Unreadable(c) => write!(f, "command-set-unreadable: {c}"),
+            Self::TooOld => write!(f, "module-too-old: no contract_version"),
         }
     }
 }

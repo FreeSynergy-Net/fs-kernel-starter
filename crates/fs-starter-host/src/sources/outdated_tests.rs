@@ -73,7 +73,8 @@ fn after_the_judgement_only_a_replaced_one_is_ended_and_a_wrong_one_is_not_used(
 }
 
 fn planning(folder: &std::path::Path, packaged: bool) -> Known {
-    Known::in_folder("planning", version("1.0.0").unwrap(), folder, packaged).unwrap()
+    let v = version("1.0.0").unwrap();
+    Known::in_folder("planning", v.clone(), v, folder, packaged).unwrap()
 }
 
 /// The refusal leaves `renew` itself: this test process listens on the socket, so for a packaged module whose installed file is

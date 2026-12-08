@@ -44,8 +44,8 @@ impl Modules {
             .filter(|n| chain.contains(n.as_str()))
             .filter_map(|n| self.find(n))
             .collect();
-        let findings = plan
-            .findings
+        let findings = self
+            .outdated(plan.findings)
             .into_iter()
             .filter(|f| f.involves(|m| m == name || chain.contains(m)))
             .collect();

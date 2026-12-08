@@ -4,7 +4,7 @@
 //!
 //! The sort is the one of `petgraph` (`tarjan_scc`: the groups of modules that need each other, deepest need first); nothing of it is
 //! written here. A need that cannot be met is a finding with the modules named, never a silent skip: a cycle, a required module that is not
-//! installed, one that is installed but older than `at_least`, a `requires` that cannot be read.
+//! installed, one that is installed but older than `at_least` (or too old to be bound), a `requires` that cannot be read.
 //!
 //! Pattern: Topological order – a dependency graph is sorted so every module comes after the modules it needs, found cycles are reported.
 
@@ -66,6 +66,15 @@ pub enum Finding {
         /// Wanted version.
         at_least: Version,
     },
+    /// `module` needs `needs`, which is installed but has no `contract_version`: too old to be bound (set by `Modules::outdated`).
+    Outdated {
+        /// The module that needs.
+        module: String,
+        /// The module that is too old.
+        needs: String,
+        /// `false`: only said.
+        required: bool,
+    },
     /// The `requires` of `module` cannot be read.
     Unreadable {
         /// The module.
@@ -82,6 +91,9 @@ impl Finding {
         !matches!(
             self,
             Self::Missing {
+                required: false,
+                ..
+            } | Self::Outdated {
                 required: false,
                 ..
             }
@@ -118,6 +130,16 @@ impl Finding {
                 .with("needs", needs.as_str())
                 .with("have", have.to_string())
                 .with("at_least", at_least.to_string()),
+            Self::Outdated {
+                module,
+                needs,
+                required,
+            } => Coded::new("module-requires-too-old")
+                .with("module", module.as_str())
+                .with("needs", needs.as_str())
+                .with("required", required.to_string())
+                .with("package", format!("fs-module-{needs}"))
+                .with("action", "update"),
             Self::Unreadable { module, why } => Coded::new("module-requires-unreadable")
                 .with("module", module.as_str())
                 .with("why", format!("{why:?}")),
@@ -130,6 +152,7 @@ impl Finding {
             Self::Cycle(modules) => modules.iter().any(|m| is_in(m)),
             Self::Missing { module, .. }
             | Self::TooOld { module, .. }
+            | Self::Outdated { module, .. }
             | Self::Unreadable { module, .. } => is_in(module),
         }
     }

@@ -17,6 +17,7 @@ mod home;
 mod invoke;
 mod kept;
 mod known;
+mod known_versions;
 mod level;
 mod lines;
 #[cfg(feature = "linked")]

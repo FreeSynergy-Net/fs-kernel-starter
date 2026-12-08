@@ -30,6 +30,7 @@ fn packaged(known: &Known) -> Known {
     Known::in_folder(
         known.name.clone(),
         known.version.clone(),
+        known.contract_version.clone(),
         known.folder().unwrap(),
         true,
     )

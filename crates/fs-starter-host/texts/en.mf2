@@ -1,5 +1,6 @@
 # The words of the host for a person, English (ADR 0057: MessageFormat 2). Every id needs a German twin in de.mf2.
 host-notice-service-outdated = {$program} was updated, please log out and in again
+host-notice-module-too-old = The module {$module} is too old, please update it
 host-notice-window-handed-over = {$program} is already open, please look for its window
 host-notice-window-replaced = The window of {$program} from before the update is still open, please close it
 host-notice-window-refused = {$program} did not open, please close its open windows and start it again

@@ -22,6 +22,8 @@ use fs_components_commands::{Command, Commands, standard_commands};
 
 pub use model::{Access, Help, Item, ModuleSet, Refusal};
 use names::{valid_id, valid_version, word};
+
+use crate::sources::range::Version;
 pub use read::{parse, unknown_capability};
 pub(crate) use verify::is_same_folder;
 pub use verify::{SystemPackaged, Unbound, Verifier};
@@ -51,6 +53,8 @@ pub struct Entry {
     pub module: String,
     /// The version of the shell (host) or of the module's set.
     pub version: String,
+    /// The contract version of the module's set (`None` for the shell's own).
+    pub contract_version: Option<Version>,
     /// `Some(module)` for a command a module added: shown as "new by module X".
     pub new_by: Option<String>,
     /// The raw contract key a module command has (`None` for the shell's own): what the service is asked for.
@@ -85,6 +89,7 @@ impl Registry {
                 command: c,
                 module: "app".to_owned(),
                 version: env!("CARGO_PKG_VERSION").to_owned(),
+                contract_version: None,
                 new_by: None,
                 access: None,
                 help: None,
@@ -183,6 +188,7 @@ impl Registry {
             key: Some(i.key),
             module: set.module.clone(),
             version: set.version.clone(),
+            contract_version: Some(set.contract_version.clone()),
             new_by: Some(set.module.clone()),
             access: Some(i.access),
             help: Some(i.help),

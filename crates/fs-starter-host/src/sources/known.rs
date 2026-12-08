@@ -22,8 +22,10 @@ use fs_types::describe::TypeRegistry;
 pub struct Known {
     /// The name of the module = its contract = the name of its folder or the key of its maker.
     pub name: String,
-    /// The version of its catalog (`commands.json`).
+    /// The package version its catalog says (`commands.json`): shown to people, and what `requires` of a neighbour asks for.
     pub version: Version,
+    /// `contract_version` of its catalog: what the need of a description is compared with.
+    pub contract_version: Version,
     /// Where it lives.
     home: Arc<dyn ModuleHome>,
 }
@@ -127,7 +129,7 @@ impl Modules {
     pub fn start_order(&self) -> (Vec<&Known>, Vec<order::Finding>) {
         let plan = order::plan(&self.planned());
         let known = plan.sequence.iter().filter_map(|n| self.find(n)).collect();
-        (known, plan.findings)
+        (known, self.outdated(plan.findings))
     }
 
     /// Every module with its version and what it needs (the input of [`order::plan`]).
@@ -192,7 +194,9 @@ impl Modules {
             .map(ToString::to_string)
             .collect::<Vec<_>>()
             .join("; ");
-        let cause = if why.contains(&Refusal::Unreadable("version".to_owned())) {
+        let cause = if why.contains(&Refusal::TooOld) {
+            "too-old"
+        } else if why.contains(&Refusal::Unreadable("version".to_owned())) {
             "version-unreadable"
         } else {
             "refused"
@@ -215,12 +219,14 @@ impl Modules {
     ) {
         for name in self.names().difference(before) {
             let have = self.registry.entries().iter().find(|e| &e.module == name);
-            if let Some(v) = have.and_then(|e| version(&e.version).ok())
+            if let Some((Ok(v), Some(contract))) =
+                have.map(|e| (version(&e.version), e.contract_version.clone()))
                 && let Some(home) = home(name)
             {
                 self.known.push(Known {
                     name: name.clone(),
                     version: v,
+                    contract_version: contract,
                     home,
                 });
             }
@@ -271,6 +277,7 @@ impl Known {
     pub fn in_folder(
         name: impl Into<String>,
         version: Version,
+        contract_version: Version,
         folder: impl Into<PathBuf>,
         packaged: bool,
     ) -> Option<Self> {
@@ -278,6 +285,7 @@ impl Known {
         Some(Self {
             name: name.into(),
             version,
+            contract_version,
             home,
         })
     }

@@ -272,5 +272,5 @@ fn a_relative_modules_folder_is_not_read() {
     assert!(refused.known().is_empty());
     assert!(!refused.refused().is_empty());
     let version = read(&absolute).find("groups").unwrap().version.clone();
-    assert!(Known::in_folder("groups", version, relative, false).is_none());
+    assert!(Known::in_folder("groups", version.clone(), version, relative, false).is_none());
 }
