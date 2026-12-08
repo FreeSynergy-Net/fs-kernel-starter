@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Tests: the nextest profile `security` runs everything except the picture binaries (before: only `xdg_trust`). Written with AI help (Claude Sonnet 5.5). / Tests: das nextest-Profil `security` führt alles außer den Bild-Binaries aus (vorher: nur `xdg_trust`). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.0.15
 - Pin: fs-forms* by the tag v0.2.2 (7e5b1cad = 166fb11f plus version lines, README and changelog heading only) instead of the rev. / Pin: fs-forms* auf den Tag v0.2.2 statt auf den rev.
 
