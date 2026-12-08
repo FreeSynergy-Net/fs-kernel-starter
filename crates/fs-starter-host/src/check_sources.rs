@@ -9,7 +9,7 @@ use fs_starter::Exit;
 
 use crate::check_report::{Report, Subject, Verdict};
 use crate::sources::range::Version;
-use crate::sources::{StarterSources, bare, types, words};
+use crate::sources::{StarterSources, bare};
 
 /// One finding of the match: what `--check` prints and what `--check-system` turns into its own lines.
 ///
@@ -109,8 +109,8 @@ pub(crate) fn findings(ranges: &[String], sources: &StarterSources) -> Vec<Findi
                     push(&mut out, true, &c);
                 }
                 // the words of the heads come from the type catalog of the module: none is said, a broken one is red with its cause
-                match types::read(&known.folder) {
-                    Ok(Some(_)) => match words::check(&known.folder) {
+                match known.types() {
+                    Ok(Some(_)) => match known.check_words() {
                         Ok(true) => {}
                         // heads would be the bare word ids of the type catalog (`person.emails`)
                         Ok(false) => out.push(Finding::Yellow(format!(

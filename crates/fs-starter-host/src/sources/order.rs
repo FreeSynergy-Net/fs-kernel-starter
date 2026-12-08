@@ -16,7 +16,7 @@ use petgraph::Graph;
 use petgraph::algo::tarjan_scc;
 use serde_json::Value;
 
-use super::declared::read_catalog_text;
+use super::catalog::{FolderCatalog, ModuleCatalog};
 use super::range::{Version, version};
 
 /// One entry of `requires`.
@@ -208,7 +208,14 @@ pub fn parse_needs(text: &str) -> Result<Vec<Need>, &'static str> {
 /// # Errors
 /// A cause word of [`parse_needs`] or of the careful read (`symlink`, `too-large`, `read-failed`).
 pub fn read_needs(folder: &Path) -> Result<Vec<Need>, &'static str> {
-    read_catalog_text(folder, "commands.json")?.map_or_else(|| Ok(Vec::new()), |t| parse_needs(&t))
+    needs_in(&FolderCatalog(folder.to_path_buf()))
+}
+
+/// [`read_needs`] of any catalog.
+pub(super) fn needs_in(catalog: &dyn ModuleCatalog) -> Result<Vec<Need>, &'static str> {
+    catalog
+        .text("commands.json")?
+        .map_or_else(|| Ok(Vec::new()), |t| parse_needs(&t))
 }
 
 /// Sort `items`: every module after the modules it needs, the names deciding where nothing else does.

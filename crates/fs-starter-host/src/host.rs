@@ -14,8 +14,8 @@ use crate::layouts::Layouts;
 use crate::program_arg::with_installed;
 use crate::registered::{NoSettings, Registered, SettingsStart};
 use crate::slots;
-use crate::sources::{Limits, Modules, StarterSources};
-use crate::{package, pending, shell};
+use crate::sources::{DeclaredModules, Limits, StarterSources};
+use crate::{package, pending, plan_gate, shell};
 
 /// The help text of the host (the words of the window host follow it).
 pub const HELP: &str = "fs-starter (--description PATH | --program NAME | NAME | ./PATH) [--frontend ID] [--style NAME] [--sample-data [--sample-now RFC3339]] [--new-instance] [--picture FILE.png [--steps FILE]]\n\
@@ -89,12 +89,12 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 return code;
             }
             match Layouts::of_words(&c, places) {
-                Ok(layouts) => crate::check_one::run(places, &c, layouts.as_ref()),
+                Ok(layouts) => crate::check_one::run(registered, places, &c, layouts.as_ref()),
                 Err(code) => code,
             }
         }
         Ok(Command::Window(c)) => {
-            let (program, link) = match announce(&c, registered, places) {
+            let (program, link, modules) = match announce(&c, registered, places) {
                 Ok(said) => said,
                 Err(code) => return code,
             };
@@ -104,6 +104,12 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 Err(code) => return code,
             };
             let frontends = layouts.as_ref().map_or(&[][..], Layouts::places);
+            let sources = sources_of(registered, places, program.as_deref()).linked_by(link);
+            let sources = admitting(sources, modules);
+            // a link plan this build cannot follow ends here too
+            if let Err(code) = plan_gate::run(&sources, &c, layouts.as_ref()) {
+                return code;
+            }
             // `--sample-data` is no window of the program: no place (no hand-over either way), no watched service, no mark (`own_window`)
             let own = own_window(&c);
             // held until the window is closed; a second start of the same program ends here (`HandedOver`)
@@ -116,13 +122,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 Ok(place) => place,
                 Err(code) => return code,
             };
-            let sources = StarterSources::new(Modules::in_places(places), Limits::default())
-                .registered(registered);
-            let sources = match program.as_deref() {
-                Some(name) => sources.named(name),
-                None => sources,
-            };
-            let sources = sources.slot(slot).linked_by(link);
+            let sources = sources.slot(slot);
             let settings = settings_of(&sources, registered, own);
             // E3: the first reader of the settings. The value waits next to the start until `decide` (O4) takes it; without the service the
             // default `ask` holds and one line says so. A one-time `--picture` starts no service.
@@ -143,7 +143,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             } else {
                 sources
             };
-            shell::around_window(
+            let code = shell::around_window(
                 registered.watch.as_ref(),
                 places,
                 program.as_deref().filter(|_| own),
@@ -151,10 +151,35 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 &c.frontend,
                 c.resumed,
                 || fs_forms_run::run_code_in(args, &sources, frontends),
-            )
+            );
+            // not left to the drop of the records: the window may keep them alive
+            sources.end_what_it_started();
+            code
         }
         // `Command` grows (`#[non_exhaustive]`): a command this host has no code for is said, never ignored
         Ok(other) => not_built(&other),
+    }
+}
+
+/// The sources of a window of `program`, over what the build registered.
+fn sources_of(
+    registered: &Registered,
+    places: &SystemPlaces,
+    program: Option<&str>,
+) -> StarterSources {
+    let sources = StarterSources::new(registered.modules.modules(places), Limits::default())
+        .registered(registered);
+    match program {
+        Some(name) => sources.named(name),
+        None => sources,
+    }
+}
+
+/// A data package says which modules its window may connect to; any other description reaches one only (`admission.rs`).
+fn admitting(sources: StarterSources, modules: Option<DeclaredModules>) -> StarterSources {
+    match modules {
+        Some(modules) => sources.declaring(modules),
+        None => sources,
     }
 }
 
@@ -198,19 +223,21 @@ fn not_built_line(command: &impl std::fmt::Debug) -> String {
 /// Say what the path is (a data package: its program, skeleton and layout) and which parts are pending. A package whose
 /// `scaffold.toml` cannot be read ends here with the code of a failure, it is never opened as an empty window. Answers the
 /// identity of a package ([`identity::of`]; `None`: another kind of description, which has no program of its own, or one that
-/// only names an installed program), and its link plan.
+/// only names an installed program), its link plan and the modules a package declares.
 fn announce(
     c: &Config,
     registered: &Registered,
     places: &SystemPlaces,
-) -> Result<(Option<String>, LinkPlan), ExitCode> {
+) -> Result<(Option<String>, LinkPlan, Option<DeclaredModules>), ExitCode> {
     let mut program = None;
+    let mut modules = None;
     let mut plan = LinkPlan::default();
     if let Some(path) = &c.description {
         match package::read(path) {
             Ok(Some(p)) => {
                 eprintln!("{}", package::line(&p));
                 plan = p.link.clone();
+                modules = Some(p.modules.clone());
                 match identity::of(path, &p.program, places) {
                     Ok(Identity::Program(name)) => program = Some(name),
                     Ok(Identity::Borrowed(name)) => eprintln!("{}", identity::borrowed_line(&name)),
@@ -228,7 +255,7 @@ fn announce(
         }
     }
     eprintln!("{}", pending::note(registered.watch.note()));
-    Ok((program, plan))
+    Ok((program, plan, modules))
 }
 
 /// Whether this window is one of the program itself: only then it holds the place of the single instance, the update hook watches the

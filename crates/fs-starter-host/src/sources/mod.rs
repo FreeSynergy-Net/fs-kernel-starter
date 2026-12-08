@@ -2,7 +2,9 @@
 //!
 //! Pattern: Facade (declarations and re-exports only).
 
+mod admission;
 pub mod answer;
+mod catalog;
 mod connect;
 pub mod dates;
 pub mod declared;
@@ -12,13 +14,18 @@ pub mod entries;
 mod follow;
 mod held;
 mod hold_spec;
+mod home;
 mod invoke;
 mod kept;
 mod known;
 mod known_versions;
 mod level;
 mod lines;
+#[cfg(feature = "linked")]
+mod linked;
 mod links;
+mod once;
+mod opening;
 pub mod order;
 mod outdated;
 pub(crate) mod outdated_words;
@@ -26,7 +33,9 @@ pub mod pages;
 mod part;
 mod parts;
 pub mod probe;
+#[cfg(feature = "process")]
 mod process_way;
+mod providers;
 pub mod range;
 mod refusal;
 mod reply;
@@ -48,12 +57,16 @@ mod ways;
 pub mod words;
 mod writer;
 
+pub use admission::{DeclaredModules, ModuleName};
 pub use answer::Limits;
+pub use catalog::{InstalledFolders, ModuleSource};
 pub use declared::bare;
 pub use held::HeldRecords;
 pub use invoke::Written;
 pub use kept::KeptServices;
 pub use known::{Known, Modules};
+#[cfg(feature = "linked")]
+pub use linked::LinkedModules;
 pub use outdated::ReplacedServices;
 pub use probe::Probed;
 pub use settings::{Say, SettingsHost};

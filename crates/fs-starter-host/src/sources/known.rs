@@ -1,31 +1,33 @@
 //! The modules the host may bind (plan section 4, border 1): only what the registry took in. Bundled = the folder `modules/` next to
 //! the binary; loaded later = only the system folder of the package manager, through the verifier `SystemPackaged` (it refuses all else).
-//! `--modules DIR` never gets here: it is a word of `--list-commands` only.
+//! A modules folder that is not an absolute path is not read; `--check-system --modules DIR` is made absolute first.
 //!
-//! Pattern: Registry view (the registry decides; this lists who brought which module and where its folder is).
+//! Pattern: Registry view (the registry decides; this lists who brought which module; where it lives is its [`ModuleHome`]).
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
-use fs_starter::{SERVICE_STEM, SystemPlaces, bundled_modules_dir};
+use fs_starter::{SystemPlaces, bundled_modules_dir};
 
-use super::order;
+use super::catalog::ModuleCatalog;
+use super::home::{FolderHome, ModuleHome};
 use super::range::{Version, version};
+use super::{order, types, words};
 use crate::registry::{Cause, Entry, Refusal, Registry, SystemPackaged};
+use fs_types::describe::TypeRegistry;
 
 /// A module the registry knows.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug)]
 pub struct Known {
-    /// The name of the module = its contract = the name of its folder.
+    /// The name of the module = its contract = the name of its folder or the key of its maker.
     pub name: String,
     /// The package version its catalog says (`commands.json`): shown to people, and what `requires` of a neighbour asks for.
     pub version: Version,
     /// `contract_version` of its catalog: what the need of a description is compared with.
     pub contract_version: Version,
-    /// The folder of the module.
-    pub folder: PathBuf,
-    /// Brought by the package manager (checked as system place); else bundled with the binary.
-    pub packaged: bool,
+    /// Where it lives.
+    home: Arc<dyn ModuleHome>,
 }
 
 /// The modules and their commands.
@@ -59,17 +61,17 @@ impl Modules {
             known: Vec::new(),
             refused: Vec::new(),
         };
-        if let Some(bundled) = bundled {
+        if let Some(bundled) = me.rooted(bundled) {
             let before = me.names();
             let got = me.registry.load_bundled(bundled);
             me.report(bundled, got);
-            me.take(&before, bundled, false);
+            me.take(&before, |name| in_root(bundled, name, false));
         }
-        if let Some(system) = system {
+        if let Some(system) = me.rooted(system) {
             let before = me.names();
             let got = me.registry.load_packages(system, verifier);
             me.report(system, got);
-            me.take(&before, system, true);
+            me.take(&before, |name| in_root(system, name, true));
         }
         me
     }
@@ -103,7 +105,8 @@ impl Modules {
     #[must_use]
     pub fn in_places_with_bundled(places: &SystemPlaces, dir: &Path) -> Self {
         Self::load_places(
-            Some(dir),
+            // the word of the person on the command line is meant from where they stand: made absolute here, once
+            Some(&std::path::absolute(dir).unwrap_or_else(|_| dir.to_path_buf())),
             places.modules().as_deref(),
             &SystemPackaged::in_places(places),
         )
@@ -136,7 +139,7 @@ impl Modules {
             .map(|k| order::Planned {
                 name: k.name.clone(),
                 version: k.version.clone(),
-                needs: order::read_needs(&k.folder).map_err(str::to_owned),
+                needs: order::needs_in(k.catalog().as_ref()).map_err(str::to_owned),
             })
             .collect()
     }
@@ -209,21 +212,44 @@ impl Modules {
             .collect()
     }
 
-    fn take(&mut self, before: &BTreeSet<String>, root: &Path, packaged: bool) {
+    fn take(
+        &mut self,
+        before: &BTreeSet<String>,
+        home: impl Fn(&str) -> Option<Arc<dyn ModuleHome>>,
+    ) {
         for name in self.names().difference(before) {
             let have = self.registry.entries().iter().find(|e| &e.module == name);
             if let Some((Ok(v), Some(contract))) =
                 have.map(|e| (version(&e.version), e.contract_version.clone()))
+                && let Some(home) = home(name)
             {
                 self.known.push(Known {
                     name: name.clone(),
                     version: v,
                     contract_version: contract,
-                    folder: root.join(name),
-                    packaged,
+                    home,
                 });
             }
         }
+    }
+
+    /// `dir` if it is absolute. A relative place would be read from wherever the person stands: it is refused and said.
+    fn rooted<'a>(&mut self, dir: Option<&'a Path>) -> Option<&'a Path> {
+        let dir = dir?;
+        if dir.is_absolute() {
+            return Some(dir);
+        }
+        eprintln!(
+            "fs-starter: modules folder {:?}: not an absolute path",
+            dir.to_string_lossy()
+        );
+        self.refused.push((
+            String::new(),
+            vec![Refusal::Unreadable(Cause::Folder(
+                "not absolute".to_owned(),
+            ))],
+        ));
+        None
     }
 
     /// The module that serves the contract `name`.
@@ -241,9 +267,63 @@ impl Modules {
     }
 }
 
+/// The home of a module in the folder `root/name`.
+fn in_root(root: &Path, name: &str, packaged: bool) -> Option<Arc<dyn ModuleHome>> {
+    let home = FolderHome::new(root.join(name), packaged)?;
+    Some(Arc::new(home))
+}
+
 impl Known {
+    /// A module in the folder `folder`; `None` when that is not an absolute path.
+    #[must_use]
+    pub fn in_folder(
+        name: impl Into<String>,
+        version: Version,
+        contract_version: Version,
+        folder: impl Into<PathBuf>,
+        packaged: bool,
+    ) -> Option<Self> {
+        let home = Arc::new(FolderHome::new(folder.into(), packaged)?);
+        Some(Self {
+            name: name.into(),
+            version,
+            contract_version,
+            home,
+        })
+    }
+
+    /// The folder of the module; `None` for a module compiled into this program.
+    #[must_use]
+    pub fn folder(&self) -> Option<&Path> {
+        self.home.folder()
+    }
+
+    /// Brought by the package manager (checked as system place); else bundled or compiled in.
+    #[must_use]
+    pub fn packaged(&self) -> bool {
+        self.home.packaged()
+    }
+
+    /// The catalog files of the module.
+    pub(super) fn catalog(&self) -> Arc<dyn ModuleCatalog> {
+        self.home.catalog()
+    }
+
+    /// The data types of the module (`types.bin`).
+    pub(crate) fn types(&self) -> Result<Option<TypeRegistry>, types::Broken> {
+        self.catalog().types()
+    }
+
+    /// Whether the module brings words that load ([`words::check_files`]).
+    pub(crate) fn check_words(&self) -> Result<bool, String> {
+        self.catalog()
+            .texts()
+            .map_or(Ok(false), |files| words::check_files(files.as_ref()))
+    }
+
     /// The program file of the service: `<folder>/service[.exe]` (`program_file`), never found through PATH or a word of a description. A plain file, no
     /// link on the way; a packaged module also has to pass the system check (owner, not writable by others) for the file itself.
+    /// A module compiled into this program has none.
     ///
     /// # Errors
     /// A cause word: `no-service`, `symlink`, `not-a-file`, `not-system`.
@@ -260,22 +340,10 @@ impl Known {
     /// As [`Self::service`], plus `ambiguous-service`.
     #[doc(hidden)]
     pub fn service_with(&self, suffix: &str) -> Result<PathBuf, &'static str> {
-        if fs_starter::is_ambiguous(&self.folder, SERVICE_STEM, suffix) {
-            return Err("ambiguous-service");
-        }
-        let file = fs_starter::program_file_with(&self.folder, SERVICE_STEM, suffix);
-        for p in [&self.folder, &file] {
-            let m = std::fs::symlink_metadata(p).map_err(|_| "no-service")?;
-            if m.file_type().is_symlink() {
-                return Err("symlink");
-            }
-        }
-        if !std::fs::symlink_metadata(&file).is_ok_and(|m| m.is_file()) {
-            return Err("not-a-file");
-        }
-        if self.packaged && SystemPlaces::standard().check(&file).is_err() {
-            return Err("not-system");
-        }
-        Ok(file)
+        self.home.service(suffix)
     }
 }
+
+#[cfg(feature = "linked")]
+#[path = "known_compiled.rs"]
+mod compiled;

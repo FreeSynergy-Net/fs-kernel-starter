@@ -1,5 +1,5 @@
 //! The parts of a hold of a module service: the waits, the spec (the same program file and expectation as the read, border 3, on the socket
-//! of the module, border 4) and the lines the hold says. The hold itself is made by the way `process` ([`super::process_way`]).
+//! of the module, border 4) and the lines the hold says. The hold itself is made by the way `process` (the module `process_way`).
 //!
 //! Pattern: Facade over `fs_rpc::hold` (spec + observer in one place).
 

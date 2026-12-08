@@ -72,6 +72,11 @@ fn after_the_judgement_only_a_replaced_one_is_ended_and_a_wrong_one_is_not_used(
     }
 }
 
+fn planning(folder: &std::path::Path, packaged: bool) -> Known {
+    let v = version("1.0.0").unwrap();
+    Known::in_folder("planning", v.clone(), v, folder, packaged).unwrap()
+}
+
 /// The refusal leaves `renew` itself: this test process listens on the socket, so for a packaged module whose installed file is
 /// another one it is a stranger of the same user.
 #[tokio::test]
@@ -81,13 +86,7 @@ async fn renew_passes_the_refusal_on() {
     std::fs::write(&installed, "").unwrap();
     let socket = dir.path().join("s");
     let _listening = tokio::net::UnixListener::bind(&socket).unwrap();
-    let known = |packaged| Known {
-        name: "planning".to_owned(),
-        version: version("1.0.0").unwrap(),
-        contract_version: version("1.0.0").unwrap(),
-        folder: dir.path().to_path_buf(),
-        packaged,
-    };
+    let known = |packaged| planning(dir.path(), packaged);
     let limit = Duration::from_secs(1);
     let refused = renew(&known(true), &installed, &socket, limit)
         .await
@@ -108,13 +107,7 @@ async fn admit_refuses_a_stranger_of_a_packaged_module_only() {
     let installed = dir.path().join("service");
     std::fs::write(&installed, "").unwrap();
     let socket = dir.path().join("s");
-    let known = |packaged| Known {
-        name: "planning".to_owned(),
-        version: version("1.0.0").unwrap(),
-        contract_version: version("1.0.0").unwrap(),
-        folder: dir.path().to_path_buf(),
-        packaged,
-    };
+    let known = |packaged| planning(dir.path(), packaged);
     assert_eq!(
         admit(&known(true), &installed, &socket).await.unwrap_err(),
         cause(UNREACHABLE, "planning", "no-listener")
@@ -140,13 +133,7 @@ async fn admit_refuses_a_listener_that_went_away_behind_a_connection() {
     let installed = dir.path().join("service");
     std::fs::write(&installed, "").unwrap();
     let socket = dir.path().join("s");
-    let known = Known {
-        name: "planning".to_owned(),
-        version: version("1.0.0").unwrap(),
-        contract_version: version("1.0.0").unwrap(),
-        folder: dir.path().to_path_buf(),
-        packaged: false,
-    };
+    let known = planning(dir.path(), false);
     let listening = tokio::net::UnixListener::bind(&socket).unwrap();
     let held = tokio::net::UnixStream::connect(&socket).await.unwrap();
     let accepted = listening.accept().await.unwrap();
@@ -169,13 +156,7 @@ async fn the_default_of_a_build_checks_the_module_services() {
     std::fs::write(&installed, "").unwrap();
     let socket = dir.path().join("s");
     let _listening = tokio::net::UnixListener::bind(&socket).unwrap();
-    let known = Known {
-        name: "planning".to_owned(),
-        version: version("1.0.0").unwrap(),
-        contract_version: version("1.0.0").unwrap(),
-        folder: dir.path().to_path_buf(),
-        packaged: true,
-    };
+    let known = planning(dir.path(), true);
     let check = crate::Registered::default().services;
     let refused = cause(OUTDATED, "planning", "other-program");
     assert_eq!(

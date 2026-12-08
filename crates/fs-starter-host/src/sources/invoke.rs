@@ -131,6 +131,29 @@ fn written(
     })
 }
 
+impl super::starter::StarterSources {
+    /// The raw contract key of `command` if it is a command of the OWN name space of `module` that is in its set (border 6).
+    ///
+    /// # Errors
+    /// `host-notice-invoke-foreign`.
+    pub(super) fn own_key(&self, module: &str, command: &str) -> Result<String, Coded> {
+        // only a command of the OWN name space that is in the set goes through; the service gets the raw contract key, never the id
+        let key = self
+            .modules
+            .commands(module)
+            .find(|e| e.command.id.as_str() == command)
+            .and_then(|e| e.key.as_deref());
+        let own = command
+            .strip_prefix(module)
+            .is_some_and(|r| r.starts_with('.'));
+        key.filter(|_| own).map(str::to_owned).ok_or_else(|| {
+            Coded::new("host-notice-invoke-foreign")
+                .with("module", module)
+                .with("command", command)
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

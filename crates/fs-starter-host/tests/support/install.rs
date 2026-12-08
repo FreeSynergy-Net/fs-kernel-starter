@@ -12,7 +12,7 @@ use std::process::Output;
 use tempfile::TempDir;
 
 #[allow(unused_imports)] // each test file uses a part
-pub use super::examples::{fake_module, no_system, no_system_sources, test_host};
+pub use super::examples::{fake_module, no_system, no_system_sources, place_program, test_host};
 
 /// The tree and member forms of the groups module as `forms.json` (the module's field names; the same ones the fake service answers).
 pub const GOOD_FORMS: &str = r#"[
@@ -144,11 +144,10 @@ impl Install {
         #[cfg(windows)]
         take();
         let dir = tempfile::tempdir().unwrap();
-        std::fs::copy(
-            test_host(),
-            fs_starter::program_file(dir.path(), "fs-starter"),
-        )
-        .unwrap();
+        place_program(
+            &test_host(),
+            &fs_starter::program_file(dir.path(), "fs-starter"),
+        );
         std::fs::create_dir(dir.path().join("modules")).unwrap();
         Self {
             dir,
@@ -171,7 +170,7 @@ impl Install {
         let fake = fake.as_path();
         let file = fs_starter::program_file(&self.folder(name), fs_starter::SERVICE_STEM);
         match service {
-            Service::Fake => drop(std::fs::copy(fake, &file).unwrap()),
+            Service::Fake => place_program(fake, &file),
             Service::None => {}
             Service::Link => link(fake, &file).unwrap(),
         }
@@ -196,15 +195,6 @@ impl Install {
             .env_remove("FAKE_MODE");
         for (k, v) in env {
             c.env(k, v);
-        }
-        // a binary that was just copied can be "busy" while another test forks (the copy's writer is still open in the child)
-        for _ in 0..50 {
-            match output_of(&mut c) {
-                Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy => {
-                    std::thread::sleep(std::time::Duration::from_millis(100));
-                }
-                other => return other.unwrap(),
-            }
         }
         output_of(&mut c).unwrap()
     }

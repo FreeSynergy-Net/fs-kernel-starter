@@ -5,8 +5,10 @@
 
 mod support;
 use fs_interfaces::formsource_capnp::form_source;
+use fs_module::FormSourceFixture;
 use fs_module::conformance::run_conformance;
 use fs_rpc::Problem;
+use support::module::assert_skips_by_design;
 use support::planning::{Planning3, board_with, serve};
 use tokio::task::LocalSet;
 
@@ -30,19 +32,21 @@ async fn the_suite_passes_on_the_real_planning_service() {
             };
             let report = run_conformance(&fixture).await;
             assert!(report.failures.is_empty(), "{:#?}", report.failures);
-            assert!(
-                // what the fixture of planning does not offer (no rights per person yet, no image field, no black-out, no ordered move or value fields in it)
-                report.skipped.iter().all(|s| [
+            // what the fixture of planning does not offer (no rights per person yet, no image field, no black-out, no ordered move or
+            // value fields in it) and what planning does not declare (a filter, a tree, function sets)
+            assert_skips_by_design(
+                &fixture.commands(),
+                &report.skipped,
+                &[
                     "11 forbidden",
                     "20 blob",
                     "L2-9 gone",
                     "21 place",
-                    "22 standard"
-                ]
-                .iter()
-                .any(|p| s.starts_with(p))),
-                "{:#?}",
-                report.skipped
+                    "22 standard",
+                    "W1-W10 ",
+                    "TC1-TC6 ",
+                    "23 function sets",
+                ],
             );
             assert!(report.checked > 30, "{}", report.checked);
         })

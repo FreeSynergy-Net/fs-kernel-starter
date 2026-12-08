@@ -11,7 +11,9 @@ use std::sync::Arc;
 
 use fs_interfaces::formsource_capnp::form_source;
 use fs_interfaces::tasks_capnp::tasks;
-use fs_module::{DeclaredCommand, DeclaredForm, FormSourceFixture, Sample, Verify};
+use fs_module::{
+    CommandKind, DeclaredCommand, DeclaredForm, FormSourceFixture, Sample, Verify, read_commands,
+};
 use fs_modules_planning::Planning;
 use fs_objects::{Store, TursoStore};
 use fs_tasks_core::{Task, TaskRepo};
@@ -44,7 +46,13 @@ pub async fn serve(dir: &Path) -> (PathBuf, oneshot::Sender<()>) {
     tokio::task::spawn_local(async move {
         let _ = fs_rpc::serve_callers(
             bound,
-            Planning::new(repo, fs_rpc::FixedPerson(person), |_| {}),
+            Planning::with_ports(
+                repo,
+                fs_rpc::Ports::new(fs_rpc::OsUserIsPerson, move |_: &fs_rpc::Caller| {
+                    Some(person.clone())
+                }),
+                |_| {},
+            ),
             async {
                 let _ = stopped.await;
             },
@@ -116,21 +124,31 @@ impl FormSourceFixture for Planning3 {
     }
     fn forms(&self) -> Vec<DeclaredForm> {
         let forms: serde_json::Value = serde_json::from_str(FORMS).unwrap();
-        vec![DeclaredForm {
-            key: FORM.into(),
-            scope: "work".into(),
-            fields: forms[0]["fields"]
-                .as_object()
-                .unwrap()
-                .keys()
-                .cloned()
-                .collect(),
-        }]
+        let mut form = DeclaredForm::new(
+            FORM,
+            forms[0]["fields"].as_object().unwrap().keys().cloned(),
+        );
+        form.scope = "work".into();
+        vec![form]
     }
     fn commands(&self) -> Vec<DeclaredCommand> {
-        super::module::declared_commands(COMMANDS)
+        // The reader of the host, so the suite sees what the module declares (`human_only` among it).
+        read_commands(COMMANDS, |key| {
+            if key == "task.create" {
+                CommandKind::Set
+            } else {
+                CommandKind::Record
+            }
+        })
+        .unwrap()
     }
     fn samples(&self) -> Vec<Sample> {
+        // `#[non_exhaustive]` (contract 0.6.0): built with `new` and the fields set.
+        let call = |command: &str, record: &str, args: Vec<(String, String)>, makes, verify| {
+            let mut sample = Sample::new(command, record);
+            (sample.args, sample.makes_record, sample.verify) = (args, makes, verify);
+            sample
+        };
         let a = |k: &str, v: &str| (k.to_owned(), v.to_owned());
         let value = |path: &str, text: &str| Verify::Value {
             form: FORM.into(),
@@ -139,40 +157,40 @@ impl FormSourceFixture for Planning3 {
             text: text.into(),
         };
         vec![
-            Sample {
-                command: "card.move".into(),
-                record: self.uids[2].clone(),
-                args: vec![
+            call(
+                "card.move",
+                &self.uids[2],
+                vec![
                     a("board", "work"),
                     a("column", "doing"),
                     a("after", ""),
                     a("before", ""),
                 ],
-                makes_record: true,
-                verify: value("column", "doing"),
-            },
-            Sample {
-                command: "task.create".into(),
-                record: String::new(),
-                args: vec![
+                true,
+                value("column", "doing"),
+            ),
+            call(
+                "task.create",
+                "",
+                vec![
                     a("title", "Made"),
                     a("board", "work"),
                     a("column", "todo"),
                     a("before", &self.uids[0]),
                 ],
-                makes_record: true,
-                verify: value("title", "Made"),
-            },
-            Sample {
-                command: "task.delete".into(),
-                record: self.uids[1].clone(),
-                args: vec![],
-                makes_record: false,
-                verify: Verify::Gone {
+                true,
+                value("title", "Made"),
+            ),
+            call(
+                "task.delete",
+                &self.uids[1],
+                vec![],
+                false,
+                Verify::Gone {
                     form: FORM.into(),
                     record: self.uids[1].clone(),
                 },
-            },
+            ),
         ]
     }
     fn strict_scope(&self) -> bool {

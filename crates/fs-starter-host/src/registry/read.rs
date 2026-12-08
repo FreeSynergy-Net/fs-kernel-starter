@@ -174,7 +174,12 @@ pub(super) fn read_handle(f: fs::File, name: &str) -> Result<ModuleSet, Refusal>
         return Err(bad(Cause::TooLarge));
     }
     let text = String::from_utf8(bytes).map_err(|_| bad(Cause::ReadFailed))?;
-    let mut set = parse(&text, name)?;
+    read_text(&text, name)
+}
+
+/// The set of the module `name` out of the text of its `commands.json`.
+pub(super) fn read_text(text: &str, name: &str) -> Result<ModuleSet, Refusal> {
+    let mut set = parse(text, name)?;
     // A file read from disk: a `capability` that is not a key of the contract list `capabilities.txt` of fs-interfaces (the one list,
     // `fs_interfaces::capabilities`, the version this host is built with) is a command of a NEWER module: only that command is left
     // out and kept in `skipped` (said by `--check-system`, never silent). Not in `parse`: that reads the syntax only. A file with no

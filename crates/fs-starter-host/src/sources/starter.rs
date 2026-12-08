@@ -17,22 +17,20 @@ use super::{
     declared, invoke,
     known::{Known, Modules},
     level::Levels,
+    opening::Wish,
     part::{Again, Part},
     probe::{self, Probed},
-    process_way::Wish,
     range, service,
 };
 
-use fs_forms_bind::ModuleForm;
-use fs_forms_run::{Coded, FormRecords, name_of};
-
-pub use super::lines::{line, read_lines};
-
+use super::admission::ModuleName;
 use super::describe::describe;
 use super::entries::{Entry, Wire, select};
 use super::invoke::Written;
+pub use super::lines::{line, read_lines};
 use super::outdated_words;
-
+use fs_forms_bind::ModuleForm;
+use fs_forms_run::{Coded, FormRecords};
 /// The sources of the starter.
 #[derive(Clone, Debug)]
 pub struct StarterSources {
@@ -40,9 +38,11 @@ pub struct StarterSources {
     pub(super) limits: Limits,
     /// A one-time command (`--picture`, `--check-system`): a service this run started is ended when the run is done.
     pub(super) end_started: bool,
+    pub(super) once: super::once::Once, // the parts opened so far, for the end of a one-time run (`once.rs`)
     /// What the composition root registered: the check of module services and who keeps what a one-time run started (`kept.rs`).
     pub(super) registered: crate::Registered,
     pub(super) link: fs_interfaces::object::LinkPlan, // `fs:link` of the program (`ways.rs`)
+    pub(super) admission: std::sync::Arc<dyn super::admission::Admission>, // who may be connected (`admission.rs`)
     /// The name this host says in `introduce` (the program it opens); empty = `fs-starter`.
     pub(super) program: Option<String>,
     /// The number of this window of the program (`#k`, `slots.rs`); `None` = a window of the process counter only.
@@ -70,8 +70,10 @@ impl StarterSources {
             modules,
             limits,
             end_started: false,
+            once: super::once::Once::default(),
             registered: crate::Registered::default(),
             link: fs_interfaces::object::LinkPlan::default(),
+            admission: std::sync::Arc::new(super::admission::FirstSourceOnly),
             program: None,
             slot: None,
             settings: None,
@@ -102,9 +104,10 @@ impl StarterSources {
     /// # Errors
     /// As [`Self::declared`].
     pub fn declared_entries(&self, range: &str) -> Result<(&Known, Vec<Entry>), Coded> {
-        // the blank form (`groups >=0.1 <0.2`) has no `@`: its first word still names the module, so the refusal below says how a need is
-        // written instead of "unknown source"
-        let name = name_of(range).split_whitespace().next().unwrap_or("");
+        // the blank form `groups >=0.1 <0.2` (no `@`) names its module by the first word: the refusal says how a need is written
+        // the ONE derivation of the name, the same the border admits by (`admission.rs`)
+        let module = ModuleName::of_range(range);
+        let name = module.as_str();
         let contract = |why: &str| {
             Coded::new("host-notice-data-contract")
                 .with("contract", name)
@@ -127,7 +130,7 @@ impl StarterSources {
             }
             Err(reason) => return Err(contract("range").with("reason", reason)),
         }
-        let forms = declared::read_entries(&known.folder).map_err(contract)?;
+        let forms = declared::entries_in(known.catalog().as_ref()).map_err(contract)?;
         Ok((known, forms))
     }
 
@@ -166,7 +169,7 @@ impl StarterSources {
             .modules
             .find(module)
             .ok_or_else(|| Coded::new("host-notice-source-unknown").with("contract", module))?;
-        let entries = declared::read_entries(&known.folder).map_err(|why| {
+        let entries = declared::entries_in(known.catalog().as_ref()).map_err(|why| {
             Coded::new("host-notice-data-contract")
                 .with("contract", module)
                 .with("cause", why)
@@ -199,7 +202,9 @@ impl StarterSources {
         known: &Known,
         wires: &[Wire],
     ) -> Result<(FormRecords, Levels), Coded> {
-        let (mut records, level) = service::fetch(part, known, wires, &self.limits)?;
+        let catalog = known.catalog();
+        let (mut records, level) =
+            service::fetch(part, known, catalog.as_ref(), wires, &self.limits)?;
         self.decorate(known, &mut records)?;
         Ok((records, level))
     }
@@ -214,7 +219,12 @@ impl StarterSources {
         for data in &mut records.forms {
             data.commands.clone_from(&keys);
         }
-        describe(known, records)?;
+        describe(
+            known.catalog().as_ref(),
+            &known.name,
+            records,
+            &self.date_data(),
+        )?;
         outdated_words::tell(records, self.program.as_deref().unwrap_or(&known.name));
         Ok(())
     }
@@ -266,27 +276,6 @@ impl StarterSources {
         let key = self.own_key(module, command)?;
         let part = self.part_later(module);
         invoke::call(&part, module, &key, record, args, &self.limits)
-    }
-
-    /// The raw contract key of `command` if it is a command of the OWN name space of `module` that is in its set (border 6).
-    ///
-    /// # Errors
-    /// `host-notice-invoke-foreign`.
-    pub(super) fn own_key(&self, module: &str, command: &str) -> Result<String, Coded> {
-        // only a command of the OWN name space that is in the set goes through; the service gets the raw contract key, never the id
-        let key = self
-            .modules
-            .commands(module)
-            .find(|e| e.command.id.as_str() == command)
-            .and_then(|e| e.key.as_deref());
-        let own = command
-            .strip_prefix(module)
-            .is_some_and(|r| r.starts_with('.'));
-        key.filter(|_| own).map(str::to_owned).ok_or_else(|| {
-            Coded::new("host-notice-invoke-foreign")
-                .with("module", module)
-                .with("command", command)
-        })
     }
 }
 

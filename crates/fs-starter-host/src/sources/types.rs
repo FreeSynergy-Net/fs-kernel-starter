@@ -64,18 +64,24 @@ pub fn read(folder: &Path) -> Result<Option<TypeRegistry>, Broken> {
     if bytes.len() as u64 > MAX_BYTES {
         return Err(broken("too-large", ""));
     }
+    parse(&bytes).map(Some)
+}
+
+/// The type catalog out of the bytes of a `types.bin`.
+///
+/// # Errors
+/// [`Broken`]: not a message, or a description does not validate.
+pub(super) fn parse(mut slice: &[u8]) -> Result<TypeRegistry, Broken> {
     let mut options = ReaderOptions::new();
     options.traversal_limit_in_words(Some(TRAVERSAL_LIMIT_WORDS));
-    let mut slice = bytes.as_slice();
+
     let message = capnp::serialize::read_message(&mut slice, options)
         .map_err(|e| broken("damaged", &e.to_string()))?;
     let root = message
         .get_root::<describe_results::Reader<'_>>()
         .and_then(describe_results::Reader::get_types)
         .map_err(|e| broken("damaged", &e.to_string()))?;
-    TypeRegistry::read(root)
-        .map(Some)
-        .map_err(|e| broken("invalid", &e.to_string()))
+    TypeRegistry::read(root).map_err(|e| broken("invalid", &e.to_string()))
 }
 
 /// Every form of `records` gets the description of its data type (the type of its `forms.json` entry); a form whose type the catalog

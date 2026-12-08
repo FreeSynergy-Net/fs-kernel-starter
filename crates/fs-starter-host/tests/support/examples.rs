@@ -19,6 +19,26 @@ pub fn test_host() -> PathBuf {
     example("fs-starter-test-host")
 }
 
+/// Copy the program `from` to `to` so that it can be started at once. On Unix the copy is made by a child process: a writer this test
+/// process holds is inherited by every child another test thread forks at that moment, and as long as one has it the start of the copy
+/// fails with "Text file busy" (the host says `cause=start`). `cp` is the only one that ever has the file open for writing.
+pub fn place_program(from: &std::path::Path, to: &std::path::Path) {
+    #[cfg(unix)]
+    assert!(
+        std::process::Command::new("cp")
+            .arg("--")
+            .args([from, to])
+            .status()
+            .unwrap()
+            .success(),
+        "cp {} {}",
+        from.display(),
+        to.display()
+    );
+    #[cfg(windows)]
+    std::fs::copy(from, to).map(drop).unwrap();
+}
+
 /// An EXAMPLE of this crate (not a `[[bin]]`, so no package format ever sees it). `cargo test` builds examples (without a target
 /// filter) into `<target>/<profile>/examples/`; the test binary sits in `deps/` (classic layout) or deeper in `build/<package>/<hash>/`
 /// (split build dir), so the folders above it are searched. Missing (a run with `--test <name>` builds no examples) is a loud failure,

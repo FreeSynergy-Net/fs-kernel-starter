@@ -13,6 +13,8 @@
 
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
+// a build without the way `process` keeps its helpers compiled: they are not called there
+#![cfg_attr(not(feature = "process"), allow(dead_code))]
 
 pub mod app_settings;
 mod check_one;
@@ -35,9 +37,12 @@ pub mod look_registry;
 pub mod open_setting;
 mod package;
 mod pending;
+mod plan_gate;
 mod program_arg;
 mod registered;
 pub mod registry;
+#[cfg(feature = "linked")]
+mod run_linked;
 pub mod settings_port;
 pub mod settings_window;
 mod shell;
@@ -53,5 +58,9 @@ pub use registered::{
     Keeper, KeepsNothing, NoSettings, Registered, RunWatch, ServiceCheck, SettingsStart,
     UncheckedServices, Unwatched,
 };
+#[cfg(feature = "linked")]
+pub use run_linked::run_linked;
 pub use shell::NoopHook;
+#[cfg(feature = "linked")]
+pub use sources::LinkedModules;
 pub use update::ACTIVE_CODE;

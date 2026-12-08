@@ -269,6 +269,13 @@ impl Registry {
         Ok(refused)
     }
 
+    /// Add the set of a module compiled into the host, read as a bundled file is.
+    #[cfg(feature = "linked")]
+    pub(crate) fn add_compiled(&mut self, text: &str, name: &str) -> Result<(), Vec<Refusal>> {
+        let set = read::read_text(text, name).map_err(|e| vec![e])?;
+        self.add_bundled(Actor::Person, set)
+    }
+
     /// The lines of `--list-commands`: `id`, module, version and, for a command a module added, `new by module X`; separated by tabs.
     #[must_use]
     pub fn lines(&self) -> Vec<String> {

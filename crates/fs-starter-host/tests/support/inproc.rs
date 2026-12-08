@@ -12,7 +12,7 @@ use fs_starter_host::registry::SystemPackaged;
 use fs_starter_host::sources::{Limits, Modules, StarterSources};
 use tempfile::TempDir;
 
-use super::install::fake_module;
+use super::install::{fake_module, place_program};
 
 static ENV: Once = Once::new();
 static RUNTIME: OnceLock<TempDir> = OnceLock::new();
@@ -43,7 +43,7 @@ pub struct InProc {
     pub sources: StarterSources,
     /// The socket the service of the module is reached on.
     pub socket: PathBuf,
-    _dir: TempDir,
+    dir: TempDir,
     #[cfg(windows)]
     _one: std::sync::MutexGuard<'static, ()>,
 }
@@ -125,11 +125,10 @@ pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc 
     std::fs::create_dir_all(folder.join("catalog")).unwrap();
     std::fs::write(folder.join("catalog/forms.json"), forms).unwrap();
     std::fs::write(folder.join("catalog/commands.json"), commands).unwrap();
-    std::fs::copy(
-        fake_module(),
-        fs_starter::program_file(&folder, fs_starter::SERVICE_STEM),
-    )
-    .unwrap();
+    place_program(
+        &fake_module(),
+        &fs_starter::program_file(&folder, fs_starter::SERVICE_STEM),
+    );
     let modules = Modules::load(
         dir.path(),
         Path::new("/nonexistent"),
@@ -140,7 +139,7 @@ pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc 
         sources: StarterSources::new(modules, Limits::default())
             .registered(&super::composition::registered()),
         socket: socket_for(&runtime, module),
-        _dir: dir,
+        dir,
         #[cfg(windows)]
         _one: one,
     }
@@ -174,11 +173,10 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
         std::fs::create_dir_all(folder.join("catalog")).unwrap();
         std::fs::write(folder.join("catalog/forms.json"), forms).unwrap();
         std::fs::write(folder.join("catalog/commands.json"), commands).unwrap();
-        std::fs::copy(
-            fake_module(),
-            fs_starter::program_file(&folder, fs_starter::SERVICE_STEM),
-        )
-        .unwrap();
+        place_program(
+            &fake_module(),
+            &fs_starter::program_file(&folder, fs_starter::SERVICE_STEM),
+        );
     }
     let loaded = Modules::load(
         dir.path(),
@@ -189,13 +187,19 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
         sources: StarterSources::new(loaded, Limits::default())
             .registered(&super::composition::registered()),
         socket: runtime.join("freesynergy"),
-        _dir: dir,
+        dir,
         #[cfg(windows)]
         _one: one,
     }
 }
 
 impl InProc {
+    /// Take the program file of `module` away: it stays known, its service cannot be started.
+    pub fn break_service(&self, module: &str) {
+        let folder = self.dir.path().join(module);
+        std::fs::remove_file(fs_starter::program_file(&folder, fs_starter::SERVICE_STEM)).unwrap();
+    }
+
     /// The socket of the service of `module` (for `setup_many`: `socket` is the folder on Unix; on Windows the pipe of the module).
     #[cfg(unix)]
     pub fn socket_of(&self, module: &str) -> PathBuf {

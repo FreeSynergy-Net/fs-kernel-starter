@@ -10,7 +10,7 @@ use std::path::Path;
 
 use fs_starter_host::registry::SystemPackaged;
 use fs_starter_host::sources::range::Version;
-use fs_starter_host::sources::{Limits, Modules, StarterSources};
+use fs_starter_host::sources::{Known, Limits, Modules, StarterSources};
 use support::install::{GOOD_FORMS, commands, link};
 
 fn folder(root: &Path, name: &str, version: &str) {
@@ -31,10 +31,10 @@ fn a_bundled_module_is_known_with_its_version_and_folder() {
     let m = load(b.path(), Path::new("/nonexistent"), &SystemPackaged::new());
     let k = m.find("groups").expect("known");
     assert_eq!(
-        (k.version.clone(), k.packaged),
+        (k.version.clone(), k.packaged()),
         (Version::new(0, 1, 0), false)
     );
-    assert_eq!(k.folder, b.path().join("groups"));
+    assert_eq!(k.folder(), Some(b.path().join("groups").as_path()));
     assert!(m.find("tasks").is_none());
 }
 
@@ -67,7 +67,7 @@ fn a_package_is_bound_when_the_system_check_accepts_it() {
     );
     let m = load(Path::new("/nonexistent"), s.path(), &ok);
     let k = m.find("groups").expect("known");
-    assert!(k.packaged);
+    assert!(k.packaged());
     std::fs::write(
         fs_starter::program_file(&s.path().join("groups"), "service"),
         "x",
@@ -256,4 +256,21 @@ fn a_bare_service_next_to_service_exe_refuses_the_module_with_its_own_cause() {
     // without an ending (Unix) the bare name IS the program file: nothing is ambiguous
     std::fs::write(dir.join("service.exe"), "x").unwrap();
     assert_eq!(k.service_with(""), Ok(dir.join("service")));
+}
+
+/// A modules folder that is not absolute is not read at all: it would mean "wherever the person stands".
+#[test]
+fn a_relative_modules_folder_is_not_read() {
+    let here = tempfile::tempdir_in(".").unwrap();
+    let relative = std::path::PathBuf::from(here.path().file_name().unwrap());
+    let absolute = std::path::absolute(&relative).unwrap();
+    folder(&absolute, "groups", "0.1.0");
+    let nowhere = tempfile::tempdir().unwrap();
+    let read = |bundled: &Path| load(bundled, nowhere.path(), &SystemPackaged::new());
+    assert!(read(&absolute).find("groups").is_some());
+    let refused = read(&relative);
+    assert!(refused.known().is_empty());
+    assert_ne!(refused.refused(), []);
+    let version = read(&absolute).find("groups").unwrap().version.clone();
+    assert!(Known::in_folder("groups", version.clone(), version, relative, false).is_none());
 }

@@ -171,3 +171,27 @@ fn host_for_builds_the_host_only_for_a_description_that_names_settings() {
         "a loose description is not fs-settings"
     );
 }
+
+/// MW-3: the settings are one more part of a window with a module, whatever source comes first; their rows carry THEIR source.
+#[test]
+fn the_settings_are_one_part_beside_a_module_that_is_missing() {
+    use fs_starter_host::sources::ModuleName;
+    let host = SettingsHost::new(OwnerAsk::all(settings()), words());
+    let sources = no_system_sources()
+        .with_settings(host)
+        .declaring([ModuleName::of_range("ghost")].into_iter().collect());
+    let mut ghost = want();
+    ghost.range = "ghost@>=0.1, <0.2".to_owned();
+    let mut own = want();
+    own.n = 2;
+    let records = sources
+        .connect_wanted(&[ghost, own], None, Path::new(""))
+        .expect("the settings are there");
+    let forms = records.forms();
+    assert!(forms.iter().all(|f| f.source == 2) && !forms[0].rows.is_empty());
+    let problems = records.source_problems();
+    assert_eq!(
+        (problems.len(), problems[0].0, problems[0].1.code.as_str()),
+        (1, 1, "host-notice-source-unknown")
+    );
+}

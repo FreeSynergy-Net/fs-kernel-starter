@@ -19,11 +19,7 @@ fn data(rows: usize) -> FormData {
         fields: Vec::new(),
     };
     let rows = (0..rows)
-        .map(|i| fs_forms_run::FormRow {
-            key: i.to_string(),
-            values: Vec::new(),
-            may: Vec::new(),
-        })
+        .map(|i| fs_forms_run::FormRow::of(&i.to_string(), &[]))
         .collect();
     FormData::read_only(declared, rows)
 }

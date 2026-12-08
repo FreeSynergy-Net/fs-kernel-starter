@@ -38,7 +38,13 @@ async fn serve(dir: &Path) -> std::path::PathBuf {
     tokio::task::spawn_local(async move {
         let _ = fs_rpc::serve_callers(
             bound,
-            Planning::new(repo, fs_rpc::FixedPerson(person), |_| {}),
+            Planning::with_ports(
+                repo,
+                fs_rpc::Ports::new(fs_rpc::OsUserIsPerson, move |_: &fs_rpc::Caller| {
+                    Some(person.clone())
+                }),
+                |_| {},
+            ),
             std::future::pending(),
         )
         .await;
