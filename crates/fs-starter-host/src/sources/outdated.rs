@@ -39,7 +39,8 @@ pub(super) async fn renew(_: &Known, _: &Path, _: &Path, _: Duration) -> Result<
 /// Whether the program that listens on `socket` may be used at all, asked on every new connection; nothing is ended here.
 ///
 /// # Errors
-/// As [`renew`], for a service that [`renew`] would neither use nor end.
+/// As [`renew`], for a service that [`renew`] would neither use nor end; on Linux also `host-notice-data-unreachable` (cause
+/// `no-listener`) when nobody listens on the socket any more.
 #[cfg(not(target_os = "linux"))]
 #[allow(clippy::unused_async)] // the same call as on Linux
 pub(super) async fn admit(_: &Known, _: &Path, _: &Path) -> Result<(), Coded> {
@@ -146,7 +147,11 @@ pub(super) mod linux {
         installed: &Path,
         socket: &Path,
     ) -> Result<(), Coded> {
-        look(known, installed, socket).await.map(drop)
+        // a connection stands already, so "nobody listens" means the listener went away behind it: never admitted
+        match look(known, installed, socket).await? {
+            Some(_) => Ok(()),
+            None => Err(cause(UNREACHABLE, &known.name, "no-listener")),
+        }
     }
 
     pub(in crate::sources) async fn renew(

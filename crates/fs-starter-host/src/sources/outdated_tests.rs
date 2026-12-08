@@ -100,7 +100,7 @@ async fn renew_passes_the_refusal_on() {
     );
 }
 
-/// `admit` refuses what `renew` refuses, and ends nothing: nobody listening is fine, a stranger of a packaged module is not.
+/// `admit` refuses what `renew` refuses, and ends nothing: nobody listening is refused too, and a stranger of a packaged module.
 #[tokio::test]
 async fn admit_refuses_a_stranger_of_a_packaged_module_only() {
     let dir = tempfile::tempdir().unwrap();
@@ -113,7 +113,10 @@ async fn admit_refuses_a_stranger_of_a_packaged_module_only() {
         folder: dir.path().to_path_buf(),
         packaged,
     };
-    assert!(admit(&known(true), &installed, &socket).await.is_ok());
+    assert_eq!(
+        admit(&known(true), &installed, &socket).await.unwrap_err(),
+        cause(UNREACHABLE, "planning", "no-listener")
+    );
     let _listening = tokio::net::UnixListener::bind(&socket).unwrap();
     assert_eq!(
         admit(&known(true), &installed, &socket).await.unwrap_err(),
@@ -124,5 +127,62 @@ async fn admit_refuses_a_stranger_of_a_packaged_module_only() {
     assert_eq!(
         admit(&known(false), &gone, &socket).await.unwrap_err(),
         cause(OUTDATED, "planning", "installed-unreadable")
+    );
+}
+
+/// A program that accepts the connection of the hold and then stops listening (it keeps the connection) is not admitted: neither with
+/// its socket path left behind nor with the path removed.
+#[tokio::test]
+async fn admit_refuses_a_listener_that_went_away_behind_a_connection() {
+    let dir = tempfile::tempdir().unwrap();
+    let installed = dir.path().join("service");
+    std::fs::write(&installed, "").unwrap();
+    let socket = dir.path().join("s");
+    let known = Known {
+        name: "planning".to_owned(),
+        version: version("1.0.0").unwrap(),
+        folder: dir.path().to_path_buf(),
+        packaged: false,
+    };
+    let listening = tokio::net::UnixListener::bind(&socket).unwrap();
+    let held = tokio::net::UnixStream::connect(&socket).await.unwrap();
+    let accepted = listening.accept().await.unwrap();
+    drop(listening);
+    let gone = cause(UNREACHABLE, "planning", "no-listener");
+    assert_eq!(
+        admit(&known, &installed, &socket).await.unwrap_err(),
+        gone.clone()
+    );
+    std::fs::remove_file(&socket).unwrap();
+    assert_eq!(admit(&known, &installed, &socket).await.unwrap_err(), gone);
+    drop((held, accepted));
+}
+
+/// A root that registers nothing still refuses a stranger on the socket of a packaged module (this test process is the stranger).
+#[tokio::test]
+async fn the_default_of_a_build_checks_the_module_services() {
+    let dir = tempfile::tempdir().unwrap();
+    let installed = dir.path().join("service");
+    std::fs::write(&installed, "").unwrap();
+    let socket = dir.path().join("s");
+    let _listening = tokio::net::UnixListener::bind(&socket).unwrap();
+    let known = Known {
+        name: "planning".to_owned(),
+        version: version("1.0.0").unwrap(),
+        folder: dir.path().to_path_buf(),
+        packaged: true,
+    };
+    let check = crate::Registered::default().services;
+    let refused = cause(OUTDATED, "planning", "other-program");
+    assert_eq!(
+        check.admit(&known, &installed, &socket).await.unwrap_err(),
+        refused.clone()
+    );
+    assert_eq!(
+        check
+            .renew(&known, &installed, &socket, Duration::from_secs(1))
+            .await
+            .unwrap_err(),
+        refused
     );
 }

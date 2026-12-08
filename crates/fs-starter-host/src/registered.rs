@@ -1,6 +1,7 @@
 //! What the composition root of a binary registers beside the ways: the objects that only a build with module processes, an updatable
 //! file or a settings service needs. The host asks the object it was handed and knows nothing about the build; whatever is not
-//! registered is the object that does nothing, so a build leaves a part out by not naming it.
+//! registered is the object that does nothing, so a build leaves a part out by not naming it. The one exception is the check of module
+//! services: it is a security check, so it is there unless a root names [`UncheckedServices`] itself.
 //!
 //! Pattern: Strategy objects handed down by the Composition Root, each with a Null Object.
 
@@ -16,9 +17,10 @@ use futures::future::{LocalBoxFuture, ready};
 
 use crate::look::Wanted;
 use crate::shell::NoopHook;
-use crate::sources::Known;
+use crate::sources::{Known, ReplacedServices};
 
-/// Strategy: whether the process that listens on the socket of a module may be used. Null Object: [`UncheckedServices`].
+/// Strategy: whether the process that listens on the socket of a module may be used. Default: [`ReplacedServices`]; Null Object:
+/// [`UncheckedServices`], only for a root that names it.
 pub trait ServiceCheck: Send + Sync {
     /// Before a module is used: a service that must give way to the `installed` file is ended within `limit`.
     fn renew<'a>(
@@ -148,7 +150,8 @@ impl SettingsStart for NoSettings {
     }
 }
 
-/// The registered objects of one build. [`Self::default`] has none; the composition root names what its build needs.
+/// The registered objects of one build. [`Self::default`] has the check of module services and nothing else; the composition root
+/// names what its build needs.
 #[derive(Clone)]
 pub struct Registered {
     pub(crate) services: Arc<dyn ServiceCheck>,
@@ -160,7 +163,7 @@ pub struct Registered {
 impl Default for Registered {
     fn default() -> Self {
         Self {
-            services: Arc::new(UncheckedServices),
+            services: Arc::new(ReplacedServices),
             keeper: Arc::new(KeepsNothing),
             watch: Arc::new(Unwatched),
             settings: Arc::new(NoSettings),
