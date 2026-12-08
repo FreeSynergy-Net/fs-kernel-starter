@@ -20,22 +20,13 @@ use std::path::Path;
 use fs_components_commands::standard::PREFIX;
 use fs_components_commands::{Command, Commands, standard_commands};
 
-pub use model::{Access, Cause, Help, Item, ModuleSet, Refusal};
+pub use model::{Access, Actor, Cause, Help, Item, ModuleSet, Refusal};
 use names::{valid_id, valid_version, word};
 
 use crate::sources::range::Version;
 pub use read::{parse, unknown_capability};
 pub(crate) use verify::is_same_folder;
 pub use verify::{SystemPackaged, Unbound, Verifier};
-
-/// Who asks to extend the set.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Actor {
-    /// A person with the right to install.
-    Person,
-    /// A bot: never extends the command set (rule of the bot rights).
-    Bot,
-}
 
 /// Where a set comes from (private: the public ways in are [`Registry::add_bundled`] and [`Registry::add_package`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

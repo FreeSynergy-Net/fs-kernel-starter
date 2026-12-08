@@ -36,26 +36,65 @@ fn source_of(name: &str) -> String {
 #[test]
 fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
     for (name, tag) in [
-        ("fs-types", "REG:0.1.2"),
+        ("fs-types", "REG:0.1.7"),
         ("fs-conformance", "REG:0.1.0"),
-        ("fs-interfaces", "REG:0.5.5"),
-        ("fs-objects", "REG:0.1.2"),
-        ("fs-settings-rpc", "REG:0.5.0"),
-        ("fs-settings", "v0.3.1"),
-        ("fs-components-commands", "v0.3.1"),
-        ("fs-rpc", "REG:0.5.0"),
-        ("fs-components-kanban", "v0.3.1"),
-        ("fs-trusted-path", "REG:0.5.0"),
-        ("fs-forms-run", "v0.3.0"),
-        ("fs-forms-bind", "v0.3.0"),
-        ("fs-forms-testdata", "v0.3.0"),
-        ("fs-forms-layout", "v0.3.0"),
-        ("fs-forms-exchange", "v0.3.0"),
-        ("fs-components", "v0.3.1"),
-        ("fs-module", "REG:0.5.1"),
-        ("fs-modules-planning", "REG:0.4.0"),
-        ("fs-tasks-core", "REG:0.4.0"),
-        ("fs-person", "REG:0.4.0"),
+        ("fs-interfaces", "REG:0.6.1"),
+        ("fs-objects", "REG:0.2.0"),
+        (
+            "fs-settings-rpc",
+            "REV:2fa2b10f6ddf747c933d8f791c198b8e0c89540f",
+        ),
+        (
+            "fs-settings",
+            "REV:519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7",
+        ),
+        (
+            "fs-components-commands",
+            "REV:519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7",
+        ),
+        ("fs-rpc", "REV:2fa2b10f6ddf747c933d8f791c198b8e0c89540f"),
+        (
+            "fs-components-kanban",
+            "REV:519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7",
+        ),
+        (
+            "fs-trusted-path",
+            "REV:2fa2b10f6ddf747c933d8f791c198b8e0c89540f",
+        ),
+        (
+            "fs-forms-run",
+            "REV:04812107a271822338fb30f86997a09fd679a961",
+        ),
+        (
+            "fs-forms-bind",
+            "REV:04812107a271822338fb30f86997a09fd679a961",
+        ),
+        (
+            "fs-forms-testdata",
+            "REV:04812107a271822338fb30f86997a09fd679a961",
+        ),
+        (
+            "fs-forms-layout",
+            "REV:04812107a271822338fb30f86997a09fd679a961",
+        ),
+        (
+            "fs-forms-exchange",
+            "REV:04812107a271822338fb30f86997a09fd679a961",
+        ),
+        (
+            "fs-components",
+            "REV:519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7",
+        ),
+        ("fs-module", "REG:0.6.1"),
+        (
+            "fs-modules-planning",
+            "REV:d863b8b32ca19ea4249a651b4c07407c5a03c734",
+        ),
+        (
+            "fs-tasks-core",
+            "REV:d863b8b32ca19ea4249a651b4c07407c5a03c734",
+        ),
+        ("fs-person", "REG:0.5.0"),
     ] {
         let source = source_of(name);
         // `REG:<version>`: the registry of our crates at exactly this version; `REV:<sha>`: the exact commit (fs-forms, fs-components: not in the registry yet).
@@ -80,12 +119,13 @@ fn the_conformance_and_the_types_come_from_the_registry() {
 #[test]
 fn the_rpc_and_the_trusted_path_come_from_one_repository_at_one_commit() {
     assert_eq!(source_of("fs-rpc"), source_of("fs-trusted-path"));
-    assert!(source_of("fs-rpc").contains("registry+https://github.com/FreeSynergy-Net/fs-crates@"));
+    assert!(source_of("fs-rpc").contains("?rev=2fa2b10f6ddf747c933d8f791c198b8e0c89540f#"));
 }
 
-/// The transition `[patch]` of the workspace (ends as soon as the core of fs-components is in the registry): exactly these three registry names on exactly the tag `v0.3.1`.
+/// The `[patch]` of the workspace: exactly these registry names on exactly these commits. DEV-ONLY on this branch (rpc, planning); at
+/// landing only the transition lines stay (fs-settings, -words, -mf2, on the tag of fs-components).
 #[test]
-fn the_transition_patch_names_exactly_the_three_crates_on_the_tag() {
+fn the_registry_patch_names_exactly_these_crates_on_these_commits() {
     let manifest = include_str!("../../../Cargo.toml");
     let section = manifest
         .split("[patch.\"https://github.com/FreeSynergy-Net/fs-crates\"]")
@@ -96,9 +136,34 @@ fn the_transition_patch_names_exactly_the_three_crates_on_the_tag() {
         .take_while(|l| !l.starts_with('['))
         .filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
         .collect();
-    let want: Vec<String> = ["fs-settings", "fs-components-words", "fs-components-mf2"]
-        .iter()
-        .map(|n| format!("{n} = {{ git = \"https://github.com/FreeSynergy-Net/fs-components\", tag = \"v0.3.1\" }}"))
-        .collect();
+    let at = |repo: &str, rev: &str, names: &[&str]| -> Vec<String> {
+        names
+            .iter()
+            .map(|n| format!("{n} = {{ git = \"https://github.com/FreeSynergy-Net/{repo}\", rev = \"{rev}\" }}"))
+            .collect()
+    };
+    let want = [
+        at(
+            "fs-kernel-rpc",
+            "2fa2b10f6ddf747c933d8f791c198b8e0c89540f",
+            &[
+                "fs-rpc",
+                "fs-trusted-path",
+                "fs-settings-rpc",
+                "fs-kernel-service-kit",
+            ],
+        ),
+        at(
+            "fs-modules-planning",
+            "d863b8b32ca19ea4249a651b4c07407c5a03c734",
+            &["fs-modules-planning", "fs-tasks-core"],
+        ),
+        at(
+            "fs-kernel-components",
+            "519466d1fb778c8fcf2c5bf6d865a5d30cfdafd7",
+            &["fs-settings", "fs-components-words", "fs-components-mf2"],
+        ),
+    ]
+    .concat();
     assert_eq!(lines, want.iter().map(String::as_str).collect::<Vec<_>>());
 }

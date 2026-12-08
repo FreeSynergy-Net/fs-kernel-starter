@@ -1,4 +1,4 @@
-//! The value types of the registry: what a command may do, its help, an item, the set of a module and why a set is refused.
+//! The value types of the registry: who asks, what a command may do, its help, an item, the set of a module and why a set is refused.
 //!
 //! Pattern: Value objects (plain data, no behaviour beyond reading a word and showing a refusal as a coded line).
 
@@ -177,4 +177,13 @@ impl fmt::Display for Refusal {
             Self::TooOld => write!(f, "module-too-old: no contract_version"),
         }
     }
+}
+
+/// Who asks to extend the set.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Actor {
+    /// A person with the right to install.
+    Person,
+    /// A bot: never extends the command set (rule of the bot rights).
+    Bot,
 }

@@ -7,6 +7,7 @@
 //! recommended one.
 
 mod support;
+use std::fmt::Write as _;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -37,15 +38,15 @@ fn installed(names: &[&str]) -> InProc {
 fn package(s: &InProc, name: &str, rows: &[(&str, bool)]) -> StarterSources {
     let dir = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("recommended-{name}"));
     std::fs::create_dir_all(&dir).unwrap();
-    let rows: String = rows
-        .iter()
-        .map(|(m, soft)| {
-            format!(
-                "[[module]]\nname = \"{m}\"\nkind = \"standard\"\nversion = \"0.1.0\"\nrecommended = {soft}\n"
-            )
-        })
-        .collect();
-    let text = format!("[program]\nname = \"{name}\"\n{rows}");
+    let mut listed = String::new();
+    for (m, soft) in rows {
+        writeln!(
+            listed,
+            "[[module]]\nname = \"{m}\"\nkind = \"standard\"\nversion = \"0.1.0\"\nrecommended = {soft}"
+        )
+        .unwrap();
+    }
+    let text = format!("[program]\nname = \"{name}\"\n{listed}");
     std::fs::write(dir.join("scaffold.toml"), text).unwrap();
     let read = read_package(&dir).expect("reads").expect("a package");
     s.sources.clone().declaring(read.modules)
