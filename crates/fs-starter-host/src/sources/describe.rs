@@ -4,6 +4,9 @@
 //!
 //! Pattern: Decorator – the records of a read are decorated with the package files of their module (the files come from the [`ModuleCatalog`] of the module).
 
+use std::sync::Arc;
+
+use fs_components_mf2::DateData;
 use fs_forms_run::{Coded, FormRecords};
 
 use super::catalog::ModuleCatalog;
@@ -17,6 +20,7 @@ pub(super) fn describe(
     catalog: &dyn ModuleCatalog,
     name: &str,
     records: &mut FormRecords,
+    dates: &Arc<dyn DateData>,
 ) -> Result<(), Coded> {
     match catalog.types() {
         Ok(Some(registry)) => types::attach(records, &registry),
@@ -28,6 +32,6 @@ pub(super) fn describe(
                 .with("reason", b.reason));
         }
     }
-    records.module_words = catalog.words(name);
+    records.module_words = catalog.words(name, dates);
     Ok(())
 }

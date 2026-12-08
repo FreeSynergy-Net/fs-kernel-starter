@@ -4,7 +4,7 @@
 //! Pattern: Fixture (the same wish gives the same data on every platform) behind the Adapter of `fake_module.rs`.
 
 use fs_forms_testdata::{Relation, SampleModule, SampleSet, SourceSpec};
-use fs_interfaces::module::{Actor, Caller as ModuleCaller, Context, ModuleCore, PageQuery};
+use fs_interfaces::module::{Actor, Caller as ModuleCaller, Context, ModuleRead, PageQuery};
 use fs_types::{BasicValue, PersonArt, PersonRef, Reference};
 
 /// The made-up groups: the set (declarations, slices) and the module that serves it.

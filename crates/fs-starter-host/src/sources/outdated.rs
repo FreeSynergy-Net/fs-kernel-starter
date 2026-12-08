@@ -137,7 +137,7 @@ pub(super) mod linux {
         let Some(own) = own(installed) else {
             return Err(cause(OUTDATED, module, "installed-unreadable"));
         };
-        let act = act(&judge(&peer, &own), known.packaged)
+        let act = act(&judge(&peer, &own), known.packaged())
             .map_err(|(code, why)| cause(code, module, why))?;
         Ok(Some((act, peer)))
     }

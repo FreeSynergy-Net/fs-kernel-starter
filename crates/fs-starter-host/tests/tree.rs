@@ -10,7 +10,7 @@ use support::tasks;
 
 use fs_forms_run::{Blocks, FileLink, FormRecords, LayoutLink, Node, Records, compose};
 use fs_forms_testdata::{SAMPLE_PROVIDER, SampleModule, SourceSpec};
-use fs_interfaces::module::{Actor, Caller, Context, ModuleCore, PageQuery};
+use fs_interfaces::module::{Actor, Caller, Context, ModuleRead, PageQuery};
 use fs_types::{BasicValue, PersonArt, PersonRef, Reference};
 
 /// The wish of the sample board: five cards in three columns (`[sample]`, nothing else; a copy of the fs-forms-run fixture).

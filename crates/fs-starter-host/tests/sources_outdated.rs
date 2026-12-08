@@ -33,7 +33,8 @@ fn fixture() -> (MutexGuard<'static, ()>, InProc, PathBuf) {
         .modules()
         .find("groups")
         .unwrap()
-        .folder
+        .folder()
+        .unwrap()
         .join("service");
     (one, s, service)
 }

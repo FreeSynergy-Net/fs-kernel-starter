@@ -27,10 +27,13 @@ const FORMS: &str = r#"[{"name":"cards-in-columns","version":"1.0","type":"Card"
 struct AsPackaged;
 
 fn packaged(known: &Known) -> Known {
-    Known {
-        packaged: true,
-        ..known.clone()
-    }
+    Known::in_folder(
+        known.name.clone(),
+        known.version.clone(),
+        known.folder().unwrap(),
+        true,
+    )
+    .unwrap()
 }
 
 impl ServiceCheck for AsPackaged {

@@ -13,6 +13,7 @@ pub mod entries;
 mod follow;
 mod held;
 mod hold_spec;
+mod home;
 mod invoke;
 mod kept;
 mod known;

@@ -128,7 +128,7 @@ impl StarterSources {
             }
             Err(reason) => return Err(contract("range").with("reason", reason)),
         }
-        let forms = declared::entries_in(self.modules.catalog(known).as_ref()).map_err(contract)?;
+        let forms = declared::entries_in(known.catalog().as_ref()).map_err(contract)?;
         Ok((known, forms))
     }
 
@@ -167,12 +167,11 @@ impl StarterSources {
             .modules
             .find(module)
             .ok_or_else(|| Coded::new("host-notice-source-unknown").with("contract", module))?;
-        let entries =
-            declared::entries_in(self.modules.catalog(known).as_ref()).map_err(|why| {
-                Coded::new("host-notice-data-contract")
-                    .with("contract", module)
-                    .with("cause", why)
-            })?;
+        let entries = declared::entries_in(known.catalog().as_ref()).map_err(|why| {
+            Coded::new("host-notice-data-contract")
+                .with("contract", module)
+                .with("cause", why)
+        })?;
         let began = std::time::Instant::now();
         let chosen = select(&entries, &[]);
         chosen.say(module);
@@ -201,7 +200,7 @@ impl StarterSources {
         known: &Known,
         wires: &[Wire],
     ) -> Result<(FormRecords, Levels), Coded> {
-        let catalog = self.modules.catalog(known);
+        let catalog = known.catalog();
         let (mut records, level) =
             service::fetch(part, known, catalog.as_ref(), wires, &self.limits)?;
         self.decorate(known, &mut records)?;
@@ -218,7 +217,12 @@ impl StarterSources {
         for data in &mut records.forms {
             data.commands.clone_from(&keys);
         }
-        describe(self.modules.catalog(known).as_ref(), &known.name, records)?;
+        describe(
+            known.catalog().as_ref(),
+            &known.name,
+            records,
+            &self.date_data(),
+        )?;
         outdated_words::tell(records, self.program.as_deref().unwrap_or(&known.name));
         Ok(())
     }

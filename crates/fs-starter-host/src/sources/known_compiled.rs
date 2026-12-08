@@ -2,11 +2,13 @@
 //!
 //! Pattern: Factory Method (a second way to make the registry view [`Modules`], over the same registry and rules).
 
-use super::{Arc, ModuleCatalog, Modules, Path, Refusal, SystemPackaged, SystemPlaces};
+use super::{Arc, ModuleCatalog, ModuleHome, Modules, Path, Refusal, SystemPackaged, SystemPlaces};
+use crate::sources::home::CompiledHome;
 
 impl Modules {
     /// The modules whose catalogs are compiled in (the way `linked`): the same registry reads each `commands.json` under the same
     /// rules as a bundled folder (the name is the key of the maker). A module without a readable one is refused and said.
+    /// None of them has a folder, so the way `process` refuses them (`no-service`).
     pub(in crate::sources) fn compiled(
         places: &SystemPlaces,
         catalogs: impl Iterator<Item = (String, Arc<dyn ModuleCatalog>)>,
@@ -21,8 +23,9 @@ impl Modules {
             };
             let refused = added.err().map(|why| vec![(name.clone(), why)]);
             me.report(Path::new("linked"), Ok(refused.unwrap_or_default()));
-            me.take(&before, Path::new(""), false);
-            me.compiled.insert(name, catalog);
+            me.take(&before, |_| {
+                Some(Arc::new(CompiledHome(Arc::clone(&catalog))) as Arc<dyn ModuleHome>)
+            });
         }
         me
     }

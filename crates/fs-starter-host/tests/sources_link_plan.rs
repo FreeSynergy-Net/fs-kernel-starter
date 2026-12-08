@@ -45,7 +45,7 @@ fn a_required_need_that_cannot_be_opened_stops_the_start() {
     let s = all(&chain("lev3", "lpe3"), 1000);
     let need = s.sources.modules().find("lpe3").unwrap();
     std::fs::remove_file(fs_starter::program_file(
-        &need.folder,
+        need.folder().unwrap(),
         fs_starter::SERVICE_STEM,
     ))
     .unwrap();

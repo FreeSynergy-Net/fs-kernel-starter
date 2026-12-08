@@ -91,6 +91,14 @@ impl StarterSources {
         Arc::new(DateDir::new(root))
     }
 
+    /// The same date data without a word about missing packages: for the sentences of a module compiled into this program.
+    pub(super) fn date_data(&self) -> Arc<dyn DateData> {
+        match &self.dates.root {
+            Some(root) => Arc::new(DateDir::new(root)),
+            None => Arc::new(NoDates),
+        }
+    }
+
     fn say_once(&self, say: &impl Fn(&str), line: impl FnOnce() -> String) {
         if !self.dates.said.swap(true, Ordering::SeqCst) {
             say(&line());

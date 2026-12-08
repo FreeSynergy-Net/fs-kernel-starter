@@ -16,6 +16,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
+use fs_components_mf2::{DateData, LoadError, PackageFiles, PackedBytes};
 use fs_forms_run::{Coded, ModuleWords};
 use fs_interfaces::module::Refusal;
 use fs_interfaces::object::{Keyed, LINKED, Registry, Reply, Way};
@@ -29,8 +30,8 @@ use super::known::Modules;
 use super::level::with_history;
 use super::opening::{Opening, locked};
 use super::service::{UNREACHABLE, cause};
-use super::types;
 use super::watch::Attach;
+use super::{types, words};
 use crate::registry::read::MAX_BYTES;
 
 type Holds = BTreeMap<String, Arc<Hold>>;
@@ -166,9 +167,36 @@ impl ModuleCatalog for Compiled {
         }
     }
 
-    /// None yet: the reader of packed words takes a folder only, so heads are the word ids of the type catalog.
-    fn words(&self, _: &str) -> Option<Arc<dyn ModuleWords>> {
-        None
+    fn texts(&self) -> Option<Arc<dyn words::TextFiles>> {
+        let files: Vec<(&'static str, &'static [u8])> = self
+            .0
+            .iter()
+            .filter(|f| is_text_file(f.name))
+            .map(|f| (f.name, f.bytes))
+            .collect();
+        (!files.is_empty()).then(|| Arc::new(CompiledTexts(files)) as Arc<dyn words::TextFiles>)
+    }
+
+    fn words(&self, module: &str, dates: &Arc<dyn DateData>) -> Option<Arc<dyn ModuleWords>> {
+        words::PackedWords::from_files(self.texts()?, Arc::clone(dates), module)
+    }
+}
+
+/// A file of a packed texts package, by the ending the packer gives it.
+fn is_text_file(name: &str) -> bool {
+    [".mf2m", ".mf2b"].iter().any(|end| name.ends_with(end))
+}
+
+/// The texts files of a compiled catalog, as the package the loader reads.
+struct CompiledTexts(Vec<(&'static str, &'static [u8])>);
+
+impl PackageFiles for CompiledTexts {
+    fn names(&self) -> Result<Vec<String>, LoadError> {
+        PackedBytes::new(&self.0).names()
+    }
+
+    fn read(&self, name: &str) -> Result<Vec<u8>, LoadError> {
+        PackedBytes::new(&self.0).read(name)
     }
 }
 

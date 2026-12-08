@@ -15,6 +15,8 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
+use fs_components_words::{Args, Locale, TextId};
+use fs_forms_run::Records;
 use fs_interfaces::module::{
     Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, CommandFacts, Context, Declaration,
     HiddenReason, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal, RightsRules,
@@ -32,6 +34,18 @@ use futures::future::LocalBoxFuture;
 const ME: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
 
 const CARDS: &[CatalogFile] = &[
+    CatalogFile::new(
+        "manifest.mf2m",
+        include_bytes!("data/person/catalog/texts/manifest.mf2m"),
+    ),
+    CatalogFile::new(
+        "en.0ad27dc44881305e.mf2b",
+        include_bytes!("data/person/catalog/texts/en.0ad27dc44881305e.mf2b"),
+    ),
+    CatalogFile::new(
+        "de.764fc592a405b320.mf2b",
+        include_bytes!("data/person/catalog/texts/de.764fc592a405b320.mf2b"),
+    ),
     CatalogFile::new(
         "commands.json",
         br#"{"module":"cards","version":"0.1.0","contract":"cards","scope":"own-contract","requires":[{"module":"person"}],"commands":[{"capability":"card.move","call":"x","access":"write","help":{"topic":"t","text":{"en":"e","de":"d"}}}]}"#,
@@ -262,4 +276,54 @@ fn a_linked_build_refuses_a_plan_of_processes_before_anything_is_made() {
         "{no:?}"
     );
     assert_eq!(seen.made.load(Ordering::SeqCst), 0);
+}
+
+/// A module compiled in has no folder: the default plan (`process` for every part) refuses it with `no-service`, and a program that
+/// somebody put into `./<module>/service` where the person stands is not started.
+#[cfg(feature = "process")]
+#[test]
+fn the_default_plan_starts_nothing_for_a_compiled_module_from_the_current_folder() {
+    use std::os::unix::fs::PermissionsExt;
+    let here = tempfile::tempdir().unwrap();
+    let mark = here.path().join("started");
+    for module in ["cards", "person"] {
+        std::fs::create_dir(here.path().join(module)).unwrap();
+        let service = here.path().join(module).join("service");
+        std::fs::write(&service, format!("#!/bin/sh\n: > {}\n", mark.display())).unwrap();
+        std::fs::set_permissions(&service, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    // the other tests of this file use absolute paths only
+    std::env::set_current_dir(here.path()).unwrap();
+    let seen = Arc::new(Seen::default());
+    let sources = host(&seen, "*=process");
+    let no = sources
+        .connect_held("cards@>=0.1.0, <0.2.0", |_| {})
+        .err()
+        .expect("refused");
+    std::thread::sleep(std::time::Duration::from_millis(300));
+    assert!(
+        !mark.exists(),
+        "a program of the current folder was started"
+    );
+    let line = fs_starter_host::sources::line(&no);
+    assert!(line.contains("no-service"), "{line}");
+    for known in sources.modules().known() {
+        assert_eq!(known.service(), Err("no-service"), "{}", known.name);
+    }
+    assert_eq!(seen.made.load(Ordering::SeqCst), 0);
+}
+
+#[test]
+fn a_linked_module_says_the_words_of_its_compiled_catalog() {
+    let seen = Arc::new(Seen::default());
+    let window = host(&seen, "*=linked")
+        .connect_held("cards@>=0.1.0, <0.2.0", |_| {})
+        .expect("read");
+    let words = window.module_words().expect("the module brings words");
+    for (locale, text) in [("en", "Email addresses"), ("de", "E-Mail-Adressen")] {
+        let said = words
+            .in_locale(&Locale::parse(locale).unwrap())
+            .say(&TextId::new("person.emails"), &Args::new());
+        assert_eq!(said.text(), text);
+    }
 }
