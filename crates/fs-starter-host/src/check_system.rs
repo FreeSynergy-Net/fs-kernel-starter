@@ -148,9 +148,10 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
                 r.say(
                     "ok",
                     &format!(
-                        "module-up module={} version={} heartbeat=ok ms={}",
+                        "module-up module={} version={} contract_version={} heartbeat=ok ms={}",
                         known.name,
-                        known.versions(),
+                        known.version,
+                        known.contract_version,
                         began.elapsed().as_millis()
                     ),
                 );

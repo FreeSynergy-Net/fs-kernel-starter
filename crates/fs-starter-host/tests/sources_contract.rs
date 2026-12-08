@@ -1,5 +1,5 @@
 //! A need of a description is compared with `contract_version` of the module's catalog, not with its package `version`; a catalog
-//! without it is compared by `version` as before. Mutants: compare `version`; ignore a broken `contract_version`.
+//! without it is refused as too old. Mutants: compare `version`; fall back to `version`; ignore a broken `contract_version`.
 
 mod support;
 use std::path::Path;
@@ -15,10 +15,9 @@ fn sources(package: &str, contract: Option<&str>) -> (tempfile::TempDir, Starter
     let dir = tempfile::tempdir().unwrap();
     let catalog = dir.path().join("planning").join("catalog");
     std::fs::create_dir_all(&catalog).unwrap();
-    let mut text = commands("planning", package);
-    if let Some(value) = contract {
-        text = text.replacen('{', &format!("{{\"contract_version\":{value},"), 1);
-    }
+    let key = format!("\"contract_version\":\"{package}\",");
+    let value = contract.map(|v| format!("\"contract_version\":{v},"));
+    let text = commands("planning", package).replacen(&key, &value.unwrap_or_default(), 1);
     std::fs::write(catalog.join("commands.json"), text).unwrap();
     std::fs::write(catalog.join("forms.json"), GOOD_FORMS).unwrap();
     let modules = Modules::load(
@@ -46,7 +45,7 @@ fn a_new_package_is_accepted_by_its_contract_version() {
         "0.4.0",
         "the package version stays"
     );
-    assert_eq!(known.versions(), "0.4.0 contract_version=0.1.1");
+    assert_eq!(known.contract_version.to_string(), "0.1.1");
 }
 
 #[test]
@@ -71,16 +70,14 @@ fn a_contract_below_the_range_names_the_package_to_update() {
 }
 
 #[test]
-fn a_catalog_without_contract_version_is_compared_by_its_version() {
+fn a_catalog_without_contract_version_is_refused_as_too_old() {
+    // a package version inside the range does not help: there is no fallback
     let (_dir, s) = sources("0.1.1", None);
-    assert_eq!(refusal(&s), None);
-    assert_eq!(s.modules().find("planning").unwrap().versions(), "0.1.1");
-    let (_dir, s) = sources("0.3.2", None);
-    let line = refusal(&s).expect("refused as before");
-    assert!(
-        line.contains("0.3.2") && !line.contains("contract_version"),
-        "{line}"
-    );
+    assert!(s.modules().find("planning").is_none());
+    let line = refusal(&s).expect("refused");
+    for word in ["host-notice-module-too-old", "fs-module-planning", "update"] {
+        assert!(line.contains(word), "{word}: {line}");
+    }
 }
 
 #[test]

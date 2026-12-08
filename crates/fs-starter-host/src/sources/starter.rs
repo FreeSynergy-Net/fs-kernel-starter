@@ -90,7 +90,7 @@ impl StarterSources {
     /// takes before it connects.
     ///
     /// # Errors
-    /// `host-notice-source-unknown` (no such module), `host-notice-data-contract` (version outside the range, unreadable range or
+    /// `host-notice-source-unknown` (no such module), `host-notice-module-too-old`, `host-notice-data-contract` (outside the range, unreadable range or
     /// `forms.json` that cannot be read).
     pub fn declared(&self, range: &str) -> Result<(&Known, Vec<ModuleForm>), Coded> {
         let (known, entries) = self.declared_entries(range)?;
@@ -111,18 +111,14 @@ impl StarterSources {
                 .with("cause", why)
         };
         let Some(known) = self.modules.find(name) else {
-            // the folder is there but the registry refused it (a version like `0.1.0`, a bad name ...): say THAT, not "unknown"
-            return Err(match self.modules.refusal(name) {
-                Some((cause, reason)) => contract(cause).with("reason", reason),
-                None => Coded::new("host-notice-source-unknown").with("contract", name),
-            });
+            return Err(self.modules.unbound(name));
         };
-        match range::fits(range, known.compared()) {
+        match range::fits(range, &known.contract_version) {
             Ok(true) => {}
             Ok(false) => {
                 let c = known.with_versions(contract("version"));
                 // the module is the old one: name its package and say what to do (ADR 0104: "please update", never silent)
-                return Err(if range::too_old(range, known.compared()) {
+                return Err(if range::too_old(range, &known.contract_version) {
                     c.with("package", format!("fs-module-{name}"))
                         .with("action", "update")
                 } else {

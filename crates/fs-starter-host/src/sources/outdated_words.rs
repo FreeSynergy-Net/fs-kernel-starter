@@ -43,6 +43,17 @@ pub(crate) fn said(id: &str, program: &str, locale: &Locale) -> String {
         .to_owned()
 }
 
+/// The sentence "module too old" in `locale`, naming `module`, without the invisible direction marks of `MessageFormat`.
+pub(super) fn module_too_old(module: &str, locale: &Locale) -> String {
+    let args = Args::new().text("module", module);
+    Mf2Texts::new(TEXTS, locale)
+        .say(&TextId::new(super::known_versions::TOO_OLD), &args)
+        .text()
+        .chars()
+        .filter(|c| !('\u{2066}'..='\u{2069}').contains(c))
+        .collect()
+}
+
 /// The sentence for a bare word that is no installed program, in `locale`. The word is said as typed and without the invisible
 /// direction marks of `MessageFormat`: the person copies the path in the sentence.
 pub(crate) fn unknown_program(word: &str, locale: &Locale) -> String {
@@ -104,6 +115,14 @@ mod tests {
         assert_eq!(fs_components_mf2::check_pairs(TEXTS), Vec::<String>::new());
         let said = sentence("tasks", &Locale::english());
         assert!(said.contains("Tasks") && said.contains("log out and in again"));
+        assert_eq!(
+            module_too_old("planning", &Locale::english()),
+            "The module planning is too old, please update it"
+        );
+        assert_eq!(
+            module_too_old("planning", &Locale::parse("de-DE").unwrap()),
+            "Das module planning ist zu alt, bitte aktualisiere es"
+        );
         for (locale, start) in [
             (Locale::english(), "No program"),
             (Locale::parse("de-DE").unwrap(), "Es ist kein Programm"),

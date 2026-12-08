@@ -17,6 +17,7 @@ use fs_forms_run::{
 use super::entries::{Wanted, select};
 use super::follow::{Wires, idle_at_start};
 use super::held::{HeldRecords, attach_of};
+use super::known_versions::TOO_OLD;
 use super::level::{self, HISTORY_FROM};
 use super::links::Held;
 use super::outdated::OUTDATED;
@@ -236,7 +237,7 @@ impl Sources for StarterSources {
 }
 
 impl StarterSources {
-    /// The old service that could not be ended is said as a sentence for people: records that are not there and say why
+    /// A module that is too old, and the old service that could not be ended, are said as a sentence for people: records that are not there and say why
     /// (`Unavailable`), because the window has no words of its own for this code. Every other answer is passed on.
     fn told(
         &self,
@@ -244,6 +245,10 @@ impl StarterSources {
         got: Result<Arc<dyn Records>, Coded>,
     ) -> Result<Arc<dyn Records>, Coded> {
         match got {
+            Err(code) if code.code == TOO_OLD => {
+                let said = outdated_words::module_too_old(module, &session_locale());
+                Ok(Arc::new(Unavailable(said)))
+            }
             Err(code) if code.code == OUTDATED => {
                 let program = self.program.as_deref().unwrap_or(module);
                 let said = outdated_words::sentence(program, &session_locale());

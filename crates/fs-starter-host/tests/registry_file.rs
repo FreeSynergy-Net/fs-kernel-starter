@@ -129,10 +129,10 @@ fn a_file_that_misses_a_mandatory_field_or_breaks_a_rule_is_unreadable() {
         ),
         "command-id"
     );
-    assert_eq!(cause(r#"{"module":"capture","version":"0.1.0","contract":"capture","scope":"own-contract","commands":[]}"#.into(), "capture"), "commands");
+    assert_eq!(cause(r#"{"module":"capture","version":"0.1.0","contract_version":"0.1.0","contract":"capture","scope":"own-contract","commands":[]}"#.into(), "capture"), "commands");
     assert_eq!(
         cause(
-            r#"{"module":"capture","version":"0.1.0","contract":"capture","scope":"own-contract"}"#
+            r#"{"module":"capture","version":"0.1.0","contract_version":"0.1.0","contract":"capture","scope":"own-contract"}"#
                 .into(),
             "capture"
         ),

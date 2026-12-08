@@ -11,7 +11,7 @@ pub const FORMS: &str = r#"[{"name":"cards-in-columns","version":"1.0","type":"C
 /// `commands.json` of `name` at `version`; `requires` is the JSON list of the field.
 pub fn module(name: &str, version: &str, requires: &str) -> (String, String) {
     let text = format!(
-        r#"{{"module":"{name}","version":"{version}","contract":"{name}","scope":"own-contract","requires":{requires},"commands":[{{"capability":"card.move","call":"x","access":"write","help":{{"topic":"t","text":{{"en":"e","de":"d"}}}}}}]}}"#
+        r#"{{"module":"{name}","version":"{version}","contract_version":"{version}","contract":"{name}","scope":"own-contract","requires":{requires},"commands":[{{"capability":"card.move","call":"x","access":"write","help":{{"topic":"t","text":{{"en":"e","de":"d"}}}}}}]}}"#
     );
     (name.to_owned(), text)
 }

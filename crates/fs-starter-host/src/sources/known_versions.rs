@@ -1,50 +1,39 @@
-//! The two versions of a module's catalog: `version` (the package: shown to people, and what `requires` asks for) and
-//! `contract_version` (the module's own contract: what the need of a description is compared with).
+//! What the host says about a module and its two versions: `version` (the package: shown to people, and what `requires` asks for)
+//! and `contract_version` (the module's own contract: what the need of a description is compared with).
 //!
-//! Pattern: Null Object, nearest fit (a catalog without `contract_version` stands in with its `version`, so no caller asks which it is).
-
-use std::collections::BTreeSet;
-use std::sync::{Mutex, PoisonError};
+//! Pattern: Factory Method (the notice for a module, made by the one that knows its catalog).
 
 use fs_forms_run::Coded;
 
-use super::known::Known;
-use super::range::Version;
+use super::known::{Known, Modules};
+
+/// The module is installed but its catalog has no `contract_version`: said as a sentence ("module too old").
+pub(super) const TOO_OLD: &str = "host-notice-module-too-old";
 
 impl Known {
-    /// The version a need of a description is compared with: `contract_version`. A catalog without one (an older module) is compared
-    /// by its `version` as before, said once per module and process.
-    #[must_use]
-    pub fn compared(&self) -> &Version {
-        static SAID: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
-        self.contract_version.as_ref().unwrap_or_else(|| {
-            let mut said = SAID.lock().unwrap_or_else(PoisonError::into_inner);
-            if said.insert(self.name.clone()) {
-                eprintln!(
-                    "fs-starter: module={} has no contract_version; needs are compared with its version={}",
-                    self.name, self.version
-                );
-            }
-            &self.version
-        })
-    }
-
-    /// The versions as the words of a line: `0.4.0 contract_version=0.1.1`, without the second part where the catalog has none.
-    #[must_use]
-    pub fn versions(&self) -> String {
-        match &self.contract_version {
-            Some(c) => format!("{} contract_version={c}", self.version),
-            None => self.version.to_string(),
-        }
-    }
-
-    /// `notice` with `version` and, where the catalog has one, `contract_version`.
+    /// `notice` with `version` and `contract_version`.
     #[must_use]
     pub fn with_versions(&self, notice: Coded) -> Coded {
-        let notice = notice.with("version", self.version.to_string());
-        match &self.contract_version {
-            Some(c) => notice.with("contract_version", c.to_string()),
-            None => notice,
+        notice
+            .with("version", self.version.to_string())
+            .with("contract_version", self.contract_version.to_string())
+    }
+}
+
+impl Modules {
+    /// The notice for a module `name` that is not bound: too old, refused for another reason, or not there.
+    pub(super) fn unbound(&self, name: &str) -> Coded {
+        match self.refusal(name) {
+            Some(("too-old", _)) => Coded::new(TOO_OLD)
+                .with("contract", name)
+                .with("package", format!("fs-module-{name}"))
+                .with("action", "update"),
+            // the folder is there but the registry refused it (a version like `0.1`, a bad name ...): say THAT, not "unknown"
+            Some((cause, reason)) => Coded::new("host-notice-data-contract")
+                .with("contract", name)
+                .with("cause", cause)
+                .with("reason", reason),
+            None => Coded::new("host-notice-source-unknown").with("contract", name),
         }
     }
 }

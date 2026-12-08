@@ -1,6 +1,6 @@
 //! Reading the command set of a module: `<modules>/<module>/catalog/commands.json`, the file `fs-capture` ships (`catalog/commands.json`
-//! @a9ca621). Mandatory: `module` (= the folder name), `version` (`Major.Minor`), `contract` (= module), `scope` (`own-contract`) and a
-//! non-empty `commands`; optional `contract_version` (`x.y.z`, what a need of a description is compared with). Per command `capability` (the contract key, `card.move`; the HOST binds `<module>.<key>`), `access` (`read`/`write`/`delete`) and
+//! @a9ca621). Mandatory: `module` (= the folder name), `version` (`Major.Minor`), `contract_version` (`x.y.z`, what a need of a description is compared with), `contract` (= module), `scope` (`own-contract`) and a
+//! non-empty `commands`; per command `capability` (the contract key, `card.move`; the HOST binds `<module>.<key>`), `access` (`read`/`write`/`delete`) and
 //! `help` (`topic`, `text.en`, `text.de`). `call` is kept as text and never run.
 //!
 //! Pattern: Reader (one parser from the file's text to the value types; a file that cannot be read is a coded refusal).
@@ -14,7 +14,7 @@ use serde_json::Value;
 
 use super::model::{Access, Help, Item, ModuleSet, Refusal};
 use super::read_ids;
-use crate::sources::range::{Version, version as three_parts};
+use crate::sources::range::version as three_parts;
 
 fn bad(c: &str) -> Refusal {
     Refusal::Unreadable(c.to_owned())
@@ -28,7 +28,7 @@ fn text<'a>(v: &'a Value, key: &str, cause: &str) -> Result<&'a str, Refusal> {
 ///
 /// # Errors
 /// [`Refusal::Unreadable`] with the cause (`json`, `module`, `version`, `contract_version`, `contract`, `scope`, `commands`, `command-id`,
-/// `command-id-differs`, `command-capability`, `command-capability-unknown` (files read from disk only), `command-access`, `command-help`); [`Refusal::ModuleName`] if `module` is not the folder name.
+/// `command-id-differs`, `command-capability`, `command-capability-unknown` (files read from disk only), `command-access`, `command-help`); [`Refusal::ModuleName`] if `module` is not the folder name; [`Refusal::TooOld`] without `contract_version`.
 pub fn parse(text_in: &str, folder: &str) -> Result<ModuleSet, Refusal> {
     let doc: Value = serde_json::from_str(text_in).map_err(|_| bad("json"))?;
     let module = text(&doc, "module", "module")?;
@@ -39,12 +39,6 @@ pub fn parse(text_in: &str, folder: &str) -> Result<ModuleSet, Refusal> {
     if !super::valid_version(version) {
         return Err(bad("version"));
     }
-    // absent: an older module (see `Known::compared`); there but not x.y.z: refused like `version`, never read as absent
-    let contract_version: Option<Version> = doc
-        .get("contract_version")
-        .map(|v| v.as_str().and_then(|t| three_parts(t).ok()))
-        .map(|v| v.ok_or_else(|| bad("contract_version")))
-        .transpose()?;
     if text(&doc, "contract", "contract")? != module {
         return Err(bad("contract"));
     }
@@ -84,6 +78,13 @@ pub fn parse(text_in: &str, folder: &str) -> Result<ModuleSet, Refusal> {
             call: c.get("call").and_then(Value::as_str).map(str::to_owned),
         });
     }
+    // no key: a module from before it, refused (no fallback to `version`); there but not x.y.z: unreadable, like `version`
+    let contract_version = doc
+        .get("contract_version")
+        .ok_or(Refusal::TooOld)?
+        .as_str()
+        .and_then(|t| three_parts(t).ok())
+        .ok_or_else(|| bad("contract_version"))?;
     Ok(ModuleSet {
         module: folder.to_owned(),
         version: version.to_owned(),

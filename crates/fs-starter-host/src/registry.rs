@@ -53,7 +53,7 @@ pub struct Entry {
     pub module: String,
     /// The version of the shell (host) or of the module's set.
     pub version: String,
-    /// The contract version of the module's set, if it says one.
+    /// The contract version of the module's set (`None` for the shell's own).
     pub contract_version: Option<Version>,
     /// `Some(module)` for a command a module added: shown as "new by module X".
     pub new_by: Option<String>,
@@ -188,7 +188,7 @@ impl Registry {
             key: Some(i.key),
             module: set.module.clone(),
             version: set.version.clone(),
-            contract_version: set.contract_version.clone(),
+            contract_version: Some(set.contract_version.clone()),
             new_by: Some(set.module.clone()),
             access: Some(i.access),
             help: Some(i.help),

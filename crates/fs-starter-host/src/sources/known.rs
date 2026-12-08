@@ -20,8 +20,8 @@ pub struct Known {
     pub name: String,
     /// The package version its catalog says (`commands.json`): shown to people, and what `requires` of a neighbour asks for.
     pub version: Version,
-    /// `contract_version` of its catalog: what the need of a description is compared with ([`Known::compared`]).
-    pub contract_version: Option<Version>,
+    /// `contract_version` of its catalog: what the need of a description is compared with.
+    pub contract_version: Version,
     /// The folder of the module.
     pub folder: PathBuf,
     /// Brought by the package manager (checked as system place); else bundled with the binary.
@@ -191,7 +191,9 @@ impl Modules {
             .map(ToString::to_string)
             .collect::<Vec<_>>()
             .join("; ");
-        let cause = if why.contains(&Refusal::Unreadable("version".to_owned())) {
+        let cause = if why.contains(&Refusal::TooOld) {
+            "too-old"
+        } else if why.contains(&Refusal::Unreadable("version".to_owned())) {
             "version-unreadable"
         } else {
             "refused"
@@ -210,11 +212,13 @@ impl Modules {
     fn take(&mut self, before: &BTreeSet<String>, root: &Path, packaged: bool) {
         for name in self.names().difference(before) {
             let have = self.registry.entries().iter().find(|e| &e.module == name);
-            if let Some(v) = have.and_then(|e| version(&e.version).ok()) {
+            if let Some((Ok(v), Some(contract))) =
+                have.map(|e| (version(&e.version), e.contract_version.clone()))
+            {
                 self.known.push(Known {
                     name: name.clone(),
                     version: v,
-                    contract_version: have.and_then(|e| e.contract_version.clone()),
+                    contract_version: contract,
                     folder: root.join(name),
                     packaged,
                 });

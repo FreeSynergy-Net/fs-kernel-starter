@@ -93,7 +93,7 @@ mod tests {
         std::fs::create_dir_all(&catalog).unwrap();
         std::fs::write(
             catalog.join("commands.json"),
-            r#"{"module":"groups","version":"0.1.0","contract":"groups","scope":"own-contract","commands":[{"id":"groups.task.create","call":"x","capability":"task.create","access":"write","help":{"topic":"add","text":{"en":"e","de":"d"}}}]}"#,
+            r#"{"module":"groups","version":"0.1.0","contract_version":"0.1.0","contract":"groups","scope":"own-contract","commands":[{"id":"groups.task.create","call":"x","capability":"task.create","access":"write","help":{"topic":"add","text":{"en":"e","de":"d"}}}]}"#,
         )
         .unwrap();
         let m = Modules::load(b.path(), Path::new("/nonexistent"), &SystemPackaged::new());

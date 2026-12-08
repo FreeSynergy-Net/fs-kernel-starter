@@ -34,7 +34,7 @@ fn same_idle(idle_ms: u32) {
 /// `commands.json` of `module` with ONE command of its own name space: `<module>.<capability>` (the key the service gets is the capability).
 pub fn commands_of(module: &str, capability: &str) -> String {
     format!(
-        r#"{{"module":"{module}","version":"0.1.0","contract":"{module}","scope":"own-contract","commands":[{{"capability":"{capability}","call":"x","access":"write","help":{{"topic":"t","text":{{"en":"e","de":"d"}}}}}}]}}"#
+        r#"{{"module":"{module}","version":"0.1.0","contract_version":"0.1.0","contract":"{module}","scope":"own-contract","commands":[{{"capability":"{capability}","call":"x","access":"write","help":{{"topic":"t","text":{{"en":"e","de":"d"}}}}}}]}}"#
     )
 }
 
