@@ -18,7 +18,7 @@ use fs_starter_host::ServiceCheck;
 use fs_starter_host::sources::{Known, ReplacedServices};
 use futures::future::LocalBoxFuture;
 use support::inproc::{commands_of, setup};
-use support::install::fake_module;
+use support::install::{fake_module, place_program};
 
 const FORMS: &str = r#"[{"name":"cards-in-columns","version":"1.0","type":"Card","map":{"label":"title"},"fields":{"title":"text"}}]"#;
 
@@ -101,7 +101,7 @@ fn another_program_file_on_the_socket_of_a_packaged_module_gets_nothing_over_the
     let s = setup("cards", FORMS, &commands_of("cards", "card.move"), 20000);
     let elsewhere = tempfile::Builder::new().prefix("he").tempdir().unwrap();
     let foreign: PathBuf = elsewhere.path().join("service");
-    std::fs::copy(fake_module(), &foreign).unwrap();
+    place_program(&fake_module(), &foreign);
     let window = s
         .sources
         .clone()

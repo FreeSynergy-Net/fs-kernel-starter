@@ -12,7 +12,7 @@ use fs_starter_host::registry::SystemPackaged;
 use fs_starter_host::sources::{Limits, Modules, StarterSources};
 use tempfile::TempDir;
 
-use super::install::fake_module;
+use super::install::{fake_module, place_program};
 
 static ENV: Once = Once::new();
 static RUNTIME: OnceLock<TempDir> = OnceLock::new();
@@ -125,11 +125,10 @@ pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc 
     std::fs::create_dir_all(folder.join("catalog")).unwrap();
     std::fs::write(folder.join("catalog/forms.json"), forms).unwrap();
     std::fs::write(folder.join("catalog/commands.json"), commands).unwrap();
-    std::fs::copy(
-        fake_module(),
-        fs_starter::program_file(&folder, fs_starter::SERVICE_STEM),
-    )
-    .unwrap();
+    place_program(
+        &fake_module(),
+        &fs_starter::program_file(&folder, fs_starter::SERVICE_STEM),
+    );
     let modules = Modules::load(
         dir.path(),
         Path::new("/nonexistent"),
@@ -174,11 +173,10 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
         std::fs::create_dir_all(folder.join("catalog")).unwrap();
         std::fs::write(folder.join("catalog/forms.json"), forms).unwrap();
         std::fs::write(folder.join("catalog/commands.json"), commands).unwrap();
-        std::fs::copy(
-            fake_module(),
-            fs_starter::program_file(&folder, fs_starter::SERVICE_STEM),
-        )
-        .unwrap();
+        place_program(
+            &fake_module(),
+            &fs_starter::program_file(&folder, fs_starter::SERVICE_STEM),
+        );
     }
     let loaded = Modules::load(
         dir.path(),

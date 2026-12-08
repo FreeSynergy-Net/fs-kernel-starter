@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 
 use fs_forms_run::{Records, Sources};
 use support::inproc::{InProc, setup};
-use support::install::{GOOD_FORMS, commands, fake_module};
+use support::install::{GOOD_FORMS, commands, fake_module, place_program};
 
 /// One test at a time: they share the socket of the module.
 static ONE: Mutex<()> = Mutex::new(());
@@ -73,7 +73,7 @@ fn connect(s: &InProc) -> std::sync::Arc<dyn Records> {
 /// What a package upgrade does to the program file: a new file renamed over the old one.
 fn upgrade(service: &Path) {
     let next = service.with_extension("new");
-    std::fs::copy(fake_module(), &next).unwrap();
+    place_program(&fake_module(), &next);
     std::fs::rename(&next, service).unwrap();
 }
 
@@ -142,7 +142,7 @@ fn a_service_of_another_program_file_is_never_ended() {
     // the same module name in another folder: not the file of this module, so not ours to end
     let other = tempfile::tempdir().unwrap();
     let foreign = other.path().join("service");
-    std::fs::copy(fake_module(), &foreign).unwrap();
+    place_program(&fake_module(), &foreign);
     let child = started(&foreign, "", &s.socket);
     upgrade(&service);
     let records = connect(&s);

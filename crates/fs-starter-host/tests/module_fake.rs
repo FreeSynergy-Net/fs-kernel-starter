@@ -3,9 +3,10 @@
 //! border modes of the process, which must keep their meaning next to the strict contract. Every system (socket or pipe through `fs_rpc::default_socket`).
 
 mod support;
+use fs_module::FakeSource;
 use fs_module::conformance::run_conformance;
 use fs_rpc::Problem;
-use support::module::{FakeFixture, connect, invoke, start_fake};
+use support::module::{FakeFixture, assert_skips_by_design, connect, invoke, start_fake};
 use tokio::task::LocalSet;
 
 fn runtime() -> tempfile::TempDir {
@@ -25,26 +26,16 @@ async fn the_suite_passes_on_the_fake_process_over_the_rpc_connection() {
             let report = run_conformance(&FakeFixture(client, second)).await;
             assert!(report.failures.is_empty(), "{:#?}", report.failures);
             // skipped by design (the suite says so): the locked set command, no image field, no way to black out a change, and
-            // the rows of 0.6.0 for what this fake does not declare (people-only commands, a filter, a tree, function sets)
+            // the rows of 0.6.0 for what this fake does not declare (a filter, a tree, function sets; people-only commands: `assert_skips_by_design`)
             let by_design = [
                 "9 card.clear",
                 "20 blob",
                 "L2-9 gone",
-                "HR1 ",
-                "HR2 ",
-                "HR3 ",
                 "W1-W10 ",
                 "TC1-TC6 ",
                 "23 function sets",
             ];
-            assert!(
-                report
-                    .skipped
-                    .iter()
-                    .all(|s| by_design.iter().any(|row| s.starts_with(row))),
-                "{:#?}",
-                report.skipped
-            );
+            assert_skips_by_design(&FakeSource::commands(), &report.skipped, &by_design);
             assert!(report.checked > 30, "{}", report.checked);
         })
         .await;
