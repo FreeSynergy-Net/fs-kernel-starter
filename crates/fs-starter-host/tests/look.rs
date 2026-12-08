@@ -290,13 +290,3 @@ fn the_host_registry_is_the_choice_source_of_all_five_kinds() {
     assert_eq!(reg.choices("installed:theme"), None);
     assert_eq!(reg.choices("theme"), None);
 }
-
-/// `fs.look.style` (what the settings change) wins over a value of the older key `fs.look.theme`.
-#[test]
-fn the_style_of_the_shell_comes_before_the_older_theme_key() {
-    let store = MemoryStore::default();
-    put(&store, &Scope::General, THEME, "soft");
-    put(&store, &Scope::General, fs_settings::STYLE, "mine");
-    let (p, g) = read_layers(&open(&store, &registry()));
-    assert_eq!((p.theme, g.theme.as_deref()), (None, Some("mine")));
-}

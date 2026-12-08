@@ -5,7 +5,7 @@ use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind};
 use fs_settings::{MemoryStore, NoSystem, ProgramName, Settings};
 use fs_starter::{StarterSettings, THEME};
 use fs_starter_host::look::{Layer, Locked, Stage, Wanted, hand_over, resolve};
-use fs_starter_host::look_read::{catalog_with_look, read_lock};
+use fs_starter_host::look_read::{catalog_with_look, read_layers, read_lock};
 use fs_starter_host::look_registry::HostRegistry;
 
 fn registry() -> MemoryRegistry {
@@ -206,4 +206,23 @@ fn the_words_go_to_the_window_host_when_it_knows_them() {
         &|_| true,
     );
     assert_eq!(out, ["--sample-data", "--style", "admin"]);
+}
+
+/// `fs.look.style` (what the settings change) wins over a value of the older key `fs.look.theme`.
+#[test]
+fn the_style_of_the_shell_comes_before_the_older_theme_key() {
+    use fs_settings::{Place, Raw, STYLE, Scope, SettingsStore};
+    let store = MemoryStore::new();
+    for (which, name) in [(THEME, "soft"), (STYLE, "mine")] {
+        let key = StarterSettings::key(which).expect("key");
+        let value = Raw::Str(name.to_owned());
+        store
+            .write(&Scope::General, Place::Profile, 0, &key, Some(&value))
+            .expect("written");
+    }
+    let (program, global) = read_layers(&open(&store, &registry()));
+    assert_eq!(
+        (program.theme, global.theme.as_deref()),
+        (None, Some("mine"))
+    );
 }
