@@ -118,7 +118,7 @@ fn c_new_instance_with_a_picture_takes_no_place() {
 }
 
 fn host(runtime: &Path, args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_fs-starter"))
+    Command::new(support::install::test_host())
         .args(args)
         .env("HOME", runtime)
         .env("XDG_DATA_HOME", runtime)

@@ -3,7 +3,6 @@
 //! Pattern: Adapter (the data package and the `--check` match in, lines of the report out).
 
 use fs_forms_run::{Command, session_locale};
-use fs_starter::SystemPlaces;
 
 use crate::check_sources::{Finding, findings};
 use crate::check_system::{Report, val};
@@ -24,7 +23,7 @@ pub(crate) fn check_program(name: &str, dir: &str, sources: &StarterSources, r: 
             return;
         }
     };
-    let layouts = match Layouts::of(std::path::Path::new(dir), &SystemPlaces::standard()) {
+    let layouts = match Layouts::of(std::path::Path::new(dir), sources.modules().places()) {
         Ok(layouts) => layouts,
         Err(why) => {
             let line = format!("program-refused program={} why={}", val(name), val(&why));

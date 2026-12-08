@@ -44,8 +44,19 @@ impl AppSettings {
     /// # Errors
     /// `catalog-invalid` of the scaffold's own file (never; a test proves it) or `default-invalid` of the gather.
     pub fn standard(registry: &dyn ThemeRegistry) -> Result<Self, Coded<SettingCode>> {
-        let modules = fs_starter::system_modules_dir();
-        let programs = fs_starter::programs_dir();
+        Self::in_places(registry, &fs_starter::SystemPlaces::standard())
+    }
+
+    /// [`AppSettings::standard`] over the given system places.
+    ///
+    /// # Errors
+    /// As [`AppSettings::standard`].
+    pub fn in_places(
+        registry: &dyn ThemeRegistry,
+        places: &fs_starter::SystemPlaces,
+    ) -> Result<Self, Coded<SettingCode>> {
+        let modules = places.modules();
+        let programs = places.programs();
         let roots: Vec<(OwnerKind, &Path)> = [
             (OwnerKind::Module, modules.as_deref()),
             (OwnerKind::Program, programs.as_deref()),
@@ -53,7 +64,7 @@ impl AppSettings {
         .into_iter()
         .filter_map(|(k, r)| r.map(|r| (k, r)))
         .collect();
-        Self::gather(registry, &fs_starter::SystemPlaces::standard(), &roots)
+        Self::gather(registry, places, &roots)
     }
 
     /// The scaffold's file plus the package files found under `roots` (`(kind, folder holding one folder per package)`); each file must

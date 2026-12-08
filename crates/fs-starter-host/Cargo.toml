@@ -73,6 +73,13 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Securit
 name = "fs-starter-fake-module"
 path = "examples/fake_module.rs"
 
+# Test support: the host over TEST system places (`<folder of the file>/test-system`), so no test reads or starts what is installed on the
+# machine. An EXAMPLE like the one above: never built by a release build, never a package asset. It needs `SystemPlaces::for_test`, which
+# only dev-dependencies switch on.
+[[example]]
+name = "fs-starter-test-host"
+path = "examples/test_host.rs"
+
 # Picture tests: the host binary draws the window without a window (`--picture`), the test reads the PNG back.
 [dev-dependencies]
 # The tests use `SystemPlaces::for_test` (the feature only here: a program never builds its own circle of trust).

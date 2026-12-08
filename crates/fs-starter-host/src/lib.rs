@@ -42,7 +42,7 @@ pub mod sources;
 pub mod update;
 
 pub use host::{HELP, run, version_line};
-pub use invoked_as::run_as;
+pub use invoked_as::{run_as, run_as_in};
 pub use package::{FrontendRef, Package, line as package_line, read as read_package};
 pub use pending::{CODE, PENDING, note};
 pub use shell::NoopHook;

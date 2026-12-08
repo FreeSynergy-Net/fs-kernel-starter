@@ -65,12 +65,19 @@ impl InstalledSettings {
     /// The port of `program` on this machine; `None` where the system has no places.
     #[must_use]
     pub fn standard(program: &str) -> Option<Self> {
-        let share = fs_starter::programs_dir()?.parent()?.to_path_buf();
+        Self::in_places(program, &SystemPlaces::standard())
+    }
+
+    /// [`Self::standard`] over the given system places.
+    #[must_use]
+    pub fn in_places(program: &str, places: &SystemPlaces) -> Option<Self> {
+        let share = places.programs()?.parent()?.to_path_buf();
+        let gathered = places.clone();
         Some(Self::new(
             program,
             share.join(SETTINGS_DESCRIPTION),
-            SystemPlaces::standard(),
-            Arc::new(|| AppSettings::standard(&look_registry::standard())),
+            places.clone(),
+            Arc::new(move || AppSettings::in_places(&look_registry::standard(), &gathered)),
         ))
     }
 
@@ -115,7 +122,7 @@ const OFFERED: bool = false;
 pub fn bind(sources: StarterSources, program: Option<&str>) -> StarterSources {
     match program
         .filter(|_| OFFERED)
-        .and_then(InstalledSettings::standard)
+        .and_then(|p| InstalledSettings::in_places(p, sources.modules().places()))
     {
         Some(port) => sources.with_settings_port(port),
         None => sources,

@@ -43,7 +43,7 @@ pub fn host(args: &[&str], scheme: &str) -> Output {
 /// Like `host`, with `BLINC_MOTION_PROMOTION` removed from the environment (a person who never set it) or set to `motion`.
 pub fn host_with(args: &[&str], scheme: &str, motion: Option<&str>) -> Output {
     let home = tempfile::tempdir().unwrap();
-    let mut cmd = Command::new(env!("CARGO_BIN_EXE_fs-starter"));
+    let mut cmd = Command::new(install::test_host());
     cmd.env_remove("BLINC_MOTION_PROMOTION");
     if let Some(v) = motion {
         cmd.env("BLINC_MOTION_PROMOTION", v);

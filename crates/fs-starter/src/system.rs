@@ -8,7 +8,9 @@
 //! The check of ONE part of the way is not written here: it is the module `fs-trusted-path` (one module for all programs, no copy).
 //! This file decides only WHICH places count (the policy) and walks the way from the top.
 //!
-//! Pattern: Specification (a check over the file system metadata; no state) + Value (the refusal says which border was hit).
+//! Pattern: Specification (a check over the file system metadata; no state) + Value (the refusal says which border was hit) + Dependency
+//! Injection: [`SystemPlaces`] is handed to whoever reads a system place. A program makes only [`SystemPlaces::standard`]; there is no
+//! environment variable, argument or file that changes it. Other places exist only with the feature `test-support` (dev-dependencies).
 
 use std::fmt;
 use std::path::{Component, Path, PathBuf};
@@ -146,6 +148,8 @@ pub struct SystemPlaces {
     trust: Trust,
     /// The folder of the data packages (below the first place in tests).
     programs: PathBuf,
+    /// The folder of the modules; `None` where the system has none.
+    modules: Option<PathBuf>,
     /// Check every folder from the top down (real system; above the first place with the rule "only what can swap the child"); else
     /// from the place itself down (a test folder under a user's home).
     from_fs_root: bool,
@@ -167,6 +171,7 @@ impl SystemPlaces {
             roots,
             trust: Trust::system(),
             programs: programs_dir().unwrap_or_default(),
+            modules: modules_dir(),
             from_fs_root: true,
         }
     }
@@ -201,10 +206,23 @@ impl SystemPlaces {
             programs: roots
                 .first()
                 .map_or_else(PathBuf::new, |r| r.join("programs")),
+            modules: roots.first().map(|r| r.join("modules")),
             roots,
             trust,
             from_fs_root: false,
         }
+    }
+
+    /// The folder of the modules of these places (to be read; [`Self::check`] still decides what is trusted).
+    #[must_use]
+    pub fn modules(&self) -> Option<PathBuf> {
+        self.modules.clone()
+    }
+
+    /// The folder of the data packages of these places; `None` where the system has none. The shared system folder is its parent.
+    #[must_use]
+    pub fn programs(&self) -> Option<PathBuf> {
+        Some(self.programs.clone()).filter(|p| !p.as_os_str().is_empty())
     }
 
     /// Is there anything at `<programs>/<name>`? Presence only, nothing is trusted or read by this: [`Self::program_dir`] decides.

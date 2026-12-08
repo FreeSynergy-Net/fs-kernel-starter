@@ -7,7 +7,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use fs_starter::{SERVICE_STEM, SystemPlaces, bundled_modules_dir, system_modules_dir};
+use fs_starter::{SERVICE_STEM, SystemPlaces, bundled_modules_dir};
 
 use super::order;
 use super::range::{Version, version};
@@ -29,6 +29,8 @@ pub struct Known {
 /// The modules and their commands.
 #[derive(Clone, Debug)]
 pub struct Modules {
+    /// The system places this view was read from (a packaged service FILE is still checked against the standard ones, [`Known::service`]).
+    places: SystemPlaces,
     registry: Registry,
     known: Vec<Known>,
     /// Folders the registry refused, with the reasons (the window names the cause, not "unknown source").
@@ -50,6 +52,7 @@ impl Modules {
         verifier: &SystemPackaged,
     ) -> Self {
         let mut me = Self {
+            places: verifier.places().clone(),
             registry: Registry::new(),
             known: Vec::new(),
             refused: Vec::new(),
@@ -72,8 +75,14 @@ impl Modules {
     /// The real places: `modules/` next to the binary and the system folder of the modules.
     #[must_use]
     pub fn standard() -> Self {
+        Self::in_places(&SystemPlaces::standard())
+    }
+
+    /// `modules/` next to the binary and the modules folder of `places`.
+    #[must_use]
+    pub fn in_places(places: &SystemPlaces) -> Self {
         // A place the system does not have is `None`: nothing is read there (a missing folder is fine, see `report`).
-        let system = system_modules_dir();
+        let system = places.modules();
         // Windows: `modules\` next to the starter is the system folder after the install: read once, as a package (WH3).
         let bundled = bundled_modules_dir().filter(|b| {
             !system
@@ -83,19 +92,25 @@ impl Modules {
         Self::load_places(
             bundled.as_deref(),
             system.as_deref(),
-            &SystemPackaged::new(),
+            &SystemPackaged::in_places(places),
         )
     }
 
-    /// Like [`Self::standard`], but the bundled modules are read from `dir` (`--check-system --modules DIR`) instead of the folder next to
-    /// the binary. The system folder is read as always.
+    /// Like [`Self::in_places`], but the bundled modules are read from `dir` (`--check-system --modules DIR`) instead of the folder next
+    /// to the binary. The system folder is read as always.
     #[must_use]
-    pub fn standard_with_bundled(dir: &Path) -> Self {
+    pub fn in_places_with_bundled(places: &SystemPlaces, dir: &Path) -> Self {
         Self::load_places(
             Some(dir),
-            system_modules_dir().as_deref(),
-            &SystemPackaged::new(),
+            places.modules().as_deref(),
+            &SystemPackaged::in_places(places),
         )
+    }
+
+    /// The system places of this view.
+    #[must_use]
+    pub fn places(&self) -> &SystemPlaces {
+        &self.places
     }
 
     /// Every module the registry took in.

@@ -15,8 +15,15 @@ const HOST_COMMANDS: [&str; 3] = ["mcp", "--check-system", "--list-commands"];
 /// Run the words of a start together with the name it was called by (`argv[0]`), see [`words`].
 #[must_use = "the exit code is the result of the program"]
 pub fn run_as(called: &OsStr, args: &[String]) -> ExitCode {
-    match words(called, args, &SystemPlaces::standard()) {
-        Ok(args) => crate::run(&args),
+    run_as_in(&SystemPlaces::standard(), called, args)
+}
+
+/// [`run_as`] over the given system places. The shipped binary calls [`run_as`] only; other places than the standard ones can be made
+/// only with the feature `test-support` of `fs-starter` (the example `fs-starter-test-host`).
+#[must_use = "the exit code is the result of the program"]
+pub fn run_as_in(places: &SystemPlaces, called: &OsStr, args: &[String]) -> ExitCode {
+    match words(called, args, places) {
+        Ok(args) => crate::host::run_in(places, &args),
         Err(line) => {
             eprintln!("fs-starter: {line}\nTry `fs-starter --help`.");
             ExitCode::from(Exit::USAGE.code())

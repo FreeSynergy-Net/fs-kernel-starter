@@ -33,7 +33,7 @@ fn held(runtime: &Path) -> Guard {
 
 /// Runs the host with `words` in an own runtime and state folder; ends it after `LIVE`; answers (stderr, exit code or `None` if killed).
 fn run(runtime: &Path, words: &[&str]) -> (String, Option<i32>) {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_fs-starter"))
+    let mut child = Command::new(support::install::test_host())
         .args(words)
         .env("HOME", runtime)
         .env("XDG_DATA_HOME", runtime)

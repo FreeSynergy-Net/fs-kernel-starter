@@ -89,7 +89,7 @@ fn upgraded_under_an_open_window(runtime: &Path) -> (Holder, PathBuf) {
         std::thread::sleep(Duration::from_millis(20));
     }
     let next = bin.join("fs-starter.new");
-    std::fs::copy(env!("CARGO_BIN_EXE_fs-starter"), &next).unwrap();
+    std::fs::copy(support::install::test_host(), &next).unwrap();
     std::fs::rename(&next, &program).unwrap();
     (holder, program)
 }

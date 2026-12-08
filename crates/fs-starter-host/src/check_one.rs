@@ -5,14 +5,14 @@
 use std::process::ExitCode;
 
 use fs_forms_run::{Config, LayoutLink, SocketLink, session_locale};
-use fs_starter::Exit;
+use fs_starter::{Exit, SystemPlaces};
 
 use crate::check_sources::check_sources;
 use crate::layouts::Layouts;
 use crate::sources::StarterSources;
 
 /// Fatal (the contract is not there) is the contract code.
-pub(crate) fn run(c: &Config, layouts: Option<&Layouts>) -> ExitCode {
+pub(crate) fn run(places: &SystemPlaces, c: &Config, layouts: Option<&Layouts>) -> ExitCode {
     let found = match layouts {
         Some(layouts) => layouts.found(&c.extends, &c.frontend),
         None => SocketLink::open(c.forms_socket.as_deref())
@@ -24,7 +24,7 @@ pub(crate) fn run(c: &Config, layouts: Option<&Layouts>) -> ExitCode {
                 "fs-starter: the description of the frontend {} is there",
                 view.frontend
             );
-            check_sources(&view.sources, &StarterSources::standard())
+            check_sources(&view.sources, &StarterSources::in_places(places))
         }
         Err(e) => {
             eprintln!("fs-starter: {e}");
