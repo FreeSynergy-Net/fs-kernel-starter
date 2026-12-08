@@ -163,8 +163,19 @@ fn the_packages_install_the_description_where_the_port_looks() {
 /// The packaged description is a copy: it stays byte for byte the file of the fs-forms source this build takes its window from.
 #[test]
 fn the_packaged_description_is_the_one_of_the_pinned_fs_forms() {
+    // Only the crates of this platform: a clean machine has no others, and `--offline` cannot fetch them.
+    let version = std::process::Command::new(env!("CARGO"))
+        .arg("-vV")
+        .output()
+        .unwrap();
+    let version = String::from_utf8(version.stdout).unwrap();
+    let host = version
+        .lines()
+        .find_map(|line| line.strip_prefix("host: "))
+        .unwrap();
     let out = std::process::Command::new(env!("CARGO"))
         .args(["metadata", "--format-version", "1", "--locked", "--offline"])
+        .args(["--filter-platform", host])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .unwrap();
