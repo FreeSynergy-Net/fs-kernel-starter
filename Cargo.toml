@@ -3,15 +3,15 @@ resolver = "2"
 members = ["crates/fs-starter", "crates/fs-starter-host"]
 
 [workspace.package]
-version = "0.0.15"
+version = "0.0.16"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
 repository = "https://github.com/FreeSynergy-Net/fs-starter"
 
-# TRANSITION (ends as soon as the core of fs-components is in the registry): the registry crates (fs-settings-rpc 0.4.0) name `fs-settings ^0.2` from the registry `freesynergy`, while fs-forms-run and this host take fs-settings, -words and -mf2 from the git tag v0.2.5 of fs-components. These entries in OUR workspace file put the registry names on the same git tag, so the graph has ONE copy of each (foreign code untouched, no fork).
+# TRANSITION (ends as soon as the core of fs-components is in the registry): the registry crates (fs-settings-rpc 0.5.0) name `fs-settings ^0.3` from the registry `freesynergy`, while fs-forms-run and this host take fs-settings, -words and -mf2 from the git tag v0.3.1 of fs-components. These entries in OUR workspace file put the registry names on the same git tag, so the graph has ONE copy of each (foreign code untouched, no fork).
 [patch."https://github.com/FreeSynergy-Net/fs-crates"]
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.5" }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.5" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.2.5" }
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1" }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.3.1" }
