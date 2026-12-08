@@ -5,7 +5,7 @@
 //! the line never said (test 2 red); the language of the line not named (test 2 red).
 
 mod support;
-use support::install::no_system;
+use support::install::no_system_sources;
 
 use std::cell::RefCell;
 use std::fs;
@@ -13,7 +13,6 @@ use std::fs;
 use fs_components_mf2::date_names;
 use fs_components_words::{Locale, Weekday, Width};
 use fs_forms_run::Sources;
-use fs_starter_host::sources::StarterSources;
 
 fn locale(tag: &str) -> Locale {
     Locale::parse(tag).unwrap()
@@ -26,7 +25,7 @@ fn the_port_hands_out_the_packages_below_the_root() {
     let dir = tempfile::tempdir().unwrap();
     fs::create_dir_all(dir.path().join("dates/de")).unwrap();
     fs::write(dir.path().join("dates/de/names.blob"), b"names-of-de").unwrap();
-    let sources = StarterSources::in_places(&no_system()).with_dates_root(dir.path());
+    let sources = no_system_sources().with_dates_root(dir.path());
     let dates = Sources::dates(&sources);
     assert_eq!(
         dates.names(&locale("de")).as_deref(),
@@ -40,7 +39,7 @@ fn the_port_hands_out_the_packages_below_the_root() {
 #[test]
 fn without_a_package_the_names_are_neutral_and_one_line_says_so() {
     let dir = tempfile::tempdir().unwrap();
-    let sources = StarterSources::in_places(&no_system()).with_dates_root(dir.path());
+    let sources = no_system_sources().with_dates_root(dir.path());
     let lines = RefCell::new(Vec::<String>::new());
     let say = |l: &str| lines.borrow_mut().push(l.to_owned());
     let de = date_names(&*sources.dates_for(&locale("de"), say), &locale("de"));
@@ -54,7 +53,7 @@ fn without_a_package_the_names_are_neutral_and_one_line_says_so() {
     let dir = tempfile::tempdir().unwrap();
     fs::create_dir_all(dir.path().join("dates/de")).unwrap();
     fs::write(dir.path().join("dates/de/names.blob"), b"x").unwrap();
-    let there = StarterSources::in_places(&no_system()).with_dates_root(dir.path());
+    let there = no_system_sources().with_dates_root(dir.path());
     let said = RefCell::new(0);
     let _ = there.dates_for(&locale("de-AT"), |_| *said.borrow_mut() += 1);
     assert_eq!(said.into_inner(), 0, "de-AT is served by the package de");

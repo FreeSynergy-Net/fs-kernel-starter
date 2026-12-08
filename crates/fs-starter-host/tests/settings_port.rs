@@ -6,7 +6,7 @@
 #![cfg(unix)]
 
 mod support;
-use support::install::no_system;
+use support::install::no_system_sources;
 
 use std::fs;
 use std::os::unix::fs::MetadataExt;
@@ -20,7 +20,6 @@ use fs_settings::OwnerKind;
 use fs_starter::{SHARE_DIR, SystemPlaces};
 use fs_starter_host::app_settings::AppSettings;
 use fs_starter_host::settings_port::{Gather, InstalledSettings, SETTINGS_DESCRIPTION, bind};
-use fs_starter_host::sources::StarterSources;
 
 const PACKAGED: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -119,7 +118,7 @@ fn a_description_that_does_not_pass_is_refused() {
 #[test]
 fn the_host_offers_no_settings_port() {
     for program in [None, Some("tasks")] {
-        let sources = bind(StarterSources::in_places(&no_system()), program);
+        let sources = bind(no_system_sources(), program);
         assert!(sources.settings_port().is_none(), "{program:?}");
     }
 }
@@ -128,7 +127,7 @@ fn the_host_offers_no_settings_port() {
 #[test]
 fn the_port_plugs_in_and_points_below_the_shared_folder() {
     let port = InstalledSettings::standard("tasks").unwrap();
-    let sources = StarterSources::in_places(&no_system()).with_settings_port(port);
+    let sources = no_system_sources().with_settings_port(port);
     assert!(sources.settings_port().is_some());
     let port = InstalledSettings::standard("tasks").unwrap();
     assert_eq!(
