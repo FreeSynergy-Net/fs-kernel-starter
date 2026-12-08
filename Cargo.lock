@@ -2524,6 +2524,8 @@ dependencies = [
 [[package]]
 name = "fs-modules-planning"
 version = "0.4.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "ffca05287682c24a0136635d45e14908e529ada89b944c1f3f25e293f04af630"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2543,6 +2545,8 @@ dependencies = [
 [[package]]
 name = "fs-modules-planning-client"
 version = "0.4.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "6ca012c2219f4039b84a83d81f0a5130502e367cc5b2a2cd7cc668bc0d6dc896"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2774,6 +2778,8 @@ dependencies = [
 [[package]]
 name = "fs-tasks-core"
 version = "0.4.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "da953486c12e324fad7f41ce7e88284b34063588bec105239149bd7b6e0c1bb3"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2791,6 +2797,8 @@ dependencies = [
 [[package]]
 name = "fs-tasks-sample"
 version = "0.4.0"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "4ddb21fa2266c5cdf3a372a39c9d4915c75aa61b82636d8cfd2130be89d3b14a"
 dependencies = [
  "chrono",
  "fs-person-directory 0.5.0",
