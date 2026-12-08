@@ -1,5 +1,6 @@
 //! The host side of the line `app.settings` (Program > Settings, Ctrl+,): fs-forms opens the settings page of the CALLING program and
-//! asks here, at every open, for what it covers ([`SettingsReach::program`]: the program and the modules it declares, read only),
+//! asks here, at every open, for what it covers (the grant of the window, `sources/settings.rs`: inside a program its own settings and
+//! those of its modules, read only),
 //! the installed description and who connects the contract `settings` (the settings module, `sources/settings.rs`).
 //!
 //! The description is the ONE file the fs-starter package installs ([`SETTINGS_DESCRIPTION`]); it passes the system check before it is
@@ -15,7 +16,7 @@ use fs_forms_run::{Coded, SettingsParts, SettingsPort, SettingsReach, Sources};
 use fs_settings::{Owner, ProgramName};
 use fs_starter::SystemPlaces;
 
-use crate::sources::StarterSources;
+use crate::sources::{SettingsGrant, StarterSources};
 
 /// Where the package puts the description of the settings window, below the shared folder of the system level (the one that holds
 /// `programs/`). Only fs-starter installs below `starter/`.
@@ -28,6 +29,8 @@ pub struct InstalledSettings {
     description: PathBuf,
     places: SystemPlaces,
     sources: Arc<dyn Sources>,
+    /// What the window of this port was granted; without it the program reach (read only).
+    grant: Option<Arc<dyn SettingsGrant>>,
 }
 
 impl fmt::Debug for InstalledSettings {
@@ -55,7 +58,15 @@ impl InstalledSettings {
             description: description.into(),
             places,
             sources,
+            grant: None,
         }
+    }
+
+    /// The port of a window with `grant` (`sources/settings.rs`: the one rule).
+    #[must_use]
+    pub(crate) fn granted(mut self, grant: Arc<dyn SettingsGrant>) -> Self {
+        self.grant = Some(grant);
+        self
     }
 
     /// The port over the given system places; `None` where the system has no places.
@@ -94,8 +105,12 @@ impl SettingsPort for InstalledSettings {
                 .with("extends", "net.freesynergy.Settings")
                 .with("frontend", "settings")
         })?;
+        let reach = match &self.grant {
+            Some(grant) => grant.panel_reach(self.program.clone(), self.modules.clone()),
+            None => SettingsReach::program(self.program.clone(), self.modules.iter().cloned()),
+        };
         Ok(SettingsParts::new(
-            SettingsReach::program(self.program.clone(), self.modules.iter().cloned()),
+            reach,
             self.description.clone(),
             Arc::clone(&self.sources),
         ))
@@ -116,6 +131,7 @@ pub fn bind(sources: StarterSources, program: Option<&str>, modules: Vec<Owner>)
         .and_then(|p| {
             let page: Arc<dyn Sources> = Arc::new(sources.for_settings_page());
             InstalledSettings::in_places(p, modules, sources.modules().places(), page)
+                .map(|port| port.granted(sources.settings_grant()))
         });
     match port {
         Some(port) => sources.with_settings_port(port),

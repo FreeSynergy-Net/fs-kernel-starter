@@ -10,7 +10,7 @@ use fs_interfaces::object::LinkPlan;
 use fs_settings::Owner;
 use fs_starter::{Exit, SystemPlaces};
 
-use crate::identity::{self, Identity};
+use crate::identity;
 use crate::layouts::Layouts;
 use crate::program_arg::with_installed;
 use crate::registered::{NoSettings, Registered, SettingsStart};
@@ -251,8 +251,7 @@ fn announce(
                 plan = p.link.clone();
                 modules = Some(p.modules.clone());
                 match identity::of(path, &p.program, places) {
-                    Ok(Identity::Program(name)) => program = Some(name),
-                    Ok(Identity::Borrowed(name)) => eprintln!("{}", identity::borrowed_line(&name)),
+                    Ok(found) => program = found.name(),
                     Err(line) => {
                         eprintln!("fs-starter: {line}");
                         return Err(ExitCode::from(Exit::FAILED.code()));

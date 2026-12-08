@@ -9,8 +9,8 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_components_mf2::DateData;
 use fs_forms_run::{
-    ChangeCounter, Coded, Described, FormRecords, Records, SettingsPort, Sources, Unavailable,
-    Want, name_of, session_locale,
+    ChangeCounter, Coded, Described, FormRecords, Records, SettingsPort, SettingsReach, Sources,
+    Unavailable, Want, name_of, session_locale,
 };
 
 use super::admission::ModuleName;
@@ -152,6 +152,11 @@ impl Sources for StarterSources {
     /// The calendar names: the packages below `SHARE_DIR` (`dates.rs`), the language of the session; neutral and ONE line when missing.
     fn dates(&self) -> Arc<dyn DateData> {
         self.dates_for(&session_locale(), |line| eprintln!("{line}"))
+    }
+
+    /// How far a window of its own reaches (W-3 F1): the grant of this window (`settings.rs`), never the description.
+    fn window_settings_reach(&self) -> SettingsReach {
+        self.settings.window_reach()
     }
 
     /// Program > Settings: what `settings_port.rs` bound for this window (Adapter), else the line stays locked.

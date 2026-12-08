@@ -45,7 +45,7 @@ impl fmt::Display for ModuleName {
 
 /// How much a window needs a module it declares. The order is the strength: of two rows of one module the stronger counts.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(super) enum Need {
+pub(crate) enum Need {
     /// `recommended = true`: the window works without it and says that it is not installed.
     Recommended,
     /// Every other row: its failure can be the answer of the window.
@@ -55,7 +55,7 @@ pub(super) enum Need {
 /// Who a window may connect to. `first` is the module of its first source.
 ///
 /// Pattern: Strategy.
-pub(super) trait Admission: fmt::Debug + Send + Sync {
+pub(crate) trait Admission: fmt::Debug + Send + Sync {
     /// How much the window needs `module`; `None`: it may not connect to it.
     fn admits(&self, module: &ModuleName, first: &ModuleName) -> Option<Need>;
 }
@@ -72,10 +72,10 @@ impl StarterSources {
     /// The one answer of the border for `module` (`first` is the one of the first source). The contract `settings` has its own
     /// border (`settings.rs`): a declaration of the window never opens it.
     pub(super) fn admits(&self, module: &ModuleName, first: &ModuleName) -> Option<Need> {
-        let border = if module.as_str() == crate::open_setting::SOCKET_PROGRAM {
-            &self.settings
+        let border: &dyn Admission = if module.as_str() == crate::open_setting::SOCKET_PROGRAM {
+            self.settings.as_ref()
         } else {
-            &self.admission
+            self.admission.as_ref()
         };
         border.admits(module, first)
     }

@@ -14,15 +14,15 @@ fn places() -> (tempfile::TempDir, SystemPlaces) {
 }
 
 fn mine(name: &str) -> Identity {
-    Identity::Program(name.to_owned())
+    Identity::Local(name.to_owned())
 }
 
 #[test]
 fn the_system_folder_is_the_identity_and_its_file_must_agree() {
     let (dir, p) = places();
     let folder = dir.path().join("programs/tasks");
-    assert_eq!(of(&folder, "tasks", &p), Ok(mine("tasks")));
-    assert_eq!(of(&folder.join(""), "tasks", &p), Ok(mine("tasks")));
+    assert_eq!(of(&folder, "tasks", &p), Ok(installed("tasks")));
+    assert_eq!(of(&folder.join(""), "tasks", &p), Ok(installed("tasks")));
     for field in ["people", "Tasks", ""] {
         let e = of(&folder, field, &p).unwrap_err();
         assert!(e.starts_with(NAME_DIFFERS), "{e}");
@@ -53,4 +53,23 @@ fn a_system_folder_that_does_not_pass_the_check_gives_no_identity() {
         of(&folder, "tasks", &p),
         Ok(Identity::Borrowed("tasks".to_owned()))
     );
+}
+
+fn installed(name: &str) -> Identity {
+    Identity::Installed(name.to_owned())
+}
+
+/// Card S1 (review G-3, D2-a): the short name is asked, so the binary's prefix borrows too; what is no name gets none.
+#[test]
+fn the_prefixed_name_borrows_like_the_short_one_and_a_bad_name_is_none() {
+    let (_dir, p) = places();
+    let loose = Path::new("/somewhere/x");
+    let borrowed = || Ok(Identity::Borrowed("tasks".to_owned()));
+    assert_eq!(of(loose, "tasks", &p), borrowed());
+    assert_eq!(of(loose, "fs-tasks", &p), borrowed());
+    for bad in ["fs-fs-tasks", "Tasks", "FS-TASKS", "ta sks", "../tasks", ""] {
+        assert_eq!(of(loose, bad, &p), Ok(Identity::Nameless), "{bad:?}");
+    }
+    // not installed: a developer's own name, never `Installed`
+    assert_eq!(of(loose, "fs-mytool", &p), Ok(mine("fs-mytool")));
 }

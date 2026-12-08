@@ -119,6 +119,32 @@ fn the_admin_lock_of_fs_settings_is_read() {
     assert!(got.by.contains("admin"), "{}", got.by);
 }
 
+/// Locked under both keys, `fs.look.style` answers.
+#[test]
+fn the_lock_of_the_style_comes_before_the_lock_of_the_older_theme_key() {
+    use fs_settings::{Admin, GrantedLockRights, LockGrant, STYLE, Value, system_clock};
+    let store = MemoryStore::new();
+    let settings = open(&store, &registry());
+    let admin = Admin {
+        store: Arc::new(store.clone()),
+        rights: Arc::new(GrantedLockRights(LockGrant::InstanceAdmin)),
+        by: fs_types::BasicValue::parse("https://example.org/people/admin").expect("iri"),
+        catalog: catalog_with_look(&registry()).expect("catalog"),
+        clock: system_clock,
+    };
+    for (which, name) in [(THEME, "soft"), (STYLE, "mine")] {
+        admin
+            .lock(
+                &StarterSettings::key(which).expect("key"),
+                &Value::Choice(name.into()),
+                "corporate look",
+            )
+            .expect("locked");
+    }
+    settings.refresh();
+    assert_eq!(read_lock(&settings).expect("locked").theme, "mine");
+}
+
 /// The host registry has the built-in names without any folder, and the folders' names too.
 #[test]
 fn the_host_registry_adds_the_builtin_names() {

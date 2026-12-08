@@ -50,7 +50,7 @@ pub struct StarterSources {
     /// Where the calendar names are (`dates/<tag>/names.blob`) and whether the line "no package" was said (`dates.rs`).
     pub(super) dates: super::dates::Place,
     /// Who may reach the settings module (`settings.rs`): closed unless the host opens it.
-    pub(super) settings: std::sync::Arc<dyn super::admission::Admission>,
+    pub(super) settings: std::sync::Arc<dyn super::settings::SettingsGrant>,
     /// The line `app.settings` of the window (`settings_port.rs`); `None`: the line stays locked.
     pub(super) settings_port: Option<std::sync::Arc<crate::settings_port::InstalledSettings>>,
 }

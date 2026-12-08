@@ -1,12 +1,12 @@
-//! Who may change settings for everything: the programs the Scaffold names in `catalog/settings-writers.toml`, and only as the
-//! checked system folder of their package, never by a name a description gives itself (review W-3 F1).
+//! Who may change settings for everything: the programs the Scaffold names in `catalog/settings-writers.toml`, and only as an
+//! INSTALLED identity (`identity.rs`), never a name a description gives itself (review W-3 F1; review G-3 D2-b, D2-d).
+//! [`SettingsWriters::grants`] is the ONE rule.
 //!
-//! Pattern: Specification ("is this description an installed writer?") over data.
-
-use std::path::Path;
+//! Pattern: Specification ("is this identity a settings writer?") over data.
 
 use fs_settings::ProgramName;
-use fs_starter::SystemPlaces;
+
+use crate::identity::Identity;
 
 const DATA: &str = include_str!("../../catalog/settings-writers.toml");
 
@@ -32,20 +32,17 @@ impl SettingsWriters {
         Self(names)
     }
 
-    /// Whether `description` is the checked system folder of one of them.
-    pub(super) fn installed_at(&self, description: &Path, places: &SystemPlaces) -> bool {
-        let Some(programs) = places.programs() else {
-            return false;
-        };
-        self.0.iter().any(|name| {
-            description == programs.join(name.as_str()) && places.program_dir(name.as_str()).is_ok()
-        })
+    /// Whether `identity` is the installed folder of one of them. The folder must carry the short name itself (D2-c: one name, one
+    /// package), so a folder `fs-settings` beside `settings` is no writer.
+    pub(super) fn grants(&self, identity: &Identity) -> bool {
+        matches!(identity, Identity::Installed(folder) if self.0.iter().any(|n| n.as_str() == folder))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::SettingsWriters;
+    use crate::identity::Identity;
     use fs_settings::ProgramName;
 
     #[test]
@@ -57,5 +54,21 @@ mod tests {
             SettingsWriters::read("programs = 3"),
             SettingsWriters::default()
         );
+    }
+
+    #[test]
+    fn only_an_installed_identity_with_the_short_name_is_a_writer() {
+        let shipped = SettingsWriters::shipped();
+        let name = || "settings".to_owned();
+        assert!(shipped.grants(&Identity::Installed(name())));
+        for no in [
+            Identity::Installed("fs-settings".to_owned()),
+            Identity::Installed("tasks".to_owned()),
+            Identity::Local(name()),
+            Identity::Borrowed(name()),
+            Identity::Nameless,
+        ] {
+            assert!(!shipped.grants(&no), "{no:?}");
+        }
     }
 }

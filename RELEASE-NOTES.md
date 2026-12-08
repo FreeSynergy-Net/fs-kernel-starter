@@ -15,3 +15,11 @@ Honest note: session, help, MCP and the update source are still placeholders (`-
 Neu seit v0.0.16 (Details im CHANGELOG.md, Abschnitt 0.0.17): Befehlsdialoge haben Eingaben für Datum, Datum mit Uhrzeit und Uhrzeit. Ein Fenster kann mehrere module zeigen; ein empfohlenes, aber nicht installiertes module wird offen genannt. Dieser Host ist auf dem neuen module-Vertrag und braucht module darauf (planning 0.6.0 oder neuer). Die Einstellungen öffnen noch nicht: Programm > Einstellungen (Strg+,) bleibt gesperrt, weil die UI-Bibliothek ein zweites Fenster ohne seine Stile zeichnet.
 
 Ehrlicher Hinweis: Sitzung, Hilfe, MCP und Update-Quelle sind noch Platzhalter (`--check-system` meldet sie gelb). Der Host findet und startet unter Windows noch keinen Modul-Dienst; Programme mit Modulen laufen dort noch nicht. Vorabversion, nicht für den Produktivbetrieb. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
+---
+
+For the next release (move up when it is written) / Für das nächste Release:
+
+Until a later release, the settings module's door accepts global writes from any connection of the same OS user. Only the installed settings program offers changes in its window; that keeps programs honest, it is no wall.
+
+Bis zu einem späteren Release nimmt die Tür des Einstellungs-module globale Änderungen von jeder Verbindung desselben Betriebssystem-Benutzers an. Nur das installierte Einstellungs-Programm bietet in seinem Fenster Änderungen an; das hält Programme ehrlich, es ist keine Mauer.

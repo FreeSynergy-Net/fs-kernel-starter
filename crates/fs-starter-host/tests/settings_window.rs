@@ -10,7 +10,7 @@ use std::fs;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
-use fs_forms_run::{Sources, Want};
+use fs_forms_run::{SettingsReach, Sources, Want};
 use fs_starter::SystemPlaces;
 use fs_starter_host::settings_window::{SETTINGS_PROGRAM, owner_ask};
 use fs_starter_host::sources::{Limits, ModuleName, Modules, StarterSources};
@@ -40,17 +40,30 @@ fn system(names: &[&str]) -> (tempfile::TempDir, SystemPlaces) {
         fs::create_dir_all(&folder).unwrap();
         fs::set_permissions(&folder, fs::Permissions::from_mode(0o755)).unwrap();
     }
+    for name in names {
+        package(&programs.join(name), name);
+    }
     let owner = fs::metadata(top.path()).unwrap().uid();
     let places = SystemPlaces::for_test(vec![top.path().to_path_buf()], owner);
     (top, places)
 }
 
+/// A data package at `folder` whose file names `program`.
+fn package(folder: &Path, program: &str) {
+    fs::create_dir_all(folder).unwrap();
+    let text = format!("[program]\nname = \"{program}\"\n");
+    fs::write(folder.join("scaffold.toml"), text).unwrap();
+}
+
+fn window(places: &SystemPlaces, description: Option<&Path>) -> StarterSources {
+    StarterSources::new(Modules::in_places(places), Limits::default())
+        .declaring([ModuleName::of_range("settings")].into_iter().collect())
+        .window_of_description(description)
+}
+
 /// What the window of `description` gets, with `settings` declared as a module of it.
 fn answer(places: &SystemPlaces, description: Option<&Path>) -> String {
-    let sources = StarterSources::new(Modules::in_places(places), Limits::default())
-        .declaring([ModuleName::of_range("settings")].into_iter().collect())
-        .window_of_description(description);
-    sources
+    window(places, description)
         .connect_wanted(&[want()], None, Path::new(""))
         .err()
         .expect("no settings module is installed here")
@@ -65,7 +78,7 @@ fn only_the_installed_settings_program_reaches_the_settings_module() {
     assert_eq!(answer(&places, Some(&own)), LOOKED_FOR);
     // a foreign description with a `settings` source: another program, a copy that calls itself settings, a file, none
     let copy = top.path().join("copy").join(SETTINGS_PROGRAM);
-    fs::create_dir_all(&copy).unwrap();
+    package(&copy, SETTINGS_PROGRAM);
     for foreign in [
         Some(programs.join("calendars")),
         Some(copy),
@@ -78,6 +91,60 @@ fn only_the_installed_settings_program_reaches_the_settings_module() {
             "{foreign:?}"
         );
     }
+}
+
+/// The three rows of the review of W-3 (host side of F1): who the window may change settings for.
+#[test]
+fn only_the_installed_settings_program_may_change_settings() {
+    let (top, places) = system(&[SETTINGS_PROGRAM, "calendars"]);
+    let programs = places.programs().expect("a programs folder");
+    let reach = |d: Option<&Path>| format!("{:?}", window(&places, d).window_settings_reach());
+    let everything = format!("{:?}", SettingsReach::everything());
+    let read_only = format!("{:?}", SettingsReach::read_only());
+    assert_ne!(everything, read_only);
+    // installed settings program
+    assert_eq!(reach(Some(&programs.join(SETTINGS_PROGRAM))), everything);
+    // a loose `settings` or `fs-settings`, in a folder of either name
+    for field in ["settings", "fs-settings", "fs-fs-settings", "Settings"] {
+        let loose = top.path().join("loose").join(field);
+        package(&loose, field);
+        assert_eq!(reach(Some(&loose)), read_only, "{field}");
+    }
+    // another installed program, and no description
+    assert_eq!(reach(Some(&programs.join("calendars"))), read_only);
+    assert_eq!(reach(None), read_only);
+}
+
+/// D2-b without an installed settings program: the developer's folder keeps its name and gets nothing.
+#[test]
+fn a_loose_settings_package_gets_nothing_where_none_is_installed() {
+    let (top, places) = system(&[]);
+    let loose = top.path().join("loose").join(SETTINGS_PROGRAM);
+    package(&loose, SETTINGS_PROGRAM);
+    assert_eq!(answer(&places, Some(&loose)), NOT_DECLARED);
+    assert_eq!(
+        format!(
+            "{:?}",
+            window(&places, Some(&loose)).window_settings_reach()
+        ),
+        format!("{:?}", SettingsReach::read_only())
+    );
+}
+
+/// The one-module way (`Sources::connect`) asks the same border.
+#[test]
+fn the_single_connect_asks_the_settings_border_too() {
+    let (_top, places) = system(&[SETTINGS_PROGRAM, "calendars"]);
+    let programs = places.programs().expect("a programs folder");
+    let ask = |name: &str| {
+        window(&places, Some(&programs.join(name)))
+            .connect(&want().range, None, Path::new(""))
+            .err()
+            .expect("no settings module is installed here")
+            .code
+    };
+    assert_eq!(ask("calendars"), NOT_DECLARED);
+    assert_eq!(ask(SETTINGS_PROGRAM), LOOKED_FOR);
 }
 
 /// The settings folder must pass the system check itself.

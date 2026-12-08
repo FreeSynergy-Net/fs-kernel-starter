@@ -70,4 +70,5 @@ pub use known::{Known, Modules};
 pub use linked::LinkedModules;
 pub use outdated::ReplacedServices;
 pub use probe::Probed;
+pub(crate) use settings::SettingsGrant;
 pub use starter::{StarterSources, line};

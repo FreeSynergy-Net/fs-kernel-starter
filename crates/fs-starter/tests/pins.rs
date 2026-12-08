@@ -42,20 +42,20 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ("fs-objects", "REV:503c139c6affded5c2d363557942555a49f854a0"),
         (
             "fs-settings-rpc",
-            "REV:1fdc2a74ac044467c24069822afbcd3dbe084787",
+            "REV:bd61635d049fdb3e17590ec5325efeed88be812f",
         ),
         (
             "fs-settings",
-            "REV:3feceefd36f77dd1499b3e33809955f83106e879",
+            "REV:b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
         ),
         (
             "fs-components-commands",
-            "REV:3feceefd36f77dd1499b3e33809955f83106e879",
+            "REV:b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
         ),
         ("fs-rpc", "REV:2fa2b10f6ddf747c933d8f791c198b8e0c89540f"),
         (
             "fs-components-kanban",
-            "REV:3feceefd36f77dd1499b3e33809955f83106e879",
+            "REV:b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
         ),
         (
             "fs-trusted-path",
@@ -63,37 +63,31 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
         ),
         (
             "fs-forms-run",
-            "REV:31f887f4d5dae4710ef4a44f89ca200242c8d158",
+            "REV:dd649bae346e6217163245a26a572f44a76fc335",
         ),
         (
             "fs-forms-bind",
-            "REV:31f887f4d5dae4710ef4a44f89ca200242c8d158",
+            "REV:dd649bae346e6217163245a26a572f44a76fc335",
         ),
         (
             "fs-forms-testdata",
-            "REV:31f887f4d5dae4710ef4a44f89ca200242c8d158",
+            "REV:dd649bae346e6217163245a26a572f44a76fc335",
         ),
         (
             "fs-forms-layout",
-            "REV:31f887f4d5dae4710ef4a44f89ca200242c8d158",
+            "REV:dd649bae346e6217163245a26a572f44a76fc335",
         ),
         (
             "fs-forms-exchange",
-            "REV:31f887f4d5dae4710ef4a44f89ca200242c8d158",
+            "REV:dd649bae346e6217163245a26a572f44a76fc335",
         ),
         (
             "fs-components",
-            "REV:3feceefd36f77dd1499b3e33809955f83106e879",
+            "REV:b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
         ),
         ("fs-module", "REG:0.6.1"),
-        (
-            "fs-modules-planning",
-            "REV:d863b8b32ca19ea4249a651b4c07407c5a03c734",
-        ),
-        (
-            "fs-tasks-core",
-            "REV:d863b8b32ca19ea4249a651b4c07407c5a03c734",
-        ),
+        ("fs-modules-planning", "REG:0.6.0"),
+        ("fs-tasks-core", "REG:0.6.0"),
         ("fs-person", "REG:0.5.0"),
     ] {
         let source = source_of(name);
@@ -122,7 +116,7 @@ fn the_rpc_and_the_trusted_path_come_from_one_repository_at_one_commit() {
     assert!(source_of("fs-rpc").contains("?rev=2fa2b10f6ddf747c933d8f791c198b8e0c89540f#"));
 }
 
-/// The `[patch]` of the workspace: exactly these registry names on exactly these commits. DEV-ONLY on this branch (rpc, planning); at
+/// The `[patch]` of the workspace: exactly these registry names on exactly these commits. DEV-ONLY on this branch (rpc, settings, objects); at
 /// landing only the transition lines stay (fs-settings, -words, -mf2, on the tag of fs-components).
 #[test]
 fn the_registry_patch_names_exactly_these_crates_on_these_commits() {
@@ -152,21 +146,11 @@ fn the_registry_patch_names_exactly_these_crates_on_these_commits() {
                 "fs-kernel-service-kit",
             ],
         ),
-        at(
-            "fs-modules-planning",
-            "d863b8b32ca19ea4249a651b4c07407c5a03c734",
-            &["fs-modules-planning", "fs-tasks-core"],
-        ),
         // SN-11: the settings module is a local head (not on origin yet), the others are heads of the settings chain
         ["fs-settings-rpc", "fs-setting-service"]
             .iter()
-            .map(|n| format!("{n} = {{ git = \"file:///srv/FreeSynergy/.scratch/c3/sm-r/repo\", rev = \"1fdc2a74ac044467c24069822afbcd3dbe084787\" }}"))
+            .map(|n| format!("{n} = {{ git = \"file:///srv/FreeSynergy/.scratch/c3/sm-r/repo\", rev = \"bd61635d049fdb3e17590ec5325efeed88be812f\" }}"))
             .collect(),
-        at(
-            "fs-kernel-interfaces",
-            "2a8aeab2f0bc730ed54f762c6f96f72fccaa2abb",
-            &["fs-kernel-decision", "fs-kernel-registry"],
-        ),
         at(
             "fs-kernel-objects",
             "503c139c6affded5c2d363557942555a49f854a0",
@@ -174,7 +158,7 @@ fn the_registry_patch_names_exactly_these_crates_on_these_commits() {
         ),
         at(
             "fs-kernel-components",
-            "3feceefd36f77dd1499b3e33809955f83106e879",
+            "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
             &["fs-settings", "fs-components-words", "fs-components-mf2"],
         ),
     ]
