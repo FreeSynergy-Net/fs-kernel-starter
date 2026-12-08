@@ -219,13 +219,11 @@ fn a_folder_that_cannot_be_read_is_not_silently_empty() {
     let b = tempfile::tempdir().unwrap();
     let file = b.path().join("not-a-folder");
     std::fs::write(&file, "x").unwrap();
-    let m = load(&file, Path::new("/nonexistent"), &SystemPackaged::new());
+    // an ABSOLUTE missing folder: `/nonexistent` has no drive on Windows and would be refused as not absolute
+    let gone = b.path().join("gone");
+    let m = load(&file, &gone, &SystemPackaged::new());
     assert!(m.refusal("").is_some(), "the error of the folder is kept");
-    let missing = load(
-        Path::new("/nonexistent"),
-        Path::new("/nonexistent"),
-        &SystemPackaged::new(),
-    );
+    let missing = load(&gone, &gone, &SystemPackaged::new());
     assert!(missing.refusal("").is_none(), "a missing folder is fine");
 }
 
