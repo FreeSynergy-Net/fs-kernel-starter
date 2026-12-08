@@ -45,6 +45,31 @@ fn words(args: &[String]) -> Result<Words, String> {
     Ok(w)
 }
 
+/// What one line of the report says. A closed set; its word and what it counts are decided here and nowhere else.
+///
+/// Pattern: Value object (the words `ok`, `yellow`, `red` are read by scripts and never change).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Verdict {
+    Ok,
+    Yellow,
+    Red,
+}
+
+impl Verdict {
+    /// `Red` for a finding that is bad, else `Yellow`.
+    pub(crate) fn of_finding(bad: bool) -> Self {
+        if bad { Self::Red } else { Self::Yellow }
+    }
+
+    fn word(self) -> &'static str {
+        match self {
+            Self::Ok => "ok",
+            Self::Yellow => "yellow",
+            Self::Red => "red",
+        }
+    }
+}
+
 /// The lines, counted.
 #[derive(Default)]
 pub(crate) struct Report {
@@ -53,13 +78,26 @@ pub(crate) struct Report {
 }
 
 impl Report {
-    pub(crate) fn say(&mut self, level: &str, line: &str) {
-        match level {
-            "red" => self.red += 1,
-            "yellow" => self.yellow += 1,
-            _ => {}
-        }
-        println!("{level} {line}");
+    pub(crate) fn say(&mut self, verdict: Verdict, line: &str) {
+        self.red += usize::from(verdict == Verdict::Red);
+        self.yellow += usize::from(verdict == Verdict::Yellow);
+        println!("{} {line}", verdict.word());
+    }
+
+    /// The last line of the run and its exit: 3 with any red, else 0.
+    fn done(&self) -> Exit {
+        let (verdict, exit) = if self.red > 0 {
+            (Verdict::Red, Exit::CONTRACT)
+        } else {
+            (Verdict::Ok, Exit::DONE)
+        };
+        println!(
+            "{} check-system-done red={} yellow={}",
+            verdict.word(),
+            self.red,
+            self.yellow
+        );
+        exit
     }
 }
 
@@ -90,19 +128,7 @@ pub(crate) fn run(registered: &Registered, places: &SystemPlaces, args: &[String
     check_pending(registered, &mut r);
     check_programs(&w, &sources, &mut r);
     sources.end_kept();
-    let level = if r.red > 0 { "red" } else { "ok" };
-    println!(
-        "{level} check-system-done red={} yellow={}",
-        r.red, r.yellow
-    );
-    ExitCode::from(
-        if r.red > 0 {
-            Exit::CONTRACT
-        } else {
-            Exit::DONE
-        }
-        .code(),
-    )
+    ExitCode::from(r.done().code())
 }
 
 /// The registry, then every module: service up, heartbeat, forms read (one `read` line per form, as the window writes it).
@@ -111,7 +137,7 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
     for (name, why) in modules.refused() {
         let why: Vec<String> = why.iter().map(ToString::to_string).collect();
         r.say(
-            "red",
+            Verdict::Red,
             &format!(
                 "module-refused module={} why={}",
                 val(name),
@@ -122,7 +148,7 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
     // a command of a newer module this host does not know: only that command is left out, the module stays (yellow, with the cause)
     for (module, key) in modules.skipped() {
         r.say(
-            "yellow",
+            Verdict::Yellow,
             &format!(
                 "command-refused module={} command={} why=capability-unknown",
                 val(module),
@@ -131,22 +157,19 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
         );
     }
     if modules.known().is_empty() && modules.refused().is_empty() {
-        r.say("yellow", "no-module-installed");
+        r.say(Verdict::Yellow, "no-module-installed");
     }
     // a module after the modules it requires: the services this run starts stay up until the run is done, so the next one finds them
     let (in_order, findings) = modules.start_order();
     for finding in &findings {
-        r.say(
-            if finding.is_red() { "red" } else { "yellow" },
-            &finding.line(),
-        );
+        r.say(Verdict::of_finding(finding.is_red()), &finding.line());
     }
     for known in in_order {
         let began = std::time::Instant::now();
         match sources.probe(&known.name) {
             Ok(probed) => {
                 r.say(
-                    "ok",
+                    Verdict::Ok,
                     &format!(
                         "module-up module={} version={} contract_version={} heartbeat=ok ms={}",
                         known.name,
@@ -156,14 +179,17 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
                     ),
                 );
                 for line in &probed.read {
-                    r.say("ok", line.strip_prefix("fs-starter: ").unwrap_or(line));
+                    r.say(
+                        Verdict::Ok,
+                        line.strip_prefix("fs-starter: ").unwrap_or(line),
+                    );
                 }
                 for line in probed.not_probed_lines(&known.name) {
-                    r.say("yellow", &line);
+                    r.say(Verdict::Yellow, &line);
                 }
             }
             Err(code) => r.say(
-                "red",
+                Verdict::Red,
                 &format!(
                     "module-down module={} {}",
                     known.name,
@@ -178,11 +204,11 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
 fn check_mcp(r: &mut Report) {
     if shell::mcp_enabled() {
         r.say(
-            "red",
+            Verdict::Red,
             "mcp-enabled note=\"MCP must be off after installation\"",
         );
     } else {
-        r.say("ok", "mcp-disabled");
+        r.say(Verdict::Ok, "mcp-disabled");
     }
 }
 
@@ -190,12 +216,12 @@ fn check_mcp(r: &mut Report) {
 fn check_pending(registered: &Registered, r: &mut Report) {
     for part in pending::PENDING {
         r.say(
-            "yellow",
+            Verdict::Yellow,
             &format!("{} part={part} note=\"not there yet\"", pending::CODE),
         );
     }
     if let Some(note) = registered.watch.note() {
-        r.say("yellow", note);
+        r.say(Verdict::Yellow, note);
     }
 }
 
@@ -219,12 +245,12 @@ fn check_programs(w: &Words, sources: &StarterSources, r: &mut Report) {
         targets.push((name, dir));
     }
     if targets.is_empty() {
-        r.say("yellow", "no-program-installed");
+        r.say(Verdict::Yellow, "no-program-installed");
     }
     for (name, dir) in targets {
         match dir {
             Err(why) => r.say(
-                "red",
+                Verdict::Red,
                 &format!("program-refused program={} why={}", val(&name), val(&why)),
             ),
             Ok(dir) => check_program(&name, &dir, sources, r),
