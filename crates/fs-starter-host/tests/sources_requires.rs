@@ -6,6 +6,7 @@
 //! a one-time run started is tested in `sources_requires_once.rs` (an idle time of its own: one idle time per test file).
 
 mod support;
+use fs_starter_host::sources::order::Finding;
 use std::time::Duration;
 
 use fs_forms_run::Records;
@@ -162,7 +163,7 @@ fn a_need_whose_catalog_has_no_contract_version_is_said_as_too_old_not_as_missin
     let (chain, findings) = s.sources.modules().needed_by("ev7");
     assert!(chain.is_empty(), "a refused module is never started");
     assert_eq!(
-        findings.iter().map(|f| f.line()).collect::<Vec<_>>(),
+        findings.iter().map(Finding::line).collect::<Vec<_>>(),
         [
             "module-requires-too-old module=ev7 needs=pe7 required=true package=fs-module-pe7 action=update"
         ]
