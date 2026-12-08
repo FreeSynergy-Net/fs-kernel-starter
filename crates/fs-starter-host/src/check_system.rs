@@ -8,12 +8,13 @@
 //!
 //! Pattern: Adapter (registry, sources and the `--check` match in, lines and an exit code out).
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use fs_starter::{Exit, SystemPlaces};
 
 use crate::check_program::check_program;
+use crate::check_report::{Report, Verdict, val};
 use crate::registered::Registered;
 use crate::sources::{Limits, Modules, StarterSources};
 use crate::{pending, shell};
@@ -43,67 +44,6 @@ fn words(args: &[String]) -> Result<Words, String> {
         }
     }
     Ok(w)
-}
-
-/// What one line of the report says. A closed set; its word and what it counts are decided here and nowhere else.
-///
-/// Pattern: Value object (the words `ok`, `yellow`, `red` are read by scripts and never change).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Verdict {
-    Ok,
-    Yellow,
-    Red,
-}
-
-impl Verdict {
-    /// `Red` for a finding that is bad, else `Yellow`.
-    pub(crate) fn of_finding(bad: bool) -> Self {
-        if bad { Self::Red } else { Self::Yellow }
-    }
-
-    fn word(self) -> &'static str {
-        match self {
-            Self::Ok => "ok",
-            Self::Yellow => "yellow",
-            Self::Red => "red",
-        }
-    }
-}
-
-/// The lines, counted.
-#[derive(Default)]
-pub(crate) struct Report {
-    red: usize,
-    yellow: usize,
-}
-
-impl Report {
-    pub(crate) fn say(&mut self, verdict: Verdict, line: &str) {
-        self.red += usize::from(verdict == Verdict::Red);
-        self.yellow += usize::from(verdict == Verdict::Yellow);
-        println!("{} {line}", verdict.word());
-    }
-
-    /// The last line of the run and its exit: 3 with any red, else 0.
-    fn done(&self) -> Exit {
-        let (verdict, exit) = if self.red > 0 {
-            (Verdict::Red, Exit::CONTRACT)
-        } else {
-            (Verdict::Ok, Exit::DONE)
-        };
-        println!(
-            "{} check-system-done red={} yellow={}",
-            verdict.word(),
-            self.red,
-            self.yellow
-        );
-        exit
-    }
-}
-
-/// A free text as one value of a line (quoted, so it can never start a second line or a second pair).
-pub(crate) fn val(text: &str) -> String {
-    format!("{text:?}")
 }
 
 /// Run `--check-system` (`args[0]` is the word itself) over the system places `places`.
@@ -253,7 +193,7 @@ fn check_programs(w: &Words, sources: &StarterSources, r: &mut Report) {
                 Verdict::Red,
                 &format!("program-refused program={} why={}", val(&name), val(&why)),
             ),
-            Ok(dir) => check_program(&name, &dir, sources, r),
+            Ok(dir) => check_program(&name, Path::new(&dir), sources, r),
         }
     }
 }
