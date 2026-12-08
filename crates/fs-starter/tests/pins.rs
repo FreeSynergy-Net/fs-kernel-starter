@@ -38,7 +38,7 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
     for (name, tag) in [
         ("fs-types", "REG:0.1.2"),
         ("fs-conformance", "REG:0.1.0"),
-        ("fs-interfaces", "REG:0.5.2"),
+        ("fs-interfaces", "REG:0.5.5"),
         ("fs-objects", "REG:0.1.2"),
         ("fs-settings-rpc", "REG:0.4.0"),
         ("fs-settings", "v0.2.5"),

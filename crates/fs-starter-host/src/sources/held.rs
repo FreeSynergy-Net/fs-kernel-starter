@@ -6,70 +6,53 @@
 //! Pattern: Decorator (the records of the read, plus the handle; the gesture side of the port `Records` is passed on to the wrapped
 //! `FormRecords` by the macro `delegate_gestures!`, the read side by hand, except `history`, `step_back` and `changed` (the session answers them) and
 //! `reread` (read through the writer); a method left out would silently fall back to the locked default of the trait; the test
-//! `no_method_of_the_port_falls_back_to_its_default` is red for it, a method ADDED to the trait has to be put into that test too) + RAII (`Hold`: the handle is the registration) + Observer (`HoldEvent`).
+//! `no_method_of_the_port_falls_back_to_its_default` is red for it, a method ADDED to the trait has to be put into that test too) + RAII (the table [`Links`]: the handle is the registration) + Observer (`HoldEvent`).
 
 use std::sync::Arc;
 
 use super::entries::Wire;
+use super::follow::{Followed, Wires, reload};
+use super::links::{Held, Links};
+use super::range::Version;
+use super::session::Session;
+use super::watch::{Attach, Identity};
 use fs_components_kanban::{Answer, Reason};
 use fs_forms_run::{
     ChangeCounter, Coded, FormData, FormRecords, Records, SideItem, UndoState, Want,
 };
-use fs_rpc::{Hold, hold, hold_calling};
 
-use super::answer::Limits;
-use super::end::EndOnDrop;
-use super::follow::{Followed, Wires, reload};
-use super::hold_spec::{observer_of, spec_of};
-use super::known::Known;
-use super::level::HISTORY_FROM;
-use super::range::Version;
-use super::requires::Needs;
-use super::service::{UNREACHABLE, cause};
-use super::session::Session;
-use super::watch::{Attach, Identity};
-
-/// What `connect` gives the window: the records of the read and, as long as they live, the hold of the module.
+/// What `connect` gives the window: the records of the read and, as long as they live, the table of the parts it holds.
 ///
 /// A one-time command (`--picture`) holds too (with history at level 2); the service it started itself ends when these records are
 /// dropped, one that was up before stays.
 pub struct HeldRecords {
     records: Followed,
-    held: Held,
-    /// Dropped after the hold: the service ends when nobody holds it any more.
-    _end: Option<EndOnDrop>,
-    /// Last field: the services this window brought up for the module (`requires`) go after the module itself.
-    _needs: Needs,
-}
-
-/// How the module is held: level 1 only keeps the connection; level 2 is a [`Session`] (history, watch).
-pub(super) enum Held {
-    /// RAII: the handle is the registration, only dropping it matters.
-    Plain(#[allow(dead_code)] Hold),
-    Session(Arc<Session>),
+    /// The module of the window: the line of the table the history and the writes go to.
+    module: String,
+    links: Links,
 }
 
 impl HeldRecords {
-    /// The records of a read, held by `hold` (if any).
+    /// The records of a read of `module`, held by the handles of `links`.
     #[must_use]
-    pub(super) fn new(
-        records: FormRecords,
-        held: Held,
-        end: Option<EndOnDrop>,
-        needs: Needs,
-    ) -> Self {
+    pub(super) fn new(records: FormRecords, module: &str, links: Links) -> Self {
         Self {
             records: Followed::new(records),
-            held,
-            _end: end,
-            _needs: needs,
+            module: module.to_owned(),
+            links,
         }
     }
 
+    /// The parts this window holds, in the order they were opened (each after the parts it needs, its module last).
+    #[must_use]
+    pub fn parts(&self) -> Vec<&str> {
+        self.links.parts().collect()
+    }
+
     fn session(&self) -> Option<&Arc<Session>> {
-        match &self.held {
-            Held::Session(s) => Some(s),
-            Held::Plain(_) => None,
+        match self.links.get(&self.module) {
+            Some(Held::Session(s)) => Some(s),
+            _ => None,
         }
     }
 
@@ -158,37 +141,18 @@ impl Records for HeldRecords {
     }
 }
 
-/// What the hold of one window needs besides the module: the negotiated level, the forms to watch and who this window is.
-pub(super) struct Wish<'a> {
-    pub level: u32,
-    pub forms: &'a [Wire],
-    pub me: Identity,
-}
-
-/// Hold the service of `known`: the same program file and the same expectation as the read (`parts`, border 3), on the socket of the
-/// module (border 4). From level 2 the connection also `introduce`s the window and `watch`es its forms (a [`Session`]); level 1
-/// only holds. Blocks until the connection stands, at most `limits.time` (`times`); `say` gets each line.
-///
-/// # Errors
-/// `host-notice-data-unreachable` (cause `hold`) when no connection stands in time; the codes of `parts` and `socket_of`.
-pub(super) fn hold_module(
-    known: &Known,
-    limits: &Limits,
-    wish: Wish<'_>,
-    say: impl Fn(String) + Send + 'static,
-) -> Result<Held, Coded> {
-    let spec = spec_of(known, limits)?;
-    let observer = observer_of(known, say);
-    let unreachable = |_| cause(UNREACHABLE, &known.name, "hold");
-    if wish.level < HISTORY_FROM {
-        return hold(spec, observer).map(Held::Plain).map_err(unreachable);
-    }
-    let counter = ChangeCounter::new();
-    let attach = Attach {
-        module: known.name.clone(),
-        me: wish.me.clone(),
-        forms: wish
-            .forms
+/// What a window at level 2 introduces and watches on the connection of its module: who it is, its forms (each with the scope of its
+/// source) and the counter of the changes.
+pub(super) fn attach_of(
+    module: &str,
+    me: Identity,
+    forms: &[Wire],
+    counter: &ChangeCounter,
+) -> Attach {
+    Attach {
+        module: module.to_owned(),
+        me,
+        forms: forms
             .iter()
             .map(|w| {
                 // ONE spelling on the wire: `name@x.y.z` (a form never raises its patch); the scope is the one of its source
@@ -204,15 +168,7 @@ pub(super) fn hold_module(
             })
             .collect(),
         counter: counter.clone(),
-    };
-    let hold = hold_calling(spec, move || Box::new(attach), observer).map_err(unreachable)?;
-    Ok(Held::Session(Arc::new(Session::new(
-        hold,
-        &known.name,
-        wish.me,
-        limits.time,
-        counter,
-    ))))
+    }
 }
 #[cfg(test)]
 mod contract_tests;

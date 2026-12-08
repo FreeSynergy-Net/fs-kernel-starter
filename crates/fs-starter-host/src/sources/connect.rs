@@ -17,8 +17,9 @@ use fs_forms_run::{
 use super::end::EndOnDrop;
 use super::entries::{Wanted, select};
 use super::follow::{Wires, idle_at_start};
-use super::held::{Held, HeldRecords, Wish, hold_module};
-use super::level;
+use super::held::HeldRecords;
+use super::level::{self, HISTORY_FROM};
+use super::links::Held;
 use super::outdated::OUTDATED;
 use super::outdated_words;
 use super::service::socket_of;
@@ -90,12 +91,7 @@ impl StarterSources {
             code
         };
         let (known, entries) = self.declared_entries(range).map_err(said)?;
-        // the modules this one needs come up FIRST, each after the modules it needs (`requires`); a need that cannot be met is a notice
-        let (needs, needed) = self.bring_up_needs(&known.name);
-        // a needed module that is stuck on its old service stops the window like its own would
-        if let Some(old) = needed.iter().find(|c| c.code == OUTDATED) {
-            return Err(old.clone());
-        }
+        let mut start = self.open_needs(&known.name).map_err(said)?;
         let chosen = select(&entries, wanted);
         chosen.say(&known.name);
         let unserved = chosen.problems;
@@ -118,7 +114,7 @@ impl StarterSources {
         let first = wanted.first().map_or(0, |w| w.n);
         records
             .problems
-            .extend(needed.into_iter().map(|c| (first, c)));
+            .extend(start.notices.drain(..).map(|c| (first, c)));
         records.problems.extend(unserved);
         // what was read, never silent: an empty picture can be told from a service that gave nothing
         for line in read_lines(known.name.as_str(), &records, began.elapsed()) {
@@ -130,17 +126,17 @@ impl StarterSources {
         // also introduces itself and watches, so its writes are in the history (`app.undo`). A failed hold drops `end` and ends the
         // service this run started.
         let me = identity(self.program.as_deref(), self.slot);
-        let wish = Wish {
-            level: levels.used,
-            forms: &forms,
-            me,
-        };
-        let held = hold_module(known, &self.limits, wish, say).map_err(said)?;
+        let history = (levels.used >= HISTORY_FROM).then_some(forms.as_slice());
+        let held = self
+            .open_module(&start, &known.name, me, history, Box::new(say))
+            .map_err(said)?;
         // a gesture of the window goes back to this module through the port `Writer`
         let session = match &held {
             Held::Session(s) => Some(Arc::clone(s)),
             Held::Plain(_) => None,
         };
+        let end = end.or_else(|| start.opening.end(&known.name));
+        start.links.put(&known.name, held, end);
         // the writer never ends a service: the hold stands and the guard of the records does it
         let mut sources = self.clone();
         sources.end_started = false;
@@ -150,9 +146,8 @@ impl StarterSources {
                 writer: Some(Arc::new(writer)),
                 ..records
             },
-            held,
-            end,
-            needs,
+            &known.name,
+            start.links,
         )
         .following(wants, wires))
     }

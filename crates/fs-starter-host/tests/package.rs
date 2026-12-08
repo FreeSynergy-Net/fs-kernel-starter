@@ -195,3 +195,23 @@ fn a_frontend_without_standard_is_a_coded_refusal() {
     let e = fs_starter_host::read_package(dir.path()).unwrap_err();
     assert!(e.contains("frontend-standard-missing"), "{e}");
 }
+
+#[test]
+fn the_link_plan_of_the_manifest_is_read_and_a_broken_one_refuses_the_package() {
+    let dir = package_with("[program]\nname = \"x\"\n\"fs:link\" = \"*=linked,process\"\n");
+    let p = fs_starter_host::read_package(dir.path()).unwrap().unwrap();
+    assert_eq!(p.link.to_text(), "*=linked,process");
+    let dir = package_with("[program]\nname = \"x\"\n");
+    let p = fs_starter_host::read_package(dir.path()).unwrap().unwrap();
+    assert_eq!(p.link.to_text(), "*=process");
+    for broken in ["\"person\"", "3"] {
+        let dir = package_with(&format!(
+            "[program]\nname = \"x\"\n\"fs:link\" = {broken}\n"
+        ));
+        let line = fs_starter_host::read_package(dir.path()).unwrap_err();
+        assert!(
+            line.starts_with("package-unreadable: ") && line.contains("link plan"),
+            "{line}"
+        );
+    }
+}

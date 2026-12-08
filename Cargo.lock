@@ -2440,11 +2440,13 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.5.2"
+version = "0.5.5"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c553855b358bc53d8fba1fe814d3e39870dbc0aa2d23c5921c46e0c7a23b3674"
+checksum = "b842ac1b07ade10487f5c7e8922bcd39ca90d898199ae6d22e51877e13bfbf19"
 dependencies = [
  "capnp",
+ "fs-kernel-formats",
+ "fs-kernel-registry",
  "fs-types",
  "semver",
 ]
@@ -2465,6 +2467,21 @@ dependencies = [
  "thiserror 2.0.21",
  "uuid",
 ]
+
+[[package]]
+name = "fs-kernel-formats"
+version = "0.5.5"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "b9fb730af080a6c15912b4730fef611ce66f1b38f9dd7b0bb00c3fe70e63001a"
+dependencies = [
+ "fs-kernel-registry",
+]
+
+[[package]]
+name = "fs-kernel-registry"
+version = "0.5.5"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "34127cee5bd7d5d8b7d56d3a2d42f554c657091da755075878b72c4ad53569be"
 
 [[package]]
 name = "fs-lib-jscontact"

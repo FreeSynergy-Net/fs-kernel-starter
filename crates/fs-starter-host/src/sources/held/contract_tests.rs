@@ -11,7 +11,7 @@ use fs_forms_run::{Described, FormAt, SourceId};
 use std::sync::PoisonError;
 
 use crate::registry::SystemPackaged;
-use crate::sources::{Modules, StarterSources};
+use crate::sources::{Limits, Modules, StarterSources};
 
 const BOARD: &str = include_str!("../../../tests/data/board-sample.toml");
 pub(super) const FORM: &str = "cards-in-columns";

@@ -1,0 +1,94 @@
+//! The plan picks the way; counting fakes stand for the ways of a build with more than one.
+//!
+//! Pattern: none - tests of the opening by the plan (`ways.rs`).
+
+use std::sync::{Arc, Mutex};
+
+use fs_interfaces::module::Refusal;
+use fs_interfaces::object::{Keyed, LINKED, LinkPlan, PROCESS, Registry, Reply, Way};
+
+use super::{every_part_has_a_way, open_part};
+use crate::sources::process_way::Opening;
+
+type Calls = Arc<Mutex<Vec<String>>>;
+
+/// A way that notes `<word> <part>` and opens, or refuses.
+struct Fake(&'static str, Calls, bool);
+
+impl Keyed for Fake {
+    fn key(&self) -> &str {
+        self.0
+    }
+}
+
+impl Way<str> for Fake {
+    fn open<'a>(&'a self, part: &'a str) -> Reply<'a, Box<str>> {
+        self.1.lock().unwrap().push(format!("{} {part}", self.0));
+        Box::pin(async move {
+            if self.2 {
+                Ok(self.0.into())
+            } else {
+                Err(Refusal::of("not-linked-in", 502, part))
+            }
+        })
+    }
+}
+
+fn build(words: &[(&'static str, bool)]) -> (Registry<dyn Way<str>>, Calls) {
+    let calls = Calls::default();
+    let mut ways: Registry<dyn Way<str>> = Registry::new();
+    for (word, opens) in words {
+        ways.register(Box::new(Fake(word, Arc::clone(&calls), *opens)))
+            .unwrap();
+    }
+    (ways, calls)
+}
+
+#[test]
+fn without_a_value_every_part_is_opened_by_process() {
+    let (ways, calls) = build(&[(LINKED, true), (PROCESS, true)]);
+    for part in ["person", "planning"] {
+        open_part(&LinkPlan::default(), part, &ways, &Opening::default()).unwrap();
+    }
+    assert_eq!(
+        *calls.lock().unwrap(),
+        ["process person", "process planning"]
+    );
+}
+
+#[test]
+fn a_named_part_takes_its_own_line_and_the_rest_the_star() {
+    let (ways, calls) = build(&[(LINKED, true), (PROCESS, true)]);
+    let plan = LinkPlan::read("*=process person=linked scene=linked").unwrap();
+    every_part_has_a_way(&plan, ["person", "planning"], &ways).unwrap();
+    for part in ["person", "planning"] {
+        open_part(&plan, part, &ways, &Opening::default()).unwrap();
+    }
+    assert_eq!(
+        *calls.lock().unwrap(),
+        ["linked person", "process planning"]
+    );
+}
+
+#[test]
+fn a_part_without_a_way_is_found_before_anything_is_opened() {
+    let (ways, calls) = build(&[(PROCESS, true)]);
+    let plan = LinkPlan::read("planning=linked").unwrap();
+    let no = every_part_has_a_way(&plan, ["person", "planning"], &ways).unwrap_err();
+    assert_eq!(no.code, "host-notice-data-unreachable");
+    let line = crate::sources::line(&no);
+    assert!(
+        line.contains("no-link-way") && line.contains("planning"),
+        "{line}"
+    );
+    assert!(calls.lock().unwrap().is_empty());
+}
+
+#[test]
+fn the_second_way_is_not_tried_after_the_first_failed() {
+    let (ways, calls) = build(&[(LINKED, false), (PROCESS, true)]);
+    let plan = LinkPlan::read("*=linked,process").unwrap();
+    let no = open_part(&plan, "person", &ways, &Opening::default()).unwrap_err();
+    assert!(crate::sources::line(&no).contains("not-linked-in"));
+    assert_eq!(*calls.lock().unwrap(), ["linked person"]);
+}

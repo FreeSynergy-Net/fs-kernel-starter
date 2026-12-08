@@ -6,6 +6,8 @@
 use std::fs;
 use std::path::Path;
 
+use fs_interfaces::object::{LINK_KEY, LinkPlan};
+
 /// One `[[frontend]]` of `scaffold.toml`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FrontendRef {
@@ -27,13 +29,15 @@ pub struct Package {
     /// The `[[frontend]]` list in the order of the file (the first is the one that opens without `--frontend`); the old table
     /// `[frontend]` is a list of one.
     pub frontends: Vec<FrontendRef>,
+    /// `[program] "fs:link"`: which way each part is reached; without the value every part is `process`.
+    pub link: LinkPlan,
 }
 
 /// Read the package at `path`. `Ok(None)`: not a package (a file, or a folder without `scaffold.toml`: another kind of description).
 ///
 /// # Errors
 /// The code `package-unreadable` with the cause, when `scaffold.toml` is there but is not TOML, has no `[program] name`, or a
-/// `[[frontend]]` has no `standard`.
+/// `[[frontend]]` has no `standard`, or `"fs:link"` is no link plan.
 pub fn read(path: &Path) -> Result<Option<Package>, String> {
     let file = path.join("scaffold.toml");
     if !path.is_dir() || !file.is_file() {
@@ -58,11 +62,25 @@ pub fn read(path: &Path) -> Result<Option<Package>, String> {
     };
     let program = text_of("program", "name").ok_or_else(|| bad("program-name-missing"))?;
     let frontends = frontends_of(doc.get("frontend")).map_err(bad)?;
+    let link =
+        link_of(doc.get("program").and_then(|t| t.get(LINK_KEY))).map_err(|why| bad(&why))?;
     Ok(Some(Package {
+        link,
         program,
         skeleton: text_of("program", "skeleton").unwrap_or_default(),
         frontends,
     }))
+}
+
+/// The link plan of the manifest value; a value that cannot be read refuses the whole package, never "as far as readable".
+fn link_of(value: Option<&toml::Value>) -> Result<LinkPlan, String> {
+    match value {
+        None => Ok(LinkPlan::default()),
+        Some(v) => {
+            let text = v.as_str().ok_or("link plan is no text")?;
+            LinkPlan::read(text).map_err(|no| no.detail)
+        }
+    }
 }
 
 /// The frontends of a `scaffold.toml`: `[[frontend]]` is the list, the old table `[frontend]` is a list of one.

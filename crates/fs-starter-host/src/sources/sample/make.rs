@@ -15,8 +15,8 @@ use super::unit::Unit;
 use super::writer::SampleWriter;
 use crate::sources::connect::identity;
 use crate::sources::describe::describe;
-use crate::sources::held::{Held, HeldRecords};
-use crate::sources::requires::Needs;
+use crate::sources::held::HeldRecords;
+use crate::sources::links::{Held, Links};
 use crate::sources::starter::{StarterSources, read_lines};
 
 /// The name the lines and codes of a sample source say (it is no module of the registry).
@@ -97,10 +97,8 @@ pub(in crate::sources) fn connect(
     for line in read_lines(NAME, &records, began.elapsed()) {
         eprintln!("{line}");
     }
-    Ok(Arc::new(HeldRecords::new(
-        records,
-        Held::Session(session),
-        None,
-        Needs::default(),
-    )))
+    // the sample module is no part of the link plan: it is made here, in this process, and only fills the table
+    let mut links = Links::default();
+    links.put(NAME, Held::Session(session), None);
+    Ok(Arc::new(HeldRecords::new(records, NAME, links)))
 }

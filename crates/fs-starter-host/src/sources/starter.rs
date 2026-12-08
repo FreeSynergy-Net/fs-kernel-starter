@@ -40,6 +40,7 @@ pub struct StarterSources {
     pub(super) end_started: bool,
     /// The services a one-time run started and keeps up until [`Self::end_kept`] (`kept.rs`).
     pub(super) kept: super::kept::Kept,
+    pub(super) link: fs_interfaces::object::LinkPlan, // `fs:link` of the program (`ways.rs`)
     /// The name this host says in `introduce` (the program it opens); empty = `fs-starter`.
     pub(super) program: Option<String>,
     /// The number of this window of the program (`#k`, `slots.rs`); `None` = a window of the process counter only.
@@ -68,6 +69,7 @@ impl StarterSources {
             limits,
             end_started: false,
             kept: super::kept::Kept::default(),
+            link: fs_interfaces::object::LinkPlan::default(),
             program: None,
             slot: None,
             settings: None,

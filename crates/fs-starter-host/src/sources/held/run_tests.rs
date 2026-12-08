@@ -11,7 +11,7 @@ use fs_forms_layout::{Limits as LayoutLimits, OpenCatalog};
 use fs_forms_run::Described;
 
 use crate::registry::SystemPackaged;
-use crate::sources::{Modules, StarterSources};
+use crate::sources::{Limits, Modules, StarterSources};
 
 const BOARD: &str = include_str!("../../../tests/data/board-sample.toml");
 

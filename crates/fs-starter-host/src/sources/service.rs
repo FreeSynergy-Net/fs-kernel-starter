@@ -83,7 +83,7 @@ pub(super) async fn up(
 
 /// The heartbeat is a duty of every module service (ADR 0104): a service that does not answer it is not trusted with the window. The same
 /// road on every system (Unix socket or Windows pipe, chosen inside `fs-rpc`); a system with neither says `heartbeat-unsupported`, never a silent `Ok`.
-async fn beat(known: &Known, socket: &Path) -> Result<fs_rpc::Pulse, Coded> {
+pub(super) async fn beat(known: &Known, socket: &Path) -> Result<fs_rpc::Pulse, Coded> {
     fs_rpc::ask_beat(socket, std::time::Duration::from_secs(2))
         .await
         .map_err(|why| cause(UNREACHABLE, &known.name, beat_cause(&why)))

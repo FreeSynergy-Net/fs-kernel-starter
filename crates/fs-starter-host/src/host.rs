@@ -7,6 +7,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use fs_forms_run::{Command, Config};
+use fs_interfaces::object::LinkPlan;
 use fs_starter::{Exit, SystemPlaces};
 
 use crate::identity::{self, Identity};
@@ -93,8 +94,8 @@ pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
             }
         }
         Ok(Command::Window(c)) => {
-            let program = match announce(&c, places) {
-                Ok(program) => program,
+            let (program, link) = match announce(&c, places) {
+                Ok(said) => said,
                 Err(code) => return code,
             };
             // before anything is started: a frontend place that is refused ends here
@@ -103,8 +104,7 @@ pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
                 Err(code) => return code,
             };
             let frontends = layouts.as_ref().map_or(&[][..], Layouts::places);
-            // `--sample-data` is no window of the program: it takes no place (a later normal start must not hand over to it, a normal
-            // window must not get its words), watches no module service and writes no mark (see `own_window`)
+            // `--sample-data` is no window of the program: no place (no hand-over either way), no watched service, no mark (`own_window`)
             let own = own_window(&c);
             // held until the window is closed; a second start of the same program ends here (`HandedOver`)
             let (_place, slot) = match slots::single(
@@ -129,7 +129,7 @@ pub(crate) fn run_in(places: &SystemPlaces, args: &[String]) -> ExitCode {
                 Some(name) => sources.named(name),
                 None => sources,
             };
-            let sources = sources.slot(slot);
+            let sources = sources.slot(slot).linked_by(link);
             let layouts = layouts.as_ref();
             Layouts::say_no_frontend(layouts, &c);
             let sources = crate::settings_window::bind_in(sources, &c, program.as_deref(), layouts); // (A2)
@@ -173,13 +173,15 @@ fn not_built_line(command: &impl std::fmt::Debug) -> String {
 /// Say what the path is (a data package: its program, skeleton and layout) and which parts are pending. A package whose
 /// `scaffold.toml` cannot be read ends here with the code of a failure, it is never opened as an empty window. Answers the
 /// identity of a package ([`identity::of`]; `None`: another kind of description, which has no program of its own, or one that
-/// only names an installed program).
-fn announce(c: &Config, places: &SystemPlaces) -> Result<Option<String>, ExitCode> {
+/// only names an installed program), and its link plan.
+fn announce(c: &Config, places: &SystemPlaces) -> Result<(Option<String>, LinkPlan), ExitCode> {
     let mut program = None;
+    let mut plan = LinkPlan::default();
     if let Some(path) = &c.description {
         match package::read(path) {
             Ok(Some(p)) => {
                 eprintln!("{}", package::line(&p));
+                plan = p.link.clone();
                 match identity::of(path, &p.program, places) {
                     Ok(Identity::Program(name)) => program = Some(name),
                     Ok(Identity::Borrowed(name)) => eprintln!("{}", identity::borrowed_line(&name)),
@@ -197,7 +199,7 @@ fn announce(c: &Config, places: &SystemPlaces) -> Result<Option<String>, ExitCod
         }
     }
     eprintln!("{}", pending::note());
-    Ok(program)
+    Ok((program, plan))
 }
 
 /// Whether this window is one of the program itself: only then it holds the place of the single instance, the update hook watches the
