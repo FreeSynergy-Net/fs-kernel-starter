@@ -270,7 +270,7 @@ fn a_relative_modules_folder_is_not_read() {
     assert!(read(&absolute).find("groups").is_some());
     let refused = read(&relative);
     assert!(refused.known().is_empty());
-    assert!(!refused.refused().is_empty());
+    assert_ne!(refused.refused(), []);
     let version = read(&absolute).find("groups").unwrap().version.clone();
     assert!(Known::in_folder("groups", version.clone(), version, relative, false).is_none());
 }
