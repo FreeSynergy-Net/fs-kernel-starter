@@ -15,12 +15,14 @@ use super::catalog::{FolderCatalog, ModuleCatalog};
 use super::entries::Entry;
 use crate::registry::read::{MAX_BYTES, check, open_plain};
 
+/// The field type of a word of `forms.json`; the words are those of the contract (`Basic::name`). The contract has no way yet from a
+/// word to its type, so the types are named here once; `declared_basic_tests.rs` holds the list complete.
 fn basic(word: &str) -> Option<Basic> {
     use Basic::{
-        Bool, Choice, Date, DateTime, Email, Image, Keywords, Link, Number, Reference, Text,
+        Bool, Choice, Date, DateTime, Email, Image, Keywords, Link, Number, Phone, Reference, Text,
     };
     [
-        Text, Email, Number, Bool, Date, DateTime, Choice, Reference, Keywords, Link, Image,
+        Text, Email, Phone, Number, Bool, Date, DateTime, Choice, Reference, Keywords, Link, Image,
     ]
     .into_iter()
     .find(|b| b.name() == word)
@@ -266,3 +268,7 @@ mod type_tests {
         assert_eq!(parse_entries(bad), Err("type"));
     }
 }
+
+#[cfg(test)]
+#[path = "declared_basic_tests.rs"]
+mod basic_tests;

@@ -6,8 +6,8 @@ use std::io::Write;
 
 use fs_rpc::Problem;
 
-/// Log the read; refuse the scope like a module does: a one-record form needs a record id (404), and the scope `gone` is a record that
-/// was deleted (404).
+/// Log the read; refuse the scope like a module does: a one-record form needs a record id (404), the scope `gone` is a record that
+/// was deleted (404), and with `FAKE_ONLY_SCOPE=<form>=<scope>` that form is served in that scope only (404).
 ///
 /// # Errors
 /// The problem `form-source-unknown-scope`.
@@ -22,7 +22,11 @@ pub fn refuse_scope(form: &str, scope: &str, single: bool) -> Result<(), capnp::
             let _ = writeln!(file, "{form} {scope}");
         }
     }
-    if (single && scope.is_empty()) || scope == "gone" {
+    let only = std::env::var("FAKE_ONLY_SCOPE").unwrap_or_default();
+    let other = only
+        .split_once('=')
+        .is_some_and(|(f, s)| f == form && s != scope);
+    if (single && scope.is_empty()) || scope == "gone" || other {
         let said = "the scope is no record of this module";
         return Err(
             Problem::new("form-source-unknown-scope", "unknown-scope", said, 404).into_error(),
