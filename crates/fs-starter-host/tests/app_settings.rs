@@ -174,15 +174,7 @@ fn a_program_root_joins() {
     let a = AppSettings::gather(&registry(), &places, &[(OwnerKind::Program, &programs)])
         .expect("gathers");
     assert_eq!(a.skipped().len(), 0, "{:?}", a.skipped());
-    assert_eq!(
-        a.answer("app.settings", Some("program.board.show"))
-            .unwrap()
-            .groups()[0]
-            .entries()[0]
-            .key()
-            .as_str(),
-        "program.board.show"
-    );
+    assert_eq!(board_key(&a), "program.board.show");
 }
 
 /// A file behind a link, a file nobody can read and a folder named like the file are left out WITH a cause (only a missing file is silent).
@@ -205,15 +197,7 @@ fn a_program_root_joins_and_a_linked_or_unreadable_file_is_listed() {
     fs::create_dir_all(programs.join("dirfile/catalog/settings.toml")).unwrap();
     let a = AppSettings::gather(&registry(), &places, &[(OwnerKind::Program, &programs)])
         .expect("gathers");
-    assert_eq!(
-        a.answer("app.settings", Some("program.board.show"))
-            .unwrap()
-            .groups()[0]
-            .entries()[0]
-            .key()
-            .as_str(),
-        "program.board.show"
-    );
+    assert_eq!(board_key(&a), "program.board.show");
     let mut left: Vec<String> = a
         .skipped()
         .iter()
@@ -305,4 +289,12 @@ fn a_program_sees_only_its_own_and_none_sees_all() {
     let ask =
         fs_starter_host::app_settings::OwnerAsk::program(std::sync::Arc::new(a), "tasks").unwrap();
     assert_eq!(keys(&ask.ask()), ["program.tasks.show"]);
+}
+
+/// The key of the one entry the answer for `program.board.show` holds.
+fn board_key(a: &AppSettings) -> String {
+    let v = a
+        .answer("app.settings", Some("program.board.show"))
+        .unwrap();
+    v.groups()[0].entries()[0].key().as_str().to_owned()
 }
