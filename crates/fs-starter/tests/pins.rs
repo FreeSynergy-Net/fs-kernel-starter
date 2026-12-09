@@ -36,8 +36,8 @@ fn source_of(name: &str) -> String {
 /// The settings module: its two shared crates from the registry, the test-only service (not in the registry) at its tag.
 #[test]
 fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
-    const FORMS: &str = "TAG:v0.5.0#62ec81e892ff151daec1b1814afa10dccbb30ee8";
-    const COMPONENTS: &str = "TAG:v0.6.0#4203a57877bdd7bd3391a9932e45e8d29c1fad8b";
+    const FORMS: &str = "TAG:v0.5.1#deed8ffe1155247efb3326dc0901883e88dadd3a";
+    const COMPONENTS: &str = "TAG:v0.6.3#a44711646804751951c98c92f1638da7972bb148";
     const SERVICE: &str = "TAG:v0.7.0#c01f72fd87d84541cb932a85227f38a2a07f2e2d";
     for (name, pin) in [
         ("fs-types", "REG:0.1.7"),
@@ -114,7 +114,7 @@ fn the_only_patches_are_the_transition_and_the_siblings_of_the_settings_service(
             .collect()
     };
     let transition = ["fs-settings", "fs-components-words", "fs-components-mf2"].map(|name| {
-        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-components\", tag = \"v0.6.0\" }}")
+        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-components\", tag = \"v0.6.3\" }}")
     });
     assert_eq!(lines(sections[0]), transition);
     let siblings = ["fs-setting", "fs-settings-rpc"]

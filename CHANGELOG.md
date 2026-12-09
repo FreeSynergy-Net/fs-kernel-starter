@@ -5,6 +5,7 @@ Version = tag.
 ## 0.0.19
 
 - Fix: a command field whose options the module lists (`source`) reads them from the module. Before, the host never asked: a click on a row of the settings page did nothing, so no setting could be changed. Only a form the module declares is asked, over the connection of the window. Written with AI help (Claude Sonnet 5.5). / Behoben: Auswahllisten, die ein module liefert, werden gelesen; vorher tat ein Klick auf eine Einstellung nichts. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+- Pins: fs-forms* 0.5.0 -> 0.5.1, fs-components* and fs-settings 0.6.0 -> 0.6.3. Written with AI help (Claude Sonnet 5.5). / Pins: fs-forms* auf 0.5.1, fs-components* und fs-settings auf 0.6.3. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 ## 0.0.18
 
