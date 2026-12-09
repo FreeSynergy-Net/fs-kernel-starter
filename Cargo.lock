@@ -2856,7 +2856,7 @@ dependencies = [
 
 [[package]]
 name = "fs-starter"
-version = "0.0.18"
+version = "0.0.19"
 dependencies = [
  "async-trait",
  "capnp",
@@ -2875,7 +2875,7 @@ dependencies = [
 
 [[package]]
 name = "fs-starter-host"
-version = "0.0.18"
+version = "0.0.19"
 dependencies = [
  "capnp",
  "capnp-rpc",
