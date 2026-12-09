@@ -38,11 +38,11 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
     for (name, tag) in [
         ("fs-types", "REG:0.1.7"),
         ("fs-conformance", "REG:0.1.0"),
-        ("fs-interfaces", "REG:0.6.1"),
-        ("fs-objects", "REV:503c139c6affded5c2d363557942555a49f854a0"),
+        ("fs-interfaces", "REG:0.6.3"),
+        ("fs-objects", "REG:0.2.1"),
         (
             "fs-settings-rpc",
-            "REV:bd61635d049fdb3e17590ec5325efeed88be812f",
+            "REV:88de15179ad2765629fdd7db7edec493a4a72fce",
         ),
         (
             "fs-settings",
@@ -52,15 +52,12 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
             "fs-components-commands",
             "REV:b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
         ),
-        ("fs-rpc", "REV:2fa2b10f6ddf747c933d8f791c198b8e0c89540f"),
+        ("fs-rpc", "REG:0.6.2"),
         (
             "fs-components-kanban",
             "REV:b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
         ),
-        (
-            "fs-trusted-path",
-            "REV:2fa2b10f6ddf747c933d8f791c198b8e0c89540f",
-        ),
+        ("fs-trusted-path", "REG:0.6.2"),
         (
             "fs-forms-run",
             "REV:dd649bae346e6217163245a26a572f44a76fc335",
@@ -85,7 +82,7 @@ fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
             "fs-components",
             "REV:b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
         ),
-        ("fs-module", "REG:0.6.1"),
+        ("fs-module", "REG:0.6.3"),
         ("fs-modules-planning", "REG:0.6.0"),
         ("fs-tasks-core", "REG:0.6.0"),
         ("fs-person", "REG:0.5.0"),
@@ -109,14 +106,16 @@ fn the_conformance_and_the_types_come_from_the_registry() {
     assert!(source_of("fs-types").starts_with(registry));
 }
 
-/// `fs-rpc` and `fs-trusted-path` are two crates of one repository: the same repository URL and the same commit (one source each).
+/// `fs-rpc` and `fs-trusted-path` are two crates of one repository: the same registry and the same version (one source each).
 #[test]
 fn the_rpc_and_the_trusted_path_come_from_one_repository_at_one_commit() {
     assert_eq!(source_of("fs-rpc"), source_of("fs-trusted-path"));
-    assert!(source_of("fs-rpc").contains("?rev=2fa2b10f6ddf747c933d8f791c198b8e0c89540f#"));
+    assert!(
+        source_of("fs-rpc").starts_with("registry+https://github.com/FreeSynergy-Net/fs-crates@")
+    );
 }
 
-/// The `[patch]` of the workspace: exactly these registry names on exactly these commits. DEV-ONLY on this branch (rpc, settings, objects); at
+/// The `[patch]` of the workspace: exactly these registry names on exactly these commits. DEV-ONLY on this branch (the settings module); at
 /// landing only the transition lines stay (fs-settings, -words, -mf2, on the tag of fs-components).
 #[test]
 fn the_registry_patch_names_exactly_these_crates_on_these_commits() {
@@ -137,25 +136,11 @@ fn the_registry_patch_names_exactly_these_crates_on_these_commits() {
             .collect()
     };
     let want = [
-        at(
-            "fs-kernel-rpc",
-            "2fa2b10f6ddf747c933d8f791c198b8e0c89540f",
-            &[
-                "fs-rpc",
-                "fs-trusted-path",
-                "fs-kernel-service-kit",
-            ],
-        ),
         // SN-11: the settings module is a local head (not on origin yet), the others are heads of the settings chain
         ["fs-settings-rpc", "fs-setting-service"]
             .iter()
-            .map(|n| format!("{n} = {{ git = \"file:///srv/FreeSynergy/.scratch/c3/sm-r/repo\", rev = \"bd61635d049fdb3e17590ec5325efeed88be812f\" }}"))
+            .map(|n| format!("{n} = {{ git = \"file:///srv/FreeSynergy/.scratch/c3/sm-r/repo\", rev = \"88de15179ad2765629fdd7db7edec493a4a72fce\" }}"))
             .collect(),
-        at(
-            "fs-kernel-objects",
-            "503c139c6affded5c2d363557942555a49f854a0",
-            &["fs-objects"],
-        ),
         at(
             "fs-kernel-components",
             "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",

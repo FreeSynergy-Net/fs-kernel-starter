@@ -10,16 +10,12 @@ license = "MIT OR Apache-2.0"
 rust-version = "1.89"
 repository = "https://github.com/FreeSynergy-Net/fs-starter"
 
-# DEV-ONLY, DROP BEFORE LANDING (branch unreviewed/starter-0.0.17; never on main). Each block ends with a tag or an index line:
-#   fs-kernel-rpc 0.6.2 in the index (0.6.1 is the newest there); fs-components 0.6.0 tagged.
+# DEV-ONLY, DROP BEFORE LANDING (never on main). Each block ends with a tag or an index line (fs-components 0.6.0 tagged,
+# fs-module-setting 0.7.0 in the index). fs-kernel-rpc 0.6.2 and fs-objects 0.2.1 come from the registry now.
 [patch."https://github.com/FreeSynergy-Net/fs-crates"]
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "2fa2b10f6ddf747c933d8f791c198b8e0c89540f" }
-fs-trusted-path = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "2fa2b10f6ddf747c933d8f791c198b8e0c89540f" }
-fs-kernel-service-kit = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "2fa2b10f6ddf747c933d8f791c198b8e0c89540f" }
-# DEV-ONLY (SN-11): the heads of the settings chain; fs-module-setting bd61635d is a local head (not on origin yet), read only.
-fs-settings-rpc = { git = "file:///srv/FreeSynergy/.scratch/c3/sm-r/repo", rev = "bd61635d049fdb3e17590ec5325efeed88be812f" }
-fs-setting-service = { git = "file:///srv/FreeSynergy/.scratch/c3/sm-r/repo", rev = "bd61635d049fdb3e17590ec5325efeed88be812f" }
-fs-objects = { git = "https://github.com/FreeSynergy-Net/fs-kernel-objects", rev = "503c139c6affded5c2d363557942555a49f854a0" }
+# DEV-ONLY (SN-11): the heads of the settings chain; fs-module-setting 88de1517 is a local head (not on origin yet), read only.
+fs-settings-rpc = { git = "file:///srv/FreeSynergy/.scratch/c3/sm-r/repo", rev = "88de15179ad2765629fdd7db7edec493a4a72fce" }
+fs-setting-service = { git = "file:///srv/FreeSynergy/.scratch/c3/sm-r/repo", rev = "88de15179ad2765629fdd7db7edec493a4a72fce" }
 # TRANSITION (ends as soon as the core of fs-components is in the registry): the registry names `fs-settings`, `-words` and `-mf2` that registry crates ask for
 # go to the same source as the git dependencies below, so the graph has ONE copy of each (foreign code untouched, no fork).
 fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
