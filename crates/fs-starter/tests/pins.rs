@@ -32,69 +32,50 @@ fn source_of(name: &str) -> String {
     found.remove(0)
 }
 
-/// Each lifted library is its tag, or (value "REV:<sha>") the exact commit of a main head not yet tagged (fs-forms, fs-components).
+/// Each lifted library is its registry version, or its tag at exactly the commit of that tag (fs-forms, fs-components: not in the registry yet).
+/// The settings module is the one DEV-ONLY commit until its tag.
 #[test]
-fn the_lifted_libraries_are_pinned_by_their_tags_or_commits() {
-    for (name, tag) in [
+fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
+    const FORMS: &str = "TAG:v0.5.0#62ec81e892ff151daec1b1814afa10dccbb30ee8";
+    const COMPONENTS: &str = "TAG:v0.6.0#4203a57877bdd7bd3391a9932e45e8d29c1fad8b";
+    const SETTING: &str = "REV:c01f72fd87d84541cb932a85227f38a2a07f2e2d";
+    for (name, pin) in [
         ("fs-types", "REG:0.1.7"),
         ("fs-conformance", "REG:0.1.0"),
         ("fs-interfaces", "REG:0.6.3"),
-        ("fs-objects", "REG:0.2.1"),
-        (
-            "fs-settings-rpc",
-            "REV:88de15179ad2765629fdd7db7edec493a4a72fce",
-        ),
-        (
-            "fs-settings",
-            "REV:b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
-        ),
-        (
-            "fs-components-commands",
-            "REV:b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
-        ),
-        ("fs-rpc", "REG:0.6.2"),
-        (
-            "fs-components-kanban",
-            "REV:b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
-        ),
-        ("fs-trusted-path", "REG:0.6.2"),
-        (
-            "fs-forms-run",
-            "REV:dd649bae346e6217163245a26a572f44a76fc335",
-        ),
-        (
-            "fs-forms-bind",
-            "REV:dd649bae346e6217163245a26a572f44a76fc335",
-        ),
-        (
-            "fs-forms-testdata",
-            "REV:dd649bae346e6217163245a26a572f44a76fc335",
-        ),
-        (
-            "fs-forms-layout",
-            "REV:dd649bae346e6217163245a26a572f44a76fc335",
-        ),
-        (
-            "fs-forms-exchange",
-            "REV:dd649bae346e6217163245a26a572f44a76fc335",
-        ),
-        (
-            "fs-components",
-            "REV:b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
-        ),
         ("fs-module", "REG:0.6.3"),
+        ("fs-objects", "REG:0.2.1"),
+        ("fs-rpc", "REG:0.6.2"),
+        ("fs-trusted-path", "REG:0.6.2"),
+        ("fs-kernel-service-kit", "REG:0.6.2"),
         ("fs-modules-planning", "REG:0.6.0"),
         ("fs-tasks-core", "REG:0.6.0"),
         ("fs-person", "REG:0.5.0"),
+        ("fs-settings-rpc", SETTING),
+        ("fs-setting-service", SETTING),
+        ("fs-forms-run", FORMS),
+        ("fs-forms-bind", FORMS),
+        ("fs-forms-testdata", FORMS),
+        ("fs-forms-layout", FORMS),
+        ("fs-forms-exchange", FORMS),
+        ("fs-components", COMPONENTS),
+        ("fs-components-commands", COMPONENTS),
+        ("fs-components-kanban", COMPONENTS),
+        ("fs-components-words", COMPONENTS),
+        ("fs-components-mf2", COMPONENTS),
+        ("fs-settings", COMPONENTS),
     ] {
         let source = source_of(name);
-        // `REG:<version>`: the registry of our crates at exactly this version; `REV:<sha>`: the exact commit (fs-forms, fs-components: not in the registry yet).
-        let want = match (tag.strip_prefix("REG:"), tag.strip_prefix("REV:")) {
-            (Some(v), _) => format!("registry+https://github.com/FreeSynergy-Net/fs-crates@{v}"),
-            (None, Some(sha)) => format!("?rev={sha}#{sha}"),
-            (None, None) => format!("?tag={tag}#"),
+        // `REG:<version>`: the registry of our crates at exactly this version; `TAG:<tag>#<commit>`: the tag at that commit; `REV:<sha>`: the commit.
+        let want = match pin.split_once(':') {
+            Some(("REG", v)) => {
+                format!("registry+https://github.com/FreeSynergy-Net/fs-crates@{v}")
+            }
+            Some(("TAG", tag)) => format!("?tag={tag}@"),
+            Some(("REV", sha)) => format!("?rev={sha}#{sha}@"),
+            _ => panic!("{name}: {pin} is neither REG, TAG nor REV"),
         };
-        assert!(source.contains(&want), "{name}: {source} is not {tag}");
+        assert!(source.contains(&want), "{name}: {source} is not {pin}");
     }
 }
 
@@ -106,47 +87,38 @@ fn the_conformance_and_the_types_come_from_the_registry() {
     assert!(source_of("fs-types").starts_with(registry));
 }
 
-/// `fs-rpc` and `fs-trusted-path` are two crates of one repository: the same registry and the same version (one source each).
+/// The `[patch]` of the workspace: one section; the DEV-ONLY lines of the settings module (they go with its tag) and the transition lines
+/// (fs-settings, -words, -mf2) on the tag of fs-components.
 #[test]
-fn the_rpc_and_the_trusted_path_come_from_one_repository_at_one_commit() {
-    assert_eq!(source_of("fs-rpc"), source_of("fs-trusted-path"));
-    assert!(
-        source_of("fs-rpc").starts_with("registry+https://github.com/FreeSynergy-Net/fs-crates@")
-    );
-}
-
-/// The `[patch]` of the workspace: exactly these registry names on exactly these commits. DEV-ONLY on this branch (the settings module); at
-/// landing only the transition lines stay (fs-settings, -words, -mf2, on the tag of fs-components).
-#[test]
-fn the_registry_patch_names_exactly_these_crates_on_these_commits() {
+fn the_only_patch_is_the_settings_module_and_the_transition() {
     let manifest = include_str!("../../../Cargo.toml");
-    let section = manifest
-        .split("[patch.\"https://github.com/FreeSynergy-Net/fs-crates\"]")
+    let sections: Vec<&str> = manifest
+        .lines()
+        .filter(|l| l.starts_with("[patch") || l.starts_with("[replace"))
+        .collect();
+    assert_eq!(
+        sections,
+        ["[patch.\"https://github.com/FreeSynergy-Net/fs-crates\"]"]
+    );
+    let lines: Vec<&str> = manifest
+        .split(sections[0])
         .nth(1)
-        .expect("the patch section of the registry");
-    let lines: Vec<&str> = section
+        .expect("the patch section of the registry")
         .lines()
         .take_while(|l| !l.starts_with('['))
         .filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
         .collect();
-    let at = |repo: &str, rev: &str, names: &[&str]| -> Vec<String> {
-        names
-            .iter()
-            .map(|n| format!("{n} = {{ git = \"https://github.com/FreeSynergy-Net/{repo}\", rev = \"{rev}\" }}"))
-            .collect()
+    let at = |name: &str, repo: &str, pin: &str| {
+        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/{repo}\", {pin} }}")
     };
+    let setting = "rev = \"c01f72fd87d84541cb932a85227f38a2a07f2e2d\"";
+    let components = "tag = \"v0.6.0\"";
     let want = [
-        // SN-11: the settings module is a local head (not on origin yet), the others are heads of the settings chain
-        ["fs-settings-rpc", "fs-setting-service"]
-            .iter()
-            .map(|n| format!("{n} = {{ git = \"file:///srv/FreeSynergy/.scratch/c3/sm-r/repo\", rev = \"88de15179ad2765629fdd7db7edec493a4a72fce\" }}"))
-            .collect(),
-        at(
-            "fs-kernel-components",
-            "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2",
-            &["fs-settings", "fs-components-words", "fs-components-mf2"],
-        ),
-    ]
-    .concat();
-    assert_eq!(lines, want.iter().map(String::as_str).collect::<Vec<_>>());
+        at("fs-settings-rpc", "fs-module-setting", setting),
+        at("fs-setting-service", "fs-module-setting", setting),
+        at("fs-settings", "fs-components", components),
+        at("fs-components-words", "fs-components", components),
+        at("fs-components-mf2", "fs-components", components),
+    ];
+    assert_eq!(lines, want);
 }

@@ -3,41 +3,20 @@ resolver = "2"
 members = ["crates/fs-starter", "crates/fs-starter-host"]
 
 [workspace.package]
-version = "0.0.17"
+version = "0.0.18"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.89"
 repository = "https://github.com/FreeSynergy-Net/fs-starter"
 
-# DEV-ONLY, DROP BEFORE LANDING (never on main). Each block ends with a tag or an index line (fs-components 0.6.0 tagged,
-# fs-module-setting 0.7.0 in the index). fs-kernel-rpc 0.6.2 and fs-objects 0.2.1 come from the registry now.
+# DEV-ONLY, DROP BEFORE LANDING (never on main): the ONE dev patch of this branch, the first two lines below. It ends when fs-module-setting v0.7.0 is
+# tagged and `fs-settings-rpc` and `fs-setting-service` 0.7.0 are in the index. The commit is the head of origin unreviewed/sm-r3.
 [patch."https://github.com/FreeSynergy-Net/fs-crates"]
-# DEV-ONLY (SN-11): the heads of the settings chain; fs-module-setting 88de1517 is a local head (not on origin yet), read only.
-fs-settings-rpc = { git = "file:///srv/FreeSynergy/.scratch/c3/sm-r/repo", rev = "88de15179ad2765629fdd7db7edec493a4a72fce" }
-fs-setting-service = { git = "file:///srv/FreeSynergy/.scratch/c3/sm-r/repo", rev = "88de15179ad2765629fdd7db7edec493a4a72fce" }
+fs-settings-rpc = { git = "https://github.com/FreeSynergy-Net/fs-module-setting", rev = "c01f72fd87d84541cb932a85227f38a2a07f2e2d" }
+fs-setting-service = { git = "https://github.com/FreeSynergy-Net/fs-module-setting", rev = "c01f72fd87d84541cb932a85227f38a2a07f2e2d" }
 # TRANSITION (ends as soon as the core of fs-components is in the registry): the registry names `fs-settings`, `-words` and `-mf2` that registry crates ask for
 # go to the same source as the git dependencies below, so the graph has ONE copy of each (foreign code untouched, no fork).
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-
-# DEV-ONLY, DROP BEFORE LANDING: fs-components v0.5.6 is not tagged yet (the same block as in fs-forms 04812107, a patch of a dependency does not reach us).
-[patch."https://github.com/FreeSynergy-Net/fs-components"]
-fs-components = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-calendar-grid = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-catalog = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-core = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-fields = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-form = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-workbenches = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-notification = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
-fs-components-lists = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "b8c4e29c2e92139f5a2e8e24ea03bd6afe69d0f2" }
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.6.0" }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.6.0" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.6.0" }
