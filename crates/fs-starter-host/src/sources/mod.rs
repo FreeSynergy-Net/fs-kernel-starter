@@ -5,6 +5,7 @@
 mod admission;
 pub mod answer;
 mod catalog;
+mod choices;
 mod connect;
 pub mod dates;
 pub mod declared;

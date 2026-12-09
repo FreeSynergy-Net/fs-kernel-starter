@@ -6,7 +6,7 @@
 
 use super::follow::Wires;
 use super::lines::reload_problem;
-use fs_forms_run::{Coded, FormData, Invocation, Writer};
+use fs_forms_run::{Coded, FormData, FormRow, Invocation, Writer};
 
 use std::sync::Arc;
 
@@ -75,6 +75,12 @@ impl Writer for ModuleWriter {
         }
         self.forms.rest_gone(&read.problems);
         Ok(read.forms)
+    }
+
+    fn page(&self, form: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {
+        self.sources
+            .read_choices(&self.part, &self.module, form, scope)
+            .map(Some)
     }
 }
 
