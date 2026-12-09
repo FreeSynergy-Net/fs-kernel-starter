@@ -35,7 +35,6 @@ fn a_window_reads_the_page_of_a_parameter_source_from_its_module() {
         .page(at("cards-in-columns@1.0.0"), "")
         .expect("the module is asked")
         .expect("read");
-    assert!(!rows.is_empty());
     assert!(rows[0].get("label").is_some(), "{rows:?}");
 
     // the scope goes to the module as it is: the fake has none and says so itself
