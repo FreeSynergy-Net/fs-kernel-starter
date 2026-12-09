@@ -7,7 +7,7 @@ use fs_settings::ProgramName;
 use std::sync::Arc;
 
 use super::{SettingsGrant, TheSettingsProgram};
-use crate::settings_port::InstalledSettings;
+use crate::settings_port::{InstalledSettings, SETTINGS_DESCRIPTION, port_of};
 use crate::sources::{Limits, ModuleName, Modules, StarterSources};
 
 fn places_of(top: &std::path::Path) -> fs_starter::SystemPlaces {
@@ -71,5 +71,34 @@ fn the_panel_reaches_as_far_as_the_window_was_granted() {
     assert_eq!(
         said(&parts(window().settings_grant())),
         said(&SettingsReach::program(tasks(), Vec::new()))
+    );
+}
+
+/// K3: the port `bind` attaches carries the grant of its window: the settings program's panel reaches everything, any other
+/// window's panel the program only.
+#[test]
+fn the_bound_port_is_handed_the_grant_of_its_window() {
+    let top = tempfile::tempdir().unwrap();
+    let places = places_of(top.path());
+    let share = places.programs().unwrap().parent().unwrap().to_path_buf();
+    let page = share.join(SETTINGS_DESCRIPTION);
+    std::fs::create_dir_all(page.parent().unwrap()).unwrap();
+    std::fs::write(&page, "").unwrap();
+    let reach = |grant: Option<Arc<dyn SettingsGrant>>| {
+        let mut window = StarterSources::new(Modules::in_places(&places), Limits::default());
+        if let Some(grant) = grant {
+            window.settings = grant;
+        }
+        let port = port_of(&window, "tasks", Vec::new()).expect("a port");
+        said(&port.settings().expect("parts").reach)
+    };
+    assert_eq!(
+        reach(Some(Arc::new(TheSettingsProgram))),
+        said(&SettingsReach::everything())
+    );
+    let tasks = ProgramName::new("tasks").unwrap();
+    assert_eq!(
+        reach(None),
+        said(&SettingsReach::program(tasks, Vec::new()))
     );
 }

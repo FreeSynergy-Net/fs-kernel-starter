@@ -127,14 +127,21 @@ const OFFERED: bool = false;
 pub fn bind(sources: StarterSources, program: Option<&str>, modules: Vec<Owner>) -> StarterSources {
     let port = program
         .filter(|_| OFFERED)
-        .and_then(|p| ProgramName::new(p).ok())
-        .and_then(|p| {
-            let page: Arc<dyn Sources> = Arc::new(sources.for_settings_page());
-            InstalledSettings::in_places(p, modules, sources.modules().places(), page)
-                .map(|port| port.granted(sources.settings_grant()))
-        });
+        .and_then(|p| port_of(&sources, p, modules));
     match port {
         Some(port) => sources.with_settings_port(port),
         None => sources,
     }
+}
+
+/// The port [`bind`] attaches once offered: the page sources of the window, and the grant of the window itself.
+pub(crate) fn port_of(
+    sources: &StarterSources,
+    program: &str,
+    modules: Vec<Owner>,
+) -> Option<InstalledSettings> {
+    let program = ProgramName::new(program).ok()?;
+    let page: Arc<dyn Sources> = Arc::new(sources.for_settings_page());
+    InstalledSettings::in_places(program, modules, sources.modules().places(), page)
+        .map(|port| port.granted(sources.settings_grant()))
 }
