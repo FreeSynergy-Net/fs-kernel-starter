@@ -65,9 +65,9 @@ fn the_owner_of_a_window_decides_what_it_is_served() {
     let keys = |program: Option<&str>| -> Vec<String> {
         let v = fs_starter_host::settings_window::owner_ask(a.clone(), program).ask();
         let mut k: Vec<String> = v
-            .groups
+            .groups()
             .iter()
-            .flat_map(|g| g.entries.iter().map(|e| e.key.clone()))
+            .flat_map(|g| g.entries().iter().map(|e| e.key().as_str().to_owned()))
             .collect();
         k.sort();
         k

@@ -2,7 +2,7 @@
 use std::fs;
 
 use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind};
-use fs_settings::{EntryKind, Owner, OwnerKind, SettingCode, SettingsView};
+use fs_settings::{Owner, OwnerKind, ScopedView, SettingCode};
 use fs_starter::SystemPlaces;
 use fs_starter_host::app_settings::AppSettings;
 
@@ -10,8 +10,8 @@ fn registry() -> MemoryRegistry {
     MemoryRegistry::new(Origin::System).with(ThemeKind::Style, "soft", "css")
 }
 
-fn ids(v: &SettingsView) -> Vec<&str> {
-    v.groups.iter().map(|g| g.id.as_str()).collect()
+fn ids(v: &ScopedView) -> Vec<&str> {
+    v.groups().iter().map(|g| g.id().as_str()).collect()
 }
 
 /// No system place at all (only the scaffold's own file is read).
@@ -61,7 +61,7 @@ fn the_answer_has_the_four_scaffold_groups() {
         .answer("app.settings", None)
         .expect("app.settings is answered");
     assert_eq!(ids(&v), ["ai", "look", "open", "system"]);
-    assert_eq!(a.answer("app.undo", None), None, "not this command");
+    assert!(a.answer("app.undo", None).is_none(), "not this command");
     assert_eq!(a.skipped().len(), 0);
 }
 
@@ -71,13 +71,13 @@ fn the_look_lists_come_from_the_registry_after_fill() {
     let v = scaffold_only()
         .answer("app.settings", Some("fs.look.theme"))
         .expect("answered");
-    let e = &v.groups[0].entries[0];
-    let EntryKind::Choice { choices } = &e.kind else {
-        panic!("theme is a choice: {:?}", e.kind)
+    let e = &v.groups()[0].entries()[0];
+    let Some(choices) = e.declaration().kind.choices() else {
+        panic!("theme is a choice: {:?}", e.declaration())
     };
-    assert!(choices.iter().any(|c| c.key == "soft"), "{choices:?}");
+    assert!(choices.iter().any(|c| c == "soft"), "{choices:?}");
     assert!(
-        choices.iter().any(|c| c.key == "admin"),
+        choices.iter().any(|c| c == "admin"),
         "built-in names too: {choices:?}"
     );
 }
@@ -87,8 +87,14 @@ fn the_look_lists_come_from_the_registry_after_fill() {
 fn a_key_a_group_and_an_unknown_one() {
     let a = scaffold_only();
     let one = a.answer("app.settings", Some("fs.mcp.enabled")).unwrap();
-    assert_eq!((ids(&one), one.groups[0].entries.len()), (vec!["ai"], 1));
-    assert_eq!(one.groups[0].entries[0].key, "fs.mcp.enabled");
+    assert_eq!(
+        (ids(&one), one.groups()[0].entries().len()),
+        (vec!["ai"], 1)
+    );
+    assert_eq!(
+        one.groups()[0].entries()[0].key().as_str(),
+        "fs.mcp.enabled"
+    );
     assert_eq!(
         ids(&a.answer("app.settings", Some("look")).unwrap()),
         ["look"]
@@ -96,7 +102,7 @@ fn a_key_a_group_and_an_unknown_one() {
     assert_eq!(
         a.answer("app.settings", Some("fs.nothing.here"))
             .unwrap()
-            .groups
+            .groups()
             .len(),
         0
     );
@@ -135,7 +141,10 @@ fn installed_files_join_and_bad_ones_are_listed_not_fatal() {
     let a = AppSettings::gather(&registry(), &places, &[(OwnerKind::Module, modules.path())])
         .expect("gathers");
     let v = a.answer("app.settings", Some("module.plan.show")).unwrap();
-    assert_eq!(v.groups[0].entries[0].key, "module.plan.show");
+    assert_eq!(
+        v.groups()[0].entries()[0].key().as_str(),
+        "module.plan.show"
+    );
     let mut left: Vec<&str> = a.skipped().iter().map(|(l, _)| l.as_str()).collect();
     left.sort_unstable();
     assert_eq!(left, ["module/broken", "module/thief"]);
@@ -168,9 +177,10 @@ fn a_program_root_joins() {
     assert_eq!(
         a.answer("app.settings", Some("program.board.show"))
             .unwrap()
-            .groups[0]
-            .entries[0]
-            .key,
+            .groups()[0]
+            .entries()[0]
+            .key()
+            .as_str(),
         "program.board.show"
     );
 }
@@ -198,9 +208,10 @@ fn a_program_root_joins_and_a_linked_or_unreadable_file_is_listed() {
     assert_eq!(
         a.answer("app.settings", Some("program.board.show"))
             .unwrap()
-            .groups[0]
-            .entries[0]
-            .key,
+            .groups()[0]
+            .entries()[0]
+            .key()
+            .as_str(),
         "program.board.show"
     );
     let mut left: Vec<String> = a
@@ -269,10 +280,10 @@ fn a_program_sees_only_its_own_and_none_sees_all() {
     )
     .expect("gathers");
     assert_eq!(a.skipped().len(), 0, "{:?}", a.skipped());
-    let keys = |v: &SettingsView| -> Vec<String> {
-        v.groups
+    let keys = |v: &ScopedView| -> Vec<String> {
+        v.groups()
             .iter()
-            .flat_map(|g| g.entries.iter().map(|e| e.key.clone()))
+            .flat_map(|g| g.entries().iter().map(|e| e.key().as_str().to_owned()))
             .collect()
     };
     let tasks = Owner::new(OwnerKind::Program, "tasks").unwrap();
@@ -280,7 +291,7 @@ fn a_program_sees_only_its_own_and_none_sees_all() {
         .answer_for(Some(&tasks), "app.settings", None)
         .expect("answered");
     assert_eq!(keys(&own), ["program.tasks.show"]);
-    assert_eq!(a.answer_for(Some(&tasks), "app.undo", None), None);
+    assert!(a.answer_for(Some(&tasks), "app.undo", None).is_none());
     let all = keys(&a.answer_for(None, "app.settings", None).unwrap());
     for k in [
         "program.tasks.show",

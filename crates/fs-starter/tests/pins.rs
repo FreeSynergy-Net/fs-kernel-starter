@@ -36,13 +36,13 @@ fn source_of(name: &str) -> String {
 /// The settings module: its two shared crates from the registry, the test-only service (not in the registry) at its tag.
 #[test]
 fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
-    const FORMS: &str = "TAG:v0.5.1#deed8ffe1155247efb3326dc0901883e88dadd3a";
-    const COMPONENTS: &str = "TAG:v0.6.3#a44711646804751951c98c92f1638da7972bb148";
-    const SERVICE: &str = "TAG:v0.7.0#c01f72fd87d84541cb932a85227f38a2a07f2e2d";
+    const FORMS: &str = "TAG:v0.6.0#b1df51c93e2fa57fc86bc18174c6450bfbe01f5c";
+    const COMPONENTS: &str = "TAG:v0.7.0#a84f7493d89f93b735158458a06b0fb596805255";
+    const SERVICE: &str = "TAG:v0.8.0#50d17d751031b1d5630bc86b748e9291c5ff02f7";
     for (name, pin) in [
         ("fs-types", "REG:0.1.7"),
         ("fs-conformance", "REG:0.1.0"),
-        ("fs-interfaces", "REG:0.6.3"),
+        ("fs-interfaces", "REG:0.6.8"),
         ("fs-module", "REG:0.6.3"),
         ("fs-objects", "REG:0.2.1"),
         ("fs-rpc", "REG:0.6.2"),
@@ -51,8 +51,8 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         ("fs-modules-planning", "REG:0.6.0"),
         ("fs-tasks-core", "REG:0.6.0"),
         ("fs-person", "REG:0.5.0"),
-        ("fs-setting", "REG:0.7.0"),
-        ("fs-settings-rpc", "REG:0.7.0"),
+        ("fs-setting", "REG:0.8.0"),
+        ("fs-settings-rpc", "REG:0.8.0"),
         ("fs-setting-service", SERVICE),
         ("fs-forms-run", FORMS),
         ("fs-forms-bind", FORMS),
@@ -114,10 +114,10 @@ fn the_only_patches_are_the_transition_and_the_siblings_of_the_settings_service(
             .collect()
     };
     let transition = ["fs-settings", "fs-components-words", "fs-components-mf2"].map(|name| {
-        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-components\", tag = \"v0.6.3\" }}")
+        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-components\", tag = \"v0.7.0\" }}")
     });
     assert_eq!(lines(sections[0]), transition);
     let siblings = ["fs-setting", "fs-settings-rpc"]
-        .map(|name| format!("{name} = {{ version = \"0.7.0\", registry = \"freesynergy\" }}"));
+        .map(|name| format!("{name} = {{ version = \"0.8.0\", registry = \"freesynergy\" }}"));
     assert_eq!(lines(sections[1]), siblings);
 }

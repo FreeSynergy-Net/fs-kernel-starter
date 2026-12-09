@@ -1,4 +1,4 @@
-//! The host's answer to the command `app.settings` (E1): the gathered settings catalog as DATA (`SettingsView`), nothing drawn,
+//! The host's answer to the command `app.settings` (E1): the gathered settings catalog as DATA (`ScopedView`), nothing drawn,
 //! nothing stored. The form `settings` (Forms, E2) draws it.
 //!
 //! The files it gathers: the scaffold's own `fs.*` declarations (embedded, `fs_starter::SETTINGS_TOML`) plus every installed package file
@@ -18,8 +18,8 @@ use std::sync::Arc;
 use fs_components_styles::theme_registry::ThemeRegistry;
 use fs_forms_run::OwnerFilter;
 use fs_settings::{
-    CatalogFile, CatalogPlace, ChoiceSource, Coded, Owner, OwnerKind, SETTINGS_COMMAND,
-    SettingCode, SettingsAnswer, SettingsView,
+    CatalogFile, CatalogPlace, ChoiceSource, Coded, Owner, OwnerKind, SETTINGS_COMMAND, ScopedView,
+    SettingCode, SettingsAnswer, Unasked,
 };
 
 use crate::look_registry::ResourceChoices;
@@ -112,15 +112,16 @@ impl AppSettings {
         owner: Option<&Owner>,
         command: &str,
         key: Option<&str>,
-    ) -> Option<SettingsView> {
-        (command == SETTINGS_COMMAND).then(|| self.answer.answer_for(owner, key))
+    ) -> Option<ScopedView> {
+        (command == SETTINGS_COMMAND)
+            .then(|| ScopedView::of(&Unasked(self.answer.catalog()), owner, key))
     }
 
     /// Answers `command` with the optional `key` (a declared setting or a group id; see `SettingsAnswer::answer`). `None`: not the command of this
     /// handler (`app.settings`), so the next handler may ask.
     #[must_use]
-    pub fn answer(&self, command: &str, key: Option<&str>) -> Option<SettingsView> {
-        (command == SETTINGS_COMMAND).then(|| self.answer.answer(key))
+    pub fn answer(&self, command: &str, key: Option<&str>) -> Option<ScopedView> {
+        self.answer_for(None, command, key)
     }
 }
 
@@ -187,9 +188,9 @@ impl OwnerAsk {
 impl OwnerAsk {
     /// The answer for the owner of this ask.
     #[must_use]
-    pub fn ask(&self) -> SettingsView {
+    pub fn ask(&self) -> ScopedView {
         let owner = match &self.served {
-            Served::Nobody => return SettingsView::default(),
+            Served::Nobody => return ScopedView::default(),
             Served::All => None,
             Served::Owner(o) => Some(o),
         };

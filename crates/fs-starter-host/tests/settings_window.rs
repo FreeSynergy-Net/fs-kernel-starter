@@ -160,7 +160,7 @@ fn a_settings_folder_others_may_write_is_not_the_settings_program() {
 #[test]
 fn the_owner_rule_of_the_old_answer_still_holds() {
     use fs_components_styles::theme_registry::{MemoryRegistry, Origin};
-    use fs_settings::{OwnerKind, SettingsView};
+    use fs_settings::OwnerKind;
     use fs_starter_host::app_settings::AppSettings;
     use std::sync::Arc;
 
@@ -170,9 +170,9 @@ fn the_owner_rule_of_the_old_answer_still_holds() {
         AppSettings::gather(&MemoryRegistry::new(Origin::System), &places, &none).unwrap(),
     );
     let all = owner_ask(Arc::clone(&settings), Some(SETTINGS_PROGRAM)).ask();
-    assert_ne!(all, SettingsView::default());
+    assert!(!all.groups().is_empty());
     for program in [Some("tasks"), None, Some("Not A Name!")] {
         let view = owner_ask(Arc::clone(&settings), program).ask();
-        assert_eq!(view, SettingsView::default(), "{program:?}");
+        assert!(view.groups().is_empty(), "{program:?}");
     }
 }

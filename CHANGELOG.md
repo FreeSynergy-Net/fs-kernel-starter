@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.0.20
+
+- Pins (breaking): fs-forms* 0.5.1 -> 0.6.0, fs-components* and fs-settings 0.6.3 -> 0.7.0, fs-interfaces 0.6.3 -> 0.6.8 (lock), fs-setting and fs-settings-rpc (and the test service) 0.7.0 -> 0.8.0. The answer to `app.settings` is now the `ScopedView` (groups and entries as `SettingEntry`) instead of the deprecated `SettingsView`. Written with AI help (Claude Sonnet 5.5). / Pins auf die neuen Fassungen; die Antwort auf `app.settings` ist jetzt die `ScopedView`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
 ## 0.0.19
 
 - Fix: a command field whose options the module lists (`source`) reads them from the module. Before, the host never asked: a click on a row of the settings page did nothing, so no setting could be changed. Only a form the module declares is asked, over the connection of the window. Written with AI help (Claude Sonnet 5.5). / Behoben: Auswahllisten, die ein module liefert, werden gelesen; vorher tat ein Klick auf eine Einstellung nichts. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
