@@ -2782,7 +2782,8 @@ dependencies = [
 [[package]]
 name = "fs-setting"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?rev=c01f72fd87d84541cb932a85227f38a2a07f2e2d#c01f72fd87d84541cb932a85227f38a2a07f2e2d"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "8c6086472ddaa4e8c365e85fac5765ffe609198aa4cc6a31797a8ee26cb94e48"
 dependencies = [
  "fs-interfaces",
  "fs-objects",
@@ -2796,7 +2797,7 @@ dependencies = [
 [[package]]
 name = "fs-setting-service"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?rev=c01f72fd87d84541cb932a85227f38a2a07f2e2d#c01f72fd87d84541cb932a85227f38a2a07f2e2d"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.7.0#c01f72fd87d84541cb932a85227f38a2a07f2e2d"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2837,7 +2838,8 @@ dependencies = [
 [[package]]
 name = "fs-settings-rpc"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?rev=c01f72fd87d84541cb932a85227f38a2a07f2e2d#c01f72fd87d84541cb932a85227f38a2a07f2e2d"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "35d8fbf39ad9a239fff115a11e2721c0ccdc38dd97d6fc78cdf22e0a29aaacc6"
 dependencies = [
  "capnp",
  "capnp-rpc",

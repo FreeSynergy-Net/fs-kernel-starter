@@ -33,12 +33,12 @@ fn source_of(name: &str) -> String {
 }
 
 /// Each lifted library is its registry version, or its tag at exactly the commit of that tag (fs-forms, fs-components: not in the registry yet).
-/// The settings module is the one DEV-ONLY commit until its tag.
+/// The settings module: its two shared crates from the registry, the test-only service (not in the registry) at its tag.
 #[test]
 fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
     const FORMS: &str = "TAG:v0.5.0#62ec81e892ff151daec1b1814afa10dccbb30ee8";
     const COMPONENTS: &str = "TAG:v0.6.0#4203a57877bdd7bd3391a9932e45e8d29c1fad8b";
-    const SETTING: &str = "REV:c01f72fd87d84541cb932a85227f38a2a07f2e2d";
+    const SERVICE: &str = "TAG:v0.7.0#c01f72fd87d84541cb932a85227f38a2a07f2e2d";
     for (name, pin) in [
         ("fs-types", "REG:0.1.7"),
         ("fs-conformance", "REG:0.1.0"),
@@ -51,8 +51,9 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         ("fs-modules-planning", "REG:0.6.0"),
         ("fs-tasks-core", "REG:0.6.0"),
         ("fs-person", "REG:0.5.0"),
-        ("fs-settings-rpc", SETTING),
-        ("fs-setting-service", SETTING),
+        ("fs-setting", "REG:0.7.0"),
+        ("fs-settings-rpc", "REG:0.7.0"),
+        ("fs-setting-service", SERVICE),
         ("fs-forms-run", FORMS),
         ("fs-forms-bind", FORMS),
         ("fs-forms-testdata", FORMS),
@@ -66,14 +67,13 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         ("fs-settings", COMPONENTS),
     ] {
         let source = source_of(name);
-        // `REG:<version>`: the registry of our crates at exactly this version; `TAG:<tag>#<commit>`: the tag at that commit; `REV:<sha>`: the commit.
+        // `REG:<version>`: the registry of our crates at exactly this version; `TAG:<tag>#<commit>`: the tag at that commit.
         let want = match pin.split_once(':') {
             Some(("REG", v)) => {
                 format!("registry+https://github.com/FreeSynergy-Net/fs-crates@{v}")
             }
             Some(("TAG", tag)) => format!("?tag={tag}@"),
-            Some(("REV", sha)) => format!("?rev={sha}#{sha}@"),
-            _ => panic!("{name}: {pin} is neither REG, TAG nor REV"),
+            _ => panic!("{name}: {pin} is neither REG nor TAG"),
         };
         assert!(source.contains(&want), "{name}: {source} is not {pin}");
     }
@@ -87,10 +87,10 @@ fn the_conformance_and_the_types_come_from_the_registry() {
     assert!(source_of("fs-types").starts_with(registry));
 }
 
-/// The `[patch]` of the workspace: one section; the DEV-ONLY lines of the settings module (they go with its tag) and the transition lines
-/// (fs-settings, -words, -mf2) on the tag of fs-components.
+/// The `[patch]` of the workspace: two sections; the transition lines (fs-settings, -words, -mf2) on the tag of fs-components, and the two
+/// siblings the test-only settings service names by path, sent to the registry (it ends when fs-setting-service is in the registry).
 #[test]
-fn the_only_patch_is_the_settings_module_and_the_transition() {
+fn the_only_patches_are_the_transition_and_the_siblings_of_the_settings_service() {
     let manifest = include_str!("../../../Cargo.toml");
     let sections: Vec<&str> = manifest
         .lines()
@@ -98,27 +98,26 @@ fn the_only_patch_is_the_settings_module_and_the_transition() {
         .collect();
     assert_eq!(
         sections,
-        ["[patch.\"https://github.com/FreeSynergy-Net/fs-crates\"]"]
+        [
+            "[patch.\"https://github.com/FreeSynergy-Net/fs-crates\"]",
+            "[patch.\"https://github.com/FreeSynergy-Net/fs-module-setting\"]"
+        ]
     );
-    let lines: Vec<&str> = manifest
-        .split(sections[0])
-        .nth(1)
-        .expect("the patch section of the registry")
-        .lines()
-        .take_while(|l| !l.starts_with('['))
-        .filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
-        .collect();
-    let at = |name: &str, repo: &str, pin: &str| {
-        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/{repo}\", {pin} }}")
+    let lines = |section: &str| -> Vec<&str> {
+        manifest
+            .split(section)
+            .nth(1)
+            .expect("the patch section")
+            .lines()
+            .take_while(|l| !l.starts_with('['))
+            .filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
+            .collect()
     };
-    let setting = "rev = \"c01f72fd87d84541cb932a85227f38a2a07f2e2d\"";
-    let components = "tag = \"v0.6.0\"";
-    let want = [
-        at("fs-settings-rpc", "fs-module-setting", setting),
-        at("fs-setting-service", "fs-module-setting", setting),
-        at("fs-settings", "fs-components", components),
-        at("fs-components-words", "fs-components", components),
-        at("fs-components-mf2", "fs-components", components),
-    ];
-    assert_eq!(lines, want);
+    let transition = ["fs-settings", "fs-components-words", "fs-components-mf2"].map(|name| {
+        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-components\", tag = \"v0.6.0\" }}")
+    });
+    assert_eq!(lines(sections[0]), transition);
+    let siblings = ["fs-setting", "fs-settings-rpc"]
+        .map(|name| format!("{name} = {{ version = \"0.7.0\", registry = \"freesynergy\" }}"));
+    assert_eq!(lines(sections[1]), siblings);
 }

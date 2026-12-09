@@ -10,13 +10,14 @@ license = "MIT OR Apache-2.0"
 rust-version = "1.89"
 repository = "https://github.com/FreeSynergy-Net/fs-starter"
 
-# DEV-ONLY, DROP BEFORE LANDING (never on main): the ONE dev patch of this branch, the first two lines below. It ends when fs-module-setting v0.7.0 is
-# tagged and `fs-settings-rpc` and `fs-setting-service` 0.7.0 are in the index. The commit is the head of origin unreviewed/sm-r3.
 [patch."https://github.com/FreeSynergy-Net/fs-crates"]
-fs-settings-rpc = { git = "https://github.com/FreeSynergy-Net/fs-module-setting", rev = "c01f72fd87d84541cb932a85227f38a2a07f2e2d" }
-fs-setting-service = { git = "https://github.com/FreeSynergy-Net/fs-module-setting", rev = "c01f72fd87d84541cb932a85227f38a2a07f2e2d" }
 # TRANSITION (ends as soon as the core of fs-components is in the registry): the registry names `fs-settings`, `-words` and `-mf2` that registry crates ask for
 # go to the same source as the git dependencies below, so the graph has ONE copy of each (foreign code untouched, no fork).
 fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.6.0" }
 fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.6.0" }
 fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.6.0" }
+
+# The test-only fs-setting-service (git tag) takes its two siblings by path: send them to the registry so the graph has one copy; ends when fs-setting-service 0.7.x is in the registry.
+[patch."https://github.com/FreeSynergy-Net/fs-module-setting"]
+fs-setting = { version = "0.7.0", registry = "freesynergy" }
+fs-settings-rpc = { version = "0.7.0", registry = "freesynergy" }

@@ -103,8 +103,9 @@ fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag =
 
 # The settings module as it reads the installed Scaffold files (`tests/scaffold_package.rs`).
 [target.'cfg(unix)'.dev-dependencies.fs-setting-service]
+git = "https://github.com/FreeSynergy-Net/fs-module-setting"
+tag = "v0.7.0"
 version = "0.7.0"
-registry = "freesynergy"
 
 # The real planning service in this process (Unix only: its tests use a Unix socket); every library on the same tag as above (one source each).
 [target.'cfg(unix)'.dev-dependencies]
