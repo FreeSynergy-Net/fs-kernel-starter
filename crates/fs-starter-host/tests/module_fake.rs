@@ -34,6 +34,8 @@ async fn the_suite_passes_on_the_fake_process_over_the_rpc_connection() {
                 "W1-W10 ",
                 "TC1-TC6 ",
                 "23 function sets",
+                // fs-module 0.6.3: the type of a source is an opt-in of the service, this one does not claim it
+                "T3 source type",
             ];
             assert_skips_by_design(&FakeSource::commands(), &report.skipped, &by_design);
             assert!(report.checked > 30, "{}", report.checked);

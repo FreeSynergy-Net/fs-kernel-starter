@@ -46,6 +46,8 @@ async fn the_suite_passes_on_the_real_planning_service() {
                     "W1-W10 ",
                     "TC1-TC6 ",
                     "23 function sets",
+                    // fs-module 0.6.3: no declared form of planning 0.6.0 names its type
+                    "T source type",
                 ],
             );
             assert!(report.checked > 30, "{}", report.checked);
