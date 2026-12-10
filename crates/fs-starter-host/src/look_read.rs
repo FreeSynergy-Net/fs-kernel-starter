@@ -10,8 +10,8 @@ use fs_components_styles::StyleName;
 use fs_components_styles::theme_registry::ThemeRegistry;
 use fs_rpc::SingleTimes;
 use fs_settings::{
-    Catalog, Coded, Declares, Layer as Level, ProgramName, STYLE, SettingCode, Settings,
-    ShellSettings, Value,
+    Catalog, Coded, Declares, FRONTEND, Layer as Level, ProgramName, STYLE, SettingCode, Settings,
+    ShellSettings, Value, person_choice,
 };
 use fs_starter::{
     COLOR_SCHEME, ICON_SET, RESOURCE_DEFAULT, StarterSettings, THEME, THEME_FALLBACK,
@@ -37,18 +37,31 @@ pub fn shell_styles(registry: &dyn ThemeRegistry) -> Vec<String> {
 }
 
 /// The catalog of the scaffold with the look settings: the file `catalog/settings.toml` (lists filled from the registry) and the
-/// declarations of the shell (`fs.look.style`, `fs.shell.*`) with the installed styles. The shell's frontend choice is not read yet:
-/// only its default is offered here.
+/// declarations of the shell (`fs.look.style`, `fs.shell.*`) with the installed styles. The frontend choice offers no frontend here (see
+/// [`catalog_with_frontends`]).
 ///
 /// # Errors
 /// `catalog-invalid` or `default-invalid` (never for the declarations of this crate; a test proves it).
 pub fn catalog_with_look(registry: &dyn ThemeRegistry) -> Result<Catalog, Coded<SettingCode>> {
+    catalog_with_frontends(registry, &[])
+}
+
+/// [`catalog_with_look`] with the frontends a package offers (`fs.shell.frontend` lists them; the first is the default).
+///
+/// # Errors
+/// As [`catalog_with_look`].
+pub fn catalog_with_frontends(
+    registry: &dyn ThemeRegistry,
+    frontends: &[String],
+) -> Result<Catalog, Coded<SettingCode>> {
     let mut all = scaffold_catalog(&ResourceChoices(registry))?.declarations()?;
     let shell = ShellSettings::new(
         shell_styles(registry),
         THEME_FALLBACK.to_owned(),
-        Vec::new(),
-        RESOURCE_DEFAULT.to_owned(),
+        frontends.to_vec(),
+        frontends
+            .first()
+            .map_or_else(|| RESOURCE_DEFAULT.to_owned(), Clone::clone),
     );
     all.extend(shell.declarations()?);
     Catalog::of(all)
@@ -70,6 +83,35 @@ fn value_of(settings: &Settings, which: (&str, &str)) -> (Option<String>, Option
         Level::Default => (None, None),
         _ => (None, Some(word)),
     }
+}
+
+/// The frontend the person chose for `program` among the `offered` ids (`fs.shell.frontend`; a choice only, never the default), or
+/// `None` (no service, nothing offered, nothing chosen).
+#[must_use]
+pub fn chosen_frontend(
+    program: &ProgramName,
+    offered: &[String],
+    socket: &Path,
+    running: &Path,
+    registry: &dyn ThemeRegistry,
+) -> Option<String> {
+    if offered.is_empty() {
+        return None;
+    }
+    let settings = catalog_with_frontends(registry, offered)
+        .and_then(|c| {
+            open_settings(
+                program,
+                c,
+                socket,
+                running,
+                system_bin(),
+                &SingleTimes::default(),
+            )
+        })
+        .ok()?;
+    let key = StarterSettings::key(FRONTEND).ok()?;
+    person_choice(&settings.get(&key)?)
 }
 
 /// The program and global layers of the look settings in `settings`.

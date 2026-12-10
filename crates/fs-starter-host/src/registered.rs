@@ -124,6 +124,9 @@ pub trait SettingsStart: Send + Sync {
         program: &ProgramName,
         registry: &dyn ThemeRegistry,
     ) -> (Wanted, Option<String>);
+
+    /// The frontend the person chose for `program` (`fs.shell.frontend`, only a real choice), among the ids the package `offered`.
+    fn frontend(&self, program: &ProgramName, offered: &[String]) -> Option<String>;
 }
 
 /// No settings are read: only the word of the start counts.
@@ -132,6 +135,9 @@ pub struct NoSettings;
 
 impl SettingsStart for NoSettings {
     fn open_line(&self, _: &str) -> Option<String> {
+        None
+    }
+    fn frontend(&self, _: &ProgramName, _: &[String]) -> Option<String> {
         None
     }
     fn wanted(

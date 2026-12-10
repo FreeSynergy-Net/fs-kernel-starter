@@ -23,6 +23,7 @@ mod check_report;
 mod check_sources;
 mod check_system;
 #[cfg(target_os = "linux")]
+mod frontend_choice;
 mod holder;
 mod host;
 mod identity;

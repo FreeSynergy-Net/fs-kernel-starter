@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- The frontend the person chose (`fs.shell.frontend`) now opens: for a window of an installed program the host reads the choice among the frontends the package names (`look_read::chosen_frontend`, `fs-settings` `person_choice`: only a real choice, never the default) and puts it in the words of the start, unless a `--frontend` word names one (word > choice > first frontend of the package). A choice the package does not offer is said in one line (`frontend-not-offered`) and the standard frontend opens. `SettingsStart` gets the method `frontend`. Written with AI help (Claude Sonnet 5.5).
+
 ## 0.0.24
 
 - 0.0.24: re-release of 0.0.23 (the release caller lacked `actions: read`, required by the shared release workflow's plan job; the v0.0.23 tag run did not start; the check and windows runs of that tag were green). Caller permissions fixed; no code change. Written with AI help (Claude Sonnet 5.5).

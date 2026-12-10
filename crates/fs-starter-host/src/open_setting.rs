@@ -25,7 +25,7 @@ use fs_settings_rpc::{
 use fs_starter::{StarterSettings, WHEN_OPEN, WhenOpen, scaffold_catalog};
 
 use crate::look::Wanted;
-use crate::look_read::wanted_for;
+use crate::look_read::{chosen_frontend, wanted_for};
 use crate::look_registry::standard;
 use crate::registered::SettingsStart;
 use fs_components_styles::theme_registry::ThemeRegistry;
@@ -233,6 +233,12 @@ pub struct SettingsService;
 impl SettingsStart for SettingsService {
     fn open_line(&self, program: &str) -> Option<String> {
         line_for(program)
+    }
+
+    fn frontend(&self, program: &ProgramName, offered: &[String]) -> Option<String> {
+        let socket = fs_rpc::default_socket(SOCKET_PROGRAM)?;
+        let running = std::env::current_exe().ok()?;
+        chosen_frontend(program, offered, &socket, &running, &standard())
     }
 
     fn wanted(

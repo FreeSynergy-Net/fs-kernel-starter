@@ -35,6 +35,9 @@ impl SettingsStart for Asked {
     ) -> (crate::look::Wanted, Option<String>) {
         (crate::look::Wanted::default(), None)
     }
+    fn frontend(&self, _: &fs_settings::ProgramName, _: &[String]) -> Option<String> {
+        None
+    }
 }
 
 #[test]

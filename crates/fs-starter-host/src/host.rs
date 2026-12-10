@@ -7,9 +7,10 @@ use std::process::ExitCode;
 
 use fs_forms_run::{Command, Config};
 use fs_interfaces::object::LinkPlan;
-use fs_settings::Owner;
+use fs_settings::{Owner, ProgramName};
 use fs_starter::{Exit, SystemPlaces};
 
+use crate::frontend_choice::{Applied, FrontendChoice};
 use crate::identity;
 use crate::layouts::Layouts;
 use crate::program_arg::with_installed;
@@ -61,6 +62,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
         return crate::list_commands::run(places, args);
     }
     let (args, new_window) = slots::strip(args);
+    let by_word = frontend_by_word(&args, places);
     let args = &match with_installed(&args, places) {
         Ok(args) => package::with_standard_frontend(&args),
         Err(line) => {
@@ -98,6 +100,26 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             let (program, link, modules) = match announce(&c, registered, places) {
                 Ok(said) => said,
                 Err(code) => return code,
+            };
+            // the person's choice of frontend (`fs.shell.frontend`) goes in before the layouts are read, unless a word named one
+            let words;
+            let (c, args) = match chosen_in(
+                registered,
+                places,
+                &c,
+                program.as_deref(),
+                &link,
+                (&args[..], by_word),
+            )
+            .and_then(|w| match fs_forms_run::parse(&w) {
+                Ok(Command::Window(chosen)) => Some((chosen, w)),
+                _ => None,
+            }) {
+                Some((chosen, w)) => {
+                    words = w;
+                    (chosen, &words[..])
+                }
+                None => (c, &args[..]),
             };
             // before anything is started: a frontend place that is refused ends here
             let layouts = match Layouts::of_words(&c, places) {
@@ -214,6 +236,43 @@ fn settings_of<'a>(
             &NoSettings
         }
     }
+}
+
+/// Whether the start itself names a frontend (`--frontend`): a word beats every choice.
+fn frontend_by_word(args: &[String], places: &SystemPlaces) -> bool {
+    let Ok(args) = with_installed(args, places) else {
+        return false;
+    };
+    matches!(fs_forms_run::parse(&args), Ok(Command::Window(c)) if !c.frontend.is_empty())
+}
+
+/// The words of the start with the person's frontend in them, when there is a choice to apply (own window of a program, no word named
+/// a frontend, the settings service reachable); the line of a refused choice is said here. `None` = the words stay.
+fn chosen_in(
+    registered: &Registered,
+    places: &SystemPlaces,
+    c: &Config,
+    program: Option<&str>,
+    link: &LinkPlan,
+    (args, by_word): (&[String], bool),
+) -> Option<Vec<String>> {
+    let name = ProgramName::new(program.filter(|_| own_window(c))?).ok()?;
+    let path = c.description.as_deref()?;
+    let offered: Vec<String> = package::read(path)
+        .ok()??
+        .frontends
+        .into_iter()
+        .map(|f| f.id)
+        .collect();
+    let sources = sources_of(registered, places, program).linked_by(link.clone());
+    sources.reaches(crate::open_setting::SOCKET_PROGRAM).ok()?;
+    let stored = registered.settings.frontend(&name, &offered);
+    let applied = FrontendChoice::of(stored).applied(by_word, &offered);
+    if let Some(line) = applied.line() {
+        eprintln!("{line}");
+    }
+    let words = applied.words(args);
+    (applied != Applied::Keep).then_some(words)
 }
 
 /// The exit code of a command of `fs-forms-run` this host does not build: said on stderr (never silent), exit `Exit::USAGE`.
