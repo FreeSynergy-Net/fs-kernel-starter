@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.0.24
+
+- 0.0.24: re-release of 0.0.23 (the release caller lacked `actions: read`, required by the shared release workflow's plan job; the v0.0.23 tag run did not start; the check and windows runs of that tag were green). Caller permissions fixed; no code change. Written with AI help (Claude Sonnet 5.5).
+
 ## 0.0.23
 
 - 0.0.23: Windows release job needs unzip; fs-tool-release pin now has the stand-in (pin c71ee4f1 -> 02dcf9b8; the 0.0.21 and 0.0.22 tag runs failed with "unzip: command not found" in taiki-e install-action on the Windows runner). No code change. Written with AI help (Claude Sonnet 5.5).

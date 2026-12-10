@@ -27,7 +27,7 @@ path = "src/main.rs"
 [dependencies]
 # The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
 fs-module = { version = "0.6.0", registry = "freesynergy" }
-fs-starter = { path = "../fs-starter", version = "0.0.23" }
+fs-starter = { path = "../fs-starter", version = "0.0.24" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
 fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.6.1", version = "0.6.1" }
 fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.6.1", version = "0.6.1" }
@@ -93,7 +93,7 @@ fs-module = { version = "0.6.0", registry = "freesynergy", features = ["fake"] }
 # The made-up persons of `tests/sources_linked.rs`.
 fs-interfaces = { version = "0.6.1", registry = "freesynergy", features = ["fake"] }
 # The tests use `SystemPlaces::for_test` (the feature only here: a program never builds its own circle of trust).
-fs-starter = { path = "../fs-starter", version = "0.0.23", features = ["test-support"] }
+fs-starter = { path = "../fs-starter", version = "0.0.24", features = ["test-support"] }
 tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
