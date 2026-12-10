@@ -11,12 +11,10 @@ use fs_forms_run::{Coded, FormData, FormRow, Invocation, Writer};
 use std::sync::Arc;
 
 use super::invoke;
+use super::invoke_once;
 use super::part::Part;
 use super::session::Session;
 use super::starter::StarterSources;
-
-/// A call that carries a precondition reached a connection that cannot send one (fail closed, nothing is sent).
-const EXPECT_UNSUPPORTED: &str = "host-notice-invoke-expect-unsupported";
 
 /// The connection of the window to one module: what a gesture writes and what the form shows afterwards.
 #[derive(Debug)]
@@ -54,13 +52,20 @@ impl Writer for ModuleWriter {
         let id = format!("{}.{}", self.module, call.command);
         let record = call.record.as_deref().unwrap_or("");
         let key = self.sources.own_key(&self.module, &id)?;
-        let written = match &self.session {
-            Some(session) => session.invoke_if(&key, record, &call.args, call.expect.as_ref()),
-            // the plain `invoke` of a window without a held connection has no slot for a precondition: never drop it silently
-            None if call.expect.is_some() => {
-                Err(Coded::new(EXPECT_UNSUPPORTED).with("module", &self.module))
-            }
-            None => invoke::call(
+        let written = match (&self.session, call.expect.as_ref()) {
+            (Some(session), expect) => session.invoke_if(&key, record, &call.args, expect),
+            // no held session (a service below level 2): a call with a precondition is still sent as `invokeIf`, never dropped, never
+            // sent as the plain `invoke` that has no slot for it
+            (None, Some(expect)) => invoke_once::call(
+                &self.part,
+                &self.module,
+                &key,
+                record,
+                &call.args,
+                expect,
+                &self.sources.limits,
+            ),
+            (None, None) => invoke::call(
                 &self.part,
                 &self.module,
                 &key,
@@ -160,13 +165,14 @@ mod tests {
     }
 
     #[test]
-    fn a_precondition_is_never_dropped_by_a_connection_that_cannot_send_it() {
+    fn a_precondition_is_never_dropped_by_a_connection_without_a_session() {
         let (_b, w) = writer();
         let mut with = call("task.create");
         with.expect = Some(fs_forms_run::RevisionToken::from_wire("3".into()));
+        // it is SENT as `invokeIf` (and fails here only because this module has no program file), never sent as a plain `invoke`
         assert_eq!(
             w.invoke(&with).unwrap_err().code,
-            "host-notice-invoke-expect-unsupported"
+            "host-notice-data-unreachable"
         );
     }
 }
