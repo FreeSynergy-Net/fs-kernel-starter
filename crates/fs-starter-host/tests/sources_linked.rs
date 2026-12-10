@@ -14,7 +14,7 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use fs_components_words::{Args, Locale, TextId};
-use fs_forms_run::Records;
+use fs_forms_run::{Invocation, Records, RevisionToken, SourceId};
 use fs_interfaces::object::LinkPlan;
 use fs_interfaces::owner::fake::person;
 use fs_starter::SystemPlaces;
@@ -23,7 +23,7 @@ use fs_starter_host::sources::{Limits, LinkedModules, ModuleSource, StarterSourc
 
 #[path = "sources_linked/fake.rs"]
 mod fake;
-use fake::{ME, Seen, makers};
+use fake::{CARD_REVISION, ME, Seen, makers};
 
 /// The sources of a host built with these makers, opened by `plan`; no system place of this machine is read.
 fn host(seen: &Arc<Seen>, plan: &str) -> StarterSources {
@@ -148,4 +148,30 @@ fn a_linked_module_says_the_words_of_its_compiled_catalog() {
             .say(&TextId::new("person.emails"), &Args::new());
         assert_eq!(said.text(), text);
     }
+}
+
+#[test]
+fn the_revision_a_record_carries_is_read_and_goes_back_as_the_expect_of_the_write() {
+    let seen = Arc::new(Seen::default());
+    let sources = host(&seen, "*=linked,process");
+    let window = sources
+        .connect_held("cards@>=0.1.0, <0.2.0", |_| {})
+        .expect("read");
+    // the rows of the read carry the revision of the record, as the opaque token the module served
+    let token = RevisionToken::from_wire(CARD_REVISION.into());
+    let forms = window.forms();
+    assert_eq!(forms[0].revisions, vec![("c1".to_owned(), token.clone())]);
+    // a write with the pin sends it; one without sends none
+    let call = |expect| Invocation {
+        source: SourceId::UNSAID,
+        form: "cards-in-columns".into(),
+        command: "card.move".into(),
+        record: Some("c1".into()),
+        args: Vec::new(),
+        expect,
+    };
+    let writer = window.writer().expect("a writer");
+    writer.invoke(&call(Some(token.clone()))).expect("with pin");
+    writer.invoke(&call(None)).expect("without pin");
+    assert_eq!(*seen.expected.lock().unwrap(), vec![Some(token), None]);
 }

@@ -31,6 +31,7 @@ fn mv(w: &HeldRecords, card: &str, column: &str) {
         command: "card.move".into(),
         record: Some(card.into()),
         args: vec![("column".into(), column.into())],
+        expect: None,
     };
     w.writer()
         .expect("a writer")

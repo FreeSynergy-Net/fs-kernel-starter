@@ -12,6 +12,7 @@ use super::entries::Wire;
 use super::lines::SourceRead;
 use super::range::Version;
 use super::refusal::refusal_or;
+use super::revisions::revisions;
 use super::service::{ANSWER, UNREACHABLE, cause, text};
 
 #[cfg(test)]
@@ -148,7 +149,8 @@ async fn read_one(
         .get_records()
         .map_err(|_| cause(ANSWER, module, "page"))?;
     let rows = rows(list, form, limits, bytes).map_err(|()| cause(ANSWER, module, "limit"))?;
-    let mut data = FormData::read_only(form.clone(), rows);
+    let revisions = revisions(list, limits).map_err(|()| cause(ANSWER, module, "revision"))?;
+    let mut data = FormData::read_only(form.clone(), rows).with_revisions(revisions);
     // the rows say which source of the layout they are for: the lanes of a grouping are found by this number and type
     data.source = wire.source;
     data.data_type.clone_from(&wire.data_type);

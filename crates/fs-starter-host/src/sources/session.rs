@@ -1,8 +1,8 @@
 //! The held connection of a window at level 2: writes go as `invokeIf` (with a step, so a repeat acts once), a step back or forward is
 //! `revert`, both over the handle of the part (`Hold::call`), and the changes of the window are kept as its own history (the units it
 //! made, newest last). A conflict (someone else changed the record) is a refusal with its code and a line on stderr naming who
-//! changed it, never an overwrite. `expect` is empty: the page has no revision to compare (compare-and-set of the module still holds
-//! for `revert`).
+//! changed it, never an overwrite. `expect` is the revision the dialog pinned (`Invocation.expect`, empty = none; compare-and-set of the
+//! module also holds for `revert`).
 //!
 //! Pattern: Command (jobs for the held connection) + Memento (the history holds references, the module the data) + Facade.
 
@@ -11,11 +11,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use fs_forms_run::{ChangeCounter, Coded, UndoState};
+use fs_forms_run::{ChangeCounter, Coded, RevisionToken, UndoState};
 use fs_interfaces::formsource_capnp::form_source;
 use fs_rpc::Job;
 
 use super::invoke::Written;
+use super::invoke_if::IfCall;
 use super::part::Part;
 use super::refusal::{kind_code, with_reason};
 use super::reply::{Reply, read_reply};
@@ -118,7 +119,7 @@ impl Session {
         c
     }
 
-    /// `invokeIf`: the command `key` on `record`, `expect` empty. What it made goes to the history.
+    /// `invokeIf`: the command `key` on `record`, with the precondition `expect` (none = empty text). What it made goes to the history.
     ///
     /// # Errors
     /// The refusal as a code; `form-source-conflict` (with `by-program`, `by-person`) when someone else changed the record.
@@ -127,29 +128,25 @@ impl Session {
         key: &str,
         record: &str,
         args: &[(String, String)],
+        expect: Option<&RevisionToken>,
     ) -> Result<Written, Coded> {
         let (run, step) = self.step();
         let (key, record, args) = (key.to_owned(), record.to_owned(), args.to_vec());
+        let expect = expect.cloned();
         let job: Job<Reply> = Box::new(move |client| {
             Box::pin(async move {
                 let source: form_source::Client =
                     capnp::capability::FromClientHook::new(client.hook);
                 let mut request = source.invoke_if_request();
-                {
-                    let mut p = request.get();
-                    p.set_command(key.as_str());
-                    p.set_record(record.as_str());
-                    p.set_expect("");
-                    let mut s = p.reborrow().init_step();
-                    s.set_run(run.as_str());
-                    s.set_step(step.as_str());
-                    let mut list = p.init_args(u32::try_from(args.len()).unwrap_or(u32::MAX));
-                    for (i, (path, value)) in (0..).zip(&args) {
-                        let mut v = list.reborrow().get(i);
-                        v.set_path(path.as_str());
-                        v.set_text(value.as_str());
-                    }
+                IfCall {
+                    key: &key,
+                    record: &record,
+                    expect: expect.as_ref(),
+                    run: &run,
+                    step: &step,
+                    args: &args,
                 }
+                .fill(request.get());
                 let answer = request.send().promise.await.map_err(io::Error::other)?;
                 let a = answer.get().map_err(io::Error::other)?;
                 read_reply(

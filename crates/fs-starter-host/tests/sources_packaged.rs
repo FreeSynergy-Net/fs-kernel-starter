@@ -114,6 +114,7 @@ fn another_program_file_on_the_socket_of_a_packaged_module_gets_nothing_over_the
         command: "card.move".into(),
         record: Some("c1".into()),
         args: vec![("column".into(), "done".into())],
+        expect: None,
     };
     let writer = window.writer().expect("a writer");
     writer

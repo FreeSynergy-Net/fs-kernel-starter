@@ -57,7 +57,7 @@ impl Writer for SampleWriter {
         };
         let record = call.record.as_deref().unwrap_or("");
         unit.session()
-            .invoke_if(&call.command, record, &call.args)
+            .invoke_if(&call.command, record, &call.args, call.expect.as_ref())
             .map(|_| ())
     }
 

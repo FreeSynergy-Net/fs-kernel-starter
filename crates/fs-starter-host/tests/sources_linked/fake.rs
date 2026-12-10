@@ -10,13 +10,16 @@ use std::sync::{Arc, Mutex};
 use fs_interfaces::module::{
     Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, CommandFacts, Context,
     Declaration, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal,
-    RightsRules, StepRef, Value, Verdict,
+    RevisionToken, RightsRules, StepRef, Value, Verdict,
 };
 use fs_interfaces::object::{Keyed, Registry, Stamped};
 use fs_interfaces::owner::fake::person;
 use fs_rpc::{CatalogFile, FixedPerson, Guarded, Made, Maker, Start};
 use fs_types::{PersonRef, Utc};
 use futures::future::LocalBoxFuture;
+
+/// The revision the fake card serves (`RecordView.revision`).
+pub const CARD_REVISION: &str = "rev-7";
 
 pub const ME: &str = "urn:uuid:018f3a52-7c1e-7b3a-9d4e-5a6b7c8d9e01";
 
@@ -54,6 +57,8 @@ pub struct Seen {
     pub made: AtomicUsize,
     /// The system id (with whether the person acted themselves) and the person of every write.
     pub wrote: Mutex<Vec<(String, PersonRef)>>,
+    /// The precondition (`Invocation.expect`) of every write, as the module reads it.
+    pub expected: Mutex<Vec<Option<RevisionToken>>>,
 }
 
 struct Cards {
@@ -89,6 +94,7 @@ impl ModuleRead for Cards {
     async fn page(&self, _: &Context, _: PageQuery) -> Result<Page, Refusal> {
         let mut record = RecordView::default();
         record.id = "c1".into();
+        record.revision = Some(RevisionToken::from_wire(CARD_REVISION.into()));
         record.values = vec![Value::new("title", &self.title.borrow())];
         let mut page = Page::default();
         page.records = vec![record];
@@ -110,6 +116,11 @@ impl ModuleCore for Cards {
             format!("{:?} in_person={}", who.caller(), who.in_person()),
             who.person().clone(),
         ));
+        self.seen
+            .expected
+            .lock()
+            .unwrap()
+            .push(sent.command().what.expected_revision());
         *self.title.borrow_mut() = "moved".into();
         let mut applied = Applied::default();
         applied.record = "c1".into();

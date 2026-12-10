@@ -15,6 +15,9 @@ use super::part::Part;
 use super::session::Session;
 use super::starter::StarterSources;
 
+/// A call that carries a precondition reached a connection that cannot send one (fail closed, nothing is sent).
+const EXPECT_UNSUPPORTED: &str = "host-notice-invoke-expect-unsupported";
+
 /// The connection of the window to one module: what a gesture writes and what the form shows afterwards.
 #[derive(Debug)]
 pub(super) struct ModuleWriter {
@@ -52,7 +55,11 @@ impl Writer for ModuleWriter {
         let record = call.record.as_deref().unwrap_or("");
         let key = self.sources.own_key(&self.module, &id)?;
         let written = match &self.session {
-            Some(session) => session.invoke_if(&key, record, &call.args),
+            Some(session) => session.invoke_if(&key, record, &call.args, call.expect.as_ref()),
+            // the plain `invoke` of a window without a held connection has no slot for a precondition: never drop it silently
+            None if call.expect.is_some() => {
+                Err(Coded::new(EXPECT_UNSUPPORTED).with("module", &self.module))
+            }
             None => invoke::call(
                 &self.part,
                 &self.module,
@@ -116,6 +123,7 @@ mod tests {
             command: command.into(),
             record: Some("r1".into()),
             args: vec![("name".into(), "x".into())],
+            expect: None,
         }
     }
 
@@ -149,5 +157,16 @@ mod tests {
             "host-notice-source-unknown"
         );
         assert_eq!(w.reload().unwrap_err().code, "host-notice-data-unreachable");
+    }
+
+    #[test]
+    fn a_precondition_is_never_dropped_by_a_connection_that_cannot_send_it() {
+        let (_b, w) = writer();
+        let mut with = call("task.create");
+        with.expect = Some(fs_forms_run::RevisionToken::from_wire("3".into()));
+        assert_eq!(
+            w.invoke(&with).unwrap_err().code,
+            "host-notice-invoke-expect-unsupported"
+        );
     }
 }

@@ -58,6 +58,7 @@ fn move_call(source: SourceId, record: &str) -> Invocation {
         command: "move".to_owned(),
         record: Some(record.to_owned()),
         args: vec![("column".to_owned(), "a-new-column".to_owned())],
+        expect: None,
     }
 }
 
