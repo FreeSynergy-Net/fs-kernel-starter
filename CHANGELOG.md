@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.0.23
+
+- 0.0.23: Windows release job needs unzip; fs-tool-release pin now has the stand-in (pin c71ee4f1 -> 02dcf9b8; the 0.0.21 and 0.0.22 tag runs failed with "unzip: command not found" in taiki-e install-action on the Windows runner). No code change. Written with AI help (Claude Sonnet 5.5).
+
 ## 0.0.22
 
 - 0.0.22: re-release of 0.0.21 (the 0.0.21 tag run failed on a CI runner flake; no code change).
