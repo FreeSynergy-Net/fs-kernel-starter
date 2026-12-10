@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.0.22
+
+- 0.0.22: re-release of 0.0.21 (the 0.0.21 tag run failed on a CI runner flake; no code change).
+
 ## 0.0.21
 
 - Pins: fs-forms* 0.6.0 -> 0.6.1 (git tag; adds the "State" column of the settings page from the value layer and fixes `of_form` of the composite). The packaged settings window description is re-copied from the fs-forms v0.6.1 source. Written with AI help (Claude Sonnet 5.5).
