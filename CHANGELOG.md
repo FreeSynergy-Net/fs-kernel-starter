@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.0.25
+
+- 0.0.25: the carried revision: the reader puts `RecordView.revision` into the rows (`FormData.revisions`) and the writer forwards `Invocation.expect` as `invokeIf` (a save over a stale row is refused with 409, not overwritten). A level-1 service without a held session gets a one-shot `invokeIf`; an unimplemented or refused `invokeIf` is `host-notice-invoke-expect-unsupported`, never a fallback to plain invoke. The `group.*` capabilities of fs-module-group 0.2.1 are known through fs-interfaces and fs-module 0.6.13 (test over its real `commands.json`). The pins test follows the lock. Written with AI help (Claude Sonnet 5.5).
+
 ## 0.0.24
 
 - 0.0.24: re-release of 0.0.23 (the release caller lacked `actions: read`, required by the shared release workflow's plan job; the v0.0.23 tag run did not start; the check and windows runs of that tag were green). Caller permissions fixed; no code change. Written with AI help (Claude Sonnet 5.5).
