@@ -24,6 +24,66 @@ use super::run_key::RunKey;
 use super::service::{UNREACHABLE, cause};
 use super::watch::Identity;
 
+/// The refusal of a reply as a code of `module`; a conflict carries who changed the record (`conflict_code` names it).
+pub(super) fn refusal_of(module: &str, r: &Reply, conflict_code: &str) -> Coded {
+    let kind = kind_code(&r.kind);
+    let clash = kind.as_deref() == Some("form-source-conflict");
+    let code = if clash {
+        conflict_code.to_owned()
+    } else {
+        kind.unwrap_or_else(|| "host-notice-invoke-failed".to_owned())
+    };
+    let mut c = with_reason(
+        cause(&code, module, "service"),
+        &r.title,
+        &r.detail,
+        r.status,
+    );
+    if let Some(by) = r.by.as_ref().filter(|_| clash) {
+        c = c
+            .with("by-program", &by.program)
+            .with("by-person", &by.person);
+    }
+    c
+}
+
+/// The job of one `invokeIf` call (the step is the caller's: a held session counts it, a one-shot call makes a fresh run).
+pub(super) fn if_job(
+    key: &str,
+    record: &str,
+    args: &[(String, String)],
+    expect: Option<&RevisionToken>,
+    run: String,
+    step: String,
+) -> Job<Reply> {
+    let (key, record, args) = (key.to_owned(), record.to_owned(), args.to_vec());
+    let expect = expect.cloned();
+    Box::new(move |client| {
+        Box::pin(async move {
+            let source: form_source::Client = capnp::capability::FromClientHook::new(client.hook);
+            let mut request = source.invoke_if_request();
+            IfCall {
+                key: &key,
+                record: &record,
+                expect: expect.as_ref(),
+                run: &run,
+                step: &step,
+                args: &args,
+            }
+            .fill(request.get());
+            let answer = request.send().promise.await.map_err(io::Error::other)?;
+            let a = answer.get().map_err(io::Error::other)?;
+            read_reply(
+                a.get_failed(),
+                a.get_problem(),
+                a.get_result(),
+                a.get_conflict(),
+            )
+            .map_err(io::Error::other)
+        })
+    })
+}
+
 /// The two stacks of the window: what it made (undoable) and what it took back (redoable).
 #[derive(Debug, Default)]
 struct History {
@@ -98,25 +158,7 @@ impl Session {
     }
 
     fn refusal(&self, r: &Reply, conflict_code: &str) -> Coded {
-        let kind = kind_code(&r.kind);
-        let clash = kind.as_deref() == Some("form-source-conflict");
-        let code = if clash {
-            conflict_code.to_owned()
-        } else {
-            kind.unwrap_or_else(|| "host-notice-invoke-failed".to_owned())
-        };
-        let mut c = with_reason(
-            cause(&code, &self.module, "service"),
-            &r.title,
-            &r.detail,
-            r.status,
-        );
-        if let Some(by) = r.by.as_ref().filter(|_| clash) {
-            c = c
-                .with("by-program", &by.program)
-                .with("by-person", &by.person);
-        }
-        c
+        refusal_of(&self.module, r, conflict_code)
     }
 
     /// `invokeIf`: the command `key` on `record`, with the precondition `expect` (none = empty text). What it made goes to the history.
@@ -131,33 +173,7 @@ impl Session {
         expect: Option<&RevisionToken>,
     ) -> Result<Written, Coded> {
         let (run, step) = self.step();
-        let (key, record, args) = (key.to_owned(), record.to_owned(), args.to_vec());
-        let expect = expect.cloned();
-        let job: Job<Reply> = Box::new(move |client| {
-            Box::pin(async move {
-                let source: form_source::Client =
-                    capnp::capability::FromClientHook::new(client.hook);
-                let mut request = source.invoke_if_request();
-                IfCall {
-                    key: &key,
-                    record: &record,
-                    expect: expect.as_ref(),
-                    run: &run,
-                    step: &step,
-                    args: &args,
-                }
-                .fill(request.get());
-                let answer = request.send().promise.await.map_err(io::Error::other)?;
-                let a = answer.get().map_err(io::Error::other)?;
-                read_reply(
-                    a.get_failed(),
-                    a.get_problem(),
-                    a.get_result(),
-                    a.get_conflict(),
-                )
-                .map_err(io::Error::other)
-            })
-        });
+        let job = if_job(key, record, args, expect, run, step);
         let reply = self.call(job)?;
         if reply.failed {
             return Err(self.refusal(&reply, "form-source-conflict"));

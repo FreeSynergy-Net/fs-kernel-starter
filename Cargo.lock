@@ -2635,7 +2635,7 @@ dependencies = [
  "fs-module",
  "fs-modules-planning-client",
  "fs-objects",
- "fs-person-service",
+ "fs-person-service 0.5.0",
  "fs-rpc",
  "fs-tasks-core",
  "fs-tasks-sample",
@@ -2725,6 +2725,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-person"
+version = "0.6.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-person?rev=9c79e852#9c79e85260389c9b187a27bc6b073273db11a023"
+dependencies = [
+ "async-trait",
+ "capnp",
+ "fs-interfaces",
+ "fs-lib-jscontact",
+ "fs-objects",
+ "fs-person-directory",
+ "fs-types",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "fs-person-directory"
 version = "0.6.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
@@ -2745,12 +2761,29 @@ dependencies = [
  "fs-interfaces",
  "fs-module",
  "fs-objects",
- "fs-person",
+ "fs-person 0.5.0",
  "fs-rpc",
  "fs-trusted-path",
  "fs-types",
  "tokio",
  "uuid",
+]
+
+[[package]]
+name = "fs-person-service"
+version = "0.6.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-person?rev=9c79e852#9c79e85260389c9b187a27bc6b073273db11a023"
+dependencies = [
+ "capnp",
+ "capnp-rpc",
+ "fs-interfaces",
+ "fs-kernel-service-kit",
+ "fs-module",
+ "fs-objects",
+ "fs-person 0.6.0",
+ "fs-rpc",
+ "fs-types",
+ "tokio",
 ]
 
 [[package]]
@@ -2816,7 +2849,7 @@ dependencies = [
  "fs-kernel-service-kit",
  "fs-kernel-service-shell",
  "fs-module",
- "fs-person-service",
+ "fs-person-service 0.5.0",
  "fs-rpc",
  "fs-setting",
  "fs-settings",
@@ -2903,6 +2936,7 @@ dependencies = [
  "fs-module",
  "fs-modules-planning",
  "fs-objects",
+ "fs-person-service 0.6.0",
  "fs-rpc",
  "fs-setting-service",
  "fs-settings",

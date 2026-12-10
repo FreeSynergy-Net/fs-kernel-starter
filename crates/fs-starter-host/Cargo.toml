@@ -101,6 +101,12 @@ tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.7.0", version = "0.7.0" }
 fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.7.0", version = "0.7.0" }
 
+# The real person module (the service as a linked maker), for the e2e proof of the carried revision (`tests/expect_person.rs`): pinned to a commit of its main until 0.6.0 is tagged.
+[target.'cfg(unix)'.dev-dependencies.fs-person-service]
+git = "https://github.com/FreeSynergy-Net/fs-module-person"
+rev = "9c79e852"
+version = "0.6.0"
+
 # The settings module as it reads the installed Scaffold files (`tests/scaffold_package.rs`).
 [target.'cfg(unix)'.dev-dependencies.fs-setting-service]
 git = "https://github.com/FreeSynergy-Net/fs-module-setting"

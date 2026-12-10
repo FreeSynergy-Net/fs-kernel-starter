@@ -18,6 +18,7 @@ mod hold_spec;
 mod home;
 mod invoke;
 mod invoke_if;
+mod invoke_once;
 mod kept;
 mod known;
 mod known_versions;
