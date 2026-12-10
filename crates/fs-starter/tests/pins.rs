@@ -3,6 +3,17 @@
 
 /// The `source` line of the package `name` in the workspace lock (there must be exactly one, no exceptions).
 fn source_of(name: &str) -> String {
+    let mut found = sources_of(name);
+    assert_eq!(
+        found.len(),
+        1,
+        "{name}: one source in the lock, found {found:?}"
+    );
+    found.remove(0)
+}
+
+/// All `source@version` entries of the package `name` in the workspace lock.
+fn sources_of(name: &str) -> Vec<String> {
     let lock = include_str!("../../../Cargo.lock");
     let mut found = Vec::new();
     for block in lock.split("[[package]]") {
@@ -24,29 +35,24 @@ fn source_of(name: &str) -> String {
             found.push(format!("{source}@{version}"));
         }
     }
-    assert_eq!(
-        found.len(),
-        1,
-        "{name}: one source in the lock, found {found:?}"
-    );
-    found.remove(0)
+    found
 }
 
 /// Each lifted library is its registry version, or its tag at exactly the commit of that tag (fs-forms, fs-components: not in the registry yet).
 /// The settings module: its two shared crates from the registry, the test-only service (not in the registry) at its tag.
 #[test]
 fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
-    const FORMS: &str = "TAG:v0.6.1#4512b6b1b45ffdde711bd7c15344511a148ebdba";
+    const FORMS: &str = "TAG:v0.7.0#e01cc996c314192145cdfb80c7ead15e7f763729";
     const COMPONENTS: &str = "TAG:v0.7.0#a84f7493d89f93b735158458a06b0fb596805255";
     const SERVICE: &str = "TAG:v0.8.0#50d17d751031b1d5630bc86b748e9291c5ff02f7";
     for (name, pin) in [
         ("fs-types", "REG:0.1.7"),
         ("fs-conformance", "REG:0.1.0"),
-        ("fs-interfaces", "REG:0.6.8"),
-        ("fs-module", "REG:0.6.3"),
+        ("fs-interfaces", "REG:0.6.12"),
+        ("fs-module", "REG:0.6.12"),
         ("fs-objects", "REG:0.2.1"),
-        ("fs-rpc", "REG:0.6.2"),
-        ("fs-trusted-path", "REG:0.6.2"),
+        ("fs-rpc", "REG:0.6.5"),
+        ("fs-trusted-path", "REG:0.6.5"),
         ("fs-kernel-service-kit", "REG:0.6.2"),
         ("fs-modules-planning", "REG:0.6.0"),
         ("fs-tasks-core", "REG:0.6.0"),
@@ -66,7 +72,15 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         ("fs-components-mf2", COMPONENTS),
         ("fs-settings", COMPONENTS),
     ] {
-        let source = source_of(name);
+        // fs-person: the registry crate (0.5.0) plus the test-only person service's own copy (git, dev-dependency, below).
+        let source = if name == "fs-person" {
+            sources_of(name)
+                .into_iter()
+                .find(|s| s.starts_with("registry+"))
+                .unwrap_or_default()
+        } else {
+            source_of(name)
+        };
         // `REG:<version>`: the registry of our crates at exactly this version; `TAG:<tag>#<commit>`: the tag at that commit.
         let want = match pin.split_once(':') {
             Some(("REG", v)) => {
@@ -77,6 +91,20 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         };
         assert!(source.contains(&want), "{name}: {source} is not {pin}");
     }
+}
+
+/// The only second copy in the lock: the person service (git, test-only dev-dependency of the host) with its own `fs-person` 0.6.0.
+#[test]
+fn the_person_service_brings_its_own_person_crate_for_tests_only() {
+    let all = sources_of("fs-person");
+    assert_eq!(
+        all.len(),
+        2,
+        "fs-person: registry and the service copy, found {all:?}"
+    );
+    assert!(all.iter().any(|s| {
+        s.contains("fs-module-person?rev=9c79e852#9c79e85260389c9b187a27bc6b073273db11a023@0.6.0")
+    }));
 }
 
 /// `fs-conformance` and `fs-types` both come from the registry of our crates (versions are pinned exactly in the test above; conformance 0.1.0 is the newest and needs `fs-types ^0.1`).
