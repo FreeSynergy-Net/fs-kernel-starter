@@ -4,7 +4,7 @@ Version = tag.
 
 ## 0.0.21
 
-- Pins: fs-forms* 0.6.0 -> 0.6.1 (git tag; adds the "State" column of the settings page from the value layer and fixes `of_form` of the composite). No code change in this repo. Written with AI help (Claude Sonnet 5.5).
+- Pins: fs-forms* 0.6.0 -> 0.6.1 (git tag; adds the "State" column of the settings page from the value layer and fixes `of_form` of the composite). The packaged settings window description is re-copied from the fs-forms v0.6.1 source. Written with AI help (Claude Sonnet 5.5).
 
 ## 0.0.20
 
