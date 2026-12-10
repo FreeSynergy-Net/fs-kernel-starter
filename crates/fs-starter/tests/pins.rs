@@ -48,15 +48,14 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
     for (name, pin) in [
         ("fs-types", "REG:0.1.7"),
         ("fs-conformance", "REG:0.1.0"),
-        ("fs-interfaces", "REG:0.6.13"),
-        ("fs-module", "REG:0.6.13"),
+        ("fs-interfaces", "REG:0.6.14"),
+        ("fs-module", "REG:0.6.14"),
         ("fs-objects", "REG:0.2.1"),
         ("fs-rpc", "REG:0.6.5"),
         ("fs-trusted-path", "REG:0.6.5"),
         ("fs-kernel-service-kit", "REG:0.6.2"),
         ("fs-modules-planning", "REG:0.6.0"),
         ("fs-tasks-core", "REG:0.6.0"),
-        ("fs-person", "REG:0.5.0"),
         ("fs-setting", "REG:0.8.0"),
         ("fs-settings-rpc", "REG:0.8.0"),
         ("fs-setting-service", SERVICE),
@@ -72,15 +71,7 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         ("fs-components-mf2", COMPONENTS),
         ("fs-settings", COMPONENTS),
     ] {
-        // fs-person: the registry crate (0.5.0) plus the test-only person service's own copy (git, dev-dependency, below).
-        let source = if name == "fs-person" {
-            sources_of(name)
-                .into_iter()
-                .find(|s| s.starts_with("registry+"))
-                .unwrap_or_default()
-        } else {
-            source_of(name)
-        };
+        let source = source_of(name);
         // `REG:<version>`: the registry of our crates at exactly this version; `TAG:<tag>#<commit>`: the tag at that commit.
         let want = match pin.split_once(':') {
             Some(("REG", v)) => {
@@ -93,18 +84,18 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
     }
 }
 
-/// The only second copy in the lock: the person service (git, test-only dev-dependency of the host) with its own `fs-person` 0.6.0.
+/// The only second copy in the lock: `fs-person` 0.5.0 (the registry copy the other libraries use) and 0.6.1 (the person service, a registry
+/// dev-dependency of the host for the e2e tests); both come from the registry of our crates.
 #[test]
-fn the_person_service_brings_its_own_person_crate_for_tests_only() {
-    let all = sources_of("fs-person");
+fn the_person_crate_is_in_the_lock_twice_both_from_the_registry() {
+    let mut all = sources_of("fs-person");
+    all.sort();
+    let reg = "registry+https://github.com/FreeSynergy-Net/fs-crates";
     assert_eq!(
-        all.len(),
-        2,
-        "fs-person: registry and the service copy, found {all:?}"
+        all,
+        vec![format!("{reg}@0.5.0"), format!("{reg}@0.6.1")],
+        "fs-person: registry 0.5.0 and the service copy 0.6.1"
     );
-    assert!(all.iter().any(|s| {
-        s.contains("fs-module-person?rev=9c79e852#9c79e85260389c9b187a27bc6b073273db11a023@0.6.0")
-    }));
 }
 
 /// `fs-conformance` and `fs-types` both come from the registry of our crates (versions are pinned exactly in the test above; conformance 0.1.0 is the newest and needs `fs-types ^0.1`).
