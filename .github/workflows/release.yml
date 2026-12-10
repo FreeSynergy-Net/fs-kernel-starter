@@ -3,6 +3,7 @@ name: release
 on:
   push: { tags: ["v*"] }
 permissions:
+  actions: read # the release waits for the check run of the tag (the shared release workflow plan job asks for it)
   contents: write
   id-token: write
   attestations: write
