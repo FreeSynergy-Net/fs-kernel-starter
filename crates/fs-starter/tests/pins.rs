@@ -48,8 +48,8 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
     for (name, pin) in [
         ("fs-types", "REG:0.1.7"),
         ("fs-conformance", "REG:0.1.0"),
-        ("fs-interfaces", "REG:0.6.12"),
-        ("fs-module", "REG:0.6.12"),
+        ("fs-interfaces", "REG:0.6.13"),
+        ("fs-module", "REG:0.6.13"),
         ("fs-objects", "REG:0.2.1"),
         ("fs-rpc", "REG:0.6.5"),
         ("fs-trusted-path", "REG:0.6.5"),
