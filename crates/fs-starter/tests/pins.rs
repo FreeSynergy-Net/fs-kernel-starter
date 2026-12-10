@@ -36,7 +36,7 @@ fn source_of(name: &str) -> String {
 /// The settings module: its two shared crates from the registry, the test-only service (not in the registry) at its tag.
 #[test]
 fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
-    const FORMS: &str = "TAG:v0.6.0#b1df51c93e2fa57fc86bc18174c6450bfbe01f5c";
+    const FORMS: &str = "TAG:v0.6.1#4512b6b1b45ffdde711bd7c15344511a148ebdba";
     const COMPONENTS: &str = "TAG:v0.7.0#a84f7493d89f93b735158458a06b0fb596805255";
     const SERVICE: &str = "TAG:v0.8.0#50d17d751031b1d5630bc86b748e9291c5ff02f7";
     for (name, pin) in [

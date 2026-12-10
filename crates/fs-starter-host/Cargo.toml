@@ -27,12 +27,12 @@ path = "src/main.rs"
 [dependencies]
 # The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
 fs-module = { version = "0.6.0", registry = "freesynergy" }
-fs-starter = { path = "../fs-starter", version = "0.0.20" }
+fs-starter = { path = "../fs-starter", version = "0.0.21" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
-fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.6.0", version = "0.6.0" }
-fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.6.0", version = "0.6.0" }
+fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.6.1", version = "0.6.1" }
+fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.6.1", version = "0.6.1" }
 # The test data of `--sample-data` (a `SampleModule` made from the description, held in this process; ADR: sample data are a module). Same repo and tag as fs-forms-run (one source).
-fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.6.0", version = "0.6.0" }
+fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.6.1", version = "0.6.1" }
 toml = "0.8"
 # The one reader of module versions (`Version`), already in the lock; ranges are `fs_types::interface::InterfaceReq`.
 semver = "1.0.28"
@@ -93,13 +93,13 @@ fs-module = { version = "0.6.0", registry = "freesynergy", features = ["fake"] }
 # The made-up persons of `tests/sources_linked.rs`.
 fs-interfaces = { version = "0.6.1", registry = "freesynergy", features = ["fake"] }
 # The tests use `SystemPlaces::for_test` (the feature only here: a program never builds its own circle of trust).
-fs-starter = { path = "../fs-starter", version = "0.0.20", features = ["test-support"] }
+fs-starter = { path = "../fs-starter", version = "0.0.21", features = ["test-support"] }
 tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 # Reading a description in the host tests (the layout `Described` carries): the same tag as fs-forms-run.
-fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.6.0", version = "0.6.0" }
-fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.6.0", version = "0.6.0" }
+fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.6.1", version = "0.6.1" }
+fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-forms", tag = "v0.6.1", version = "0.6.1" }
 
 # The settings module as it reads the installed Scaffold files (`tests/scaffold_package.rs`).
 [target.'cfg(unix)'.dev-dependencies.fs-setting-service]
