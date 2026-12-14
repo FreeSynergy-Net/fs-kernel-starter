@@ -28,7 +28,7 @@ impl Way<str> for Fake {
             if self.2 {
                 Ok(self.0.into())
             } else {
-                Err(Refusal::of("not-linked-in", 502, part))
+                Err(Refusal::from_wire("not-linked-in", 502, part, None))
             }
         })
     }

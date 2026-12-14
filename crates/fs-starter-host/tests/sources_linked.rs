@@ -158,7 +158,7 @@ fn the_revision_a_record_carries_is_read_and_goes_back_as_the_expect_of_the_writ
         .connect_held("cards@>=0.1.0, <0.2.0", |_| {})
         .expect("read");
     // the rows of the read carry the revision of the record, as the opaque token the module served
-    let token = RevisionToken::from_wire(CARD_REVISION.into());
+    let token = RevisionToken::from_wire_text(CARD_REVISION).expect("a wire token");
     let forms = window.forms();
     assert_eq!(forms[0].revisions, vec![("c1".to_owned(), token.clone())]);
     // a write with the pin sends it; one without sends none

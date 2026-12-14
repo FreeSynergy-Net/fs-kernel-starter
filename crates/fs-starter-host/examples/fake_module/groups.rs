@@ -59,7 +59,7 @@ impl Groups {
         query.limit = 500;
         let made = match self.module.page(&Self::context(), query).await {
             Ok(page) => page,
-            Err(refusal) => return Some(Err(refusal.detail)),
+            Err(refusal) => return Some(Err(refusal.detail().to_owned())),
         };
         Some(Ok(made
             .records

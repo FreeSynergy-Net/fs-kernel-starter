@@ -59,5 +59,5 @@ fs-modules-planning = { git = "https://github.com/FreeSynergy-Net/fs-module-plan
 fs-modules-planning-client = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", rev = "2c76da26b764581a1fe3d93451436f78aa54949f" }
 fs-tasks-core = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", rev = "2c76da26b764581a1fe3d93451436f78aa54949f" }
 fs-tasks-sample = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", rev = "2c76da26b764581a1fe3d93451436f78aa54949f" }
-fs-person = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "fe320d0731c168f454940b6ace950fcbb6be69d6" }
-fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "fe320d0731c168f454940b6ace950fcbb6be69d6" }
+fs-person = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "789cc12520e9d5be5a0c07a50cc4cb0dca0a082e" }
+fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "789cc12520e9d5be5a0c07a50cc4cb0dca0a082e" }
