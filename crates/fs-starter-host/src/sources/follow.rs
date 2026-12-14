@@ -12,7 +12,7 @@ use std::ops::Deref;
 use std::sync::{Arc, PoisonError, RwLock};
 
 use fs_components_form::page_scope::{MemoryScope, NoScope, PageScope};
-use fs_forms_run::{Coded, FormRecords, Want};
+use fs_forms_run::{Coded, FormData, FormRecords, Want};
 
 use super::entries::Wire;
 use super::refusal::UnknownScope;
@@ -151,24 +151,27 @@ impl Followed {
 /// Read the forms of the module again through the writer and keep them (`fresh`); a failed read leaves the notice `stale`, never silent.
 /// `true` = read.
 pub(super) fn reload(records: &FormRecords) -> bool {
-    let again = records.writer.as_ref().map(|w| w.reload());
+    reload_into(records.writer.as_deref(), &records.fresh, &records.stale)
+}
+
+/// [`reload`] over the parts of the records (the shared cells), for a thread that holds no `FormRecords` (the task that waits for a module).
+pub(super) fn reload_into(
+    writer: Option<&dyn fs_forms_run::Writer>,
+    fresh_cell: &RwLock<Option<Arc<Vec<FormData>>>>,
+    stale_cell: &RwLock<Option<String>>,
+) -> bool {
+    let again = writer.map(fs_forms_run::Writer::reload);
     let (fresh, stale) = match again {
         Some(Ok(all)) => (Some(Arc::new(all)), None),
         _ => (None, Some("host-notice-data-reload".to_owned())),
     };
     let ok = fresh.is_some();
     if ok {
-        *records
-            .fresh
-            .write()
-            .unwrap_or_else(PoisonError::into_inner) = fresh;
+        *fresh_cell.write().unwrap_or_else(PoisonError::into_inner) = fresh;
     } else {
         eprintln!("fs-starter: forms read again failed: host-notice-data-reload");
     }
-    *records
-        .stale
-        .write()
-        .unwrap_or_else(PoisonError::into_inner) = stale;
+    *stale_cell.write().unwrap_or_else(PoisonError::into_inner) = stale;
     ok
 }
 
