@@ -279,9 +279,9 @@ impl SettingsStart for SettingsService {
             std::env::current_exe().ok(),
         );
         let (Some(socket), Some(running)) = places else {
-            return Err(crate::frontend_read::failed("no-socket"));
+            return Err(crate::frontend_keep::failed("no-socket"));
         };
         let at = (socket.as_path(), running.as_path());
-        crate::frontend_read::keep_over_service(program, installed, chosen, at, &standard())
+        Self::keep(program, installed, chosen, at, &standard())
     }
 }

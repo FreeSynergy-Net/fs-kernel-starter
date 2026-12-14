@@ -241,3 +241,31 @@ mod process {
         );
     }
 }
+
+#[cfg(target_os = "linux")]
+mod reaping {
+    use std::process::Command;
+    use std::time::{Duration, Instant};
+
+    use crate::frontend_switch_real::Reaper;
+
+    #[test]
+    fn a_handed_over_child_is_reaped_when_it_ends_and_the_caller_does_not_wait() {
+        let child = Command::new("/bin/sh")
+            .args(["-c", "sleep 0.3"])
+            .spawn()
+            .expect("started");
+        let at = std::path::PathBuf::from(format!("/proc/{}", child.id()));
+        let asked = Instant::now();
+        Reaper::hand_over(child);
+        assert!(
+            asked.elapsed() < Duration::from_millis(200),
+            "no wait on the caller"
+        );
+        let end = Instant::now() + Duration::from_secs(5);
+        while at.exists() && Instant::now() < end {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert!(!at.exists(), "a zombie would keep its /proc entry");
+    }
+}

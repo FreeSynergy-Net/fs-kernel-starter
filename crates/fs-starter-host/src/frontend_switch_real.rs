@@ -77,15 +77,16 @@ impl NewWindow for ProcessWindows {
                     .with("kind", format!("{:?}", e.kind()))
             })?;
         Ok(Box::new(Running {
-            child,
+            child: Some(child),
             grace: self.grace,
         }))
     }
 }
 
-/// A started process: ready when it is still there after the grace time.
+/// A started process: ready when it is still there after the grace time. Whatever happens to this object, the process is handed to the
+/// [`Reaper`] at the end, so it never stays a zombie (the new window lives on by its own; this process only waits for its end).
 struct Running {
-    child: Child,
+    child: Option<Child>,
     grace: Duration,
 }
 
@@ -93,13 +94,40 @@ impl Started for Running {
     fn ready(&mut self) -> bool {
         let end = Instant::now() + self.grace;
         loop {
-            match self.child.try_wait() {
+            let Some(child) = self.child.as_mut() else {
+                return false;
+            };
+            match child.try_wait() {
                 Ok(None) if Instant::now() < end => std::thread::sleep(Duration::from_millis(20)),
                 Ok(None) => return true,
                 // ended (any code) or not askable: it did not come up
                 _ => return false,
             }
         }
+    }
+}
+
+impl Drop for Running {
+    fn drop(&mut self) {
+        if let Some(child) = self.child.take() {
+            Reaper::hand_over(child);
+        }
+    }
+}
+
+/// Pattern: Active Object (small) - waits for the end of a child in a thread of its own, so the child is reaped when it ends and the
+/// click that started it never waits for it. The thread ends with the child; nothing else is kept.
+pub struct Reaper;
+
+impl Reaper {
+    /// Hands `child` over: its end is waited for and its code dropped.
+    pub fn hand_over(mut child: Child) {
+        // a thread that cannot be made leaves the child to be reaped when this process ends (the same as before this object)
+        let _ = std::thread::Builder::new()
+            .name("window-reaper".to_owned())
+            .spawn(move || {
+                let _ = child.wait();
+            });
     }
 }
 

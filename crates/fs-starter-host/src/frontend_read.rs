@@ -8,9 +8,8 @@
 use std::path::Path;
 
 use fs_components_styles::theme_registry::ThemeRegistry;
-use fs_forms_run::{Coded, SWITCH_FAILED};
 use fs_rpc::SingleTimes;
-use fs_settings::{FRONTEND, ProgramName, Settings, ShellSettings, Target, Value, person_choice};
+use fs_settings::{FRONTEND, ProgramName, Settings, ShellSettings, person_choice};
 use fs_starter::{FrontendId, Preference};
 
 use crate::look_read::catalog_with_frontends;
@@ -45,46 +44,6 @@ pub fn stored_over_service(
     )
     .ok()?;
     stored(&settings)
-}
-
-/// The coded refusal of a choice that could not be kept (`cause` says why).
-#[must_use]
-pub fn failed(cause: &str) -> Coded {
-    Coded::new(SWITCH_FAILED).with("cause", cause)
-}
-
-/// Keeps `chosen` as the frontend choice of `program` in its own profile: the settings write path (`Settings::save`, which asks the
-/// rules: lock, right, kind), over the service on `at.0`. Nothing is written to a file.
-///
-/// # Errors
-/// `host-notice-switch-failed` with the cause (no service, not declared, locked, no right ...).
-pub fn keep_over_service(
-    program: &ProgramName,
-    installed: &[String],
-    chosen: &str,
-    at: (&Path, &Path),
-    registry: &dyn ThemeRegistry,
-) -> Result<(), Coded> {
-    let catalog =
-        catalog_with_frontends(registry, installed).map_err(|e| failed(&e.erase().to_string()))?;
-    let settings = open_settings(
-        program,
-        catalog,
-        at.0,
-        at.1,
-        system_bin(),
-        &SingleTimes::default(),
-    )
-    .map_err(|e| failed(&e.erase().to_string()))?;
-    let key = ShellSettings::key(FRONTEND).map_err(|e| failed(&e.erase().to_string()))?;
-    settings
-        .save(
-            &key,
-            Some(&Value::Choice(chosen.to_owned())),
-            Target::ThisProgram,
-        )
-        .map(|_changes| ())
-        .map_err(|e| failed(&e.erase().to_string()))
 }
 
 /// The starter's `Preference` over the registered settings of a build: asks them for the choice of the program, with the frontends the

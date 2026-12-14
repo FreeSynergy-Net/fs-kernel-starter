@@ -25,6 +25,7 @@ mod check_system;
 mod frontend_alias;
 mod frontend_apply;
 mod frontend_choice;
+mod frontend_keep;
 pub mod frontend_read;
 pub mod frontend_switch;
 mod frontend_switch_bind;
