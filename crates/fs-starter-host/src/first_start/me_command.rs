@@ -5,6 +5,7 @@
 
 use std::io::{BufRead, Write};
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use fs_starter::{Exit, SystemPlaces};
 
@@ -23,12 +24,13 @@ pub(crate) fn run(registered: &Registered, places: &SystemPlaces, args: &[String
         eprintln!("fs-starter: me takes no words\nTry `fs-starter --help`.");
         return ExitCode::from(Exit::USAGE.code());
     }
-    let sources =
-        StarterSources::new(Modules::in_places(places), Limits::default()).registered(registered);
+    let sources = Arc::new(
+        StarterSources::new(Modules::in_places(places), Limits::default()).registered(registered),
+    );
     let step = FirstStep {
         seat: registered.seat,
         door: &ServiceDoor(&sources),
-        waiting: &ServiceWaiting(&sources),
+        waiting: &ServiceWaiting(Arc::clone(&sources)),
     };
     let outcome = ask_on(&step, &mut Console::standard());
     if matches!(outcome, Outcome::Born(..)) {

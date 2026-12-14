@@ -16,14 +16,3 @@ pub trait Ask {
     /// The code of why there is none: no terminal, a no, no answer.
     fn ask(&mut self, locale: &Locale) -> Result<Birth, Coded>;
 }
-
-/// The question of a window start: the window of the host cannot open a form the module person owns without a description of a
-/// program (a card for the forms), so it says where the person can answer instead.
-#[derive(Clone, Copy, Debug, Default)]
-pub struct WindowPending;
-
-impl Ask for WindowPending {
-    fn ask(&mut self, _: &Locale) -> Result<Birth, Coded> {
-        Err(super::window_outcome::pending())
-    }
-}

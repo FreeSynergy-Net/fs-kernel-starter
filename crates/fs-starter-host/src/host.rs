@@ -4,6 +4,7 @@
 //! Pattern: Adapter: the command of `fs-forms-run` in, an exit code of the starter out.
 
 use std::process::ExitCode;
+use std::sync::Arc;
 
 use fs_forms_run::{Command, Config};
 use fs_interfaces::object::LinkPlan;
@@ -126,8 +127,6 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 Err(code) => return code,
             };
             let sources = sources.slot(slot);
-            // the first start of the person: only a real window of the person's own seat (`first_start::rule`); it never stops the window
-            crate::first_start::window_step(registered.seat, &sources, &c);
             let settings = settings_of(&sources, registered, own);
             say_open_line(settings, acting);
             // the look: word, then the program's setting, then the global one, then admin; the name goes to `fs-forms-run` as `--style`
@@ -136,7 +135,10 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             let layouts = layouts.as_ref();
             Layouts::say_no_frontend(layouts, &c);
             let sources = crate::settings_port::bind(sources, program.as_deref(), owners);
-            let sources = ending_if_picture(sources, &c);
+            let sources = Arc::new(ending_if_picture(sources, &c));
+            // the first start of the person: only a real window of the person's own seat (`first_start::rule`); it never stops the window.
+            // When the person is to be asked, the run shows the form `me` BEFORE the program window (forms builds the program later)
+            let first = crate::first_start::first_act(registered.seat, &sources, &c);
             let code = shell::around_window(
                 registered.watch.as_ref(),
                 places,
@@ -144,7 +146,15 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 slot,
                 &c.frontend,
                 c.resumed,
-                || fs_forms_run::run_code_in(args, &sources, frontends),
+                || match first {
+                    Some(first) => fs_forms_run::run_code_with_first_act(
+                        args,
+                        Arc::clone(&sources) as Arc<dyn fs_forms_run::Sources>,
+                        frontends,
+                        first,
+                    ),
+                    None => fs_forms_run::run_code_in(args, &*sources, frontends),
+                },
             );
             // not left to the drop of the records: the window may keep them alive
             sources.end_what_it_started();

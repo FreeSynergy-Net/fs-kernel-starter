@@ -6,19 +6,15 @@
 //! objects handed in).
 
 use fs_components_words::Locale;
-use fs_forms_run::Config;
 
-use super::ask::{Ask, WindowPending};
+use super::ask::Ask;
 use super::door::{Anchor, PersonDoor};
 use super::outcome::Outcome;
 use super::rule::{FirstStartRule, Move, Run, Seat};
-use super::service_door::ServiceDoor;
-use super::waiting::{ServiceWaiting, Waiting};
-use super::window_form::MeWindow;
-use crate::sources::StarterSources;
+use super::waiting::Waiting;
 
 /// What the rule and the look at `me` say: finished, or the person is to be asked.
-enum Gate {
+pub(super) enum Gate {
     Done(Outcome),
     Ask,
 }
@@ -43,29 +39,8 @@ impl FirstStep<'_> {
         }
     }
 
-    /// The same step for a real window: the question is the window of the form `me`, opened once; the end of the window is told later
-    /// to its observer, which starts the waiting modules after a confirm (this call never births and never starts them).
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "the window owner is not composed yet: the starter holds no WindowOwner and no Module for it (card in the CHECKLIST); only the tests call it"
-        )
-    )]
-    #[must_use]
-    pub fn run_window(&self, run: Run, window: &MeWindow) -> Outcome {
-        // a window is only for a real window start: the terminal command and the system check never open one
-        if !matches!(run, Run::Window { .. }) {
-            return Outcome::Skipped;
-        }
-        match self.gate(run) {
-            Gate::Done(outcome) => outcome,
-            Gate::Ask => window.open(),
-        }
-    }
-
     /// The one rule and the one look at `me`, shared by both ways of asking.
-    fn gate(&self, run: Run) -> Gate {
+    pub(super) fn gate(&self, run: Run) -> Gate {
         let mover = FirstStartRule::decide(self.seat, run);
         if mover == Move::Nothing {
             return Gate::Done(Outcome::Skipped);
@@ -87,26 +62,6 @@ impl FirstStep<'_> {
         match self.door.birth(&birth) {
             Ok(born) => Outcome::Born(born, self.waiting.start()),
             Err(code) => Outcome::Failed(code),
-        }
-    }
-}
-
-/// The step of a window start: said on stderr when there is something to say, never an error of the window (the window opens either
-/// way). The window cannot ask yet ([`WindowPending`]), so a real window with no `me` says where to answer.
-pub(crate) fn window_step(seat: Seat, sources: &StarterSources, c: &Config) {
-    let step = FirstStep {
-        seat,
-        door: &ServiceDoor(sources),
-        waiting: &ServiceWaiting(sources),
-    };
-    let outcome = step.run(
-        Run::window(c),
-        &mut WindowPending,
-        &fs_forms_run::session_locale(),
-    );
-    if !outcome.is_quiet() {
-        for line in outcome.lines() {
-            eprintln!("fs-starter: {line}");
         }
     }
 }

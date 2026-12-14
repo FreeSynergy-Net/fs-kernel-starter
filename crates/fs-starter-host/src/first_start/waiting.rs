@@ -3,6 +3,8 @@
 //!
 //! Pattern: Port (the step says "start them"; which ones and how is behind it) + Adapter over the sources.
 
+use std::sync::Arc;
+
 use fs_forms_run::Coded;
 
 use super::names::PERSON_MODULE;
@@ -25,9 +27,9 @@ pub trait Waiting {
 
 /// The installed modules besides person, in the order they may be started (a module after the ones it requires): the same road as
 /// `--check-system` (service up, heartbeat, forms read); a service that was up already stays as it is.
-pub(crate) struct ServiceWaiting<'a>(pub(crate) &'a StarterSources);
+pub(crate) struct ServiceWaiting(pub(crate) Arc<StarterSources>);
 
-impl Waiting for ServiceWaiting<'_> {
+impl Waiting for ServiceWaiting {
     fn start(&self) -> Vec<Started> {
         self.0
             .start_order_names()

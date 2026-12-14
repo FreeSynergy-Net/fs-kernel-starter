@@ -56,7 +56,7 @@ pub mod slots;
 pub mod sources;
 pub mod update;
 
-pub use first_start::{MeOutcome, MeWindow, Report, Seat, Started, StderrReport, Waiting};
+pub use first_start::Seat;
 pub use host::{HELP, run, version_line};
 pub use invoked_as::{run_as, run_as_in};
 pub use package::{FrontendRef, Package, line as package_line, read as read_package};

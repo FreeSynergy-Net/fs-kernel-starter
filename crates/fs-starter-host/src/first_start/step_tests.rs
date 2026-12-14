@@ -118,21 +118,6 @@ fn no_person_module_means_nothing_to_do() {
     assert_eq!(ask.0.get(), 0);
 }
 
-#[test]
-fn the_window_cannot_ask_yet_and_says_where_to_answer() {
-    let (door, waiting) = (FakeDoor::empty(), FakeWaiting::default());
-    let out = step(Seat::Person, &door, &waiting).run(
-        REAL,
-        &mut super::ask::WindowPending,
-        &Locale::english(),
-    );
-    assert_eq!(
-        out.lines(),
-        ["yellow first-start-pending command=fs-starter me"]
-    );
-    assert_eq!(door.births.get(), 0);
-}
-
 /// A question that never gives a birth: each way it can fail.
 struct Refusing(fs_forms_run::Coded);
 
