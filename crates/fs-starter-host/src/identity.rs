@@ -43,19 +43,18 @@ impl Identity {
 
     /// What the starter attests about the WINDOW of this identity (Q3): `Attested::Program` for the installed program, nothing for
     /// every other kind. Never a module attestation: the module seat of a read link is stamped inside fs-rpc (`neighbour_seat`).
-    // Link mode has no way yet to hand it to fs-rpc (`Composition` takes no attestation for the window; card `window-attested` at
-    // fs-kernel-rpc). `expect` ends this line by itself as soon as the hand-over calls it.
-    #[cfg_attr(
-        not(test),
-        expect(
-            dead_code,
-            reason = "waits for the fs-rpc hook that takes the window's attestation"
-        )
-    )]
     pub(crate) fn attested(&self) -> Option<Attested> {
         self.installed()
             .and_then(|folder| AttestedProgram::of_installed(folder).ok())
             .map(Attested::Program)
+    }
+
+    /// Tell `to` what this identity attests about the window, when it attests anything (Tell, don't ask): the installed program
+    /// tells `Attested::Program`; every other kind tells nothing.
+    pub(crate) fn tell_window(&self, to: impl FnOnce(Attested)) {
+        if let Some(attested) = self.attested() {
+            to(attested);
+        }
     }
 
     /// The name the window runs under; `None`: it runs without one (and `said` has the line).

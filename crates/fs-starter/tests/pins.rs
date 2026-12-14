@@ -168,32 +168,9 @@ fn the_only_patches_are_the_transition_and_the_siblings_of_the_settings_service(
     if dev_block() {
         assert_eq!(
             sections,
-            [
-                "[patch.\"https://github.com/FreeSynergy-Net/fs-crates\"]",
-                "[patch.\"https://github.com/FreeSynergy-Net/fs-components\"]"
-            ],
-            "dev: the registry section and the section that moves forms' own rev of fs-components to the block's"
+            ["[patch.\"https://github.com/FreeSynergy-Net/fs-crates\"]"],
+            "dev: ONE patch section (our registry source)"
         );
-        // The second section: every line the same repo as the block names for fs-components (fs-kernel-components) at the block's rev.
-        let block = dev_rev("fs-kernel-components").expect("the block names fs-kernel-components");
-        let moved = format!(
-            "{{ git = \"https://github.com/FreeSynergy-Net/fs-kernel-components\", rev = \"{block}\" }}"
-        );
-        let lines = ROOT
-            .split("[patch.\"https://github.com/FreeSynergy-Net/fs-components\"]")
-            .nth(1)
-            .expect("the second patch section")
-            .lines()
-            .take_while(|l| !l.starts_with('['))
-            .filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
-            .collect::<Vec<_>>();
-        assert_ne!(lines.len(), 0, "the second patch section has lines");
-        for l in lines {
-            assert!(
-                l.ends_with(&moved),
-                "{l}: not the block rev of fs-kernel-components"
-            );
-        }
         let mut got: Vec<(String, String)> =
             dev_entries().into_iter().map(|e| (e.1, e.0)).collect();
         let mut want: Vec<(String, String)> = DEV_PATCHES

@@ -77,6 +77,15 @@ impl LinkedModules {
         })
     }
 
+    /// The window of this program is attested by the starter as `attested` (only `Attested::Program`; fs-rpc refuses another kind at
+    /// the first opening). Told before the modules are made; after the first opening the composition is spent and nothing changes.
+    pub(crate) fn tell_window(&self, attested: fs_rpc::Attested) {
+        let mut waiting = locked(&self.waiting);
+        if let Some(composition) = waiting.take() {
+            *waiting = Some(composition.with_window_attested(attested));
+        }
+    }
+
     /// Whether a maker for `part` is linked in.
     pub(super) fn has(&self, part: &str) -> bool {
         self.makers.get(part).is_some()

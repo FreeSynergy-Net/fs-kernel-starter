@@ -88,7 +88,7 @@ fn no_method_of_the_port_falls_back_to_its_default() {
         is_sample(),
         forms(),
         command_of(AT, "move"),
-        channel_of(AT, "move"),
+        channel_of(AT, "task.move"),
         can_channel(AT, "move", rec),
         can_command(AT, CREATE, None),
         can_revert(SOURCE, CREATE),
