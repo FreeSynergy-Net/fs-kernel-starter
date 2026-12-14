@@ -14,9 +14,9 @@ repository = "https://github.com/FreeSynergy-Net/fs-starter"
 # TRANSITION (ends as soon as the core of fs-components is in the registry): the registry names `fs-settings`, `-words` and `-mf2` that registry crates ask for
 # go to the same source as the git dependencies below, so the graph has ONE copy of each (foreign code untouched, no fork).
 # DEV-ONLY (CLAUDE.md 4b, 0.7.0 line): fs-kernel-components main 27a4017d (landed), fs-kernel-interfaces next/0.7.0 and fs-kernel-rpc next/0.7.0 by rev. Ends when the 0.7.0 crates are in the registry (then pin by version).
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
 
 fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "93d2b6bf6948c9a48cc7fa58151aa55642ba9b85" }
 fs-module = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", rev = "93d2b6bf6948c9a48cc7fa58151aa55642ba9b85" }
@@ -62,31 +62,3 @@ fs-tasks-sample = { git = "https://github.com/FreeSynergy-Net/fs-module-planning
 fs-person = { git = "https://github.com/FreeSynergy-Net/fs-module-person", rev = "abdbed8bf15f39f53b9b0ec760f1371626011958" }
 fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-module-person", rev = "abdbed8bf15f39f53b9b0ec760f1371626011958" }
 
-# DEV-ONLY (CLAUDE.md 4b, 0.7.0 line): the forms stack (fs-kernel-forms main 20227ec8, landed) still pins fs-kernel-components r3 c746450c; every components crate goes to main 27a4017d so the graph has ONE copy. Ends when forms is released on the landed components.
-[patch."https://github.com/FreeSynergy-Net/fs-kernel-components"]
-fs-components = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-app = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-calendar-grid = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-catalog = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-contract = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-core = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-editor = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-fields = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-form = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-lists = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-measures = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-overlays = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-primitives = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-render = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-replay = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-timeline = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-when = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-widgets = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-components-workbenches = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-notification = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", rev = "27a4017db68de4cc97874cc04e32861d6d4c2324" }
