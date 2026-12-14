@@ -6,6 +6,25 @@ use std::io::Write;
 
 use fs_rpc::Problem;
 
+/// With `FAKE_REFUSE=<form>=<kind>:<status>:<detail>` that form is refused with that kind (`form-source-<kind>`), as a module that has
+/// nothing yet (`not-ready` 503) or does not allow the read (`forbidden` 403) does.
+fn refuse_kind(form: &str) -> Result<(), capnp::Error> {
+    let want = std::env::var("FAKE_REFUSE").unwrap_or_default();
+    let Some((f, rest)) = want.split_once('=') else {
+        return Ok(());
+    };
+    let mut parts = rest.splitn(3, ':');
+    let (Some(kind), Some(status), Some(detail)) = (parts.next(), parts.next(), parts.next())
+    else {
+        return Ok(());
+    };
+    if f != form {
+        return Ok(());
+    }
+    let status = status.parse().unwrap_or(500);
+    Err(Problem::new(format!("form-source-{kind}"), kind, detail, status).into_error())
+}
+
 /// Log the read; refuse the scope like a module does: a one-record form needs a record id (404), the scope `gone` is a record that
 /// was deleted (404), and with `FAKE_ONLY_SCOPE=<form>=<scope>` that form is served in that scope only (404).
 ///
@@ -22,6 +41,7 @@ pub fn refuse_scope(form: &str, scope: &str, single: bool) -> Result<(), capnp::
             let _ = writeln!(file, "{form} {scope}");
         }
     }
+    refuse_kind(form)?;
     let only = std::env::var("FAKE_ONLY_SCOPE").unwrap_or_default();
     let other = only
         .split_once('=')

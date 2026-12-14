@@ -11,7 +11,7 @@ use super::answer::Limits;
 use super::entries::Wire;
 use super::lines::SourceRead;
 use super::range::Version;
-use super::refusal::refusal_or;
+use super::refusal::{located, refusal_or};
 use super::revisions::revisions;
 use super::service::{ANSWER, UNREACHABLE, cause, text};
 
@@ -110,8 +110,19 @@ pub async fn read_pages(
                 eprintln!("{}", read.line());
                 out.forms.push(data);
             }
-            Err(code) if wire.tolerates(&code) => out.problems.push((wire.source, code)),
-            Err(code) => return Err(code),
+            Err(code) => {
+                // every refusal says which form of which source was asked (the door's reason and status are on it already)
+                let form = format!(
+                    "{}@{}.{}",
+                    wire.form.form.name, wire.form.form.major, wire.form.form.minor
+                );
+                let code = located(code, &form, wire.source);
+                if wire.tolerates(&code) {
+                    out.problems.push((wire.source, code));
+                } else {
+                    return Err(code);
+                }
+            }
         }
     }
     Ok(out)

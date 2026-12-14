@@ -49,7 +49,13 @@ impl StarterSources {
             .iter()
             .find(|f| f.declared.form.name == form)
             .map(|f| f.rows.len())
-            .ok_or_else(|| contract("form-not-read"))
+            // a form the service had nothing for yet (`not-ready`) is its refusal, as before
+            .ok_or_else(|| {
+                records
+                    .problems
+                    .first()
+                    .map_or_else(|| contract("form-not-read"), |(_, c)| c.clone())
+            })
     }
 
     /// The records of `module`, asked for by its name: the need (`name@=<contract_version>`) is derived HERE, from the contract version

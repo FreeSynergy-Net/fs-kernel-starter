@@ -67,6 +67,36 @@ impl UnknownScope {
     }
 }
 
+/// The refusal "the service has nothing yet" (`form-source-not-ready`, 503): not a fault, the module is up and holds no data (a catalog
+/// before its first source is read). The word is the contract's (`REFUSED_NOT_READ` of fs-kernel-catalogs); fs-interfaces has no
+/// constant for it yet (card), so it stands here once.
+///
+/// Pattern: Specification - a predicate over `Coded` (`is`); the one place that knows the code, so a probe asks it and never compares text.
+#[derive(Clone, Copy, Debug)]
+pub(super) struct NotReady;
+
+impl NotReady {
+    const CODE: &'static str = "form-source-not-ready";
+
+    /// Is `code` this refusal?
+    #[must_use]
+    pub(super) fn is(code: &Coded) -> bool {
+        code.code == Self::CODE
+    }
+}
+
+/// `code` with the place of the read that was refused, so every refusal line says WHAT was asked: `form=<id>@<major>.<minor>`,
+/// `source=<n>` and, for a refusal of the service, `kind=<kind>` (the door's own `reason` and `status` are on it already).
+#[must_use]
+pub(super) fn located(code: Coded, form: &str, source: u32) -> Coded {
+    let kind = code.code.strip_prefix(PREFIX).map(str::to_owned);
+    let code = code.with("form", form).with("source", source.to_string());
+    match kind {
+        Some(k) => code.with("kind", k),
+        None => code,
+    }
+}
+
 /// The refusal of a failed call: the code of the problem the error carries (`form-source-unknown-form`), else `fallback`.
 pub(super) fn refusal_or(error: &capnp::Error, module: &str, why: &str, fallback: &str) -> Coded {
     let problem = Problem::from_error(error);
@@ -100,6 +130,19 @@ mod tests {
         ] {
             assert_eq!(kind_code(bad), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn only_the_not_ready_word_is_not_ready_and_a_refusal_says_where_it_was_asked() {
+        assert!(NotReady::is(&Coded::new("form-source-not-ready")));
+        for other in ["form-source-forbidden", "form-source-not-yet", "not-ready"] {
+            assert!(!NotReady::is(&Coded::new(other)), "{other}");
+        }
+        let got = located(Coded::new("form-source-forbidden"), "offer@1.0", 0);
+        let has = |k: &str, v: &str| got.params.iter().any(|(a, b)| a == k && b == v);
+        assert!(has("form", "offer@1.0") && has("source", "0") && has("kind", "forbidden"));
+        let host = located(Coded::new("host-notice-data-answer"), "f@1.0", 1);
+        assert!(host.params.iter().all(|(k, _)| k != "kind"));
     }
 
     #[test]

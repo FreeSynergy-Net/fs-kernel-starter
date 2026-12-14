@@ -182,9 +182,12 @@ impl StarterSources {
         chosen.say(module);
         let (wires, not_probed) = probe::split(chosen);
         let records = self.read_probe(known, &wires)?;
+        // a source 0 read only tolerates `not-ready` (`Wire::tolerates`): the service is up and holds nothing yet
+        let empty = records.problems.iter().map(|(_, c)| c.clone()).collect();
         Ok(Probed {
             read: read_lines(module, &records, began.elapsed()),
             not_probed,
+            empty,
         })
     }
 

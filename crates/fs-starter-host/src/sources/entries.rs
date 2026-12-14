@@ -8,7 +8,7 @@
 use fs_forms_bind::ModuleForm;
 use fs_forms_run::Coded;
 
-use super::refusal::UnknownScope;
+use super::refusal::{NotReady, UnknownScope};
 
 /// One entry of `forms.json`: the form the module keeps and the data type of its records.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -57,10 +57,13 @@ pub struct Wire {
 impl Wire {
     /// Is the refusal `code` of this read only a problem of its source (the others are read), not a failure of the whole read?
     /// The sources from number 2 always; a source that follows a choice when the chosen record is gone ([`UnknownScope`]): the window
-    /// then takes the choice back. Every other refusal of a first source stays an error (without it there is nothing to draw).
+    /// then takes the choice back; a read without a layout (source 0: `probe`, `connect`) when the service has nothing yet
+    /// ([`NotReady`]: empty, not a fault). Every other refusal of a first source stays an error (without it there is nothing to draw).
     #[must_use]
     pub(super) fn tolerates(&self, code: &Coded) -> bool {
-        self.source >= 2 || (self.follows && UnknownScope::is(code))
+        self.source >= 2
+            || (self.follows && UnknownScope::is(code))
+            || (self.source == 0 && NotReady::is(code))
     }
 }
 

@@ -8,7 +8,7 @@
 //! Pattern: Specification – one predicate ("needs a record scope") splits the reads of a selection into those the probe makes and those it names; Query Object ([`DeclaredScopes`]) for the scopes a module declares.
 
 use fs_forms_bind::FormRef;
-use fs_forms_run::DeclaredCommand;
+use fs_forms_run::{Coded, DeclaredCommand};
 
 use super::entries::{Selection, Wire};
 
@@ -18,13 +18,18 @@ pub const SINGLE_RECORD: &str = "single-record";
 /// The code of the yellow finding for a form the probe did not read.
 pub const NOT_PROBED: &str = "single-record-not-probed";
 
-/// What a probe did: one `read` line per form read, and the forms it left out (`name@major.minor`).
+/// The code of the yellow finding for a form whose service answered `not-ready`: the module is up and holds nothing yet.
+pub const EMPTY: &str = "module-empty";
+
+/// What a probe did: one `read` line per form read, the forms it left out (`name@major.minor`), and the forms that were empty.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Probed {
     /// The lines of the reads, as `read_lines` makes them.
     pub read: Vec<String>,
     /// The forms of the module that need a record scope and were not read.
     pub not_probed: Vec<String>,
+    /// The reads the service answered with `not-ready` (nothing read yet): empty, not a fault, said yellow (`empty_lines`).
+    pub empty: Vec<Coded>,
 }
 
 impl Probed {
@@ -34,6 +39,28 @@ impl Probed {
         self.not_probed
             .iter()
             .map(|f| format!("{NOT_PROBED} module={module} form={f}"))
+            .collect()
+    }
+}
+
+impl Probed {
+    /// The yellow findings for the reads that were empty: `module-empty module=M form=F source=N kind=K status=S reason="<the door's text>"`
+    /// (what the refusal carried; a parameter it did not carry is left out).
+    ///
+    /// Pattern: Formatter (a refusal in, one stable line out; the decision "empty, not a fault" was made once, by `Wire::tolerates`).
+    #[must_use]
+    pub fn empty_lines(&self, module: &str) -> Vec<String> {
+        self.empty
+            .iter()
+            .map(|c| {
+                let said = |key: &str| c.params.iter().find(|(k, _)| k == key).map(|(_, v)| v);
+                let mut words = vec![format!("{EMPTY} module={module}")];
+                for key in ["form", "source", "kind", "status"] {
+                    words.extend(said(key).map(|v| format!("{key}={v}")));
+                }
+                words.extend(said("reason").map(|v| format!("reason={v:?}")));
+                words.join(" ")
+            })
             .collect()
     }
 }

@@ -128,6 +128,9 @@ fn check_modules(sources: &StarterSources, r: &mut Report, seat: crate::Seat) {
                 for line in probed.not_probed_lines(&known.name) {
                     r.say(Verdict::Yellow, &line);
                 }
+                for line in probed.empty_lines(&known.name) {
+                    r.say(Verdict::Yellow, &line);
+                }
             }
             Err(code) if me.hides(&known.name, &code) => {}
             Err(code) => r.say(
