@@ -16,7 +16,9 @@ name = "fs_starter_host"
 default = ["process"]
 process = []
 linked = []
-# For tests of programs and modules over a linked start: the window can be attested as an installed program (`Registered::window_attested_as`).
+# TESTS ONLY, NEVER FOR RELEASE (security): the window can be attested as an installed program BY NAME (`Registered::window_attested_as`). Only
+# [dev-dependencies] and this entry may name it; never `default`, never a [dependencies] edge, never the binary. Gate: `crates/fs-starter/tests/test_support_gate.rs`
+# (K1, red on any such place); the release job also checks the shipped graph (CHECKLIST.md).
 test-support = []
 
 # The binary a person (or the program's launcher) starts. Its name is the name of the repository.

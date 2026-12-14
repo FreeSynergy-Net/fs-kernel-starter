@@ -233,6 +233,9 @@ impl Registered {
     /// Test support: attest the window as the installed program `program`, the way the start of an installed program does (the same code
     /// path: `Identity::tell_window` into [`Registered::tell_window`]). Nothing is told for a name that is no program name.
     ///
+    /// SECURITY: the feature `test-support` is for tests only and NEVER for a release (it attests a window by name). Only dev-dependencies
+    /// switch it on; the gate `crates/fs-starter/tests/test_support_gate.rs` (K1) is red for any other place.
+    ///
     /// Pattern: Tell, don't ask (the identity says what it attests; the host only passes it on).
     #[cfg(feature = "test-support")]
     #[must_use]

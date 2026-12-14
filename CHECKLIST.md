@@ -67,5 +67,6 @@ Open items for 0.7.0 stay `[ ]` until the 0.7.0 branch has landed.
 - [ ] Windows MSI: ship a copy `fs-<name>.exe` of `fs-starter.exe` as launcher shim (owner fs-blueprint `package_msi.rs`); deb builder: add the launcher link.
 - [ ] `tests/sample_data.rs` line 242: `move` is Refused (locked); the writing column belongs to forms/catalog (owner forms; tag gate).
 - [ ] Tag gates for starter 0.7.0: registry pins without `[patch]`, pinned repos tagged first, then the starter last.
+- [ ] K1 gate, CI half (owner C4/C5, in fs-tool-release): the release job also runs `cargo tree -e features -i fs-starter-host` on the shipped binary graph and is red if `test-support` appears (the manifest half is `crates/fs-starter/tests/test_support_gate.rs`).
 - [ ] W-1 / N1 (SECURITY, FULL review before V1; owner fs-rpc, with a card there): Windows pipe names are global (the cause of the run 7/8 test isolation trouble). Production pipe per user SID and/or owner-only DACL plus `FILE_FLAG_FIRST_PIPE_INSTANCE`; the client verifies the identity of the server (a squatter that creates the pipe first must be refused).
 - [ ] V1: one operating-system user per module service (see the V1 line above); the first-start module-seat proof depends on it.
