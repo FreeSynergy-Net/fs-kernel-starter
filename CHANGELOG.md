@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.7.0
+
+- starter 0.7.0: the 0.7.0 contract line (module seat contract, window attestation Attested::Program, ready-refresh reload, 0.7 API).
+- Written with AI help (Claude Sonnet 5.5), tested by CI, not by a person.
+
 ## 0.0.29
 
 - 0.0.29 fixes, in short: the window of a module that waits for its owner refreshes by itself; module services write a log; the floor of fs-interfaces is 0.6.18; two small `--check-system` items (N2, N3); no yellow when-open line while the settings service only waits.
