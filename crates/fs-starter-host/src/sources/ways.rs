@@ -12,6 +12,7 @@ use std::sync::Arc;
 use fs_forms_run::Coded;
 use fs_interfaces::module::Refusal;
 use fs_interfaces::object::{LinkPlan, Registry, Way};
+use fs_kernel_registry::Keyed as _;
 use fs_rpc::Hold;
 
 use super::opening::Opening;
@@ -73,7 +74,7 @@ impl StarterSources {
 
 /// A refusal of the plan or of a way as the code of the window; `cause` is the kind of the refusal.
 fn refused(part: &str, no: &Refusal) -> Coded {
-    cause(UNREACHABLE, part, &no.kind).with("status", no.status.to_string())
+    cause(UNREACHABLE, part, no.kind().key()).with("status", no.status().code().to_string())
 }
 
 /// Every part has a way in this build; asked for ALL of them before the first is opened.

@@ -151,7 +151,7 @@ impl Way<Arc<Hold>> for ProcessWay {
             self.reach(part)
                 .map(|h| Box::new(Arc::new(h)))
                 .map_err(|code| {
-                    let no = Refusal::of(&code.code, 502, part);
+                    let no = Refusal::from_wire(&code.code, 502, part, None);
                     locked(&self.opening.failed).insert(part.to_owned(), code);
                     no
                 })
