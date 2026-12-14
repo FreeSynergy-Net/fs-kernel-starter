@@ -22,3 +22,4 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] The starter reads `fs.look.color-scheme`, but settings write `fs.look.scheme`: one key (owner: components, see its checklist); the window host needs `--color-scheme`.
 - [ ] Proof per style from the installed package: a test showing that choosing a style changes what the window draws (not only the log line).
 - [ ] Name which program reads the settings `fs.shell.week-start`, `fs.shell.refresh-ms` and the icon-set, font, motion and sound look settings; settings nobody reads are removed or wired.
+- [ ] Live repaint: the look follower must apply a new theme on the UI thread and ask for a redraw; prove it in a RUNNING window end to end (settings program, service, window) and from the installed package, not only in a unit test.
