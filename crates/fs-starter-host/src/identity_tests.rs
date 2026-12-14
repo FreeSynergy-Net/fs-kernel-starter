@@ -95,3 +95,26 @@ fn only_the_installed_program_attests_a_program() {
         assert_eq!(attests(&other), None, "{other:?}");
     }
 }
+
+/// The window is told `Attested::Program` for the installed program only; every other kind tells nothing.
+#[test]
+fn only_the_installed_program_tells_the_window_a_program() {
+    let told = |i: &Identity| {
+        let mut said = Vec::new();
+        i.tell_window(|a| said.push(a));
+        said
+    };
+    assert_eq!(
+        told(&installed("tasks")),
+        vec![Attested::Program(
+            AttestedProgram::of_installed("tasks").unwrap()
+        )]
+    );
+    for other in [
+        mine("tasks"),
+        Identity::Borrowed("tasks".to_owned()),
+        Identity::Nameless,
+    ] {
+        assert!(told(&other).is_empty(), "{other:?}");
+    }
+}

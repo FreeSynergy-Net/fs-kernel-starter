@@ -100,7 +100,7 @@ fn every_method_with_a_default_says_what_the_wrapped_records_say() {
     assert_eq!(h.module_words().is_some(), w.module_words().is_some());
     assert_eq!(h.forms(), w.forms());
     assert_eq!(h.command_of(AT, "move"), w.command_of(AT, "move"));
-    assert_eq!(h.channel_of(AT, "move"), w.channel_of(AT, "move"));
+    assert_eq!(h.channel_of(AT, "task.move"), w.channel_of(AT, "task.move"));
     assert_eq!(
         h.can_channel(AT, "move", rec),
         w.can_channel(AT, "move", rec)
@@ -170,7 +170,7 @@ fn the_page_may_create_so_the_command_without_a_record_is_allowed() {
 #[test]
 fn a_command_of_the_module_has_its_channel() {
     let h = held();
-    assert_eq!(h.channel_of(AT, "move").as_deref(), Some("move"));
+    assert_eq!(h.channel_of(AT, "task.move").as_deref(), Some("move"));
 }
 
 #[test]

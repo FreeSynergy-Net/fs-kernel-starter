@@ -233,7 +233,10 @@ fn announce(
                 modules = Some(p.modules.clone());
                 types = p.types.clone();
                 match identity::of(path, &p.program, places) {
-                    Ok(found) => program = found.name(),
+                    Ok(found) => {
+                        found.tell_window(|attested| registered.tell_window(attested));
+                        program = found.name();
+                    }
                     Err(line) => {
                         eprintln!("fs-starter: {line}");
                         return Err(ExitCode::from(Exit::FAILED.code()));
