@@ -2494,9 +2494,9 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.6.17"
+version = "0.6.18"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "6e2ca4813c6ba468540be1503ad04da1c78b881231b52defb585d9463dd33ef3"
+checksum = "879a9e68427a4b49310bc5ea7132cd73d54944fa59d08326e7b04fbf780f1bae"
 dependencies = [
  "capnp",
  "fs-kernel-decision",
