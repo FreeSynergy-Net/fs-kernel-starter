@@ -15,6 +15,7 @@ use fs_forms_run::{
 
 use super::admission::ModuleName;
 use super::entries::{Wanted, select};
+use super::fetched::Fetched;
 use super::follow::{Wires, idle_at_start};
 use super::held::{HeldRecords, attach_of};
 use super::known_versions::TOO_OLD;
@@ -24,6 +25,7 @@ use super::opening::{Say, Wish};
 use super::outdated::OUTDATED;
 use super::outdated_words;
 use super::providers::NOT_DECLARED;
+use super::ready_refresh::Subscriber;
 use super::session::Session;
 use super::starter::{StarterSources, line, read_lines};
 use super::watch::Identity;
@@ -111,7 +113,11 @@ impl StarterSources {
         };
         let part = self.open_module(&start, &known.name, wish).map_err(said)?;
         let began = std::time::Instant::now();
-        let (mut records, levels) = self.read_level(&part, known, &forms).map_err(said)?;
+        let Fetched {
+            mut records,
+            levels,
+            standing,
+        } = self.read_level(&part, known, &forms).map_err(said)?;
         // a source that could not be placed or read is a problem of that source, shown by the window (never a silent empty block)
         let first = wanted.first().map_or(0, |w| w.n);
         records
@@ -126,7 +132,7 @@ impl StarterSources {
         eprintln!("{}", level::line(&known.name, levels.service, levels.used));
         let session = (levels.used >= HISTORY_FROM).then(|| {
             let part = Arc::clone(&part);
-            let session = Session::new(part, &known.name, me, self.limits.time, counter);
+            let session = Session::new(part, &known.name, me, self.limits.time, counter.clone());
             Arc::new(session)
         });
         let held = match &session {
@@ -134,6 +140,10 @@ impl StarterSources {
             None => Held::Plain(Arc::clone(&part)),
         };
         start.links.put(&known.name, held);
+        // the module waits for its owner: the page is the empty one, and the window is told when the module answers (`ready_refresh.rs`)
+        if standing.is_waiting() {
+            self.until_ready(known, &forms, Some(Subscriber::of(&counter)));
+        }
         // a gesture of the window goes back to this module through the port `Writer`, over the same handle
         let writer = ModuleWriter::new(self.clone(), &known.name, wires.clone(), part, session);
         Ok(HeldRecords::new(
@@ -144,6 +154,7 @@ impl StarterSources {
             &known.name,
             start.links,
         )
+        .counting(counter)
         .following(wants, wires))
     }
 }

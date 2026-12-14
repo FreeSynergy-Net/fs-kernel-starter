@@ -12,6 +12,7 @@ pub mod module;
 pub mod planning;
 pub mod requires;
 pub mod sets;
+pub mod waiting; // a module that waits for its owner (the fake in mode `late` / `never` / `empty`)
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};

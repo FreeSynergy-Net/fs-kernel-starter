@@ -65,8 +65,13 @@ impl StarterSources {
             },
         );
         let read = |wires: &[Wire]| {
-            self.read_level(&part, known, wires)
-                .map(|(records, _)| records)
+            self.read_level(&part, known, wires).map(|read| {
+                // a module that waits for its owner: ask again later (no window to tell yet; the first window that reads it joins)
+                if read.standing.is_waiting() {
+                    self.until_ready(known, wires, None);
+                }
+                read.records
+            })
         };
         match read(wires) {
             // a form served only in a scope of its own: take the word the module declares, then read again

@@ -8,7 +8,10 @@ use fs_rpc::Problem;
 
 /// With `FAKE_REFUSE=<form>=<kind>:<status>:<detail>` that form is refused with that kind (`form-source-<kind>`), as a module that has
 /// nothing yet (`not-ready` 503) or does not allow the read (`forbidden` 403) does.
-fn refuse_kind(form: &str) -> Result<(), capnp::Error> {
+///
+/// # Errors
+/// The problem `form-source-<kind>` when `FAKE_REFUSE` names this form.
+pub fn refuse_kind(form: &str) -> Result<(), capnp::Error> {
     let want = std::env::var("FAKE_REFUSE").unwrap_or_default();
     let Some((f, rest)) = want.split_once('=') else {
         return Ok(());
