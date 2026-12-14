@@ -55,7 +55,7 @@ fn move_call(source: SourceId, record: &str) -> Invocation {
     Invocation {
         source,
         form: FORM.to_owned(),
-        command: "move".to_owned(),
+        command: "task.move".to_owned(),
         record: Some(record.to_owned()),
         args: vec![("column".to_owned(), "a-new-column".to_owned())],
         expect: None,

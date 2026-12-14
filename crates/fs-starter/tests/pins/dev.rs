@@ -7,7 +7,7 @@ const GH: &str = "https://github.com/FreeSynergy-Net";
 /// a crate or repo outside it is red). Every repo has ONE rev in the block, a full 40-hex sha.
 pub const DEV_PATCHES: [(&str, &[&str]); 6] = [
     (
-        "fs-components",
+        "fs-kernel-components",
         &["fs-settings", "fs-components-words", "fs-components-mf2"],
     ),
     (
