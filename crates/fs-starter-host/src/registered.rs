@@ -230,6 +230,18 @@ impl Registered {
         let _ = attested;
     }
 
+    /// Test support: attest the window as the installed program `program`, the way the start of an installed program does (the same code
+    /// path: `Identity::tell_window` into [`Registered::tell_window`]). Nothing is told for a name that is no program name.
+    ///
+    /// Pattern: Tell, don't ask (the identity says what it attests; the host only passes it on).
+    #[cfg(feature = "test-support")]
+    #[must_use]
+    pub fn window_attested_as(self, program: &str) -> Self {
+        crate::identity::Identity::Installed(program.to_owned())
+            .tell_window(|attested| self.tell_window(attested));
+        self
+    }
+
     /// Name who sits at this start; only a seat that is named takes the first start of the person (`first_start`).
     #[must_use]
     pub fn seat(mut self, seat: Seat) -> Self {

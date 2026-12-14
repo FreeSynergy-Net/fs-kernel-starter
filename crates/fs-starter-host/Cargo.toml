@@ -16,6 +16,8 @@ name = "fs_starter_host"
 default = ["process"]
 process = []
 linked = []
+# For tests of programs and modules over a linked start: the window can be attested as an installed program (`Registered::window_attested_as`).
+test-support = []
 
 # The binary a person (or the program's launcher) starts. Its name is the name of the repository.
 [[bin]]

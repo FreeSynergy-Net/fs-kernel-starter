@@ -11,7 +11,7 @@
 //! here: the starter reader and writer, the contract, the person service and its store.
 //!
 //! Pattern: Scenario test (given a stored profile, when a second writer moves it, then the stale save is a conflict).
-#![cfg(all(feature = "linked", unix))]
+#![cfg(all(feature = "linked", feature = "test-support", unix))]
 
 use std::path::PathBuf;
 
@@ -40,7 +40,11 @@ fn host(data: &std::path::Path) -> StarterSources {
     );
     let modules = linked.modules(&places);
     StarterSources::new(modules, Limits::default())
-        .registered(&Registered::default().linked(linked))
+        .registered(
+            &Registered::default()
+                .linked(linked)
+                .window_attested_as("tasks"),
+        )
         .linked_by(LinkPlan::read("*=linked").unwrap())
 }
 
