@@ -25,12 +25,20 @@ use super::starter::StarterSources;
 pub(super) struct Subscriber {
     counter: ChangeCounter,
     repaint: Arc<dyn Repaint>,
+    /// Reads the forms of the module again into the window's records (nothing in the window does it when the counter grows).
+    refresh: Arc<dyn Fn() + Send + Sync>,
 }
 
 impl Subscriber {
     /// A window with this counter, woken the way a window of the program is (`BlincRepaint`).
-    pub(super) fn of(counter: &ChangeCounter) -> Self {
-        Self::with(counter, Arc::new(BlincRepaint))
+    pub(super) fn of(counter: &ChangeCounter, refresh: Arc<dyn Fn() + Send + Sync>) -> Self {
+        Self::with(counter, Arc::new(BlincRepaint)).refreshing(refresh)
+    }
+
+    /// The same window, its records read again by `refresh` when it is told (before the count).
+    pub(super) fn refreshing(mut self, refresh: Arc<dyn Fn() + Send + Sync>) -> Self {
+        self.refresh = refresh;
+        self
     }
 
     /// A window with this counter and this wake.
@@ -38,10 +46,14 @@ impl Subscriber {
         Self {
             counter: counter.clone(),
             repaint,
+            refresh: Arc::new(|| {}),
         }
     }
 
+    /// Read again, then count, then wake: the window draws what the module says now. The forms of fs-forms-run 0.9 read the counter
+    /// nowhere in a window (no `ChangeWatch::read_if_grew` outside its tests), so the records are read here, not by the window.
     fn tell(&self) {
+        (self.refresh)();
         self.counter.bump();
         self.repaint.wake();
     }

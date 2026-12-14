@@ -16,7 +16,7 @@ use fs_forms_run::{
 use super::admission::ModuleName;
 use super::entries::{Wanted, select};
 use super::fetched::Fetched;
-use super::follow::{Wires, idle_at_start};
+use super::follow::{Wires, idle_at_start, reload_into};
 use super::held::{HeldRecords, attach_of};
 use super::known_versions::TOO_OLD;
 use super::level::{self, HISTORY_FROM};
@@ -140,15 +140,30 @@ impl StarterSources {
             None => Held::Plain(Arc::clone(&part)),
         };
         start.links.put(&known.name, held);
-        // the module waits for its owner: the page is the empty one, and the window is told when the module answers (`ready_refresh.rs`)
-        if standing.is_waiting() {
-            self.until_ready(known, &forms, Some(Subscriber::of(&counter)));
-        }
         // a gesture of the window goes back to this module through the port `Writer`, over the same handle
-        let writer = ModuleWriter::new(self.clone(), &known.name, wires.clone(), part, session);
+        let writer = Arc::new(ModuleWriter::new(
+            self.clone(),
+            &known.name,
+            wires.clone(),
+            part,
+            session,
+        ));
+        // the module waits for its owner: the page is the empty one, and the window is told when the module answers (`ready_refresh.rs`):
+        // its forms are read again into the records of the window, then counted and woken
+        if standing.is_waiting() {
+            let (w, fresh, stale) = (
+                Arc::clone(&writer) as Arc<dyn fs_forms_run::Writer>,
+                Arc::clone(&records.fresh),
+                Arc::clone(&records.stale),
+            );
+            let refresh = Arc::new(move || {
+                reload_into(Some(&*w), &fresh, &stale);
+            });
+            self.until_ready(known, &forms, Some(Subscriber::of(&counter, refresh)));
+        }
         Ok(HeldRecords::new(
             FormRecords {
-                writer: Some(Arc::new(writer)),
+                writer: Some(writer),
                 ..records
             },
             &known.name,
