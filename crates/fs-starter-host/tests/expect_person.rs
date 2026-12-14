@@ -49,12 +49,25 @@ fn host(data: &std::path::Path) -> StarterSources {
 }
 
 fn want() -> Vec<Wanted> {
-    vec![Wanted {
-        n: 1,
-        data_type: "Profile".into(),
-        scope: String::new(),
-        forms: vec!["rows".into()],
-    }]
+    vec![
+        Wanted {
+            n: 1,
+            data_type: "Profile".into(),
+            scope: String::new(),
+            forms: vec!["rows".into()],
+        },
+        // the form that offers the owner's first act (`me.create`) is of type Person
+        Wanted {
+            n: 2,
+            data_type: "Person".into(),
+            scope: String::new(),
+            forms: vec!["me".into()],
+        },
+    ]
+}
+
+fn at_me() -> FormAt<'static> {
+    FormAt::new(SourceId::from_layout(2), "me")
 }
 
 fn at() -> FormAt<'static> {
@@ -67,15 +80,34 @@ fn accepted(answer: &(Answer, Option<String>)) -> bool {
     matches!(answer.0, Answer::Accepted)
 }
 
-/// Every text the first record of the form shows, in one line (the name is among them).
+/// Every text of the rows of the `rows` form (source 1), in one line; the owner's own profile (made by `me.create`) is among them.
 fn shown(records: &dyn Records) -> String {
-    let forms = records.forms();
-    let row = &forms[0].rows[0];
-    row.values
+    records
+        .forms()
         .iter()
+        .filter(|f| f.source == 1)
+        .flat_map(|f| f.rows.iter())
+        .flat_map(|row| row.values.iter())
         .flat_map(|(_, v)| v.iter().map(|t| t.text.clone()))
         .collect::<Vec<_>>()
         .join("|")
+}
+
+/// The key of the row of the profile made by name (`me.create` made another one, the owner's own).
+fn id_of(records: &dyn Records, name: &str) -> String {
+    records
+        .forms()
+        .iter()
+        .filter(|f| f.source == 1)
+        .flat_map(|f| f.rows.iter())
+        .find(|row| {
+            row.values
+                .iter()
+                .any(|(_, v)| v.iter().any(|t| t.text == name))
+        })
+        .unwrap_or_else(|| panic!("no row named {name}"))
+        .key
+        .clone()
 }
 
 /// What the write gate does at the opening of a dialog: the pin of the record is held by the dialog.
@@ -119,7 +151,7 @@ fn the_carried_revision_is_saved_and_a_stale_save_is_a_conflict_over_the_real_pe
         .expect("connect");
     let first: &dyn Records = &first_held;
     // the first act on an owner-less store: `me.create` with a name (human only), then the first profile
-    let me = first.invoke_command_made(at(), "me.create", None, &[("name".into(), "Owner".into())]);
+    let me = first.invoke_command_made(at_me(), "me.create", None, &[("name".into(), "Owner".into())]);
     assert!(accepted(&me), "me.create: {me:?}");
     let made = first.invoke_command_made(
         at(),
@@ -128,7 +160,7 @@ fn the_carried_revision_is_saved_and_a_stale_save_is_a_conflict_over_the_real_pe
         &[("name".into(), "Ada".into())],
     );
     assert!(accepted(&made), "create: {made:?}");
-    let id = first.forms()[0].rows[0].key.clone();
+    let id = id_of(first, "Ada");
     let rev0 = first
         .revision(at(), &id)
         .expect("the record carries a revision (RecordView.revision)");
