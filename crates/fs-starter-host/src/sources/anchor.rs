@@ -1,9 +1,11 @@
 //! What the first start of the person needs from the sources: whether a module is installed, how many records a form of it holds, and
-//! which modules a first start may start. The reads and calls go the roads every read of the host goes (`read_probe`, `invoke`).
+//! which modules a first start may start, and the records of a module asked for by its name. The reads and calls go the roads every read of the host goes (`read_probe`, `invoke`).
 //!
-//! Pattern: Facade (three small questions over the sources; the decisions are in `first_start`).
+//! Pattern: Facade (four small questions over the sources; the decisions are in `first_start`).
 
-use fs_forms_run::Coded;
+use std::sync::Arc;
+
+use fs_forms_run::{Coded, Records};
 
 use super::declared;
 use super::entries::select;
@@ -48,6 +50,24 @@ impl StarterSources {
             .find(|f| f.declared.form.name == form)
             .map(|f| f.rows.len())
             .ok_or_else(|| contract("form-not-read"))
+    }
+
+    /// The records of `module`, asked for by its name: the need (`name@=<contract_version>`) is derived HERE, from the contract version
+    /// the module itself declares, in this one place (a caller never writes a need for a module it only knows by name). The lines of the
+    /// hold go to `say`.
+    ///
+    /// # Errors
+    /// `host-notice-source-unknown` (no such module), else the codes of [`Self::connect_saying`].
+    pub(crate) fn connect_module_saying(
+        &self,
+        module: &str,
+        say: impl Fn(String) + Send + 'static,
+    ) -> Result<Arc<dyn Records>, Coded> {
+        let known = self
+            .modules
+            .find(module)
+            .ok_or_else(|| Coded::new("host-notice-source-unknown").with("contract", module))?;
+        self.connect_saying(&format!("{module}@={}", known.contract_version), say)
     }
 
     /// The names of the installed modules in the order they may be started (a module after the ones it requires).

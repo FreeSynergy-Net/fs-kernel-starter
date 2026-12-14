@@ -34,6 +34,8 @@ mod step_tests;
 #[cfg(test)]
 mod tty_tests;
 #[cfg(test)]
+mod window_first_tests;
+#[cfg(test)]
 mod window_tests;
 
 pub use rule::Seat;

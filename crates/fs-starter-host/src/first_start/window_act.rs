@@ -26,8 +26,17 @@ pub(crate) fn first_act(seat: Seat, sources: &Arc<StarterSources>, c: &Config) -
     let said: Arc<dyn Report> = Arc::new(StderrReport);
     let door = ServiceDoor(sources);
     act_over(seat, Run::window(c), &door, &waiting, &said, || {
-        sources.connect_saying(PERSON_MODULE, |line| eprintln!("fs-starter: {line}"))
+        person_records(sources, |line| eprintln!("fs-starter: {line}"))
     })
+}
+
+/// The records the first act draws from: the module person by its NAME, the need derived from what is installed (a bare name is
+/// not a need: `connect_saying("person")` was refused as `cause=range` and no first act was ever built).
+pub(super) fn person_records(
+    sources: &StarterSources,
+    say: impl Fn(String) + Send + 'static,
+) -> Result<Arc<dyn fs_forms_run::Records>, fs_forms_run::Coded> {
+    sources.connect_module_saying(PERSON_MODULE, say)
 }
 
 /// The same over ports (the tests give fakes): `records` is read only when the person is to be asked.
