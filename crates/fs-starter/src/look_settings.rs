@@ -1,5 +1,5 @@
-//! The keys and words of the look settings of the scaffold: `fs.look.theme` (the style, by name), `fs.look.color-scheme` (`system`, `light`,
-//! `dark`), `fs.look.icon-set`, `fs.look.font`, `fs.look.motion`, `fs.look.sound` (by name). A theme is only CSS (no icon, no font), global and
+//! The keys and words of the look settings of the scaffold: `fs.look.theme` (the style, by name), `fs.look.scheme` (`light`,
+//! `dark`; declared by the settings side, `fs_settings::SCHEME`; no stored word = `system`), `fs.look.icon-set`, `fs.look.font`, `fs.look.motion`, `fs.look.sound` (by name). A theme is only CSS (no icon, no font), global and
 //! complete, overridable per program (the layers of fs-settings: program over person over default).
 //!
 //! The DECLARATIONS are not here: they are data in `catalog/settings.toml` (`scaffold_catalog` in [`crate::settings`]); the lists of names are named there
@@ -10,8 +10,9 @@
 
 /// `fs.look.theme`: the style (CSS) by name.
 pub const THEME: (&str, &str) = ("look", "theme");
-/// `fs.look.color-scheme`: [`SCHEME_SYSTEM`], [`SCHEME_LIGHT`] or [`SCHEME_DARK`].
-pub const COLOR_SCHEME: (&str, &str) = ("look", "color-scheme");
+/// `fs.look.scheme`: [`SCHEME_LIGHT`] or [`SCHEME_DARK`]; the one key of the settings side (`fs_settings::SCHEME`, declared with the
+/// shell's settings, the key the settings program writes). No value chosen = [`SCHEME_SYSTEM`].
+pub const COLOR_SCHEME: (&str, &str) = ("look", "scheme");
 /// `fs.look.icon-set`: the icon set by name, or [`ICON_SET_OWN`].
 pub const ICON_SET: (&str, &str) = ("look", "icon-set");
 

@@ -25,7 +25,7 @@ use fs_settings_rpc::{
 use fs_starter::{StarterSettings, WHEN_OPEN, WhenOpen, scaffold_catalog};
 
 use crate::look::Wanted;
-use crate::look_read::wanted_for;
+use crate::look_read::{open_look, wanted_for};
 use crate::look_registry::standard;
 use crate::registered::SettingsStart;
 use fs_components_styles::theme_registry::ThemeRegistry;
@@ -254,5 +254,15 @@ impl SettingsStart for SettingsService {
                 None,
             ),
         }
+    }
+
+    fn open_look(
+        &self,
+        program: &ProgramName,
+        registry: &dyn ThemeRegistry,
+    ) -> Option<Arc<Settings>> {
+        let socket = fs_rpc::default_socket(SOCKET_PROGRAM)?;
+        let running = std::env::current_exe().ok()?;
+        open_look(program, &socket, &running, registry).map(Arc::new)
     }
 }

@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use fs_components_styles::theme_registry::ThemeRegistry;
 use fs_forms_run::Coded;
-use fs_settings::ProgramName;
+use fs_settings::{ProgramName, Settings};
 use fs_starter::{StartHook, SystemPlaces};
 use futures::future::{LocalBoxFuture, ready};
 
@@ -124,6 +124,16 @@ pub trait SettingsStart: Send + Sync {
         program: &ProgramName,
         registry: &dyn ThemeRegistry,
     ) -> (Wanted, Option<String>);
+
+    /// The settings of `program`, kept open for the window, so that it follows the look settings while it runs. Default: none, the look
+    /// of the start stays (Null Object).
+    fn open_look(
+        &self,
+        _program: &ProgramName,
+        _registry: &dyn ThemeRegistry,
+    ) -> Option<Arc<Settings>> {
+        None
+    }
 }
 
 /// No settings are read: only the word of the start counts.

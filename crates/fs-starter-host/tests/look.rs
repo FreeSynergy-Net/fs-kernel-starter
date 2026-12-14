@@ -5,7 +5,7 @@ use std::sync::Arc;
 use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind};
 use fs_settings::{MemoryStore, NoSystem, Place, ProgramName, Raw, Scope, Settings, SettingsStore};
 use fs_starter::{COLOR_SCHEME, ICON_SET, StarterSettings, THEME};
-use fs_starter_host::look::{Layer, Stage, Wanted, resolve, style_word, with_style};
+use fs_starter_host::look::{Layer, Stage, Wanted, hand_over, resolve, style_word, with_style};
 use fs_starter_host::look_read::{catalog_with_look, read_layers};
 
 fn registry() -> MemoryRegistry {
@@ -289,4 +289,49 @@ fn the_host_registry_is_the_choice_source_of_all_five_kinds() {
     assert_eq!(reg.choices("resource:wallpaper"), None);
     assert_eq!(reg.choices("installed:theme"), None);
     assert_eq!(reg.choices("theme"), None);
+}
+
+/// The one key of light/dark: what the settings program writes (`fs.look.scheme`) is what the host reads, resolves and hands to the REAL
+/// window host (its help lists `--color-scheme`), so no `look-not-applied` is said any more.
+#[test]
+fn the_scheme_the_settings_write_reaches_the_window_host_word() {
+    let store = MemoryStore::default();
+    put(&store, &Scope::General, COLOR_SCHEME, "dark");
+    let key = StarterSettings::key(COLOR_SCHEME).expect("key");
+    assert_eq!(
+        key.as_str(),
+        "fs.look.scheme",
+        "the key of the settings side"
+    );
+    let (program, global) = read_layers(&open(&store, &registry()));
+    let look = resolve(
+        &Wanted {
+            word: None,
+            program,
+            global,
+            locked: None,
+        },
+        &registry(),
+    );
+    assert_eq!(look.scheme, "dark");
+    let (out, lines) = hand_over(
+        &["--sample-data".to_owned()],
+        &look,
+        &|n| n == "admin",
+        &|word| fs_forms_run::HELP.contains(word),
+    );
+    assert!(
+        out.windows(2).any(|w| w == ["--color-scheme", "dark"]),
+        "{out:?}"
+    );
+    assert!(
+        lines
+            .iter()
+            .all(|l| !l.contains("look-not-applied") || l.contains("--icon-set")),
+        "{lines:?}"
+    );
+    assert!(
+        !lines.iter().any(|l| l.contains("--color-scheme")),
+        "{lines:?}"
+    );
 }

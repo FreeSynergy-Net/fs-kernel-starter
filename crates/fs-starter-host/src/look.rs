@@ -45,7 +45,7 @@ impl Stage {
 pub struct Layer {
     /// `fs.look.theme`.
     pub theme: Option<String>,
-    /// `fs.look.color-scheme`.
+    /// `fs.look.scheme`.
     pub scheme: Option<String>,
     /// `fs.look.icon-set`.
     pub icon_set: Option<String>,

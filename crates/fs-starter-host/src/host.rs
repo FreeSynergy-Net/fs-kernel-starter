@@ -136,6 +136,16 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             let layouts = layouts.as_ref();
             Layouts::say_no_frontend(layouts, &c);
             let sources = crate::settings_port::bind(sources, program.as_deref(), owners);
+            // a window of the program itself (no one-time `--picture`) follows the look settings while it runs
+            let sources = match program
+                .as_deref()
+                .filter(|_| own && c.picture.is_none())
+                .and_then(|p| fs_settings::ProgramName::new(p).ok())
+                .and_then(|p| settings.open_look(&p, &crate::look_registry::standard()))
+            {
+                Some(look) => sources.with_look_settings(look),
+                None => sources,
+            };
             let sources = if c.picture.is_some() {
                 // `--picture` is a one-time command: a service it started itself is ended again
                 sources.ending_what_it_started()

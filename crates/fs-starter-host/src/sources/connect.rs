@@ -159,6 +159,11 @@ impl Sources for StarterSources {
         self.settings.window_reach()
     }
 
+    /// The settings the running window follows for its look (`with_look_settings`).
+    fn look_settings(&self) -> Option<Arc<fs_settings::Settings>> {
+        self.look_settings.as_ref().map(|l| Arc::clone(&l.0))
+    }
+
     /// Program > Settings: what `settings_port.rs` bound for this window (Adapter), else the line stays locked.
     fn settings_port(&self) -> Option<Arc<dyn SettingsPort>> {
         self.settings_port

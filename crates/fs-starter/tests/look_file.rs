@@ -38,7 +38,7 @@ fn look_of_file() -> Vec<Declaration> {
         .collect()
 }
 
-/// The six look settings with the lists of the fake source: the default first, then the names (the default not twice), `color-scheme` fixed.
+/// The five look settings with the lists of the fake source: the default first, then the names (the default not twice), the light/dark key is declared by the settings side, not here.
 #[test]
 fn the_file_gives_the_expected_look_declarations() {
     let expect = |key: &str, keys: &[&str], default: &str| {
@@ -59,7 +59,6 @@ fn the_file_gives_the_expected_look_declarations() {
         look_of_file(),
         vec![
             expect("theme", &["admin", "soft", "lines"], "admin"),
-            expect("color-scheme", &["system", "light", "dark"], "system"),
             expect("icon-set", &["style", "lines"], "style"),
             expect("font", &["default", "serif"], "default"),
             expect("motion", &["default"], "default"),
@@ -72,13 +71,11 @@ fn the_file_gives_the_expected_look_declarations() {
 #[test]
 fn the_constants_are_the_defaults_of_the_file() {
     use fs_starter::{
-        COLOR_SCHEME, FONT, ICON_SET, ICON_SET_OWN, MOTION, RESOURCE_DEFAULT, SCHEME_SYSTEM, SOUND,
-        THEME, THEME_FALLBACK,
+        FONT, ICON_SET, ICON_SET_OWN, MOTION, RESOURCE_DEFAULT, SOUND, THEME, THEME_FALLBACK,
     };
     let list = look_of_file();
     for (which, default) in [
         (THEME, THEME_FALLBACK),
-        (COLOR_SCHEME, SCHEME_SYSTEM),
         (ICON_SET, ICON_SET_OWN),
         (FONT, RESOURCE_DEFAULT),
         (MOTION, RESOURCE_DEFAULT),

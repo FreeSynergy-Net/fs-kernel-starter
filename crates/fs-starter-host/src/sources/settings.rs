@@ -111,7 +111,15 @@ impl StarterSources {
         page.settings = Arc::new(OpenedForThePage);
         page.admission = Arc::new(FirstSourceOnly);
         page.settings_port = None;
+        page.look_settings = None;
         page
+    }
+
+    /// The window of these sources follows the look settings in `settings` while it runs.
+    #[must_use]
+    pub fn with_look_settings(mut self, settings: Arc<fs_settings::Settings>) -> Self {
+        self.look_settings = Some(super::starter::LookSettings(settings));
+        self
     }
 
     /// This host answers the line `app.settings` through `port`.

@@ -13,11 +13,60 @@ repository = "https://github.com/FreeSynergy-Net/fs-starter"
 [patch."https://github.com/FreeSynergy-Net/fs-crates"]
 # TRANSITION (ends as soon as the core of fs-components is in the registry): the registry names `fs-settings`, `-words` and `-mf2` that registry crates ask for
 # go to the same source as the git dependencies below, so the graph has ONE copy of each (foreign code untouched, no fork).
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.7.0" }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.7.0" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-components", tag = "v0.7.0" }
+fs-settings = { path = "../fs-kernel-components/crates/fs-settings" } # DEV-ONLY, remove before landing (was: git tag v0.7.0)
+fs-components-words = { path = "../fs-kernel-components/crates/fs-components-words" } # DEV-ONLY, remove before landing (was: git tag v0.7.0)
+fs-components-mf2 = { path = "../fs-kernel-components/crates/fs-components-mf2" } # DEV-ONLY, remove before landing (was: git tag v0.7.0)
 
 # The test-only fs-setting-service (git tag) takes its two siblings by path: send them to the registry so the graph has one copy; ends when fs-setting-service 0.7.x is in the registry.
 [patch."https://github.com/FreeSynergy-Net/fs-module-setting"]
 fs-setting = { version = "0.8.0", registry = "freesynergy" }
 fs-settings-rpc = { version = "0.8.0", registry = "freesynergy" }
+
+# DEV-ONLY, remove before landing: the local branches of fs-components and fs-kernel-forms (follow_look, --color-scheme, look_settings)
+[patch."https://github.com/FreeSynergy-Net/fs-components"]
+fs-settings = { path = "../fs-kernel-components/crates/fs-settings" }
+fs-components-words = { path = "../fs-kernel-components/crates/fs-components-words" }
+fs-components-mf2 = { path = "../fs-kernel-components/crates/fs-components-mf2" }
+fs-admin-frontend = { path = "../fs-kernel-components/crates/fs-admin-frontend" }
+fs-components = { path = "../fs-kernel-components/crates/fs-components" }
+fs-components-app = { path = "../fs-kernel-components/crates/fs-components-app" }
+fs-components-calendar-grid = { path = "../fs-kernel-components/crates/fs-components-calendar-grid" }
+fs-components-catalog = { path = "../fs-kernel-components/crates/fs-components-catalog" }
+fs-components-charts = { path = "../fs-kernel-components/crates/fs-components-charts" }
+fs-components-commands = { path = "../fs-kernel-components/crates/fs-components-commands" }
+fs-components-core = { path = "../fs-kernel-components/crates/fs-components-core" }
+fs-components-editor = { path = "../fs-kernel-components/crates/fs-components-editor" }
+fs-components-fields = { path = "../fs-kernel-components/crates/fs-components-fields" }
+fs-components-filepicker = { path = "../fs-kernel-components/crates/fs-components-filepicker" }
+fs-components-form = { path = "../fs-kernel-components/crates/fs-components-form" }
+fs-components-kanban = { path = "../fs-kernel-components/crates/fs-components-kanban" }
+fs-components-lists = { path = "../fs-kernel-components/crates/fs-components-lists" }
+fs-components-map = { path = "../fs-kernel-components/crates/fs-components-map" }
+fs-components-measures = { path = "../fs-kernel-components/crates/fs-components-measures" }
+fs-components-overlays = { path = "../fs-kernel-components/crates/fs-components-overlays" }
+fs-components-pictures = { path = "../fs-kernel-components/crates/fs-components-pictures" }
+fs-components-primitives = { path = "../fs-kernel-components/crates/fs-components-primitives" }
+fs-components-render = { path = "../fs-kernel-components/crates/fs-components-render" }
+fs-components-replay = { path = "../fs-kernel-components/crates/fs-components-replay" }
+fs-components-rich = { path = "../fs-kernel-components/crates/fs-components-rich" }
+fs-components-sound = { path = "../fs-kernel-components/crates/fs-components-sound" }
+fs-components-styles = { path = "../fs-kernel-components/crates/fs-components-styles" }
+fs-components-timeline = { path = "../fs-kernel-components/crates/fs-components-timeline" }
+fs-components-when = { path = "../fs-kernel-components/crates/fs-components-when" }
+fs-components-widgets = { path = "../fs-kernel-components/crates/fs-components-widgets" }
+fs-components-workbenches = { path = "../fs-kernel-components/crates/fs-components-workbenches" }
+fs-kernel-components-scene = { path = "../fs-kernel-components/crates/fs-kernel-components-scene" }
+fs-notification = { path = "../fs-kernel-components/crates/fs-notification" }
+
+[patch."https://github.com/FreeSynergy-Net/fs-kernel-forms"]
+fs-forms-bind = { path = "../fs-kernel-forms/crates/fs-forms-bind" }
+fs-forms-client = { path = "../fs-kernel-forms/crates/fs-forms-client" }
+fs-forms-core = { path = "../fs-kernel-forms/crates/fs-forms-core" }
+fs-forms-exchange = { path = "../fs-kernel-forms/crates/fs-forms-exchange" }
+fs-forms-layout = { path = "../fs-kernel-forms/crates/fs-forms-layout" }
+fs-forms-run = { path = "../fs-kernel-forms/crates/fs-forms-run" }
+fs-forms-server = { path = "../fs-kernel-forms/crates/fs-forms-server" }
+fs-forms-simple = { path = "../fs-kernel-forms/crates/fs-forms-simple" }
+fs-forms-store = { path = "../fs-kernel-forms/crates/fs-forms-store" }
+fs-forms-testdata = { path = "../fs-kernel-forms/crates/fs-forms-testdata" }
+fs-layouts-rpc = { path = "../fs-kernel-forms/crates/fs-layouts-rpc" }

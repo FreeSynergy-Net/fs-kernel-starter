@@ -31,6 +31,16 @@ pub use super::lines::{line, read_lines};
 use super::outdated_words;
 use fs_forms_bind::ModuleForm;
 use fs_forms_run::{Coded, FormRecords};
+/// The open settings of a window that follows its look (`Settings` has no `Debug` of its own).
+#[derive(Clone)]
+pub(super) struct LookSettings(pub(super) std::sync::Arc<fs_settings::Settings>);
+
+impl std::fmt::Debug for LookSettings {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("LookSettings")
+    }
+}
+
 /// The sources of the starter.
 #[derive(Clone, Debug)]
 pub struct StarterSources {
@@ -55,6 +65,9 @@ pub struct StarterSources {
     pub(super) settings: std::sync::Arc<dyn super::settings::SettingsGrant>,
     /// The line `app.settings` of the window (`settings_port.rs`); `None`: the line stays locked.
     pub(super) settings_port: Option<std::sync::Arc<crate::settings_port::InstalledSettings>>,
+    /// The settings of the person for the program of this window, kept open: the window follows the look settings (`fs.look.style`,
+    /// `fs.look.scheme`) while it runs. `None`: the look of the start stays.
+    pub(super) look_settings: Option<LookSettings>,
 }
 
 impl StarterSources {
@@ -81,6 +94,7 @@ impl StarterSources {
             slot: None,
             settings: std::sync::Arc::new(super::settings::ClosedToDescriptions),
             settings_port: None,
+            look_settings: None,
         }
     }
 

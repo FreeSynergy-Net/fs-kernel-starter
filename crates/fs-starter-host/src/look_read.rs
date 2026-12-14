@@ -88,6 +88,27 @@ pub fn read_layers(settings: &Settings) -> (Layer, Layer) {
     (program, global)
 }
 
+/// The settings of `program` over the service on `socket`, kept OPEN for the window: the running window follows `fs.look.style` and
+/// `fs.look.scheme` through them. `None` without the service (the look of the start stays, `wanted_for` already said why).
+#[must_use]
+pub fn open_look(
+    program: &ProgramName,
+    socket: &Path,
+    running: &Path,
+    registry: &dyn ThemeRegistry,
+) -> Option<Settings> {
+    let catalog = catalog_with_look(registry).ok()?;
+    open_settings(
+        program,
+        catalog,
+        socket,
+        running,
+        system_bin(),
+        &SingleTimes::default(),
+    )
+    .ok()
+}
+
 /// What the window asks for: the word, and the settings of `program` over the service on `socket`. Without the service the layers are
 /// empty and the second value says why (the line to show).
 #[must_use]
