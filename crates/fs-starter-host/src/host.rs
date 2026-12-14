@@ -29,6 +29,8 @@ pub const HELP: &str = "fs-starter (--description PATH | --program NAME | NAME |
     A bare word without a slash is NAME of --program; write a file or folder with its path (./NAME).\n\
     A program is the folder name of the installed package: its scaffold.toml must name the same (else program-name-differs). Another description that names an installed program runs without that program's identity (no window place, no settings, no run mark).\n\
     --new-instance opens one more window of the program next to the running ones (window-2 .. window-9); without it a second start hands its words to the first window. With --picture it takes no place.\n\
+fs-starter me\n\
+    Sets up the one person of this installation (the first start): asks yes or no at a terminal, never a default. A window start of a program only says that the person is not set up yet.\n\
 fs-starter --list-commands [--modules DIR]\n\
     Lists the commands the host knows: the shared app.* and those of the bundled modules (id, module, version).\n\
 fs-starter --check-system [--modules DIR] [--program NAME]... [--description PATH]...\n\
@@ -50,16 +52,8 @@ pub fn run(registered: &Registered, args: &[String]) -> ExitCode {
 
 /// [`run`] over the given system places (every read of a system place goes through this value).
 pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[String]) -> ExitCode {
-    // `mcp --as <actor>` is a word of the starter library, not of the window host: it ends in `mcp-disabled` (MCP is off).
-    if args.first().map(String::as_str) == Some("mcp") {
-        let words: Vec<std::ffi::OsString> = args.iter().map(std::ffi::OsString::from).collect();
-        return shell::run_library(&words, &mut std::io::stdout().lock());
-    }
-    if args.first().map(String::as_str) == Some("--check-system") {
-        return crate::check_system::run(registered, places, args);
-    }
-    if args.first().map(String::as_str) == Some("--list-commands") {
-        return crate::list_commands::run(places, args);
+    if let Some(code) = host_command(registered, places, args) {
+        return code;
     }
     let (args, new_window) = slots::strip(args);
     let (args, named) = match with_installed(&args, places) {
@@ -132,6 +126,8 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 Err(code) => return code,
             };
             let sources = sources.slot(slot);
+            // the first start of the person: only a real window of the person's own seat (`first_start::rule`); it never stops the window
+            crate::first_start::window_step(registered.seat, &sources, &c);
             let settings = settings_of(&sources, registered, own);
             say_open_line(settings, acting);
             // the look: word, then the program's setting, then the global one, then admin; the name goes to `fs-forms-run` as `--style`
@@ -157,6 +153,29 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
         // `Command` grows (`#[non_exhaustive]`): a command this host has no code for is said, never ignored
         Ok(other) => not_built(&other),
     }
+}
+
+/// The commands of the host itself, told by the first word (not about one program): `None` for any other words.
+fn host_command(
+    registered: &Registered,
+    places: &SystemPlaces,
+    args: &[String],
+) -> Option<ExitCode> {
+    // `mcp --as <actor>` is a word of the starter library, not of the window host: it ends in `mcp-disabled` (MCP is off).
+    if args.first().map(String::as_str) == Some("mcp") {
+        let words: Vec<std::ffi::OsString> = args.iter().map(std::ffi::OsString::from).collect();
+        return Some(shell::run_library(&words, &mut std::io::stdout().lock()));
+    }
+    if args.first().map(String::as_str) == Some(crate::first_start::names::ME_WORD) {
+        return Some(crate::first_start::run_me_command(registered, places, args));
+    }
+    if args.first().map(String::as_str) == Some("--check-system") {
+        return Some(crate::check_system::run(registered, places, args));
+    }
+    if args.first().map(String::as_str) == Some("--list-commands") {
+        return Some(crate::list_commands::run(places, args));
+    }
+    None
 }
 
 /// The exit code of a command of `fs-forms-run` this host does not build: said on stderr (never silent), exit `Exit::USAGE`.

@@ -15,6 +15,7 @@ use fs_settings::ProgramName;
 use fs_starter::{StartHook, SystemPlaces};
 use futures::future::{LocalBoxFuture, ready};
 
+use crate::first_start::Seat;
 use crate::look::Wanted;
 use crate::shell::NoopHook;
 use crate::sources::{InstalledFolders, Known, ModuleSource, ReplacedServices};
@@ -165,6 +166,7 @@ pub struct Registered {
     pub(crate) watch: Arc<dyn RunWatch>,
     pub(crate) settings: Arc<dyn SettingsStart>,
     pub(crate) modules: Arc<dyn ModuleSource>,
+    pub(crate) seat: Seat,
     #[cfg(feature = "linked")]
     pub(crate) linked: Option<Arc<crate::sources::LinkedModules>>,
 }
@@ -177,6 +179,7 @@ impl Default for Registered {
             watch: Arc::new(Unwatched),
             settings: Arc::new(NoSettings),
             modules: Arc::new(InstalledFolders),
+            seat: Seat::Unnamed,
             #[cfg(feature = "linked")]
             linked: None,
         }
@@ -213,6 +216,13 @@ impl Registered {
         let linked = Arc::new(linked);
         self.modules = Arc::clone(&linked) as Arc<dyn ModuleSource>;
         self.linked = Some(linked);
+        self
+    }
+
+    /// Name who sits at this start; only a seat that is named takes the first start of the person (`first_start`).
+    #[must_use]
+    pub fn seat(mut self, seat: Seat) -> Self {
+        self.seat = seat;
         self
     }
 

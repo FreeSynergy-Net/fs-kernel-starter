@@ -12,7 +12,12 @@ use fs_starter::{Exit, ProgramName, SystemPlaces};
 use crate::registered::Registered;
 
 /// The commands of the host itself, told by the first word: they are not about one program, so the name adds nothing to them.
-const HOST_COMMANDS: [&str; 3] = ["mcp", "--check-system", "--list-commands"];
+const HOST_COMMANDS: [&str; 4] = [
+    "mcp",
+    "--check-system",
+    "--list-commands",
+    crate::first_start::names::ME_WORD,
+];
 
 /// Run the words of a start together with the name it was called by (`argv[0]`), see [`words`], over what the composition root
 /// registered.

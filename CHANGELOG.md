@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- First start of the person (`first_start`): a real window start of a program whose seat is the person's finds the form `me` of the module person empty and says where to answer (the window cannot open a form of a module without a program description yet, card); `fs-starter me` on a terminal asks one explicit yes or no ("This is you") and calls `me.create` (no argument), then starts the waiting modules in the same run; no terminal is refused with `first-start-no-terminal`. Never on `--picture`, `--steps`, `--sample-data`, `--check-system` (that one reports); an AI, bot or run seat only reports `person-not-set-up`. `--check-system` shows ONE red line `person-not-set-up` instead of `module-down` for every waiting module. The composition root names the seat (`Seat::Person`). Written with AI help (Claude Sonnet 5.5).
+
 ## 0.0.25
 
 - 0.0.25: the carried revision: the reader puts `RecordView.revision` into the rows (`FormData.revisions`) and the writer forwards `Invocation.expect` as `invokeIf` (a save over a stale row is refused with 409, not overwritten). A level-1 service without a held session gets a one-shot `invokeIf`; an unimplemented or refused `invokeIf` is `host-notice-invoke-expect-unsupported`, never a fallback to plain invoke. The `group.*` capabilities of fs-module-group 0.2.1 are known through fs-interfaces and fs-module 0.6.13 (test over its real `commands.json`). The pins test follows the lock. Written with AI help (Claude Sonnet 5.5).

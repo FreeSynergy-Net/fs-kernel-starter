@@ -63,7 +63,7 @@ pub(crate) fn run(registered: &Registered, places: &SystemPlaces, args: &[String
         .registered(registered)
         .ending_what_it_started();
     let mut r = Report::default();
-    check_modules(&sources, &mut r);
+    check_modules(&sources, &mut r, registered.seat);
     check_mcp(&mut r);
     check_pending(registered, &mut r);
     check_programs(&w, &sources, &mut r);
@@ -72,7 +72,8 @@ pub(crate) fn run(registered: &Registered, places: &SystemPlaces, args: &[String
 }
 
 /// The registry, then every module: service up, heartbeat, forms read (one `read` line per form, as the window writes it).
-fn check_modules(sources: &StarterSources, r: &mut Report) {
+fn check_modules(sources: &StarterSources, r: &mut Report, seat: crate::Seat) {
+    let mut me = crate::first_start::MeCheck::read(seat, sources);
     let modules = sources.modules();
     for (name, why) in modules.refused() {
         let why: Vec<String> = why.iter().map(ToString::to_string).collect();
@@ -128,6 +129,7 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
                     r.say(Verdict::Yellow, &line);
                 }
             }
+            Err(_) if me.hides(&known.name) => {}
             Err(code) => r.say(
                 Verdict::Red,
                 &format!(
@@ -138,6 +140,7 @@ fn check_modules(sources: &StarterSources, r: &mut Report) {
             ),
         }
     }
+    me.say(r);
 }
 
 /// MCP must be off (ADR 0097): the host's own switch is asked, the same one `mcp --as <actor>` asks.

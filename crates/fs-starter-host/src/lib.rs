@@ -22,6 +22,7 @@ mod check_program;
 mod check_report;
 mod check_sources;
 mod check_system;
+mod first_start;
 mod frontend_alias;
 mod frontend_apply;
 mod frontend_choice;
@@ -55,6 +56,7 @@ pub mod slots;
 pub mod sources;
 pub mod update;
 
+pub use first_start::Seat;
 pub use host::{HELP, run, version_line};
 pub use invoked_as::{run_as, run_as_in};
 pub use package::{FrontendRef, Package, line as package_line, read as read_package};

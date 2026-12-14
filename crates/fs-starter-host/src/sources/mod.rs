@@ -3,6 +3,7 @@
 //! Pattern: Facade (declarations and re-exports only).
 
 mod admission;
+mod anchor;
 pub mod answer;
 mod catalog;
 mod choices;
