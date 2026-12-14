@@ -9,7 +9,9 @@
 
 use fs_forms_run::Config;
 
-/// Who sits at this start. Named by the composition root of a build; the host never guesses it.
+/// Who sits at this start. A BUILD fact: the composition root of a binary names it (today `Seat::Person`, so `Bot` and `Run` never
+/// occur in production, whoever starts the starter). The starter cannot tell who started it (person card C-1, V1 gate); a composition
+/// for an agent, MCP or workflow run must name `Bot` or `Run`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Seat {
     /// The build names no seat: the first start does nothing (the default of tests and of a host that has no person).

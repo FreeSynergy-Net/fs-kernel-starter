@@ -129,7 +129,7 @@ fn check_modules(sources: &StarterSources, r: &mut Report, seat: crate::Seat) {
                     r.say(Verdict::Yellow, &line);
                 }
             }
-            Err(_) if me.hides(&known.name) => {}
+            Err(code) if me.hides(&known.name, &code) => {}
             Err(code) => r.say(
                 Verdict::Red,
                 &format!(

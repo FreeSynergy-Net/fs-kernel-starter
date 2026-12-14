@@ -3,12 +3,18 @@
 //!
 //! Pattern: Value Object (what the check saw about `me`; it hides the noise and says the one line).
 
+use fs_forms_run::Coded;
+
 use super::door::{Anchor, PersonDoor};
 use super::names::{code, word};
 use super::rule::{FirstStartRule, Move, Run, Seat};
 use super::service_door::ServiceDoor;
 use crate::check_report::{Report, Verdict};
 use crate::sources::StarterSources;
+
+/// The code and cause of a module service that did not come up: what a module that waits for `me` ends with (`owner-no-me`).
+const START_FAILED_CODE: &str = "host-notice-data-unreachable";
+const START_FAILED_CAUSE: &str = "start";
 
 /// What the check found about `me`.
 #[derive(Debug, Default)]
@@ -32,9 +38,16 @@ impl MeCheck {
         }
     }
 
-    /// Whether the finding of `module` that is down is the noise of the missing `me` (then it is not said; the one line names it).
-    pub(crate) fn hides(&mut self, module: &str) -> bool {
-        let waits = self.missing && module != super::names::PERSON_MODULE;
+    /// Whether the failure `code` of `module` is the noise of the missing `me` and so is not said (the one line names the module). Only
+    /// a module that did not start (`host-notice-data-unreachable`, cause `start`: it ends by itself with `owner-no-me` after its wait)
+    /// is that noise; every other failure of every module stays a red line of its own.
+    pub(crate) fn hides(&mut self, module: &str, code: &Coded) -> bool {
+        let waits = self.missing
+            && module != super::names::PERSON_MODULE
+            && code.code == START_FAILED_CODE
+            && code
+                .params
+                .contains(&("cause".to_owned(), START_FAILED_CAUSE.to_owned()));
         if waits {
             self.hidden.push(module.to_owned());
         }
