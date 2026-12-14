@@ -2613,7 +2613,7 @@ source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=7d0cb0
 [[package]]
 name = "fs-kernel-rights"
 version = "0.6.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=59e404422e10de44acea6d04ebd238cc708f6a69#59e404422e10de44acea6d04ebd238cc708f6a69"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=4d2ac71aa71432c64aa94d2512652b959420f726#4d2ac71aa71432c64aa94d2512652b959420f726"
 dependencies = [
  "fs-kernel-interfaces",
  "fs-types",
@@ -2622,7 +2622,7 @@ dependencies = [
 [[package]]
 name = "fs-kernel-service-kit"
 version = "0.6.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=59e404422e10de44acea6d04ebd238cc708f6a69#59e404422e10de44acea6d04ebd238cc708f6a69"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=4d2ac71aa71432c64aa94d2512652b959420f726#4d2ac71aa71432c64aa94d2512652b959420f726"
 dependencies = [
  "capnp",
  "fs-kernel-interfaces",
@@ -2636,7 +2636,7 @@ dependencies = [
 [[package]]
 name = "fs-kernel-service-shell"
 version = "0.6.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=59e404422e10de44acea6d04ebd238cc708f6a69#59e404422e10de44acea6d04ebd238cc708f6a69"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=4d2ac71aa71432c64aa94d2512652b959420f726#4d2ac71aa71432c64aa94d2512652b959420f726"
 dependencies = [
  "fs-kernel-interfaces",
  "fs-rpc",
@@ -2834,7 +2834,7 @@ dependencies = [
 [[package]]
 name = "fs-rpc"
 version = "0.6.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=59e404422e10de44acea6d04ebd238cc708f6a69#59e404422e10de44acea6d04ebd238cc708f6a69"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=4d2ac71aa71432c64aa94d2512652b959420f726#4d2ac71aa71432c64aa94d2512652b959420f726"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -3026,7 +3026,7 @@ dependencies = [
 [[package]]
 name = "fs-trusted-path"
 version = "0.6.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=59e404422e10de44acea6d04ebd238cc708f6a69#59e404422e10de44acea6d04ebd238cc708f6a69"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=4d2ac71aa71432c64aa94d2512652b959420f726#4d2ac71aa71432c64aa94d2512652b959420f726"
 dependencies = [
  "rustix 1.1.6",
  "same-file",
@@ -8631,7 +8631,7 @@ source = "git+https://github.com/FreeSynergy-Net/fs-kernel-interfaces?rev=7d0cb0
 [[patch.unused]]
 name = "fs-kernel-providers"
 version = "0.6.7"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=59e404422e10de44acea6d04ebd238cc708f6a69#59e404422e10de44acea6d04ebd238cc708f6a69"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-rpc?rev=4d2ac71aa71432c64aa94d2512652b959420f726#4d2ac71aa71432c64aa94d2512652b959420f726"
 
 [[patch.unused]]
 name = "fs-kernel-scene-frame"
