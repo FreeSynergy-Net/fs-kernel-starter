@@ -1,3 +1,4 @@
+//! Proves: the step asks once, starts the waiting modules only after a successful create, never reopens, and never creates without an explicit yes.
 use fs_components_words::Locale;
 
 use super::door::Born;
@@ -128,4 +129,54 @@ fn the_window_cannot_ask_yet_and_says_where_to_answer() {
         ["yellow first-start-pending command=fs-starter me"]
     );
     assert_eq!(door.births.get(), 0);
+}
+
+/// A question that never gives a birth: each way it can fail.
+struct Refusing(fs_forms_run::Coded);
+
+impl super::ask::Ask for Refusing {
+    fn ask(&mut self, _: &Locale) -> Result<super::birth::Birth, fs_forms_run::Coded> {
+        Err(self.0.clone())
+    }
+}
+
+#[test]
+fn no_path_calls_me_create_without_the_explicit_yes_of_the_ask_object() {
+    for why in [
+        "first-start-declined",
+        "first-start-no-answer",
+        "first-start-no-terminal",
+        "first-start-pending",
+    ] {
+        for seat in [Seat::Person, Seat::Bot, Seat::Run, Seat::Unnamed] {
+            for run in [REAL, Run::MeCommand, Run::CheckSystem] {
+                let (door, waiting) = (FakeDoor::empty(), FakeWaiting::default());
+                let mut ask = Refusing(fs_forms_run::Coded::new(why));
+                let _ = step(seat, &door, &waiting).run(run, &mut ask, &Locale::english());
+                assert_eq!(door.births.get(), 0, "{why} {seat:?} {run:?}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_command_and_form_names_are_the_ones_person_ships() {
+    use super::names::{ME_CREATE, ME_FORM, PERSON_MODULE};
+    let forms: serde_json::Value =
+        serde_json::from_str(include_str!("../../tests/data/person-me/forms.json")).unwrap();
+    assert_eq!(forms[0]["name"], ME_FORM);
+    assert_eq!(forms[0]["map"]["create"], "me.create");
+    let commands: serde_json::Value =
+        serde_json::from_str(include_str!("../../tests/data/person-me/commands.json")).unwrap();
+    let c = &commands["commands"][0];
+    assert_eq!(
+        format!("{PERSON_MODULE}.{}", c["capability"].as_str().unwrap()),
+        ME_CREATE
+    );
+    assert_eq!(
+        c["params"].as_array().unwrap().len(),
+        0,
+        "me.create takes no argument"
+    );
+    assert_eq!(c["human_only"], true);
 }

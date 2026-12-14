@@ -25,3 +25,4 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] First start of the person in a window: the forms host cannot open a form a module owns (`me`, "This is you") without a program description; needs a way in fs-forms-run, then `WindowPending` becomes a real question (card for the forms repo).
 - [ ] First start: after `me.create`, the name comes as `person.profile.create describes=me` (optional chain of the profile-name form); not built here.
 - [ ] First start: check the real form `me` of fs-module-person 0.6.4 and the in_person stamp of the door against a real service (only fakes are tested).
+- [ ] First start: after the confirm, the OPTIONAL display-name step is a described first-act workflow drawn by the people frontend and opened by the starter; no code here.

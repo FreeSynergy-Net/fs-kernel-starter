@@ -1,3 +1,4 @@
+//! Proves: a missing `me` hides the waiting modules' noise behind one red line, a present one says nothing, an unnamed seat never looks.
 use super::check::MeCheck;
 use super::fakes::FakeDoor;
 use super::rule::Seat;

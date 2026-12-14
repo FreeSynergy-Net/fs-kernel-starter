@@ -1,3 +1,4 @@
+//! Proves: the one rule asks only for a real window and `fs-starter me` of the person, and never for picture, steps, sample data, check-system or a bot seat.
 use super::rule::{FirstStartRule, Move, Run, Seat};
 
 const REAL: Run = Run::Window {

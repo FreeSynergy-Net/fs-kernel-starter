@@ -1,6 +1,11 @@
 //! The question at a terminal: an explicit yes or no ("This is you"). Never a silent default: an empty line is no answer, and after
 //! [`ASK_ATTEMPTS`] answers that are neither yes nor no the step ends without making anybody.
 //!
+//! What stops a script from answering: nothing in this file can. The check "is this a terminal" is `IsTerminal` on stdin and stdout; a
+//! process that allocates a pseudo terminal passes it and can type `yes` (a TTY is not proof of a human). What this file does
+//! guarantee: no flag, argument, environment variable or default answers the question, and `Birth` exists only from an explicit yes read
+//! here. Who may make `me` is decided by the service (`human_only`, the `in_person` stamp of the door), never by this host.
+//!
 //! Pattern: Adapter (a line reader and a writer in, the port [`Ask`] out); the check "is this a terminal" is a value handed in.
 
 use std::io::{BufRead, IsTerminal, Write};

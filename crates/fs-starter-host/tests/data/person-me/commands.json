@@ -1,0 +1,34 @@
+{
+  "commands": [
+    {
+      "access": "write",
+      "activity": "Create",
+      "call": "FormSource.invoke",
+      "capability": "me.create",
+      "human_only": true,
+      "label": "person.cmd.me-create",
+      "object": "Person",
+      "params": []
+    }
+  ],
+  "contract": "person",
+  "contract_version": "0.0.5",
+  "form_source_level": 1,
+  "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
+  "kinds": [
+    {
+      "kind": "people",
+      "names": "name",
+      "object": "Person",
+      "sets": [
+        {
+          "set": "records.read",
+          "version": 1
+        }
+      ]
+    }
+  ],
+  "module": "person",
+  "scope": "own-contract",
+  "version": "0.6.4"
+}
