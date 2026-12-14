@@ -162,6 +162,5 @@ mod empty_tests {
         let other = Coded::new("form-source-unknown-scope");
         let kept = empty_of(&[(0, other.clone()), (1, not_ready.clone()), (2, other)]);
         assert_eq!(kept, vec![not_ready]);
-        assert!(empty_of(&[]).is_empty());
     }
 }

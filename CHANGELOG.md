@@ -2,7 +2,11 @@
 
 Version = tag.
 
-## Unreleased
+## 0.0.29
+
+- 0.0.29 fixes, in short: the window of a module that waits for its owner refreshes by itself; module services write a log; the floor of fs-interfaces is 0.6.18; two small `--check-system` items (N2, N3); no yellow when-open line while the settings service only waits.
+- NOT proven in a real run (CI tests only): the refresh expectation (a fresh `fs-settings` after check-system and Confirm shows 6 rows with Stand "Vorgabe" without reopening the window); the repaint wake in a real window; the logs in an installed run.
+- Written with AI help (Claude Sonnet 5.5), tested by CI, not by a person.
 
 - The yellow line `setting-error-store-unreachable key=fs.open.when-open` is no longer said while its cause is `not-set-up-yet` (the settings service only waits for its owner; `WaitingForOwner` in `open_setting_waiting.rs`, typed kind of fs-interfaces). The value stays `ask`; a `store-unreachable` of another cause still prints.
 - `--check-system`: a read counts as `module-empty` only for a problem the `NotReady` specification holds for (`probe::empty_of`), so a kind tolerated one day is never labelled empty. No change today (only not-ready got there).
