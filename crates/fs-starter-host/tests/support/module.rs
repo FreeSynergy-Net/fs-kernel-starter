@@ -167,9 +167,9 @@ pub async fn invoke(
 /// The skipped rows of a report are only the ones named in `by_design` and, for a module that declares no `human_only` command
 /// (contract 0.6.0), HR1-HR6 with exactly that reason (never because a row before failed). A module that declares one must bring a
 /// `PeopleOnlyCase`; HR4-HR6 ask its `command_of` in this process, so no fixture over a socket here has one (fs-module's own tests run it).
-pub fn assert_skips_by_design(
+pub fn assert_skips_by_design<S: AsRef<str>>(
     commands: &[DeclaredCommand],
-    skipped: &[String],
+    skipped: &[S],
     by_design: &[&str],
 ) {
     assert!(
@@ -178,15 +178,16 @@ pub fn assert_skips_by_design(
     );
     let people_only =
         |s: &str| s.starts_with("HR") && s.ends_with(": no command is declared human_only");
+    let texts: Vec<&str> = skipped.iter().map(AsRef::as_ref).collect();
     assert!(
-        skipped
+        texts
             .iter()
             .all(|s| people_only(s) || by_design.iter().any(|row| s.starts_with(row))),
-        "{skipped:#?}"
+        "{texts:#?}"
     );
     assert_eq!(
-        skipped.iter().filter(|s| people_only(s)).count(),
+        texts.iter().filter(|s| people_only(s)).count(),
         6,
-        "{skipped:#?}"
+        "{texts:#?}"
     );
 }

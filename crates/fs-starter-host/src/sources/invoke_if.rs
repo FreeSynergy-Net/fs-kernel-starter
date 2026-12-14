@@ -66,7 +66,7 @@ mod tests {
 
     #[test]
     fn the_token_goes_up_unchanged_as_the_expect_text() {
-        let token = RevisionToken::from_wire("42".into());
+        let token = RevisionToken::from_wire_text("42").expect("a wire token");
         assert_eq!(written(Some(&token)), "42");
     }
 }

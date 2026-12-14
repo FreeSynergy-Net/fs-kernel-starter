@@ -68,7 +68,10 @@ fn no_method_of_the_port_falls_back_to_its_default() {
         *inner.stale.write().unwrap_or_else(PoisonError::into_inner) =
             Some("host-notice-data-reload".to_owned());
         let mut create = fs_forms_run::declared(CREATE, vec![fs_forms_run::param("title", true)]);
-        create.revert = Some("task.restore".to_owned());
+        create.revert = Some(
+            <fs_interfaces::object::CommandKey as fs_types::CheckedName>::parse("task.restore")
+                .expect("a command key"),
+        );
         inner.declared.push(create);
     }
     let (w, d) = (&h.records, NoRecords);

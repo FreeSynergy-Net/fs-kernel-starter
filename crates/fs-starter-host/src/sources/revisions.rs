@@ -78,8 +78,14 @@ mod tests {
         assert_eq!(
             got,
             vec![
-                ("r1".to_owned(), RevisionToken::from_wire("7".into())),
-                ("r2".to_owned(), RevisionToken::from_wire("abc".into())),
+                (
+                    "r1".to_owned(),
+                    RevisionToken::from_wire_text("7").expect("a wire token")
+                ),
+                (
+                    "r2".to_owned(),
+                    RevisionToken::from_wire_text("abc").expect("a wire token")
+                ),
             ]
         );
         assert_eq!(read(&[""], &Limits::default()).unwrap().len(), 0);

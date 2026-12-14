@@ -241,7 +241,7 @@ impl Way<Arc<Hold>> for LinkedWay {
     fn open<'a>(&'a self, part: &'a str) -> Reply<'a, Box<Arc<Hold>>> {
         Box::pin(async move {
             self.reach(part).map(Box::new).map_err(|code| {
-                let no = Refusal::of(&code.code, 502, part);
+                let no = Refusal::from_wire(&code.code, 502, part, None);
                 locked(&self.opening.failed).insert(part.to_owned(), code);
                 no
             })
