@@ -1,4 +1,6 @@
 //! Proves: the step asks once, starts the waiting modules only after a successful create, never reopens, and never creates without an explicit yes.
+//!
+//! Pattern: Fake objects (test doubles for the ports, see `fakes.rs`).
 use fs_components_words::Locale;
 
 use super::door::Born;

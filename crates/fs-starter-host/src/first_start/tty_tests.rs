@@ -1,4 +1,6 @@
 //! Proves: the terminal question has no default (only an explicit yes counts), refuses without a terminal, and `fs-starter me` makes `me` only after that yes.
+//!
+//! Pattern: Fake objects (test doubles for the ports, see `fakes.rs`).
 use std::io::Cursor;
 
 use fs_components_words::Locale;

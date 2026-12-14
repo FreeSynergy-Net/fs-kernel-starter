@@ -1,4 +1,6 @@
 //! Proves: a missing `me` hides the waiting modules' noise behind one red line, a present one says nothing, an unnamed seat never looks.
+//!
+//! Pattern: Fake objects (test doubles for the ports, see `fakes.rs`).
 use super::check::MeCheck;
 use super::fakes::FakeDoor;
 use super::rule::Seat;
