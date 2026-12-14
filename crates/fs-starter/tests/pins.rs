@@ -42,7 +42,7 @@ fn sources_of(name: &str) -> Vec<String> {
 /// The settings module: its two shared crates from the registry, the test-only service (not in the registry) at its tag.
 #[test]
 fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
-    const FORMS: &str = "TAG:v0.8.1#7daaeeaf90f483fae9d12331fc021603b8b69c53";
+    const FORMS: &str = "TAG:v0.8.2#4f6918b51e94120606f66a42f8f196dbe110793d";
     const COMPONENTS: &str = "TAG:v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1";
     const SERVICE: &str = "TAG:v0.8.0#50d17d751031b1d5630bc86b748e9291c5ff02f7";
     for (name, pin) in [

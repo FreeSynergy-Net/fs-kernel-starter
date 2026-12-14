@@ -29,10 +29,10 @@ path = "src/main.rs"
 fs-module = { version = "0.6.13", registry = "freesynergy" }
 fs-starter = { path = "../fs-starter", version = "0.0.25" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
-fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.8.1", version = "0.8.1" }
-fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.8.1", version = "0.8.1" }
+fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.8.2", version = "0.8.2" }
+fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.8.2", version = "0.8.2" }
 # The test data of `--sample-data` (a `SampleModule` made from the description, held in this process; ADR: sample data are a module). Same repo and tag as fs-forms-run (one source).
-fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.8.1", version = "0.8.1" }
+fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.8.2", version = "0.8.2" }
 toml = "0.8"
 # The one reader of module versions (`Version`), already in the lock; ranges are `fs_types::interface::InterfaceReq`.
 semver = "1.0.28"
@@ -98,8 +98,8 @@ tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 # Reading a description in the host tests (the layout `Described` carries): the same tag as fs-forms-run.
-fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.8.1", version = "0.8.1" }
-fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.8.1", version = "0.8.1" }
+fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.8.2", version = "0.8.2" }
+fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.8.2", version = "0.8.2" }
 
 # The real person module (the service as a linked maker), for the e2e proof of the carried revision (`tests/expect_person.rs`): the registry crate.
 [target.'cfg(unix)'.dev-dependencies.fs-person-service]

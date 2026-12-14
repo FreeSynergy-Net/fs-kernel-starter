@@ -2396,8 +2396,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-bind"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.8.1#7daaeeaf90f483fae9d12331fc021603b8b69c53"
+version = "0.8.2"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.8.2#4f6918b51e94120606f66a42f8f196dbe110793d"
 dependencies = [
  "fs-components-commands",
  "sha2 0.10.9",
@@ -2405,8 +2405,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-client"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.8.1#7daaeeaf90f483fae9d12331fc021603b8b69c53"
+version = "0.8.2"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.8.2#4f6918b51e94120606f66a42f8f196dbe110793d"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2418,8 +2418,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-exchange"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.8.1#7daaeeaf90f483fae9d12331fc021603b8b69c53"
+version = "0.8.2"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.8.2#4f6918b51e94120606f66a42f8f196dbe110793d"
 dependencies = [
  "fs-forms-layout",
  "toml_edit 0.22.27",
@@ -2427,8 +2427,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-layout"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.8.1#7daaeeaf90f483fae9d12331fc021603b8b69c53"
+version = "0.8.2"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.8.2#4f6918b51e94120606f66a42f8f196dbe110793d"
 dependencies = [
  "fs-module",
  "semver",
@@ -2437,8 +2437,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-run"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.8.1#7daaeeaf90f483fae9d12331fc021603b8b69c53"
+version = "0.8.2"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.8.2#4f6918b51e94120606f66a42f8f196dbe110793d"
 dependencies = [
  "chrono",
  "fs-components",
@@ -2471,8 +2471,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-testdata"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.8.1#7daaeeaf90f483fae9d12331fc021603b8b69c53"
+version = "0.8.2"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.8.2#4f6918b51e94120606f66a42f8f196dbe110793d"
 dependencies = [
  "chrono",
  "fake",
