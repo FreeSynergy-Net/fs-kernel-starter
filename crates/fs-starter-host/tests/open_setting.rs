@@ -182,3 +182,30 @@ fn the_service_program_is_looked_for_in_the_named_folder_only() {
         "the program of the named folder was tried: {line}"
     );
 }
+
+/// A settings service that only waits for its owner (`store-unreachable`, cause `not-set-up-yet`) is no yellow fault: the value stays
+/// `ask`, no state line. The same code for another cause still prints.
+#[test]
+fn a_service_waiting_for_its_owner_says_no_yellow_line_but_another_cause_does() {
+    let unreachable = |cause: &str| {
+        OpenSetting::unavailable(
+            fs_settings::Coded::new(SettingCode::StoreUnreachable).with_text("cause", cause),
+        )
+    };
+    let waiting = unreachable("not-set-up-yet");
+    assert_eq!(waiting.when_open, WhenOpen::Ask);
+    assert_eq!(waiting.line(), None);
+    assert!(
+        !waiting
+            .lines()
+            .iter()
+            .any(|l| l.contains("store-unreachable")),
+        "{:?}",
+        waiting.lines()
+    );
+    let line = unreachable("server-unresponsive").line().expect("a line");
+    assert!(
+        line.contains("store-unreachable") && line.contains("value=ask"),
+        "{line}"
+    );
+}

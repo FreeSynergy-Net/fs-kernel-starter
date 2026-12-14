@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- The yellow line `setting-error-store-unreachable key=fs.open.when-open` is no longer said while its cause is `not-set-up-yet` (the settings service only waits for its owner; `WaitingForOwner` in `open_setting_waiting.rs`, typed kind of fs-interfaces). The value stays `ask`; a `store-unreachable` of another cause still prints.
 - `--check-system`: a read counts as `module-empty` only for a problem the `NotReady` specification holds for (`probe::empty_of`), so a kind tolerated one day is never labelled empty. No change today (only not-ready got there).
 - Count path (`anchor.rs`): the count of a form now returns the refusal of the module (its own kind, status and reason) instead of the word form-not-read.
 - Pin: minimum of fs-interfaces raised to 0.6.18 (the 16 group capability keys `invitation.*`, `nesting.*`, `group.ancestors`, `group.descendants`, `member.effective`). The starter needed no code: it has no list of its own, `--list-commands` and the registry read the module sets and check each `capability` against `fs_interfaces::capabilities::is_known`, so the new keys appear with the version.

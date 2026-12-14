@@ -27,6 +27,7 @@ use fs_starter::{StarterSettings, WHEN_OPEN, WhenOpen, scaffold_catalog};
 use crate::look::Wanted;
 use crate::look_read::wanted_for;
 use crate::look_registry::standard;
+use crate::open_setting_waiting::WaitingForOwner;
 use crate::registered::SettingsStart;
 use fs_components_styles::theme_registry::ThemeRegistry;
 
@@ -72,7 +73,8 @@ impl OpenSetting {
     /// The state line (stderr), or `None` when there is nothing to say.
     #[must_use]
     pub fn line(&self) -> Option<String> {
-        if let Some(why) = &self.notice {
+        // a service that only waits for its owner is no fault to say: the value stays the default (`ask`), nothing yellow
+        if let Some(why) = self.notice.as_ref().filter(|w| !WaitingForOwner::is(w)) {
             return Some(format!(
                 "fs-starter: yellow {} key=fs.open.when-open value={}",
                 why.clone().erase(),
