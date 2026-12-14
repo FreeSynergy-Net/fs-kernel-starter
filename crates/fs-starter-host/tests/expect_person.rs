@@ -151,7 +151,12 @@ fn the_carried_revision_is_saved_and_a_stale_save_is_a_conflict_over_the_real_pe
         .expect("connect");
     let first: &dyn Records = &first_held;
     // the first act on an owner-less store: `me.create` with a name (human only), then the first profile
-    let me = first.invoke_command_made(at_me(), "me.create", None, &[("name".into(), "Owner".into())]);
+    let me = first.invoke_command_made(
+        at_me(),
+        "me.create",
+        None,
+        &[("name".into(), "Owner".into())],
+    );
     assert!(accepted(&me), "me.create: {me:?}");
     let made = first.invoke_command_made(
         at(),

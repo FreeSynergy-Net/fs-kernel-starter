@@ -7,9 +7,7 @@ const GH: &str = "https://github.com/FreeSynergy-Net";
 /// a crate or repo outside it is red). Every repo has ONE rev in the block, a full 40-hex sha.
 pub const DEV_PATCHES: [(&str, &[&str]); 6] = [
     (
-        // The URL spelling of the old repo name on purpose: cargo refuses a patch that points to the source it patches (same URL), so the forms
-        // stack's pins (`fs-kernel-components`) are patched to this spelling of the same repo; the lock names it.
-        "fs-components",
+        "fs-kernel-components",
         &["fs-settings", "fs-components-words", "fs-components-mf2"],
     ),
     (
@@ -67,73 +65,6 @@ pub const DEV_PATCHES: [(&str, &[&str]); 6] = [
     ),
     ("fs-module-person", &["fs-person", "fs-person-service"]),
 ];
-
-/// DEV-ONLY: the second patch section (`[patch."<fs-kernel-components>"]`): every crate of fs-components the forms stack pins at r3, sent to the
-/// rev of the block above (repo `fs-components`). Ends when forms is pinned on the landed components.
-pub const DEV_COMPONENT_PATCHES: [&str; 26] = [
-    "fs-components",
-    "fs-components-app",
-    "fs-components-calendar-grid",
-    "fs-components-catalog",
-    "fs-components-commands",
-    "fs-components-contract",
-    "fs-components-core",
-    "fs-components-editor",
-    "fs-components-fields",
-    "fs-components-form",
-    "fs-components-kanban",
-    "fs-components-lists",
-    "fs-components-measures",
-    "fs-components-mf2",
-    "fs-components-overlays",
-    "fs-components-primitives",
-    "fs-components-render",
-    "fs-components-replay",
-    "fs-components-styles",
-    "fs-components-timeline",
-    "fs-components-when",
-    "fs-components-widgets",
-    "fs-components-words",
-    "fs-components-workbenches",
-    "fs-notification",
-    "fs-settings",
-];
-
-/// The `(name, repo, rev)` entries of the SECOND dev patch section (see `DEV_COMPONENT_PATCHES`).
-pub fn dev_component_entries() -> Vec<(String, String, String)> {
-    let body = ROOT
-        .split("[patch.\"https://github.com/FreeSynergy-Net/fs-kernel-components\"]")
-        .nth(1)
-        .expect("the second patch section");
-    body.lines()
-        .take_while(|l| !l.starts_with('['))
-        .filter(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
-        .map(|l| {
-            let (name, spec) = l
-                .split_once(" = ")
-                .unwrap_or_else(|| panic!("patch line {l}"));
-            let git = spec
-                .split("git = \"")
-                .nth(1)
-                .and_then(|r| r.split('"').next())
-                .unwrap_or_else(|| panic!("{l}: git"));
-            let rev = spec
-                .split("rev = \"")
-                .nth(1)
-                .and_then(|r| r.split('"').next())
-                .unwrap_or_else(|| panic!("{l}: rev"));
-            assert!(
-                rev.len() == 40 && rev.bytes().all(|b| b.is_ascii_hexdigit()),
-                "{name}: rev {rev} is not a full 40-hex sha"
-            );
-            let repo = git
-                .strip_prefix(&format!("{GH}/"))
-                .unwrap_or_else(|| panic!("{name}: {git} is not of our org"))
-                .to_owned();
-            (name.to_owned(), repo, rev.to_owned())
-        })
-        .collect()
-}
 
 /// Is the dev patch block there? Then the DEV branch of each test is taken; without it the release rules hold.
 pub fn dev_block() -> bool {

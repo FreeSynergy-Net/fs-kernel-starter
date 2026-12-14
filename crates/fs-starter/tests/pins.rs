@@ -42,10 +42,7 @@ fn sources_of(name: &str) -> Vec<String> {
 
 #[path = "pins/dev.rs"]
 mod dev;
-use dev::{
-    DEV_COMPONENT_PATCHES, DEV_PATCHES, ROOT, dev_block, dev_component_entries, dev_entries,
-    dev_rev, git_rev_of, git_source,
-};
+use dev::{DEV_PATCHES, ROOT, dev_block, dev_entries, dev_rev, git_rev_of, git_source};
 
 /// Each lifted library is its registry version, or its tag at exactly the commit of that tag (fs-forms, fs-components: not in the registry yet).
 /// The third column is the DEV repo: in the dev state the library is a git pin of that repo (equal to the patch block rev where the block names
@@ -79,12 +76,28 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         ("fs-forms-testdata", FORMS, Some("fs-kernel-forms")),
         ("fs-forms-layout", FORMS, Some("fs-kernel-forms")),
         ("fs-forms-exchange", FORMS, Some("fs-kernel-forms")),
-        ("fs-components", COMPONENTS, Some("fs-components")),
-        ("fs-components-commands", COMPONENTS, Some("fs-components")),
-        ("fs-components-kanban", COMPONENTS, Some("fs-components")),
-        ("fs-components-words", COMPONENTS, Some("fs-components")),
-        ("fs-components-mf2", COMPONENTS, Some("fs-components")),
-        ("fs-settings", COMPONENTS, Some("fs-components")),
+        ("fs-components", COMPONENTS, Some("fs-kernel-components")),
+        (
+            "fs-components-commands",
+            COMPONENTS,
+            Some("fs-kernel-components"),
+        ),
+        (
+            "fs-components-kanban",
+            COMPONENTS,
+            Some("fs-kernel-components"),
+        ),
+        (
+            "fs-components-words",
+            COMPONENTS,
+            Some("fs-kernel-components"),
+        ),
+        (
+            "fs-components-mf2",
+            COMPONENTS,
+            Some("fs-kernel-components"),
+        ),
+        ("fs-settings", COMPONENTS, Some("fs-kernel-components")),
     ] {
         let source = source_of(name);
         if let (true, Some(repo)) = (dev, dev_repo) {
@@ -155,23 +168,8 @@ fn the_only_patches_are_the_transition_and_the_siblings_of_the_settings_service(
     if dev_block() {
         assert_eq!(
             sections,
-            [
-                "[patch.\"https://github.com/FreeSynergy-Net/fs-crates\"]",
-                "[patch.\"https://github.com/FreeSynergy-Net/fs-kernel-components\"]"
-            ],
-            "dev: our registry source, and the components source the forms stack pins"
-        );
-        let second = dev_component_entries();
-        let mut names: Vec<&str> = second.iter().map(|e| e.0.as_str()).collect();
-        names.sort_unstable();
-        assert_eq!(
-            names, DEV_COMPONENT_PATCHES,
-            "the second section is exactly DEV_COMPONENT_PATCHES"
-        );
-        let rev = dev_rev("fs-components").expect("the block names fs-components");
-        assert!(
-            second.iter().all(|e| e.1 == "fs-components" && e.2 == rev),
-            "the second section sends every crate to the one components rev of the block"
+            ["[patch.\"https://github.com/FreeSynergy-Net/fs-crates\"]"],
+            "dev: ONE section, our registry source"
         );
         let mut got: Vec<(String, String)> =
             dev_entries().into_iter().map(|e| (e.1, e.0)).collect();
