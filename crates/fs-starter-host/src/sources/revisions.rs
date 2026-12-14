@@ -28,7 +28,7 @@ fn revision_of(
     if wire.len() > limits.text || wire.chars().any(char::is_control) {
         return Err(());
     }
-    Ok(Some(RevisionToken::from_wire(wire.to_owned())))
+    Ok(RevisionToken::from_wire_text(wire))
 }
 
 /// The revisions of a page by record key; a record without one is not listed (the shape of `FormData.revisions`).

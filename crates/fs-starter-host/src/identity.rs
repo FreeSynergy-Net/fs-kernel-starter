@@ -2,10 +2,14 @@
 //! what takes the window place, opens the settings, writes the run mark and introduces itself to the module services. Only
 //! [`Identity::Installed`] can carry a right (`sources/settings_writers.rs`).
 //!
-//! Pattern: Specification (one description and the system places in, its identity out; the one place that decides it).
+//! Pattern: Specification (one description and the system places in, its identity out; the one place that decides it). Deviation: an
+//! identity also says what it ATTESTS ([`Identity::attested`], Tell don't ask): the one thing the starter proves about the window.
+//! The caller never matches on the kind of identity; [`Identity::installed`] is the one place that does.
 
 use std::path::Path;
 
+use fs_interfaces::module::ProgramName as AttestedProgram;
+use fs_rpc::Attested;
 use fs_settings::ProgramName;
 use fs_starter::SystemPlaces;
 
@@ -28,6 +32,32 @@ pub(crate) enum Identity {
 }
 
 impl Identity {
+    /// The checked folder name when this IS the installed program, else `None`: the one place that tells the kinds apart. A local
+    /// name, a borrowed one and no name carry no proof (and so no right).
+    pub(crate) fn installed(&self) -> Option<&str> {
+        match self {
+            Self::Installed(folder) => Some(folder),
+            Self::Local(_) | Self::Borrowed(_) | Self::Nameless => None,
+        }
+    }
+
+    /// What the starter attests about the WINDOW of this identity (Q3): `Attested::Program` for the installed program, nothing for
+    /// every other kind. Never a module attestation: the module seat of a read link is stamped inside fs-rpc (`neighbour_seat`).
+    // Link mode has no way yet to hand it to fs-rpc (`Composition` takes no attestation for the window; card `window-attested` at
+    // fs-kernel-rpc). `expect` ends this line by itself as soon as the hand-over calls it.
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "waits for the fs-rpc hook that takes the window's attestation"
+        )
+    )]
+    pub(crate) fn attested(&self) -> Option<Attested> {
+        self.installed()
+            .and_then(|folder| AttestedProgram::of_installed(folder).ok())
+            .map(Attested::Program)
+    }
+
     /// The name the window runs under; `None`: it runs without one (and `said` has the line).
     pub(crate) fn name(self) -> Option<String> {
         match self {
