@@ -8,7 +8,7 @@ mod support;
 use std::time::Duration;
 
 use fs_forms_run::Records;
-use support::waiting::{MODULE, RANGE, module, rows_of, waits_within};
+use support::waiting::{module, module_name, range, rows_of, waits_within};
 
 const LATE: &[(&str, &str)] = &[("FAKE_LATE_MS", "1500")];
 
@@ -16,15 +16,18 @@ const LATE: &[(&str, &str)] = &[("FAKE_LATE_MS", "1500")];
 #[test]
 fn the_windows_are_told_when_the_module_becomes_ready_and_read_the_rows_without_being_reopened() {
     let (_s, sources) = module("late", LATE, 30_000);
-    let a = sources.connect_held(RANGE, |_| {}).expect("window a");
-    let b = sources.connect_held(RANGE, |_| {}).expect("window b");
+    let a = sources.connect_held(&range(), |_| {}).expect("window a");
+    let b = sources.connect_held(&range(), |_| {}).expect("window b");
     // the first read is what the waiting door gives: no row, and ONE task asks again for both windows
     assert_eq!(
         (rows_of(&a), rows_of(&b)),
         (0, 0),
         "the first read is the empty page"
     );
-    assert!(sources.waiters().is_live(MODULE), "a task asks again");
+    assert!(
+        sources.waiters().is_live(&module_name()),
+        "a task asks again"
+    );
     assert_eq!(sources.waiters().started(), 1, "one task for two windows");
     let (a0, b0) = (a.changed(), b.changed());
     waits_within("both counters grew", Duration::from_secs(20), || {
@@ -37,7 +40,10 @@ fn the_windows_are_told_when_the_module_becomes_ready_and_read_the_rows_without_
         rows_of(&a) > 0 && rows_of(&b) > 0,
         "the rows of the module are there"
     );
-    assert!(!sources.waiters().is_live(MODULE), "the task is over");
+    assert!(
+        !sources.waiters().is_live(&module_name()),
+        "the task is over"
+    );
     assert_eq!(
         sources.waiters().started(),
         1,

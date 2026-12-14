@@ -7,22 +7,22 @@ mod support;
 use std::time::Duration;
 
 use fs_forms_run::Records;
-use support::waiting::{MODULE, RANGE, module, rows_of, waits_within};
+use support::waiting::{module, module_name, range, rows_of, waits_within};
 
 #[test]
 fn a_module_that_never_is_ready_does_not_block_the_window_and_the_task_ends_at_the_deadline() {
     let (_s, sources) = module("never", &[], 600);
     let began = std::time::Instant::now();
     let w = sources
-        .connect_held(RANGE, |_| {})
+        .connect_held(&range(), |_| {})
         .expect("the window opens");
     assert!(
         began.elapsed() < Duration::from_secs(8),
         "the open is not held back"
     );
-    assert!(sources.waiters().is_live(MODULE));
+    assert!(sources.waiters().is_live(&module_name()));
     waits_within("the task stopped", Duration::from_secs(20), || {
-        !sources.waiters().is_live(MODULE)
+        !sources.waiters().is_live(&module_name())
     });
     assert_eq!(sources.waiters().started(), 1);
     assert_eq!(

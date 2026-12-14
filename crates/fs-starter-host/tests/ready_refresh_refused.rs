@@ -6,7 +6,7 @@
 mod support;
 
 use fs_forms_run::Records;
-use support::waiting::{MODULE, RANGE, module};
+use support::waiting::{module, module_name, range};
 
 #[test]
 fn a_refusal_of_another_kind_starts_no_task() {
@@ -16,8 +16,8 @@ fn a_refusal_of_another_kind_starts_no_task() {
         5_000,
     );
     // a read without a layout (the probe, a plain window) tolerates `not-ready`: empty and yellow, but it is not the notice
-    assert!(sources.probe(MODULE).is_ok());
-    let w = sources.connect_held(RANGE, |_| {}).expect("a window");
+    assert!(sources.probe(&module_name()).is_ok());
+    let w = sources.connect_held(&range(), |_| {}).expect("a window");
     assert_eq!(
         w.source_problems().len(),
         1,
