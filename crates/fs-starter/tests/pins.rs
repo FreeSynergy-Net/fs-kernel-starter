@@ -42,8 +42,8 @@ fn sources_of(name: &str) -> Vec<String> {
 /// The settings module: its two shared crates from the registry, the test-only service (not in the registry) at its tag.
 #[test]
 fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
-    const FORMS: &str = "TAG:v0.7.0#e01cc996c314192145cdfb80c7ead15e7f763729";
-    const COMPONENTS: &str = "TAG:v0.7.0#a84f7493d89f93b735158458a06b0fb596805255";
+    const FORMS: &str = "TAG:v0.8.0#dfa0666f4de9ded44c9592616e514bc1da9aeb14";
+    const COMPONENTS: &str = "TAG:v0.7.1#2bf1e2a840146130519fda9a8b93896a5cf9ddd1";
     const SERVICE: &str = "TAG:v0.8.0#50d17d751031b1d5630bc86b748e9291c5ff02f7";
     for (name, pin) in [
         ("fs-types", "REG:0.1.7"),
@@ -51,8 +51,8 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         ("fs-interfaces", "REG:0.6.14"),
         ("fs-module", "REG:0.6.14"),
         ("fs-objects", "REG:0.2.1"),
-        ("fs-rpc", "REG:0.6.5"),
-        ("fs-trusted-path", "REG:0.6.5"),
+        ("fs-rpc", "REG:0.6.6"),
+        ("fs-trusted-path", "REG:0.6.6"),
         ("fs-kernel-service-kit", "REG:0.6.2"),
         ("fs-modules-planning", "REG:0.6.0"),
         ("fs-tasks-core", "REG:0.6.0"),
@@ -84,7 +84,7 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
     }
 }
 
-/// The only second copy in the lock: `fs-person` 0.5.0 (the registry copy the other libraries use) and 0.6.1 (the person service, a registry
+/// The only second copy in the lock: `fs-person` 0.5.0 (the registry copy the other libraries use) and 0.6.3 (the person service, a registry
 /// dev-dependency of the host for the e2e tests); both come from the registry of our crates.
 #[test]
 fn the_person_crate_is_in_the_lock_twice_both_from_the_registry() {
@@ -93,8 +93,8 @@ fn the_person_crate_is_in_the_lock_twice_both_from_the_registry() {
     let reg = "registry+https://github.com/FreeSynergy-Net/fs-crates";
     assert_eq!(
         all,
-        vec![format!("{reg}@0.5.0"), format!("{reg}@0.6.1")],
-        "fs-person: registry 0.5.0 and the service copy 0.6.1"
+        vec![format!("{reg}@0.5.0"), format!("{reg}@0.6.3")],
+        "fs-person: registry 0.5.0 and the service copy 0.6.3"
     );
 }
 
@@ -133,7 +133,7 @@ fn the_only_patches_are_the_transition_and_the_siblings_of_the_settings_service(
             .collect()
     };
     let transition = ["fs-settings", "fs-components-words", "fs-components-mf2"].map(|name| {
-        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-components\", tag = \"v0.7.0\" }}")
+        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-components\", tag = \"v0.7.1\" }}")
     });
     assert_eq!(lines(sections[0]), transition);
     let siblings = ["fs-setting", "fs-settings-rpc"]
