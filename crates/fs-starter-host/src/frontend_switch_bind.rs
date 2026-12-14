@@ -27,10 +27,19 @@ pub(crate) fn bind(
     (c, words): (&Config, &[String]),
     acting: Option<&str>,
 ) -> StarterSources {
-    match switch_of(&sources, registered, layouts, (c, words), acting) {
+    let switch = real_window(c, acting)
+        .and_then(|program| switch_of(&sources, registered, layouts, (c, words), program));
+    match switch {
         Some(switch) => sources.switching(Arc::new(switch)),
         None => sources,
     }
+}
+
+/// The program of a REAL window of the person: only then the lines "other frontend" may switch. A `--picture` (also with `--steps`)
+/// and a `--sample-data` run are no window of the person: nothing is spawned and no choice is written, whatever a steps file clicks.
+fn real_window<'a>(c: &Config, acting: Option<&'a str>) -> Option<&'a str> {
+    let real = c.picture.is_none() && c.steps.is_none() && !c.sample_data;
+    acting.filter(|_| real)
 }
 
 fn switch_of(
@@ -38,7 +47,7 @@ fn switch_of(
     registered: &Registered,
     layouts: Option<&Layouts>,
     (c, words): (&Config, &[String]),
-    acting: Option<&str>,
+    program_name: &str,
 ) -> Option<FrontendSwitch> {
     let package = package::read(c.description.as_deref()?).ok()??;
     // the ids of the package are checked once, here (a frontend id the port cannot read is no frontend to switch to)
@@ -58,7 +67,7 @@ fn switch_of(
     };
     let keeper = RegisteredKeeper::new(
         settings,
-        ProgramName::new(acting?).ok()?,
+        ProgramName::new(program_name).ok()?,
         FrontendChoice::of(&package).readable(),
     );
     let windows = ProcessWindows::new(std::env::current_exe().ok()?, words);
@@ -72,3 +81,7 @@ fn switch_of(
         },
     ))
 }
+
+#[cfg(all(test, unix))]
+#[path = "frontend_switch_bind_tests.rs"]
+mod tests;
