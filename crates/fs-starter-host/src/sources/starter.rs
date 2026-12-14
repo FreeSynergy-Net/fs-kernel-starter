@@ -43,6 +43,8 @@ pub struct StarterSources {
     pub(super) registered: crate::Registered,
     pub(super) link: fs_interfaces::object::LinkPlan, // `fs:link` of the program (`ways.rs`)
     pub(super) admission: std::sync::Arc<dyn super::admission::Admission>, // who may be connected (`admission.rs`)
+    /// Which module owns which data type of the program (`declared_types.rs`); none = no `ref:` field can be resolved.
+    pub(super) types: std::sync::Arc<super::declared_types::DeclaredTypes>,
     /// The name this host says in `introduce` (the program it opens); empty = `fs-starter`.
     pub(super) program: Option<String>,
     /// The number of this window of the program (`#k`, `slots.rs`); `None` = a window of the process counter only.
@@ -74,6 +76,7 @@ impl StarterSources {
             registered: crate::Registered::default(),
             link: fs_interfaces::object::LinkPlan::default(),
             admission: std::sync::Arc::new(super::admission::FirstSourceOnly),
+            types: std::sync::Arc::default(),
             program: None,
             slot: None,
             settings: std::sync::Arc::new(super::settings::ClosedToDescriptions),

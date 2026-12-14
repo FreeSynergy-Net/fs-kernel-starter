@@ -15,7 +15,7 @@ use crate::layouts::Layouts;
 use crate::program_arg::with_installed;
 use crate::registered::{NoSettings, Registered, SettingsStart};
 use crate::slots;
-use crate::sources::{DeclaredModules, Limits, StarterSources};
+use crate::sources::{DeclaredModules, DeclaredTypes, Limits, StarterSources};
 use crate::{package, pending, plan_gate, shell};
 
 /// The help text of the host (the words of the window host follow it).
@@ -95,7 +95,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             }
         }
         Ok(Command::Window(c)) => {
-            let (program, link, modules) = match announce(&c, registered, places) {
+            let (program, link, modules, types) = match announce(&c, registered, places) {
                 Ok(said) => said,
                 Err(code) => return code,
             };
@@ -106,7 +106,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             };
             let frontends = layouts.as_ref().map_or(&[][..], Layouts::places);
             let sources = sources_of(registered, places, program.as_deref()).linked_by(link);
-            let (sources, owners) = admitting(sources, modules, &c);
+            let (sources, owners) = admitting(sources, modules, types, &c);
             if let Err(code) = plan_gate::run(&sources, &c, layouts.as_ref()) {
                 return code;
             }
@@ -180,6 +180,7 @@ fn sources_of(
 fn admitting(
     sources: StarterSources,
     modules: Option<DeclaredModules>,
+    types: DeclaredTypes,
     c: &Config,
 ) -> (StarterSources, Vec<Owner>) {
     let owners = modules
@@ -188,7 +189,8 @@ fn admitting(
     let sources = match modules {
         Some(modules) => sources.declaring(modules),
         None => sources,
-    };
+    }
+    .typed(types);
     (
         sources.window_of_description(c.description.as_deref()),
         owners,
@@ -232,17 +234,26 @@ fn not_built_line(command: &impl std::fmt::Debug) -> String {
     )
 }
 
+/// What a package says about itself: its program name, link plan, declared modules and the types they own.
+type Announced = (
+    Option<String>,
+    LinkPlan,
+    Option<DeclaredModules>,
+    DeclaredTypes,
+);
+
 /// Say what the path is (a data package: its program, skeleton and layout) and which parts are pending. A package whose
 /// `scaffold.toml` cannot be read ends here with the code of a failure, it is never opened as an empty window. Answers the
 /// identity of a package ([`identity::of`]; `None`: another kind of description, which has no program of its own, or one that
-/// only names an installed program), its link plan and the modules a package declares.
+/// only names an installed program), its link plan, the modules a package declares and the types they own.
 fn announce(
     c: &Config,
     registered: &Registered,
     places: &SystemPlaces,
-) -> Result<(Option<String>, LinkPlan, Option<DeclaredModules>), ExitCode> {
+) -> Result<Announced, ExitCode> {
     let mut program = None;
     let mut modules = None;
+    let mut types = DeclaredTypes::default();
     let mut plan = LinkPlan::default();
     if let Some(path) = &c.description {
         match package::read(path) {
@@ -250,6 +261,7 @@ fn announce(
                 eprintln!("{}", package::line(&p));
                 plan = p.link.clone();
                 modules = Some(p.modules.clone());
+                types = p.types.clone();
                 match identity::of(path, &p.program, places) {
                     Ok(found) => program = found.name(),
                     Err(line) => {
@@ -266,7 +278,7 @@ fn announce(
         }
     }
     eprintln!("{}", pending::note(registered.watch.note()));
-    Ok((program, plan, modules))
+    Ok((program, plan, modules, types))
 }
 
 /// Whether this window is one of the program itself: only then it holds the place of the single instance, the update hook watches the

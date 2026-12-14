@@ -50,7 +50,7 @@ fn serving(entries: &[Entry], form: &str) -> Option<ModuleForm> {
     Some(one)
 }
 
-fn job(module: String, wire: Wire, limits: Limits) -> Job<Result<Vec<FormRow>, Coded>> {
+pub(super) fn job(module: String, wire: Wire, limits: Limits) -> Job<Result<Vec<FormRow>, Coded>> {
     Box::new(move |client| {
         Box::pin(async move {
             let client: form_source::Client = capnp::capability::FromClientHook::new(client.hook);

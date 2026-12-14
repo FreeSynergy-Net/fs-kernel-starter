@@ -122,6 +122,12 @@ impl DeclaredModules {
 }
 
 impl DeclaredModules {
+    /// Whether the package declares `module` (a row of kind `standard`, required or recommended).
+    #[must_use]
+    pub(crate) fn declares(&self, module: &ModuleName) -> bool {
+        self.0.contains_key(module)
+    }
+
     /// The declared modules as owners of settings (a name that is no owner adds nothing).
     #[must_use]
     pub fn setting_owners(&self) -> Vec<Owner> {
@@ -144,6 +150,15 @@ impl StarterSources {
     #[must_use]
     pub fn declaring(mut self, modules: super::admission::DeclaredModules) -> Self {
         self.admission = std::sync::Arc::new(modules);
+        self
+    }
+}
+
+impl StarterSources {
+    /// The types the data package of this window names with their modules (`ReferencedActions` resolves a `ref:` field by them).
+    #[must_use]
+    pub fn typed(mut self, types: super::declared_types::DeclaredTypes) -> Self {
+        self.types = std::sync::Arc::new(types);
         self
     }
 }

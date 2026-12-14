@@ -8,7 +8,7 @@ use std::path::Path;
 
 use fs_interfaces::object::{LINK_KEY, LinkPlan};
 
-use crate::sources::DeclaredModules;
+use crate::sources::{DeclaredModules, DeclaredTypes};
 
 /// One `[[frontend]]` of `scaffold.toml`.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -35,6 +35,8 @@ pub struct Package {
     pub link: LinkPlan,
     /// The `[[module]]` rows of kind `standard`: the only modules a window of this package connects to.
     pub modules: DeclaredModules,
+    /// The `[[type]]` rows: which declared module owns which data type (what a `ref:` field is resolved by).
+    pub types: DeclaredTypes,
 }
 
 /// Read the package at `path`. `Ok(None)`: not a package (a file, or a folder without `scaffold.toml`: another kind of description).
@@ -68,9 +70,11 @@ pub fn read(path: &Path) -> Result<Option<Package>, String> {
     let frontends = frontends_of(doc.get("frontend")).map_err(bad)?;
     let link =
         link_of(doc.get("program").and_then(|t| t.get(LINK_KEY))).map_err(|why| bad(&why))?;
+    let modules = DeclaredModules::from_rows(doc.get("module"));
     Ok(Some(Package {
         link,
-        modules: DeclaredModules::from_rows(doc.get("module")),
+        types: DeclaredTypes::from_rows(doc.get("type"), &modules),
+        modules,
         program,
         skeleton: text_of("program", "skeleton").unwrap_or_default(),
         frontends,
