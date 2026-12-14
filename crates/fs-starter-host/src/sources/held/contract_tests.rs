@@ -15,8 +15,8 @@ use crate::sources::{Limits, Modules, StarterSources};
 
 const BOARD: &str = include_str!("../../../tests/data/board-sample.toml");
 pub(super) const FORM: &str = "cards-in-columns";
-/// The sample module names its commands as the channels (`create`, `move`, `remove`); a real module says `task.create`, `card.move`.
-pub(super) const CREATE: &str = "create";
+/// The sample module declares its commands as `kind.word` keys (`task.create`, `task.move`); the channel of a form (`create`, `move`) is the word the gesture names.
+pub(super) const CREATE: &str = "task.create";
 /// The form of the one source of the sample board.
 pub(super) const AT: FormAt<'_> = FormAt::new(SourceId::from_layout(1), FORM);
 pub(super) const SOURCE: SourceId = SourceId::from_layout(1);
@@ -45,10 +45,12 @@ pub(super) fn held() -> Arc<HeldRecords> {
     for f in &mut forms {
         f.may = vec![CREATE.to_owned()];
         for r in &mut f.rows {
-            r.may = vec!["move".to_owned()];
+            r.may = vec!["task.move".to_owned(), "move".to_owned()];
         }
-        if !f.commands.iter().any(|c| c == CREATE) {
-            f.commands.push(CREATE.to_owned());
+        for key in [CREATE, "task.move"] {
+            if !f.commands.iter().any(|c| c == key) {
+                f.commands.push(key.to_owned());
+            }
         }
     }
     *held
@@ -179,7 +181,12 @@ fn a_command_is_carried_out_and_not_called_unsupported() {
         .get("column")
         .expect("a column")
         .to_owned();
-    let answer = h.invoke_command(AT, "move", Some(&row), &[("column".to_owned(), column)]);
+    let answer = h.invoke_command(
+        AT,
+        "task.move",
+        Some(&row),
+        &[("column".to_owned(), column)],
+    );
     assert_ne!(
         answer,
         Answer::Refused(Reason::new("unsupported", "")),
