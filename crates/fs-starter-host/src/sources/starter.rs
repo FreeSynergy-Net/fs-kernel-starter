@@ -14,9 +14,10 @@
 
 use super::{
     answer::Limits,
-    declared, invoke,
+    declared,
+    fetched::Fetched,
+    invoke,
     known::{Known, Modules},
-    level::Levels,
     opening::Wish,
     part::{Again, Part},
     probe::{self, Probed},
@@ -55,6 +56,10 @@ pub struct StarterSources {
     pub(super) settings: std::sync::Arc<dyn super::settings::SettingsGrant>,
     /// The line `app.settings` of the window (`settings_port.rs`); `None`: the line stays locked.
     pub(super) settings_port: Option<std::sync::Arc<crate::settings_port::InstalledSettings>>,
+    /// How long and how often a module that waits for its owner is asked again (data, `patience.rs`).
+    pub(super) patience: super::patience::Patience,
+    /// The live tasks that ask again, one per module (`ready_refresh.rs`); shared by the clones of the sources.
+    pub(super) waiters: super::ready_refresh::Waiters,
 }
 
 impl StarterSources {
@@ -81,6 +86,8 @@ impl StarterSources {
             slot: None,
             settings: std::sync::Arc::new(super::settings::ClosedToDescriptions),
             settings_port: None,
+            patience: super::patience::Patience::default(),
+            waiters: super::ready_refresh::Waiters::default(),
         }
     }
 
@@ -207,12 +214,11 @@ impl StarterSources {
         part: &Part,
         known: &Known,
         wires: &[Wire],
-    ) -> Result<(FormRecords, Levels), Coded> {
+    ) -> Result<Fetched, Coded> {
         let catalog = known.catalog();
-        let (mut records, level) =
-            service::fetch(part, known, catalog.as_ref(), wires, &self.limits)?;
-        self.decorate(known, &mut records)?;
-        Ok((records, level))
+        let mut read = service::fetch(part, known, catalog.as_ref(), wires, &self.limits)?;
+        self.decorate(known, &mut read.records)?;
+        Ok(read)
     }
 
     /// What every read of a module gets besides its rows: the command keys, the description of the data type of each form
@@ -249,8 +255,7 @@ impl StarterSources {
             .modules
             .find(module)
             .ok_or_else(|| Coded::new("host-notice-source-unknown").with("contract", module))?;
-        self.read_level(part, known, wires)
-            .map(|(records, _)| records)
+        self.read_level(part, known, wires).map(|read| read.records)
     }
 
     /// The raw contract keys of the command set of `module` (what a form may bind a command channel to).

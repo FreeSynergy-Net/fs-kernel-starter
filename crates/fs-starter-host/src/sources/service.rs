@@ -18,6 +18,7 @@ use fs_rpc::{
 use super::answer::{Limits, clean};
 use super::catalog::ModuleCatalog;
 use super::declared;
+use super::fetched::Fetched;
 use super::known::Known;
 use super::level::{self, Levels};
 use super::pages::read_pages;
@@ -126,8 +127,12 @@ pub(super) fn fetch(
     catalog: &dyn ModuleCatalog,
     wires: &[Wire],
     limits: &Limits,
-) -> Result<(FormRecords, Levels), Coded> {
-    let (mut records, levels) = part.read(
+) -> Result<Fetched, Coded> {
+    let Fetched {
+        mut records,
+        levels,
+        standing,
+    } = part.read(
         read_job(known.name.clone(), wires.to_vec(), *limits),
         "hello",
         limits.time,
@@ -135,14 +140,14 @@ pub(super) fn fetch(
     // what the module says of its commands (parameters, title, access, revert): the dialogs and the question before a delete come from it
     records.declared = declared::commands_in(catalog)
         .map_err(|why| cause(CONTRACT, &known.name, "commands").with("reason", why))?;
-    Ok((records, levels))
+    Ok(Fetched {
+        records,
+        levels,
+        standing,
+    })
 }
 
-fn read_job(
-    module: String,
-    wires: Vec<Wire>,
-    limits: Limits,
-) -> Job<Result<(FormRecords, Levels), Coded>> {
+fn read_job(module: String, wires: Vec<Wire>, limits: Limits) -> Job<Result<Fetched, Coded>> {
     Box::new(move |client| {
         Box::pin(async move {
             let client: form_source::Client = capnp::capability::FromClientHook::new(client.hook);
@@ -156,7 +161,7 @@ async fn read_from(
     module: &str,
     wires: &[Wire],
     limits: &Limits,
-) -> Result<(FormRecords, Levels), Coded> {
+) -> Result<Fetched, Coded> {
     let hello = client
         .hello_request()
         .send()
@@ -174,18 +179,19 @@ async fn read_from(
     let provider =
         text(hello.get_provider(), 64).map_err(|()| cause(ANSWER, module, "provider"))?;
     let out = read_pages(client, module, wires, limits).await?;
-    Ok((
-        FormRecords {
+    Ok(Fetched {
+        records: FormRecords {
             provider,
             forms: out.forms,
             problems: out.problems,
             ..FormRecords::default()
         },
-        Levels {
+        levels: Levels {
             service: said,
             used,
         },
-    ))
+        standing: out.standing,
+    })
 }
 
 pub(super) fn run<T>(

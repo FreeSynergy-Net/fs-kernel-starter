@@ -1,19 +1,21 @@
 //! TEST SUPPORT, not a program of the suite: a module service that serves the contract `FormSource` with made-up groups data, so the
 //! tests (and the pictures of SQ-4) can run the whole road of the host (registry, `forms.json`, `ensure_single`, hello, heartbeat, pages)
 //! without a real module. It says `provider = "fake"`: the window shows "Sample data" and never passes the records off as real.
-//!
 //! The contract part is the strict `FakeSource` of the suite `fs-module` (fs-interfaces v0.1.0, crate `fs-module`: hello, blob, invoke and the
 //! form `cards-in-columns@1.0.0`, all rules of level 1); this file is only the process around it (socket, heartbeat, `FAKE_MODE`) and the made-up
 //! groups data of the other forms (made by `fs-forms-testdata` from the wish `tests/data/groups-parity.toml`, served by its `SampleModule`). Refusals leave as `fs-rpc` problems (type `form-source-<kind>`), as a real module does.
 //!
 //! Started by the host as `<module folder>/service serve`. The module name is `FAKE_MODULE` (default `groups`; `by-folder` = the name of the folder of this copy). `FAKE_MODE` makes
 //! it misbehave for the tests of the borders: `real` (provider is not fake), `level` (a level the host does not know), `nobeat` (no
-//! heartbeat), `hostile` (control characters, an over-long text, more records than the limit), `slow` (does not answer a page in time).
+//! heartbeat), `hostile` (control characters, an over-long text, more records than the limit), `slow` (does not answer a page in time), `empty` (pages
+//! with no record and no notice), `late` / `never` (the waiting door of a module without its owner: `late.rs`).
 //!
-//! Pattern: Fixture (a fake service) + Decorator (the process around `FakeSource`) + Adapter (`SampleModule::page` -> the wire of `FormSource`); every system (the socket is `fs_rpc::default_socket`: a Unix socket or a Windows pipe, the heartbeat of fs-rpc answers on both).
+//! Pattern: Fixture (a fake service) + Decorator (the process around `FakeSource`) + Adapter (`SampleModule::page` -> the wire of `FormSource`); every system (`fs_rpc::default_socket`: a Unix socket or a Windows pipe).
 
 #[path = "fake_module/groups.rs"]
 mod groups;
+#[path = "fake_module/late.rs"]
+mod late;
 #[path = "fake_module/readlog.rs"]
 mod readlog;
 
@@ -116,6 +118,11 @@ mod service {
             let Some((name, _)) = parse_key(&form) else {
                 return Err(unknown_form());
             };
+            super::readlog::refuse_kind(name)?;
+            if self.is("empty") {
+                results.get().init_page().init_records(0);
+                return Ok(());
+            }
             if name == CARDS {
                 return form_source::Server::page(self.cards.clone(), params, results)
                     .await
@@ -277,12 +284,13 @@ mod service {
             } else {
                 cards
             };
-            Ok(Per {
-                mode,
+            let doors = Per {
+                mode: mode.clone(),
                 _beat: beat,
                 cards,
                 groups: Rc::new(Groups::new()),
-            })
+            };
+            Ok(crate::late::door(&mode, doors))
         })
     }
 }

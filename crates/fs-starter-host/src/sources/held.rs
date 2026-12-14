@@ -30,6 +30,8 @@ pub struct HeldRecords {
     /// The module of the window: the line of the table the history and the writes go to.
     module: String,
     links: Links,
+    /// The changes of this window: the counter the watch of its connection and the task that waits for a module count on.
+    counter: ChangeCounter,
 }
 
 impl HeldRecords {
@@ -40,7 +42,15 @@ impl HeldRecords {
             records: Followed::new(records),
             module: module.to_owned(),
             links,
+            counter: ChangeCounter::new(),
         }
+    }
+
+    /// The window counts its changes on `counter` (the one its connection watches and a waiting module is counted on).
+    #[must_use]
+    pub(super) fn counting(mut self, counter: ChangeCounter) -> Self {
+        self.counter = counter;
+        self
     }
 
     /// The parts this window holds, in the order they were opened (each after the parts it needs, its module last).
@@ -137,7 +147,9 @@ impl Records for HeldRecords {
         Answer::Accepted
     }
     fn changed(&self) -> u64 {
-        self.session().map_or(0, |s| s.counter())
+        // one counter: the session of a level 2 window holds the same one; a window of a waiting module (level 1) has no session
+        self.session()
+            .map_or_else(|| self.counter.get(), |s| s.counter())
     }
 }
 

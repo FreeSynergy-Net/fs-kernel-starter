@@ -14,6 +14,7 @@ use super::range::Version;
 use super::refusal::{located, refusal_or};
 use super::revisions::revisions;
 use super::service::{ANSWER, UNREACHABLE, cause, text};
+use super::standing::Standing;
 
 #[cfg(test)]
 #[path = "rows_tests.rs"]
@@ -81,6 +82,8 @@ pub struct Pages {
     pub forms: Vec<FormData>,
     /// A source of the layout that gave an error: the window runs without it and says why (`FormRecords.problems`).
     pub problems: Vec<(u32, Coded)>,
+    /// Whether a page said the module waits for its owner (the notice `not-set-up-yet`); the pages are the empty ones it sent.
+    pub standing: Standing,
 }
 
 /// The pages of `wires` on `client`, in the order of `wires`; the scope of each page is the scope of its wire (never a word of the
@@ -100,7 +103,8 @@ pub async fn read_pages(
     let mut out = Pages::default();
     for wire in wires {
         match read_one(client, module, wire, limits, &mut bytes).await {
-            Ok(data) => {
+            Ok((data, standing)) => {
+                out.standing = out.standing.with(standing);
                 let read = SourceRead {
                     form: &wire.form.form.name,
                     source: wire.source,
@@ -134,7 +138,7 @@ async fn read_one(
     wire: &Wire,
     limits: &Limits,
     bytes: &mut usize,
-) -> Result<FormData, Coded> {
+) -> Result<(FormData, Standing), Coded> {
     let form = &wire.form;
     let mut request = client.page_request();
     {
@@ -166,5 +170,5 @@ async fn read_one(
     data.source = wire.source;
     data.data_type.clone_from(&wire.data_type);
     data.may = may(page.get_may(), limits).map_err(|()| cause(ANSWER, module, "may"))?;
-    Ok(data)
+    Ok((data, Standing::of(page)))
 }

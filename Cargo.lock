@@ -280,7 +280,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "parking_lot",
  "percent-encoding",
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
  "x11rb",
 ]
 
@@ -1570,7 +1570,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -1749,7 +1749,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -2494,9 +2494,9 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.6.14"
+version = "0.6.17"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "e33db67916d508a77c819081cba2da03854d7b3a43714062092ad8f1cb2be7fa"
+checksum = "6e2ca4813c6ba468540be1503ad04da1c78b881231b52defb585d9463dd33ef3"
 dependencies = [
  "capnp",
  "fs-kernel-decision",
@@ -2525,9 +2525,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.6.14"
+version = "0.6.18"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "8370582a8ee2530bd0cef302134074949e7cd1c9290cd30be6a27843b76b8b4c"
+checksum = "7d96d664ce52c33564a3bce6e65136f42de99b47c6ccd9c774db9fd835ffa38f"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -2535,24 +2535,24 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.6.14"
+version = "0.6.18"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "c8c120ef746ad4125836269455b078eb0f83d8d8d8fa28340367d53cc288766a"
+checksum = "713b49de8d0d586bbe1a154ccc82f14e75481b2fe197e252aba4a176b9bcb478"
 dependencies = [
  "fs-kernel-registry",
 ]
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.6.14"
+version = "0.6.18"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "0a23f5d7cff4a67b0eef1ae44624694972e77a8e5b47c9bce566b596ca0ec2df"
+checksum = "a2063612f4f5523415c6ce834e7df88d4a199b08576da63d3c864d6cc275a36d"
 
 [[package]]
 name = "fs-kernel-rights"
-version = "0.6.5"
+version = "0.6.7"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "e9ef8132b38becd9825a75f6eb9eef7cf85a0c4792b1b27ed16a312fcc30f1ad"
+checksum = "0f5d64bcdf817af051e8834c77ce88e9f18dd822a411df569a499aa035bb62c3"
 dependencies = [
  "fs-interfaces",
  "fs-types",
@@ -2800,9 +2800,9 @@ dependencies = [
 
 [[package]]
 name = "fs-rpc"
-version = "0.6.5"
+version = "0.6.7"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "cad40b7ca0ded010e04c9590cd009c098a55c46eb226840d77d50daec5d4c4d3"
+checksum = "692b0332542e8fca83b494e5cbdc784ad8127290d6e5e0a1fe245cf6853e1731"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2994,9 +2994,9 @@ dependencies = [
 
 [[package]]
 name = "fs-trusted-path"
-version = "0.6.5"
+version = "0.6.7"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "2d921947ead0b6e85c303c836d5ff3f22103f77713b1bae74a49f537b1e20ae1"
+checksum = "2a0ecbbdcfbf536d68885df4637171683479ddcb117757735e97e13ef38f024e"
 dependencies = [
  "rustix 1.1.6",
  "same-file",
@@ -4815,7 +4815,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -6047,7 +6047,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.4.15",
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -6060,7 +6060,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -6585,7 +6585,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -7732,7 +7732,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
