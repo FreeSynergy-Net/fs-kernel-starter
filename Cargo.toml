@@ -59,8 +59,8 @@ fs-modules-planning = { git = "https://github.com/FreeSynergy-Net/fs-module-plan
 fs-modules-planning-client = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", rev = "c9aabacc88a5609153d123de43a7c72f0169e80a" }
 fs-tasks-core = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", rev = "c9aabacc88a5609153d123de43a7c72f0169e80a" }
 fs-tasks-sample = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", rev = "c9aabacc88a5609153d123de43a7c72f0169e80a" }
-fs-person = { git = "https://github.com/FreeSynergy-Net/fs-module-person", rev = "cd3cdd40876c949420e2d823642ff052681255d6" }
-fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-module-person", rev = "cd3cdd40876c949420e2d823642ff052681255d6" }
+fs-person = { git = "https://github.com/FreeSynergy-Net/fs-module-person", rev = "c74511d9c9c9aefdc9df777070ed3b42652badf7" }
+fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-module-person", rev = "c74511d9c9c9aefdc9df777070ed3b42652badf7" }
 
 # DEV-ONLY (CLAUDE.md 4b, 0.7.0 line): the forms stack (fs-kernel-forms unreviewed/forms-070-r5) still pins fs-kernel-components r3 c746450c; every components crate goes to unreviewed/components-070-r5 so the graph has ONE copy. Ends when forms is re-pinned on the landed components.
 [patch."https://github.com/FreeSynergy-Net/fs-kernel-components"]
