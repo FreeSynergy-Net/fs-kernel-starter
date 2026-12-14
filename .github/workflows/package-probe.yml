@@ -18,7 +18,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - id: plan
-        uses: FreeSynergy-Net/fs-tool-release/actions/plan@02dcf9b84084842279c90197f729b3df69e32025
+        uses: FreeSynergy-Net/fs-tool-release/actions/plan@75d96558f59120bd64f752a2d91952bf788032cd
         with:
           # the Cargo version of this branch as the tag name (no tag exists; tag-on-main does nothing on a branch). ADJUST this line at every version bump.
           tag: v0.0.25
@@ -31,12 +31,12 @@ jobs:
           windows-targets: x86_64
   linux:
     needs: plan
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_release-linux.yml@02dcf9b84084842279c90197f729b3df69e32025
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_release-linux.yml@75d96558f59120bd64f752a2d91952bf788032cd
     with:
       plan: ${{ needs.plan.outputs.plan }}
   windows:
     needs: plan
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_release-windows.yml@02dcf9b84084842279c90197f729b3df69e32025
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_release-windows.yml@75d96558f59120bd64f752a2d91952bf788032cd
     with:
       plan: ${{ needs.plan.outputs.plan }}
   # Gate: the names inside the built packages (not the manifest) are the same for deb and rpm, and both take over the earlier `fs-starter-host`.
