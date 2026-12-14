@@ -7,7 +7,6 @@ use fs_components_words::Locale;
 use fs_forms_run::Coded;
 
 use super::birth::Birth;
-use super::names::code;
 
 /// Ask the person for the consent.
 pub trait Ask {
@@ -25,6 +24,6 @@ pub struct WindowPending;
 
 impl Ask for WindowPending {
     fn ask(&mut self, _: &Locale) -> Result<Birth, Coded> {
-        Err(Coded::new(code::PENDING).with("command", "fs-starter me"))
+        Err(super::window_outcome::pending())
     }
 }

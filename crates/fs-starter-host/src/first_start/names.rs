@@ -9,6 +9,10 @@ pub(crate) const PERSON_MODULE: &str = "person";
 pub(crate) const ME_FORM: &str = "me";
 /// The command (id `<module>.<capability>`) that makes `me`; it is `human_only`, the service stamps who called.
 pub(crate) const ME_CREATE: &str = "person.me.create";
+/// The form of the module person the window shows, as the module declares it (`name@major.minor`).
+pub(crate) const ME_FORM_REF: &str = "me@1.0";
+/// The command the person can type to answer an open question on the terminal.
+pub(crate) const ME_COMMAND: &str = "fs-starter me";
 /// The word the host takes for `fs-starter me`.
 pub(crate) const ME_WORD: &str = "me";
 
@@ -36,4 +40,7 @@ pub(crate) mod code {
     pub(crate) const BORN: &str = "first-start-born";
     pub(crate) const WAITING_UP: &str = "first-start-module-up";
     pub(crate) const WAITING_DOWN: &str = "first-start-module-down";
+    pub(crate) const CONFIRMED: &str = "first-start-confirmed";
+    pub(crate) const WINDOW_UNKNOWN: &str = "first-start-window-unknown";
+    pub(crate) const WINDOW_NAME: &str = "first-start-window-name";
 }

@@ -14,7 +14,14 @@ use super::outcome::Outcome;
 use super::rule::{FirstStartRule, Move, Run, Seat};
 use super::service_door::ServiceDoor;
 use super::waiting::{ServiceWaiting, Waiting};
+use super::window_form::MeWindow;
 use crate::sources::StarterSources;
+
+/// What the rule and the look at `me` say: finished, or the person is to be asked.
+enum Gate {
+    Done(Outcome),
+    Ask,
+}
 
 /// One first-start step over its ports.
 pub struct FirstStep<'a> {
@@ -30,16 +37,45 @@ impl FirstStep<'_> {
     /// Do what `run` is allowed to do about `me`; `ask` is the way the person is asked.
     #[must_use]
     pub fn run(&self, run: Run, ask: &mut dyn Ask, locale: &Locale) -> Outcome {
-        let mover = FirstStartRule::decide(self.seat, run);
-        if mover == Move::Nothing {
+        match self.gate(run) {
+            Gate::Done(outcome) => outcome,
+            Gate::Ask => self.birth(ask, locale),
+        }
+    }
+
+    /// The same step for a real window: the question is the window of the form `me`, opened once; the end of the window is told later
+    /// to its observer, which starts the waiting modules after a confirm (this call never births and never starts them).
+    #[cfg_attr(
+        not(test),
+        expect(
+            dead_code,
+            reason = "the window owner is not composed yet: the starter holds no WindowOwner and no Module for it (card in the CHECKLIST); only the tests call it"
+        )
+    )]
+    #[must_use]
+    pub fn run_window(&self, run: Run, window: &MeWindow) -> Outcome {
+        // a window is only for a real window start: the terminal command and the system check never open one
+        if !matches!(run, Run::Window { .. }) {
             return Outcome::Skipped;
         }
+        match self.gate(run) {
+            Gate::Done(outcome) => outcome,
+            Gate::Ask => window.open(),
+        }
+    }
+
+    /// The one rule and the one look at `me`, shared by both ways of asking.
+    fn gate(&self, run: Run) -> Gate {
+        let mover = FirstStartRule::decide(self.seat, run);
+        if mover == Move::Nothing {
+            return Gate::Done(Outcome::Skipped);
+        }
         match self.door.anchor() {
-            Err(code) => Outcome::Unreachable(code),
-            Ok(Anchor::NoModule) => Outcome::NoModule,
-            Ok(Anchor::Present) => Outcome::Present,
-            Ok(Anchor::Missing) if mover == Move::Report => Outcome::NotSetUp,
-            Ok(Anchor::Missing) => self.birth(ask, locale),
+            Err(code) => Gate::Done(Outcome::Unreachable(code)),
+            Ok(Anchor::NoModule) => Gate::Done(Outcome::NoModule),
+            Ok(Anchor::Present) => Gate::Done(Outcome::Present),
+            Ok(Anchor::Missing) if mover == Move::Report => Gate::Done(Outcome::NotSetUp),
+            Ok(Anchor::Missing) => Gate::Ask,
         }
     }
 

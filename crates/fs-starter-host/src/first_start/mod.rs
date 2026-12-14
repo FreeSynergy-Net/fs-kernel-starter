@@ -14,11 +14,14 @@ mod door;
 mod me_command;
 pub(crate) mod names;
 mod outcome;
+mod report;
 mod rule;
 mod service_door;
 mod step;
 mod tty;
 mod waiting;
+mod window_form;
+mod window_outcome;
 mod words;
 
 #[cfg(test)]
@@ -29,8 +32,14 @@ mod rule_tests;
 mod step_tests;
 #[cfg(test)]
 mod tty_tests;
+#[cfg(test)]
+mod window_tests;
 
+pub use report::{Report, StderrReport};
 pub use rule::Seat;
+pub use waiting::{Started, Waiting};
+pub use window_form::MeWindow;
+pub use window_outcome::MeOutcome;
 
 pub(crate) use check::MeCheck;
 pub(crate) use me_command::run as run_me_command;
