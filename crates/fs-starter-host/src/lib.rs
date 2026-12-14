@@ -26,6 +26,10 @@ mod frontend_alias;
 mod frontend_apply;
 mod frontend_choice;
 pub mod frontend_read;
+pub mod frontend_switch;
+mod frontend_switch_bind;
+pub mod frontend_switch_real;
+mod frontend_word;
 #[cfg(target_os = "linux")]
 mod holder;
 mod host;

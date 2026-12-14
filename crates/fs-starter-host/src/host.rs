@@ -10,6 +10,7 @@ use fs_interfaces::object::LinkPlan;
 use fs_starter::{Exit, SystemPlaces};
 
 use crate::frontend_apply;
+use crate::frontend_switch_bind;
 use crate::host_sources::{admitting, ending_if_picture, say_open_line, settings_of, sources_of};
 use crate::identity;
 use crate::layouts::Layouts;
@@ -140,6 +141,8 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             let layouts = layouts.as_ref();
             Layouts::say_no_frontend(layouts, &c);
             let sources = crate::settings_port::bind(sources, program.as_deref(), owners);
+            let sources =
+                frontend_switch_bind::bind(sources, registered, layouts, (&c, args), acting);
             let sources = ending_if_picture(sources, &c);
             let code = shell::around_window(
                 registered.watch.as_ref(),

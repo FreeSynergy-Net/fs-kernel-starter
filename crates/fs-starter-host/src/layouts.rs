@@ -90,6 +90,19 @@ impl Layouts {
         self.no_frontend(&error, &locale)
     }
 
+    /// The `AppStream` id of the program the layout of `frontend` is for (what `OpenWith` calls the program of the window).
+    pub(crate) fn program_ref(
+        &self,
+        extends: &str,
+        frontend: &str,
+    ) -> Option<fs_forms_run::ProgramRef> {
+        let loaded = self
+            .link(session_locale().primary())
+            .load(extends, frontend)
+            .ok()?;
+        fs_forms_run::ProgramRef::parse(&loaded.layout.doc().key.extends).ok()
+    }
+
     /// The frontend places, for the window host (`run_code_in`).
     pub(crate) fn places(&self) -> &[PathBuf] {
         &self.places

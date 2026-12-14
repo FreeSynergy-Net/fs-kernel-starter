@@ -55,6 +55,8 @@ pub struct StarterSources {
     pub(super) settings: std::sync::Arc<dyn super::settings::SettingsGrant>,
     /// The line `app.settings` of the window (`settings_port.rs`); `None`: the line stays locked.
     pub(super) settings_port: Option<std::sync::Arc<crate::settings_port::InstalledSettings>>,
+    /// The way to open the program in another frontend (`frontend_switch.rs`); `None`: the lines "other frontend" stay locked.
+    pub(super) switch: Option<std::sync::Arc<crate::frontend_switch::FrontendSwitch>>,
 }
 
 impl StarterSources {
@@ -81,6 +83,7 @@ impl StarterSources {
             slot: None,
             settings: std::sync::Arc::new(super::settings::ClosedToDescriptions),
             settings_port: None,
+            switch: None,
         }
     }
 

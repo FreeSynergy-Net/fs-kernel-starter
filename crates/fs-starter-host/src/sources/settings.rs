@@ -114,6 +114,13 @@ impl StarterSources {
         page
     }
 
+    /// This host switches the frontend of the window through `port` (the lines "other frontend" become commands).
+    #[must_use]
+    pub fn switching(mut self, port: Arc<crate::frontend_switch::FrontendSwitch>) -> Self {
+        self.switch = Some(port);
+        self
+    }
+
     /// This host answers the line `app.settings` through `port`.
     #[must_use]
     pub fn with_settings_port(mut self, port: InstalledSettings) -> Self {

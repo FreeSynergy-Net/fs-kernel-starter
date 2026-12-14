@@ -13,7 +13,8 @@ pub(crate) fn with_installed(
     args: &[String],
     places: &fs_starter::SystemPlaces,
 ) -> Result<Vec<String>, String> {
-    let args = with_bare_word(args, places)
+    let args = crate::frontend_word::normalized(args)?;
+    let args = with_bare_word(&args, places)
         .map_err(|word| unknown_program(&word, &fs_forms_run::session_locale()))?;
     with_program(&args, places)
 }

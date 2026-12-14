@@ -159,6 +159,14 @@ impl Sources for StarterSources {
         self.settings.window_reach()
     }
 
+    /// The lines "other frontend": what `frontend_switch.rs` bound for this window, else [`NoOpenWith`] (they stay locked).
+    fn open_with(&self) -> Arc<dyn fs_forms_run::OpenWith> {
+        match &self.switch {
+            Some(switch) => Arc::clone(switch) as Arc<dyn fs_forms_run::OpenWith>,
+            None => Arc::new(fs_forms_run::NoOpenWith),
+        }
+    }
+
     /// Program > Settings: what `settings_port.rs` bound for this window (Adapter), else the line stays locked.
     fn settings_port(&self) -> Option<Arc<dyn SettingsPort>> {
         self.settings_port

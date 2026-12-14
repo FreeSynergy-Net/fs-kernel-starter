@@ -130,6 +130,20 @@ pub trait SettingsStart: Send + Sync {
     fn frontend(&self, _program: &ProgramName, _installed: &[String]) -> Option<String> {
         None
     }
+
+    /// Keeps `chosen` as the frontend choice of `program` (the settings write path: the program's own profile, the rules of the settings
+    /// decide). A build without settings cannot keep it.
+    ///
+    /// # Errors
+    /// `host-notice-switch-failed` with the cause.
+    fn keep_frontend(
+        &self,
+        _program: &ProgramName,
+        _installed: &[String],
+        _chosen: &str,
+    ) -> Result<(), Coded> {
+        Err(Coded::new(fs_forms_run::SWITCH_FAILED).with("cause", "no-settings"))
+    }
 }
 
 /// No settings are read: only the word of the start counts.

@@ -267,4 +267,21 @@ impl SettingsStart for SettingsService {
             &standard(),
         )
     }
+
+    fn keep_frontend(
+        &self,
+        program: &ProgramName,
+        installed: &[String],
+        chosen: &str,
+    ) -> Result<(), fs_forms_run::Coded> {
+        let places = (
+            fs_rpc::default_socket(SOCKET_PROGRAM),
+            std::env::current_exe().ok(),
+        );
+        let (Some(socket), Some(running)) = places else {
+            return Err(crate::frontend_read::failed("no-socket"));
+        };
+        let at = (socket.as_path(), running.as_path());
+        crate::frontend_read::keep_over_service(program, installed, chosen, at, &standard())
+    }
 }
