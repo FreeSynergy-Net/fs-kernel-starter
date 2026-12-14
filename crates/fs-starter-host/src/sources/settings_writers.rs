@@ -35,7 +35,9 @@ impl SettingsWriters {
     /// Whether `identity` is the installed folder of one of them. The folder must carry the short name itself (D2-c: one name, one
     /// package), so a folder `fs-settings` beside `settings` is no writer.
     pub(super) fn grants(&self, identity: &Identity) -> bool {
-        matches!(identity, Identity::Installed(folder) if self.0.iter().any(|n| n.as_str() == folder))
+        identity
+            .installed()
+            .is_some_and(|folder| self.0.iter().any(|n| n.as_str() == folder))
     }
 }
 

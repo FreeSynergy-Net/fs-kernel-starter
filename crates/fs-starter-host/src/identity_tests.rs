@@ -73,3 +73,25 @@ fn the_prefixed_name_borrows_like_the_short_one_and_a_bad_name_is_none() {
     // not installed: a developer's own name, never `Installed`
     assert_eq!(of(loose, "fs-mytool", &p), Ok(mine("fs-mytool")));
 }
+
+#[test]
+fn only_the_installed_program_attests_a_program() {
+    let attests = |i: &Identity| i.attested();
+    let program = attests(&installed("tasks")).expect("installed attests");
+    assert_eq!(
+        program,
+        Attested::Program(AttestedProgram::of_installed("tasks").unwrap())
+    );
+    assert_eq!(
+        attests(&installed("fs-tasks")),
+        attests(&installed("tasks")),
+        "one program, one name"
+    );
+    for other in [
+        mine("tasks"),
+        Identity::Borrowed("tasks".to_owned()),
+        Identity::Nameless,
+    ] {
+        assert_eq!(attests(&other), None, "{other:?}");
+    }
+}

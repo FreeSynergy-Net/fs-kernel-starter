@@ -92,7 +92,7 @@ fn link_of(value: Option<&toml::Value>) -> Result<LinkPlan, String> {
         None => Ok(LinkPlan::default()),
         Some(v) => {
             let text = v.as_str().ok_or("link plan is no text")?;
-            LinkPlan::read(text).map_err(|no| no.detail)
+            LinkPlan::read(text).map_err(|no| no.detail().to_owned())
         }
     }
 }
