@@ -269,7 +269,7 @@ fn a_command_that_was_not_offered_is_not_sent() {
 #[test]
 fn the_real_door_refuses_an_undeclared_type_and_an_unknown_module() {
     use crate::registry::SystemPackaged;
-    use crate::sources::{Limits, Modules};
+    use crate::sources::{Limits, Modules, StarterSources};
     use std::path::Path;
 
     let none = tempfile::tempdir().unwrap();

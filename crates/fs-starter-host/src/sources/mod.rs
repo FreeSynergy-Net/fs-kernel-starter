@@ -42,6 +42,7 @@ mod process_way;
 mod providers;
 pub mod range;
 mod referenced;
+mod referenced_door;
 mod refusal;
 mod reply;
 mod requires;
