@@ -11,6 +11,7 @@ use fs_forms_bind::FormRef;
 use fs_forms_run::{Coded, DeclaredCommand};
 
 use super::entries::{Selection, Wire};
+use super::refusal::NotReady;
 
 /// The form name (without version) whose scope is always one record id.
 pub const SINGLE_RECORD: &str = "single-record";
@@ -63,6 +64,19 @@ impl Probed {
             })
             .collect()
     }
+}
+
+/// The problems of a probe that are EMPTY reads: only those [`NotReady`] holds for. A problem of another kind that a read may
+/// tolerate one day is never labelled `module-empty` (the one place that makes the choice, by the predicate and not by the way the
+/// problem got here).
+#[must_use]
+pub(super) fn empty_of(problems: &[(u32, Coded)]) -> Vec<Coded> {
+    problems
+        .iter()
+        .map(|(_, c)| c)
+        .filter(|c| NotReady::is(c))
+        .cloned()
+        .collect()
 }
 
 /// The reads of `chosen` that need no scope, and the keys of the single-record forms left out.
@@ -135,5 +149,19 @@ impl DeclaredScopes {
                     .unwrap_or_else(|| wire.clone())
             })
             .collect()
+    }
+}
+
+#[cfg(test)]
+mod empty_tests {
+    use super::*;
+
+    #[test]
+    fn only_a_not_ready_problem_is_an_empty_read() {
+        let not_ready = Coded::new("form-source-not-ready");
+        let other = Coded::new("form-source-unknown-scope");
+        let kept = empty_of(&[(0, other.clone()), (1, not_ready.clone()), (2, other)]);
+        assert_eq!(kept, vec![not_ready]);
+        assert!(empty_of(&[]).is_empty());
     }
 }
