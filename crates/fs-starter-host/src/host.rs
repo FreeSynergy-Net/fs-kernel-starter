@@ -7,15 +7,16 @@ use std::process::ExitCode;
 
 use fs_forms_run::{Command, Config};
 use fs_interfaces::object::LinkPlan;
-use fs_settings::Owner;
 use fs_starter::{Exit, SystemPlaces};
 
+use crate::frontend_apply;
+use crate::host_sources::{admitting, ending_if_picture, say_open_line, settings_of, sources_of};
 use crate::identity;
 use crate::layouts::Layouts;
 use crate::program_arg::with_installed;
-use crate::registered::{NoSettings, Registered, SettingsStart};
+use crate::registered::Registered;
 use crate::slots;
-use crate::sources::{DeclaredModules, DeclaredTypes, Limits, StarterSources};
+use crate::sources::{DeclaredModules, DeclaredTypes};
 use crate::{package, pending, plan_gate, shell};
 
 /// The help text of the host (the words of the window host follow it).
@@ -61,13 +62,17 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
         return crate::list_commands::run(places, args);
     }
     let (args, new_window) = slots::strip(args);
-    let args = &match with_installed(&args, places) {
-        Ok(args) => package::with_standard_frontend(&args),
+    let (args, named) = match with_installed(&args, places) {
+        Ok(args) => (
+            package::with_standard_frontend(&args),
+            package::names_frontend(&args),
+        ),
         Err(line) => {
             eprintln!("fs-starter: {line}");
             return ExitCode::from(Exit::FAILED.code());
         }
     };
+    let args = &args;
     match fs_forms_run::parse(args) {
         Err(message) => {
             eprintln!("fs-starter: {message}\nTry `fs-starter --help`.");
@@ -107,11 +112,15 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             let frontends = layouts.as_ref().map_or(&[][..], Layouts::places);
             let sources = sources_of(registered, places, program.as_deref()).linked_by(link);
             let (sources, owners) = admitting(sources, modules, types, &c);
+            // the stored choice of a frontend (`fs.shell.frontend`), where no word names one
+            let own = own_window(&c);
+            let acting = program.as_deref().filter(|_| own);
+            let (chosen, c) = frontend_apply::apply(args, named, c, &sources, registered, acting);
+            let args = &chosen;
             if let Err(code) = plan_gate::run(&sources, &c, layouts.as_ref()) {
                 return code;
             }
             // `--sample-data` is no window of the program: no place (no hand-over either way), no watched service, no mark (`own_window`)
-            let own = own_window(&c);
             // held until the window is closed; a second start of the same program ends here (`HandedOver`)
             let (_place, slot) = match slots::single(
                 program.as_deref().filter(|_| !c.sample_data),
@@ -124,28 +133,18 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             };
             let sources = sources.slot(slot);
             let settings = settings_of(&sources, registered, own);
-            // E3: the first reader of the settings. The value waits next to the start until `decide` (O4) takes it; without the service the
-            // default `ask` holds and one line says so. A one-time `--picture` starts no service.
-            if own && let Some(line) = program.as_deref().and_then(|p| settings.open_line(p)) {
-                eprintln!("{line}");
-            }
+            say_open_line(settings, acting);
             // the look: word, then the program's setting, then the global one, then admin; the name goes to `fs-forms-run` as `--style`
-            let looked =
-                crate::look_apply::apply(settings, args, program.as_deref().filter(|_| own));
+            let looked = crate::look_apply::apply(settings, args, acting);
             let args = &looked;
             let layouts = layouts.as_ref();
             Layouts::say_no_frontend(layouts, &c);
             let sources = crate::settings_port::bind(sources, program.as_deref(), owners);
-            let sources = if c.picture.is_some() {
-                // `--picture` is a one-time command: a service it started itself is ended again
-                sources.ending_what_it_started()
-            } else {
-                sources
-            };
+            let sources = ending_if_picture(sources, &c);
             let code = shell::around_window(
                 registered.watch.as_ref(),
                 places,
-                program.as_deref().filter(|_| own),
+                acting,
                 slot,
                 &c.frontend,
                 c.resumed,
@@ -157,64 +156,6 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
         }
         // `Command` grows (`#[non_exhaustive]`): a command this host has no code for is said, never ignored
         Ok(other) => not_built(&other),
-    }
-}
-
-/// The sources of a window of `program`, over what the build registered.
-fn sources_of(
-    registered: &Registered,
-    places: &SystemPlaces,
-    program: Option<&str>,
-) -> StarterSources {
-    let sources = StarterSources::new(registered.modules.modules(places), Limits::default())
-        .registered(registered);
-    match program {
-        Some(name) => sources.named(name),
-        None => sources,
-    }
-}
-
-/// A data package says which modules its window may connect to; any other description reaches one only (`admission.rs`). The settings
-/// module is reached only by the installed settings program (A2/A6, `sources/settings.rs`). Also: the declared modules as owners of
-/// settings, for the settings page.
-fn admitting(
-    sources: StarterSources,
-    modules: Option<DeclaredModules>,
-    types: DeclaredTypes,
-    c: &Config,
-) -> (StarterSources, Vec<Owner>) {
-    let owners = modules
-        .as_ref()
-        .map_or_else(Vec::new, DeclaredModules::setting_owners);
-    let sources = match modules {
-        Some(modules) => sources.declaring(modules),
-        None => sources,
-    }
-    .typed(types);
-    (
-        sources.window_of_description(c.description.as_deref()),
-        owners,
-    )
-}
-
-/// The settings of this start: the registered ones, unless the program's link plan has no way to their service in this build (then
-/// nothing is started for them, and one line says so).
-fn settings_of<'a>(
-    sources: &StarterSources,
-    registered: &'a Registered,
-    own: bool,
-) -> &'a dyn SettingsStart {
-    match sources.reaches(crate::open_setting::SOCKET_PROGRAM) {
-        Ok(()) => registered.settings.as_ref(),
-        Err(code) => {
-            if own {
-                eprintln!(
-                    "fs-starter: yellow settings-not-started {}",
-                    crate::sources::line(&code)
-                );
-            }
-            &NoSettings
-        }
     }
 }
 

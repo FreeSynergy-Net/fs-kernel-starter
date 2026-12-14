@@ -39,6 +39,9 @@ pub enum StarterCode {
     OutputFailed,
     /// `mcp` was asked, but `fs.mcp.enabled` is off (the default). Exit 1.
     McpDisabled,
+    /// The frontend the person chose for a program is not one of its frontends and no alias names it (parameters `frontend`, `fallback` = the
+    /// standard frontend that opens instead). A hint, never fatal: a window always opens.
+    FrontendChoiceUnknown,
 }
 
 impl ErrorCode for StarterCode {
@@ -58,6 +61,7 @@ impl ErrorCode for StarterCode {
         Self::McpMissing,
         Self::OutputFailed,
         Self::McpDisabled,
+        Self::FrontendChoiceUnknown,
     ];
 
     fn as_str(self) -> &'static str {
@@ -76,6 +80,7 @@ impl ErrorCode for StarterCode {
             Self::McpMissing => "mcp-missing",
             Self::OutputFailed => "output-failed",
             Self::McpDisabled => "mcp-disabled",
+            Self::FrontendChoiceUnknown => "frontend-choice-unknown",
         }
     }
 }

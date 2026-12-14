@@ -124,6 +124,12 @@ pub trait SettingsStart: Send + Sync {
         program: &ProgramName,
         registry: &dyn ThemeRegistry,
     ) -> (Wanted, Option<String>);
+
+    /// The frontend the person chose for `program` (`fs.shell.frontend`), as text; `installed` are the ids the value may hold (the
+    /// frontends of the program, and its old ids). `None`: nobody chose, or there is no service to ask (the default holds: no choice).
+    fn frontend(&self, _program: &ProgramName, _installed: &[String]) -> Option<String> {
+        None
+    }
 }
 
 /// No settings are read: only the word of the start counts.

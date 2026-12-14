@@ -37,18 +37,31 @@ pub fn shell_styles(registry: &dyn ThemeRegistry) -> Vec<String> {
 }
 
 /// The catalog of the scaffold with the look settings: the file `catalog/settings.toml` (lists filled from the registry) and the
-/// declarations of the shell (`fs.look.style`, `fs.shell.*`) with the installed styles. The shell's frontend choice is not read yet:
-/// only its default is offered here.
+/// declarations of the shell (`fs.look.style`, `fs.shell.*`) with the installed styles. The offer list of the frontend choice
+/// is the one the caller passes (empty here).
 ///
 /// # Errors
 /// `catalog-invalid` or `default-invalid` (never for the declarations of this crate; a test proves it).
 pub fn catalog_with_look(registry: &dyn ThemeRegistry) -> Result<Catalog, Coded<SettingCode>> {
+    catalog_with_frontends(registry, &[])
+}
+
+/// [`catalog_with_look`] with the installed `frontends` of one program as the offer list of `fs.shell.frontend` (the first is its default).
+///
+/// # Errors
+/// As [`catalog_with_look`].
+pub fn catalog_with_frontends(
+    registry: &dyn ThemeRegistry,
+    frontends: &[String],
+) -> Result<Catalog, Coded<SettingCode>> {
     let mut all = scaffold_catalog(&ResourceChoices(registry))?.declarations()?;
     let shell = ShellSettings::new(
         shell_styles(registry),
         THEME_FALLBACK.to_owned(),
-        Vec::new(),
-        RESOURCE_DEFAULT.to_owned(),
+        frontends.to_vec(),
+        frontends
+            .first()
+            .map_or_else(|| RESOURCE_DEFAULT.to_owned(), Clone::clone),
     );
     all.extend(shell.declarations()?);
     Catalog::of(all)

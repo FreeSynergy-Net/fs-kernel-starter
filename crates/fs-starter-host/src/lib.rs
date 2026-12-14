@@ -22,9 +22,14 @@ mod check_program;
 mod check_report;
 mod check_sources;
 mod check_system;
+mod frontend_alias;
+mod frontend_apply;
+mod frontend_choice;
+pub mod frontend_read;
 #[cfg(target_os = "linux")]
 mod holder;
 mod host;
+mod host_sources;
 mod identity;
 pub mod instance;
 mod invoked_as;

@@ -8,6 +8,7 @@ use std::path::Path;
 
 use fs_interfaces::object::{LINK_KEY, LinkPlan};
 
+use crate::frontend_alias::FrontendAliases;
 use crate::sources::{DeclaredModules, DeclaredTypes};
 
 /// One `[[frontend]]` of `scaffold.toml`.
@@ -31,6 +32,8 @@ pub struct Package {
     /// The `[[frontend]]` list in the order of the file (the first is the one that opens without `--frontend`); the old table
     /// `[frontend]` is a list of one.
     pub frontends: Vec<FrontendRef>,
+    /// The `[[frontend-alias]]` rows: old frontend ids and the ids that took their place (a stored choice of an old id still opens).
+    pub aliases: FrontendAliases,
     /// `[program] "fs:link"`: which way each part is reached; without the value every part is `process`.
     pub link: LinkPlan,
     /// The `[[module]]` rows of kind `standard`: the only modules a window of this package connects to.
@@ -68,6 +71,7 @@ pub fn read(path: &Path) -> Result<Option<Package>, String> {
     };
     let program = text_of("program", "name").ok_or_else(|| bad("program-name-missing"))?;
     let frontends = frontends_of(doc.get("frontend")).map_err(bad)?;
+    let aliases = FrontendAliases::from_rows(doc.get("frontend-alias")).map_err(bad)?;
     let link =
         link_of(doc.get("program").and_then(|t| t.get(LINK_KEY))).map_err(|why| bad(&why))?;
     let modules = DeclaredModules::from_rows(doc.get("module"));
@@ -78,6 +82,7 @@ pub fn read(path: &Path) -> Result<Option<Package>, String> {
         program,
         skeleton: text_of("program", "skeleton").unwrap_or_default(),
         frontends,
+        aliases,
     }))
 }
 
@@ -127,6 +132,16 @@ fn frontend_of(entry: &toml::Value) -> Result<FrontendRef, &'static str> {
             .map(str::to_owned),
         covers,
     })
+}
+
+/// Whether the words themselves name a frontend (`--frontend ID`): then the person's word is the choice, never a stored one.
+#[must_use]
+pub fn names_frontend(args: &[String]) -> bool {
+    use fs_forms_run::Command;
+    matches!(
+        fs_forms_run::parse(args),
+        Ok(Command::Window(c) | Command::Check(c)) if !c.frontend.is_empty()
+    )
 }
 
 /// The words with `--frontend <first frontend of the package>` added: only when the words open a package folder

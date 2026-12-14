@@ -3,6 +3,8 @@
 //! Pattern: none - tests.
 
 use super::*;
+use crate::registered::SettingsStart;
+use crate::sources::StarterSources;
 
 #[test]
 fn a_command_this_host_does_not_build_is_said_and_ends_with_the_code_of_wrong_words() {

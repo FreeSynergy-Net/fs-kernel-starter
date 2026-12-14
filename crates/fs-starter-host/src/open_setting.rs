@@ -255,4 +255,16 @@ impl SettingsStart for SettingsService {
             ),
         }
     }
+
+    fn frontend(&self, program: &ProgramName, installed: &[String]) -> Option<String> {
+        let socket = fs_rpc::default_socket(SOCKET_PROGRAM)?;
+        let running = std::env::current_exe().ok()?;
+        crate::frontend_read::stored_over_service(
+            program,
+            installed,
+            &socket,
+            &running,
+            &standard(),
+        )
+    }
 }
