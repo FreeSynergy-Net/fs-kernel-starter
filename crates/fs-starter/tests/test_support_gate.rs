@@ -28,6 +28,7 @@ const SHIPPED_BIN: &str = "fs-starter";
 fn violations(name: &str, manifest: &str) -> Vec<String> {
     let doc: Table = manifest.parse().expect("a manifest is TOML");
     let mut found = Vec::new();
+    resolver_table(name, &doc, &mut found);
     features_table(name, &doc, &mut found);
     bin_requirements(name, &doc, &mut found);
     dependency_tables(name, "", &doc, &mut found);
@@ -42,6 +43,38 @@ fn violations(name: &str, manifest: &str) -> Vec<String> {
         dependency_tables(name, "workspace.", ws, &mut found);
     }
     found
+}
+
+/// The resolvers under which a dev-dependency does not switch features on for a normal build (resolver "2" and "3").
+const SAFE_RESOLVERS: &[&str] = &["2", "3"];
+
+/// The first edition whose workspaces default to a safe resolver when `resolver` is absent (2021 implies "2", 2024 implies "3").
+const FIRST_SAFE_EDITION: u32 = 2021;
+
+/// `[workspace]` root: the allowance for `[dev-dependencies]` rests on the resolver. An explicit `resolver` must be "2" or "3"; when absent
+/// it is accepted only if `[workspace.package] edition` is at least 2021 (which implies "2", 2024 implies "3"), otherwise refused.
+fn resolver_table(name: &str, doc: &Table, found: &mut Vec<String>) {
+    let Some(ws) = doc.get("workspace").and_then(toml::Value::as_table) else {
+        return;
+    };
+    match ws.get("resolver").map(|r| r.as_str()) {
+        Some(Some(r)) if SAFE_RESOLVERS.contains(&r) => {}
+        Some(other) => found.push(format!(
+            "{name}: [workspace] resolver {other:?} is not one of {SAFE_RESOLVERS:?}"
+        )),
+        None => {
+            let edition = ws
+                .get("package")
+                .and_then(|p| p.get("edition"))
+                .and_then(toml::Value::as_str)
+                .and_then(|e| e.parse::<u32>().ok());
+            if edition.is_none_or(|e| e < FIRST_SAFE_EDITION) {
+                found.push(format!(
+                    "{name}: [workspace] has no resolver and no edition >= {FIRST_SAFE_EDITION}"
+                ));
+            }
+        }
+    }
 }
 
 /// `item` of a `[features]` list names the feature itself (`test-support`, `dep/test-support`, `dep?/test-support`).
@@ -199,6 +232,9 @@ fn refused_places_are_red_and_allowed_places_are_green() {
         "[features]\ndefault = [\"x\"]\nx = [\"fs-starter-host/test-support\"]".to_owned(),
         "[[bin]]\nname = \"fs-starter\"\nrequired-features = [\"test-support\"]".to_owned(),
         "[weird-dependencies]\nfs-starter-host = \"1\"".to_owned(),
+        "[workspace]\nresolver = \"1\"".to_owned(),
+        "[workspace]\nresolver = \"9\"".to_owned(),
+        "[workspace]\nmembers = []".to_owned(),
     ];
     for manifest in &refused {
         assert!(
@@ -211,6 +247,9 @@ fn refused_places_are_red_and_allowed_places_are_green() {
         format!("[target.'cfg(unix)'.dev-dependencies]\n{dep}"),
         "[features]\ndefault = [\"process\"]\nprocess = []\ntest-support = [\"fs-trusted-path/test-support\"]".to_owned(),
         "[dependencies]\nfs-starter-host = \"1\"\n[dev-dependencies]\nfs-starter-host = { version = \"1\", features = [\"test-support\"] }".to_owned(),
+        "[workspace]\nresolver = \"2\"".to_owned(),
+        "[workspace]\nresolver = \"3\"".to_owned(),
+        "[workspace]\n[workspace.package]\nedition = \"2024\"".to_owned(),
     ];
     for manifest in &allowed {
         assert_eq!(
