@@ -30,11 +30,11 @@ These are the open items for this repo, moved here from the program checklist.
 
 ## Cards of 14.12.2026 (run-5 proof, advisor rows, L5)
 
-- [ ] 0.0.28 (advisor K1): the first-start need `person@=<installed version>` is a tautology: take the accepted range from what the host is built against (as data) and refuse an installed person outside it with a named notice.
+- [ ] K1 (advisor; re-dated from 0.0.28 to 0.7.0): the first-start need `person@=<installed version>` is a tautology: take the accepted range from what the host is built against (as data) and refuse an installed person outside it with a named notice.
 - [ ] Process-level test of the first act: a fake `person` module as a separate process (form `me`, 0 rows) proves `first_act` end to end; today the positive test uses a fake door with the real records because a linked build births `me` itself.
 - [ ] Remove the duplicate `fs-person-service` (0.5.0 and 0.6.1) from the dev-dependencies.
 - [ ] Prove the first-start window in a real launch loop with the installed (process-model) person module: form drawn, repaint, menus and keys, theme swap, Cancel lets the program window follow, closing the launch window ends the run.
-- [ ] A module that stays Refused (not-ready, status 503) must say why in the log (catalog in the run-5 proof gave no reason).
+- [x] A module that stays Refused (not-ready, status 503) must say why in the log (catalog in the run-5 proof gave no reason). (14.12.2026: every refusal line carries form, source, kind, status and reason since 0.0.28; module service output goes to `<state>/freesynergy/logs/<module>.log` since 0.0.29; run 8 showed the catalog door line there.)
 - [ ] FS-1: the yes/no words of the first-start step are text objects per locale.
 - [ ] FS-2: the release note says that the first-start window path is not proven in a real launch loop until the proof above is done.
 - [ ] FS-3: the waiting modules come from `requires` (data), not from a list in code.
@@ -47,3 +47,26 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] L5 / SECURITY C-1 (P3): hand the attested seat in link mode: per maker `Composition::with_attested(key, Attested::Module(ProviderName))` (the key the root knows) and for the window link `Attested::Program` only from `Identity::Installed` (`Local`, `Borrowed`, `Nameless` give none); convert the program name once at the edge to `fs_interfaces::module::ProgramName`. Waits for the rpc door (P2).
 - [ ] V1 (L5 decision D1): the starter starts each module service under its own operating-system user (systemd `User=` or `DynamicUser`, sysusers.d; a service account on Windows); the installer packages create that user; a kit row proves that a service of one module cannot read another module's data folder. Until then socket mode gives no module seat and `person.facts` is refused there.
 
+## Cards of 14.12.2026 (run-8 proof, 0.7.0 line)
+
+Open items for 0.7.0 stay `[ ]` until the 0.7.0 branch has landed.
+
+- [ ] N4 (check-system): a module that answers not-ready forever stays yellow forever; add a time limit or a notice after which it is named (and turns red or says so).
+- [ ] Module-kit row (owner: module kit): a fresh empty module (nothing read yet) must not make the host check red.
+- [ ] `NOT_READY` constant in fs-interfaces `kinds.rs` (owners: fs-interfaces and the module repos); the starter's one `not-ready` word then uses it.
+- [ ] Catalog service: log its refusals on stderr with the reason (owner: fs-module-catalog); run 8 shows only the door line.
+- [ ] `CommandStarter` output option in fs-rpc (owner: fs-rpc): `LoggedStarter` repeats the spawn code; one option on the starter instead.
+- [ ] The log header line `# <time> start module=<m> pid=<n>` shows the pid after the spawn, not before it.
+- [ ] Level-2 watch path in fs-forms-run must read the change counter (`watch.rs`, `watch_resume.rs`); the starter's ready path is fixed by `reload_into`, the watch path is a card for the forms repo.
+- [ ] Retry prints about 30 read lines per 60 s while a module waits; one line per change of state.
+- [ ] Module logs hold only the start line: no per-call lines and no group branch line (`started without a way to the people`) in `group.log`.
+- [ ] Names read kind: an honest install line (once it ships).
+- [ ] First window (owner: components): Tab, Ctrl+T, F10, the menu and the theme swap work in the first-start window.
+- [ ] Run-8 open findings, other owners: the `me` form shows the raw id `person.cmd.me-create` as title and has no input field (C2, person/forms); the settings window did not redraw after the first start although the data arrived (starter side fixed in step 6 of the 0.7.0 line; real-window proof pending run 9).
+- [ ] `fs-tasks` has no `/usr/bin/fs-tasks` link until 0.0.19 (release pin bump, owner fs-tasks).
+- [ ] Windows MSI: ship a copy `fs-<name>.exe` of `fs-starter.exe` as launcher shim (owner fs-blueprint `package_msi.rs`); deb builder: add the launcher link.
+- [ ] `tests/sample_data.rs` line 242: `move` is Refused (locked); the writing column belongs to forms/catalog (owner forms; tag gate).
+- [ ] Tag gates for starter 0.7.0: registry pins without `[patch]`, pinned repos tagged first, then the starter last.
+- [ ] W-1 / N1 (SECURITY, FULL review before V1; owner fs-rpc, with a card there): Windows pipe names are global (the cause of the run 7/8 test isolation trouble). Production pipe per user SID and/or owner-only DACL plus `FILE_FLAG_FIRST_PIPE_INSTANCE`; the client verifies the identity of the server (a squatter that creates the pipe first must be refused).
+- [ ] V1: one operating-system user per module service (see the V1 line above); the first-start module-seat proof depends on it.
+- [x] Q3 (14.12.2026): `Identity::tell_window` hands the window its attested seat (Program for an installed program only); in the 0.7.0 branch, the 0.7.0 landing is tracked by the lines above.
