@@ -2,6 +2,14 @@
 
 Version = tag.
 
+## 0.0.28
+
+- 0.0.28: `--check-system` no longer ends red on a fresh install. Wrong in 0.0.27: a module that is up but holds nothing yet (the catalog before its first source is read answers its offer form with the refusal `not-ready` 503, as its contract says) was counted as `module-down`, and the first start showed it yellow as "module down". Fixed in one place (`Wire::tolerates`, with the one predicate `NotReady` in `refusal.rs`): a read without a layout (the probe) that the service refuses with `not-ready` is empty, not a fault, and the check says yellow `module-empty module=M form=F source=N kind=not-ready status=503 reason="<the door's own text>"`. Every other refusal stays red as before; a window opened without a layout (`connect`) treats it the same way (an empty form, said as a problem of its source).
+- Every refusal line of a read now also carries `form=<id>@<major>.<minor> source=<n> kind=<kind>` (before only the code, `status` and `reason`).
+- Tests: `tests/check_system_empty.rs` (the fake module refuses a form as `FAKE_REFUSE` says): not-ready is yellow with kind, status and reason; the fresh-install set has `red=0`; a `forbidden` refusal stays red with the same words (a mutant that treats every refusal as empty fails it).
+- Not proven: a real catalog package on a real machine (the cause was diagnosed by reading the code and the container evidence of the check, not by a live read of the offer form). fs-interfaces has no constant for the kind `not-ready` yet, so the word stands once in the starter (a card).
+- Pins unchanged (fs-kernel-forms v0.8.2, fs-components v0.7.1; CI callers pin fs-tool-release 75d96558). Written with AI help (Claude Sonnet 5.5), tested by CI, not by a person.
+
 ## 0.0.27
 
 - 0.0.27: the first start of the person now really reaches the form `me`. Wrong in 0.0.26: the window asked the sources for the records of person with the bare name `person`, where the host requires a need (`person@<req>`); the range reader refused it (`host-notice-data-contract cause=range`, the yellow line on every start) and the start went on as a plain window, so the person was never asked. Fixed: `StarterSources::connect_module_saying` derives the need from the module's own declared `contract_version` in one place, and the first act uses it. Tests: the production records function over the real person module (no refusal, a first act is handed out over a door that says `me` is missing; a mutant with the bare name fails both), and no first act for bot, run or unnamed seats, `--sample-data`, `--picture`, `--steps`.
