@@ -46,7 +46,7 @@ pub(super) fn event_line(module: &str, event: &HoldEvent) -> Option<String> {
 
 /// The spec of a hold of `known`: the same program file and expectation as the read (`parts`, border 3), on its socket (border 4).
 pub(super) fn spec_of(known: &Known, limits: &Limits) -> Result<HoldSpec, Coded> {
-    let (_, expected, starter) = parts(known)?;
+    let (_, expected, starter) = parts(known, limits)?;
     Ok(HoldSpec::new(
         &known.name,
         socket_of(&known.name)?,

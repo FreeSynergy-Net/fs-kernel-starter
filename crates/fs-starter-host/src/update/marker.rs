@@ -10,6 +10,8 @@ use std::io;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::state_place::StatePlace;
+
 /// What the file says.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
@@ -122,16 +124,9 @@ impl Marker {
     /// `None` without any of them (no fallback below `/tmp`): the host says `update-marker-off` and goes on.
     #[must_use]
     pub fn standard(program: &str, instance: Option<u8>) -> Option<Self> {
-        let env = |k: &str| {
-            std::env::var_os(k)
-                .filter(|v| !v.is_empty())
-                .map(PathBuf::from)
-        };
-        let base = env("XDG_STATE_HOME")
-            .or_else(|| env("LOCALAPPDATA"))
-            .or_else(|| env("HOME").map(|h| h.join(".local/state")))?;
+        let place = StatePlace::standard()?;
         let name = instance.map_or_else(|| program.to_owned(), |n| format!("{program}-{n}"));
-        Some(Self::in_folder(&base.join("freesynergy"), &name))
+        Some(Self::in_folder(place.folder(), &name))
     }
 
     /// In a given folder (tests). The program name is a file name: only letters, digits and `-` `_` stay.

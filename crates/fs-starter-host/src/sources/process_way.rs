@@ -42,7 +42,7 @@ struct Service {
 
 impl Upkeep for Service {
     fn renew(&self) -> Result<(), Coded> {
-        let (exe, ..) = service::parts(&self.known)?;
+        let exe = service::exe_of(&self.known)?;
         let half = self.limits.time / 2;
         service::run(
             &self.limits,
@@ -68,7 +68,7 @@ struct Greeting {
 impl OnAttach for Greeting {
     fn attach(&self, client: Client) -> LocalBoxFuture<'_, io::Result<Box<dyn Any>>> {
         Box::pin(async move {
-            let (exe, ..) = service::parts(&self.service.known).map_err(refused)?;
+            let exe = service::exe_of(&self.service.known).map_err(refused)?;
             self.service
                 .check
                 .admit(&self.service.known, &exe, &self.service.socket)
