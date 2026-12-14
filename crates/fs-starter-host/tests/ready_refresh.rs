@@ -1,6 +1,6 @@
 //! A module that waits for its owner and becomes ready a moment after the window opened (the first start after Confirm): the window's first
 //! read is the empty page with the notice `not-set-up-yet`; the host asks again by itself and, when the module answers, counts a change on
-//! the window's counter, so the window reads again and gets the rows, without being reopened. Two windows of the module share ONE task.
+//! the window's counter, so the host reads the forms again into the window's records first (nothing in a window does it), so the window draws the rows, without being reopened. Two windows of the module share ONE task.
 //!
 //! Pattern: Specification (what the host does for a waiting module) over the fake module in mode `late` (answers after `FAKE_LATE_MS`).
 
@@ -33,9 +33,8 @@ fn the_windows_are_told_when_the_module_becomes_ready_and_read_the_rows_without_
     waits_within("both counters grew", Duration::from_secs(20), || {
         a.changed() > a0 && b.changed() > b0
     });
-    // forms reads again when the counter grew: the same call (`reread`) gives the rows now
-    a.reread().expect("read again");
-    b.reread().expect("read again");
+    // nothing in a window reads the counter and reads again (no `ChangeWatch::read_if_grew` in fs-forms-run outside its tests), so the
+    // host has read the forms into the records BEFORE it counted: the rows are there without any `reread` of the test
     assert!(
         rows_of(&a) > 0 && rows_of(&b) > 0,
         "the rows of the module are there"
