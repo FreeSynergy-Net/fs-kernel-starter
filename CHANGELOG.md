@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- The output of every module service now goes to a log file: `<state>/freesynergy/logs/<module>.log` (state = `$XDG_STATE_HOME`, else `%LOCALAPPDATA%`, else `~/.local/state`; one place object, `StatePlace`, now shared with the update mark). Before, the starter sent stdout and stderr of a service to the null device, so a start decision of a module (`without_people`, a catalog refusal, a wait) could not be seen in an installed run. Each start appends one header line `# <rfc3339> start module=M pid=P version=V`; folder 0700, file 0600 on Unix; a file larger than `Limits::log_bytes` (default 1 MiB, data in `Limits`) is rotated once to `<module>.log.1` at the next start; the module name is a checked `ProviderName` (a name with a separator never reaches a path). A log that cannot be opened never stops the module: it starts as before and the starter says `yellow service-log-unavailable module=M reason=...` on its stderr. Tests: `service_log/tests.rs` (both streams, second header, rotation, unwritable place, refused name; a mutant that opens with 0644 fails the first). Card: `fs_rpc::CommandStarter` has no way to name the output, so `LoggedStarter` repeats its spawn; ask fs-rpc for it and drop the copy. Written with AI help (Claude Sonnet 5.5), tested by CI, not by a person.
+
 ## 0.0.28
 
 - 0.0.28: `--check-system` no longer ends red on a fresh install. Wrong in 0.0.27: a module that is up but holds nothing yet (the catalog before its first source is read answers its offer form with the refusal `not-ready` 503, as its contract says) was counted as `module-down`, and the first start showed it yellow as "module down". Fixed in one place (`Wire::tolerates`, with the one predicate `NotReady` in `refusal.rs`): a read without a layout (the probe) that the service refuses with `not-ready` is empty, not a fault, and the check says yellow `module-empty module=M form=F source=N kind=not-ready status=503 reason="<the door's own text>"`. Every other refusal stays red as before; a window opened without a layout (`connect`) treats it the same way (an empty form, said as a problem of its source).

@@ -49,11 +49,13 @@ mod registered;
 pub mod registry;
 #[cfg(feature = "linked")]
 mod run_linked;
+mod service_log;
 pub mod settings_port;
 pub mod settings_window;
 mod shell;
 pub mod slots;
 pub mod sources;
+mod state_place;
 pub mod update;
 
 pub use first_start::Seat;

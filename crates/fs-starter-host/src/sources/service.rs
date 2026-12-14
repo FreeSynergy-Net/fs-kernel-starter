@@ -11,9 +11,7 @@ use super::entries::Wire;
 use fs_forms_run::{Coded, FormRecords};
 use fs_interfaces::forms::FORM_SOURCE_MIN_LEVEL;
 use fs_interfaces::formsource_capnp::form_source;
-use fs_rpc::{
-    CommandStarter, Expected, Job, ServerStarter, SingleTimes, ensure_single, stop_server,
-};
+use fs_rpc::{Expected, Job, ServerStarter, SingleTimes, ensure_single, stop_server};
 
 use super::answer::{Limits, clean};
 use super::catalog::ModuleCatalog;
@@ -23,6 +21,7 @@ use super::level::{self, Levels};
 use super::pages::read_pages;
 use super::part::Part;
 use crate::registered::ServiceCheck;
+use crate::service_log::LoggedStarter;
 
 pub(super) const UNREACHABLE: &str = "host-notice-data-unreachable";
 const CONTRACT: &str = "host-notice-data-contract";
@@ -39,7 +38,7 @@ pub(super) fn socket_of(module: &str) -> Result<PathBuf, Coded> {
 
 /// The starter that notes that THIS call started the service (a service that was up already is not ours to end).
 struct Noted<'a> {
-    inner: CommandStarter,
+    inner: LoggedStarter,
     started: &'a std::cell::Cell<bool>,
 }
 
@@ -50,14 +49,29 @@ impl ServerStarter for Noted<'_> {
     }
 }
 
+/// The program file of the module service (border 3: only the program file of the module folder, any version).
+pub(super) fn exe_of(known: &Known) -> Result<PathBuf, Coded> {
+    known
+        .service()
+        .map_err(|why| cause(UNREACHABLE, &known.name, why))
+}
+
 /// How the service of a module is started and what it must say about itself: the ONE place (border 3: only the program file of the
 /// module folder; any version, the contract version was compared with the catalog of the module by the host, border 2, here only the
-/// protocol). `up` and the hold of the window both take it from here.
-pub(super) fn parts(known: &Known) -> Result<(PathBuf, Expected, CommandStarter), Coded> {
-    let exe = known
-        .service()
-        .map_err(|why| cause(UNREACHABLE, &known.name, why))?;
-    let starter = CommandStarter::new(&exe, ["serve"]);
+/// protocol). `up` and the hold of the window both take it from here. What the service prints goes to its log file
+/// (`service_log`, the size limit is `limits.log_bytes`).
+pub(super) fn parts(
+    known: &Known,
+    limits: &Limits,
+) -> Result<(PathBuf, Expected, LoggedStarter), Coded> {
+    let exe = exe_of(known)?;
+    let starter = LoggedStarter::new(
+        &exe,
+        ["serve"],
+        &known.name,
+        &known.version.to_string(),
+        limits.log_bytes,
+    );
     Ok((exe, Expected::new(""), starter))
 }
 
@@ -70,7 +84,7 @@ pub(super) async fn up(
     ours: &std::cell::Cell<bool>,
     check: &dyn ServiceCheck,
 ) -> Result<fs_rpc::Single<form_source::Client>, Coded> {
-    let (exe, expected, inner) = parts(known)?;
+    let (exe, expected, inner) = parts(known, limits)?;
     // half of the budget for the end of an old service, the rest for the start of the installed one
     check.renew(known, &exe, socket, limits.time / 2).await?;
     let starter = Noted {

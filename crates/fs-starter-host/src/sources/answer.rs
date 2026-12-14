@@ -18,6 +18,8 @@ pub struct Limits {
     pub values: usize,
     /// Bytes of all text of the answers together; more refuses the answer.
     pub bytes: usize,
+    /// Bytes of the log file of a module service at which the next start rotates it to `<module>.log.1`: 1 MiB.
+    pub log_bytes: u64,
 }
 
 impl Default for Limits {
@@ -28,6 +30,7 @@ impl Default for Limits {
             text: 1024,
             values: 16,
             bytes: 2 * 1024 * 1024,
+            log_bytes: 1024 * 1024,
         }
     }
 }
