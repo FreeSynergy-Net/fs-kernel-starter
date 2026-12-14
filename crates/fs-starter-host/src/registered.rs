@@ -219,6 +219,17 @@ impl Registered {
         self
     }
 
+    /// Tell the linked modules (when there are any) what the starter attests about the window: the one connection of the window to
+    /// each module carries it (`Composition::with_window_attested`). Nothing is told in a build or start without linked modules.
+    pub(crate) fn tell_window(&self, attested: fs_rpc::Attested) {
+        #[cfg(feature = "linked")]
+        if let Some(linked) = &self.linked {
+            linked.tell_window(attested);
+        }
+        #[cfg(not(feature = "linked"))]
+        let _ = attested;
+    }
+
     /// Name who sits at this start; only a seat that is named takes the first start of the person (`first_start`).
     #[must_use]
     pub fn seat(mut self, seat: Seat) -> Self {
