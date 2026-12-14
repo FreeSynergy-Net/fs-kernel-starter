@@ -52,12 +52,12 @@ fs-kernel-rights = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", r
 fs-kernel-service-kit = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "cd78f1544c980376e41c3e99f8565ebca4606dd8" }
 fs-kernel-service-shell = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", rev = "cd78f1544c980376e41c3e99f8565ebca4606dd8" }
 
-# 0.7.0 modules, DEV-ONLY: fs-module-setting unreviewed/fs-module-setting-070, fs-module-planning unreviewed/fs-module-planning-070, fs-modules-person unreviewed/person-070-adopt (by rev).
+# 0.7.0 modules, DEV-ONLY: fs-module-setting unreviewed/fs-module-setting-070, fs-module-planning unreviewed/fs-module-planning-070, fs-module-person unreviewed/person-070-adopt (by rev).
 fs-setting = { git = "https://github.com/FreeSynergy-Net/fs-module-setting", rev = "4413fda695aede972871d6362d94bfc6f1e493b7" }
 fs-settings-rpc = { git = "https://github.com/FreeSynergy-Net/fs-module-setting", rev = "4413fda695aede972871d6362d94bfc6f1e493b7" }
 fs-modules-planning = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", rev = "2c59e32db9b816f686c84c38be5d32558758a075" }
 fs-modules-planning-client = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", rev = "2c59e32db9b816f686c84c38be5d32558758a075" }
 fs-tasks-core = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", rev = "2c59e32db9b816f686c84c38be5d32558758a075" }
 fs-tasks-sample = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", rev = "2c59e32db9b816f686c84c38be5d32558758a075" }
-fs-person = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "72172d8b9d272d0075fc6cdb2a2d008c77266389" }
-fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-modules-person", rev = "72172d8b9d272d0075fc6cdb2a2d008c77266389" }
+fs-person = { git = "https://github.com/FreeSynergy-Net/fs-module-person", rev = "72172d8b9d272d0075fc6cdb2a2d008c77266389" }
+fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-module-person", rev = "72172d8b9d272d0075fc6cdb2a2d008c77266389" }

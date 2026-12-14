@@ -63,7 +63,7 @@ pub const DEV_PATCHES: [(&str, &[&str]); 6] = [
             "fs-tasks-sample",
         ],
     ),
-    ("fs-modules-person", &["fs-person", "fs-person-service"]),
+    ("fs-module-person", &["fs-person", "fs-person-service"]),
 ];
 
 /// Is the dev patch block there? Then the DEV branch of each test is taken; without it the release rules hold.

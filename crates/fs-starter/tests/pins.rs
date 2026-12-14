@@ -132,10 +132,10 @@ fn the_person_crate_is_in_the_lock_twice_both_from_the_registry() {
     let mut all = sources_of("fs-person");
     all.sort();
     if dev_block() {
-        let rev = dev_rev("fs-modules-person").expect("the block names fs-modules-person");
+        let rev = dev_rev("fs-module-person").expect("the block names fs-module-person");
         assert_eq!(
             all,
-            vec![format!("{}@0.7.0", git_source("fs-modules-person", &rev))],
+            vec![format!("{}@0.7.0", git_source("fs-module-person", &rev))],
             "fs-person: one copy, the patch block rev"
         );
         return;
