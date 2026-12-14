@@ -2,6 +2,12 @@
 
 Version = tag.
 
+## 0.0.27
+
+- 0.0.27: the first start of the person now really reaches the form `me`. Wrong in 0.0.26: the window asked the sources for the records of person with the bare name `person`, where the host requires a need (`person@<req>`); the range reader refused it (`host-notice-data-contract cause=range`, the yellow line on every start) and the start went on as a plain window, so the person was never asked. Fixed: `StarterSources::connect_module_saying` derives the need from the module's own declared `contract_version` in one place, and the first act uses it. Tests: the production records function over the real person module (no refusal, a first act is handed out over a door that says `me` is missing; a mutant with the bare name fails both), and no first act for bot, run or unnamed seats, `--sample-data`, `--picture`, `--steps`.
+- Still NOT proven: a real window on a real desktop with an installed (process) person module and zero `me` records; the unit test uses the linked person, which births `me` itself, so its door is a fake there. Known from 0.0.26 and unchanged: FW-1, FW-2, K1.
+- Pins unchanged (fs-kernel-forms v0.8.2, fs-components v0.7.1; CI callers pin fs-tool-release 75d96558). Written with AI help (Claude Sonnet 5.5), tested by CI, not by a person.
+
 ## 0.0.26
 
 - 0.0.26: the first start of the person (`me`). `fs-starter me` on an interactive terminal asks one explicit yes or no and calls `me.create`. In a real window start with no `me`, the starter shows the person's form `me` first (shape A: forms 0.8.2 `FirstAct`, run through `run_code_with_first_act`) and starts the waiting modules after the confirm; Cancelled starts nothing and says the pending line, Refused shows the code. `--check-system` shows ONE red line `person not set up` instead of one failure per waiting module. Never on `--picture`, `--steps`, `--sample-data` or `--check-system`; an AI, bot or run seat only reports `person-not-set-up`.
