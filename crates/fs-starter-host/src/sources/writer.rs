@@ -168,7 +168,7 @@ mod tests {
     fn a_precondition_is_never_dropped_by_a_connection_without_a_session() {
         let (_b, w) = writer();
         let mut with = call("task.create");
-        with.expect = Some(fs_forms_run::RevisionToken::from_wire("3".into()));
+        with.expect = Some(fs_forms_run::RevisionToken::from_wire_text("3").expect("a wire token"));
         // it is SENT as `invokeIf` (and fails here only because this module has no program file), never sent as a plain `invoke`
         assert_eq!(
             w.invoke(&with).unwrap_err().code,

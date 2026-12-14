@@ -7,15 +7,16 @@ use std::io;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
+use fs_interfaces::decision::{Decide, Ruling};
 use fs_interfaces::module::{
-    Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, CommandFacts, Context,
-    Declaration, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery, RecordView, Refusal,
-    RevisionToken, RightsRules, StepRef, Value, Verdict,
+    Allowed, Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, CommandFacts,
+    Context, Declaration, Denied, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery,
+    RecordView, Refusal, RevisionToken, RightsRules, StepRef, Value,
 };
-use fs_interfaces::object::{Keyed, Registry, Stamped};
+use fs_interfaces::object::{CommandKey, Keyed, Registry, Stamped};
 use fs_interfaces::owner::fake::person;
 use fs_rpc::{CatalogFile, FixedPerson, Guarded, Made, Maker, Start};
-use fs_types::{PersonRef, Utc};
+use fs_types::{CheckedName, KindName, PersonRef, Utc};
 use futures::future::LocalBoxFuture;
 
 /// The revision the fake card serves (`RecordView.revision`).
@@ -69,10 +70,16 @@ struct Cards {
 
 struct AllowAll;
 
-impl RightsRules for AllowAll {
-    fn may(&self, _: &Ask<'_>) -> Verdict {
-        Verdict::Allow
+impl Decide<Ask<'_>> for AllowAll {
+    type Yes = Allowed;
+    type No = Denied;
+
+    fn decide(&self, _: &Ask<'_>) -> Ruling<Allowed, Denied> {
+        Ruling::Yes(Allowed::new())
     }
+}
+
+impl RightsRules for AllowAll {
     fn hidden(&self, _: &Context, _: &str, _: &str) -> Option<HiddenReason> {
         None
     }
@@ -94,7 +101,7 @@ impl ModuleRead for Cards {
     async fn page(&self, _: &Context, _: PageQuery) -> Result<Page, Refusal> {
         let mut record = RecordView::default();
         record.id = "c1".into();
-        record.revision = Some(RevisionToken::from_wire(CARD_REVISION.into()));
+        record.revision = Some(RevisionToken::from_wire_text(CARD_REVISION).expect("a wire token"));
         record.values = vec![Value::new("title", &self.title.borrow())];
         let mut page = Page::default();
         page.records = vec![record];
@@ -173,8 +180,12 @@ impl Maker for Fake {
             self.seen.made.fetch_add(1, Ordering::SeqCst);
             let module = Cards {
                 seen: Arc::clone(&self.seen),
-                declared: Declaration::of(vec![CommandFacts::new("card.move", "Card", "Update")])
-                    .map_err(|_| io::Error::other("declaration"))?,
+                declared: Declaration::of(vec![CommandFacts::new(
+                    CommandKey::parse("card.move").expect("a command key"),
+                    KindName::parse("Card").expect("a kind name"),
+                    "Update",
+                )])
+                .map_err(|_| io::Error::other("declaration"))?,
                 title: RefCell::new("first".into()),
             };
             Ok(if self.needs.is_empty() {

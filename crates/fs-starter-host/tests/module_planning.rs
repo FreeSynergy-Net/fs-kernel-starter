@@ -31,12 +31,12 @@ async fn the_suite_passes_on_the_real_planning_service() {
                 uids,
             };
             let report = run_conformance(&fixture).await;
-            assert!(report.failures.is_empty(), "{:#?}", report.failures);
+            assert!(report.failures().is_empty(), "{:#?}", report.failures());
             // what the fixture of planning does not offer (no rights per person yet, no image field, no black-out, no ordered move or
             // value fields in it) and what planning does not declare (a filter, a tree, function sets)
             assert_skips_by_design(
                 &fixture.commands(),
-                &report.skipped,
+                report.skipped(),
                 &[
                     "11 forbidden",
                     "20 blob",
@@ -50,7 +50,7 @@ async fn the_suite_passes_on_the_real_planning_service() {
                     "T source type",
                 ],
             );
-            assert!(report.checked > 30, "{}", report.checked);
+            assert!(report.checked() > 30, "{}", report.checked());
         })
         .await;
 }

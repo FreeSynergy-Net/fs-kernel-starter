@@ -2764,14 +2764,14 @@ dependencies = [
 [[package]]
 name = "fs-person"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=fe320d0731c168f454940b6ace950fcbb6be69d6#fe320d0731c168f454940b6ace950fcbb6be69d6"
+source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=789cc12520e9d5be5a0c07a50cc4cb0dca0a082e#789cc12520e9d5be5a0c07a50cc4cb0dca0a082e"
 dependencies = [
  "async-trait",
  "capnp",
- "fs-interfaces",
+ "fs-kernel-interfaces",
+ "fs-kernel-person-directory",
  "fs-lib-jscontact",
  "fs-objects",
- "fs-person-directory",
  "fs-types",
  "serde_json",
  "tokio",
@@ -2788,17 +2788,17 @@ dependencies = [
 [[package]]
 name = "fs-person-service"
 version = "0.7.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=fe320d0731c168f454940b6ace950fcbb6be69d6#fe320d0731c168f454940b6ace950fcbb6be69d6"
+source = "git+https://github.com/FreeSynergy-Net/fs-modules-person?rev=789cc12520e9d5be5a0c07a50cc4cb0dca0a082e#789cc12520e9d5be5a0c07a50cc4cb0dca0a082e"
 dependencies = [
  "capnp",
  "capnp-rpc",
- "fs-interfaces",
+ "fs-kernel-interfaces",
+ "fs-kernel-module",
+ "fs-kernel-person-directory",
  "fs-kernel-rights",
  "fs-kernel-service-kit",
- "fs-module",
  "fs-objects",
  "fs-person",
- "fs-person-directory",
  "fs-rpc",
  "fs-trusted-path",
  "fs-types",

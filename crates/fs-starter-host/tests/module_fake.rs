@@ -24,7 +24,7 @@ async fn the_suite_passes_on_the_fake_process_over_the_rpc_connection() {
             let other = connect(&socket).await;
             let second = Some(other.client.clone());
             let report = run_conformance(&FakeFixture(client, second)).await;
-            assert!(report.failures.is_empty(), "{:#?}", report.failures);
+            assert!(report.failures().is_empty(), "{:#?}", report.failures());
             // skipped by design (the suite says so): the locked set command, no image field, no way to black out a change, and
             // the rows of 0.6.0 for what this fake does not declare (a filter, a tree, function sets; people-only commands: `assert_skips_by_design`)
             let by_design = [
@@ -37,8 +37,8 @@ async fn the_suite_passes_on_the_fake_process_over_the_rpc_connection() {
                 // fs-module 0.6.3: the type of a source is an opt-in of the service, this one does not claim it
                 "T3 source type",
             ];
-            assert_skips_by_design(&FakeSource::commands(), &report.skipped, &by_design);
-            assert!(report.checked > 30, "{}", report.checked);
+            assert_skips_by_design(&FakeSource::commands(), report.skipped(), &by_design);
+            assert!(report.checked() > 30, "{}", report.checked());
         })
         .await;
 }
@@ -108,9 +108,9 @@ async fn the_border_modes_still_break_their_one_rule() {
                 let second = Some(other.client.clone());
                 let report = run_conformance(&FakeFixture(client, second)).await;
                 assert!(
-                    report.failures.iter().any(|f| f.starts_with(rule)),
+                    report.failures().iter().any(|f| f.starts_with(rule)),
                     "{mode}: {:#?}",
-                    report.failures
+                    report.failures()
                 );
             })
             .await;
