@@ -69,4 +69,3 @@ Open items for 0.7.0 stay `[ ]` until the 0.7.0 branch has landed.
 - [ ] Tag gates for starter 0.7.0: registry pins without `[patch]`, pinned repos tagged first, then the starter last.
 - [ ] W-1 / N1 (SECURITY, FULL review before V1; owner fs-rpc, with a card there): Windows pipe names are global (the cause of the run 7/8 test isolation trouble). Production pipe per user SID and/or owner-only DACL plus `FILE_FLAG_FIRST_PIPE_INSTANCE`; the client verifies the identity of the server (a squatter that creates the pipe first must be refused).
 - [ ] V1: one operating-system user per module service (see the V1 line above); the first-start module-seat proof depends on it.
-- [x] Q3 (14.12.2026): `Identity::tell_window` hands the window its attested seat (Program for an installed program only); in the 0.7.0 branch, the 0.7.0 landing is tracked by the lines above.
