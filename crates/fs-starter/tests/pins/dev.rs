@@ -72,7 +72,7 @@ pub fn dev_block() -> bool {
         .any(|l| l.starts_with("[patch") || l.starts_with("[replace"))
 }
 
-/// The entries of the dev patch block as `(name, repo, rev)`; every line must be `name = { git = ".../<repo>", rev = "<40 hex>" }`.
+/// The entries of the dev patch block as `(name, repo, rev)`; every line must be `name = { git = ".../<repo>", rev = "<40 hex>" }` or `tag = "vX.Y.Z"`.
 pub fn dev_entries() -> Vec<(String, String, String)> {
     let body = ROOT.split("[patch.").nth(1).expect("the patch section");
     body.lines()
@@ -88,20 +88,36 @@ pub fn dev_entries() -> Vec<(String, String, String)> {
                 .nth(1)
                 .and_then(|r| r.split('"').next())
                 .unwrap_or_else(|| panic!("{l}: git"));
-            let rev = spec
-                .split("rev = \"")
-                .nth(1)
-                .and_then(|r| r.split('"').next())
-                .unwrap_or_else(|| panic!("{l}: rev"));
-            assert!(
-                rev.len() == 40 && rev.bytes().all(|b| b.is_ascii_hexdigit()),
-                "{name}: rev {rev} is not a full 40-hex sha"
-            );
+            // A pin is a full 40-hex rev (`rev = "<sha>"`) or a release tag (`tag = "vX.Y.Z"`); the tag form is kept as `tag:<name>`.
+            let word = |key: &str| {
+                spec.split(&format!("{key} = \""))
+                    .nth(1)
+                    .and_then(|r| r.split('"').next())
+            };
+            let rev = match (word("rev"), word("tag")) {
+                (Some(rev), None) => {
+                    assert!(
+                        rev.len() == 40 && rev.bytes().all(|b| b.is_ascii_hexdigit()),
+                        "{name}: rev {rev} is not a full 40-hex sha"
+                    );
+                    rev.to_owned()
+                }
+                (None, Some(tag)) => {
+                    assert!(
+                        tag.starts_with('v')
+                            && tag[1..].split('.').count() == 3
+                            && tag[1..].split('.').all(|n| n.parse::<u32>().is_ok()),
+                        "{name}: tag {tag} is not a release tag vX.Y.Z"
+                    );
+                    format!("tag:{tag}")
+                }
+                _ => panic!("{l}: exactly one of rev or tag"),
+            };
             let repo = git
                 .strip_prefix(&format!("{GH}/"))
                 .unwrap_or_else(|| panic!("{name}: {git} is not of our org"))
                 .to_owned();
-            (name.to_owned(), repo, rev.to_owned())
+            (name.to_owned(), repo, rev)
         })
         .collect()
 }
@@ -121,24 +137,38 @@ pub fn dev_rev(repo: &str) -> Option<String> {
     revs.pop()
 }
 
-/// The lock source a dev git pin must have: `git+<url>?rev=<sha>#<sha>`, sha a full 40-hex.
-pub fn git_source(repo: &str, rev: &str) -> String {
-    format!("git+{GH}/{repo}?rev={rev}#{rev}")
+/// Does the lock `source` (`git+<url>?rev=<sha>#<sha>@<version>` or `git+<url>?tag=<tag>#<sha>@<version>`) come from `repo` at exactly `pin`
+/// (a full rev, or `tag:<name>`), with a full 40-hex commit after the `#`? `version` (when given) is the version after the `@`.
+pub fn pin_matches(source: &str, repo: &str, pin: &str, version: Option<&str>) -> bool {
+    let head = match pin.strip_prefix("tag:") {
+        Some(tag) => format!("git+{GH}/{repo}?tag={tag}#"),
+        None => format!("git+{GH}/{repo}?rev={pin}#"),
+    };
+    let Some(rest) = source.strip_prefix(&head) else {
+        return false;
+    };
+    let Some((sha, ver)) = rest.split_once('@') else {
+        return false;
+    };
+    let full = sha.len() == 40 && sha.bytes().all(|b| b.is_ascii_hexdigit());
+    full && (pin.starts_with("tag:") || sha == pin) && version.is_none_or(|v| v == ver)
 }
 
-/// A git source of `repo` at any full 40-hex rev (the rev is returned), for dependencies the host manifest pins by itself.
-pub fn git_rev_of(source: &str, repo: &str) -> String {
-    let rev = source
-        .strip_prefix(&format!("git+{GH}/{repo}?rev="))
-        .and_then(|r| r.split('#').next())
+/// A git source of `repo` at any full 40-hex rev or any tag (the pin is returned), for dependencies the host manifest pins by itself.
+pub fn git_pin_of(source: &str, repo: &str) -> String {
+    let rest = source
+        .strip_prefix(&format!("git+{GH}/{repo}?"))
         .unwrap_or_else(|| panic!("{source} is not a git pin of {repo}"));
+    let pin = if let Some(r) = rest.strip_prefix("rev=") {
+        r.split('#').next().expect("rev").to_owned()
+    } else if let Some(t) = rest.strip_prefix("tag=") {
+        format!("tag:{}", t.split('#').next().expect("tag"))
+    } else {
+        panic!("{source}: neither rev nor tag")
+    };
     assert!(
-        rev.len() == 40 && rev.bytes().all(|b| b.is_ascii_hexdigit()),
-        "{source}: not a full 40-hex rev"
+        pin_matches(source, repo, &pin, None),
+        "{source}: pin and lock commit differ or the commit is not a full sha"
     );
-    assert!(
-        source.starts_with(&format!("{}@", git_source(repo, rev))),
-        "{source}: rev and lock commit differ"
-    );
-    rev.to_owned()
+    pin
 }

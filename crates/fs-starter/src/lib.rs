@@ -63,8 +63,8 @@ pub use layout::{
     program_file_with, system_modules_dir,
 };
 pub use look_settings::{
-    COLOR_SCHEME, FONT, ICON_SET, ICON_SET_OWN, MOTION, RESOURCE_DEFAULT, SCHEME_DARK,
-    SCHEME_LIGHT, SCHEME_SYSTEM, SOUND, THEME, THEME_FALLBACK,
+    COLOR_SCHEME, ICON_SET, ICON_SET_OWN, MOTION, RESOURCE_DEFAULT, SCHEME_DARK, SCHEME_LIGHT,
+    SCHEME_SYSTEM, SOUND, THEME, THEME_FALLBACK,
 };
 pub use manifest_xml::{MAX_MANIFEST_BYTES, XdgManifests, read_manifest};
 pub use mcp::{McpOff, McpSwitch};

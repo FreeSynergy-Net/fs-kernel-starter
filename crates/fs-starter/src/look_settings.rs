@@ -1,5 +1,5 @@
 //! The keys and words of the look settings of the scaffold: `fs.look.theme` (the style, by name), `fs.look.color-scheme` (`system`, `light`,
-//! `dark`), `fs.look.icon-set`, `fs.look.font`, `fs.look.motion`, `fs.look.sound` (by name). A theme is only CSS (no icon, no font), global and
+//! `dark`), `fs.look.icon-set`, `fs.look.motion`, `fs.look.sound` (by name). A theme is only CSS (no icon, no font), global and
 //! complete, overridable per program (the layers of fs-settings: program over person over default).
 //!
 //! The DECLARATIONS are not here: they are data in `catalog/settings.toml` (`scaffold_catalog` in [`crate::settings`]); the lists of names are named there
@@ -25,8 +25,6 @@ pub const SCHEME_DARK: &str = "dark";
 pub const ICON_SET_OWN: &str = "style";
 /// The style that holds when nothing else does (the last step of the order).
 pub const THEME_FALLBACK: &str = "admin";
-/// `fs.look.font`: the font by name (resource kind `Font`; the list stays empty until the registry knows the kind).
-pub const FONT: (&str, &str) = ("look", "font");
 /// `fs.look.motion`: the animations by name (resource kind `Motion`; same).
 pub const MOTION: (&str, &str) = ("look", "motion");
 /// `fs.look.sound`: the sounds by name (resource kind `Sound`; same).

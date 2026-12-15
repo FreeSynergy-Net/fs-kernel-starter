@@ -42,7 +42,7 @@ fn sources_of(name: &str) -> Vec<String> {
 
 #[path = "pins/dev.rs"]
 mod dev;
-use dev::{DEV_PATCHES, ROOT, dev_block, dev_entries, dev_rev, git_rev_of, git_source};
+use dev::{DEV_PATCHES, ROOT, dev_block, dev_entries, dev_rev, git_pin_of, pin_matches};
 
 /// Each lifted library is its registry version, or its tag at exactly the commit of that tag (fs-forms, fs-components: not in the registry yet).
 /// The third column is the DEV repo: in the dev state the library is a git pin of that repo (equal to the patch block rev where the block names
@@ -99,16 +99,31 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         ),
         ("fs-settings", COMPONENTS, Some("fs-kernel-components")),
     ] {
-        let source = source_of(name);
+        // KNOWN DEV EXCEPTION (card in CHECKLIST.md: person 0.7.3 on trusted-path 0.7): `fs-person-service` v0.7.2 asks for `fs-trusted-path ^0.6.0`,
+        // so the dev lock also holds the registry copy 0.6.7, reached ONLY through the person service (a dev-dependency). The pin itself is still
+        // checked exactly: among the copies, exactly one is the patch block pin and every other one is that registry copy. Release state: no exception.
+        let source = if dev && name == "fs-trusted-path" {
+            let mut all = sources_of(name);
+            let reg = "registry+https://github.com/FreeSynergy-Net/fs-crates@0.6.7".to_owned();
+            all.retain(|s| *s != reg);
+            assert_eq!(
+                all.len(),
+                1,
+                "{name}: one pinned copy besides the known registry 0.6.7: {all:?}"
+            );
+            all.remove(0)
+        } else {
+            source_of(name)
+        };
         if let (true, Some(repo)) = (dev, dev_repo) {
             // The host manifest pins forms itself (not in the block); every other repo is the block's rev, exactly.
             match dev_rev(repo) {
                 Some(rev) => assert!(
-                    source.starts_with(&format!("{}@", git_source(repo, &rev))),
-                    "{name}: {source} is not the patch block rev"
+                    pin_matches(&source, repo, &rev, None),
+                    "{name}: {source} is not the patch block pin"
                 ),
                 None => {
-                    git_rev_of(&source, repo);
+                    git_pin_of(&source, repo);
                 }
             }
             continue;
@@ -134,9 +149,14 @@ fn the_person_crate_is_in_the_lock_twice_both_from_the_registry() {
     if dev_block() {
         let rev = dev_rev("fs-module-person").expect("the block names fs-module-person");
         assert_eq!(
-            all,
-            vec![format!("{}@0.7.0", git_source("fs-module-person", &rev))],
-            "fs-person: one copy, the patch block rev"
+            all.len(),
+            1,
+            "fs-person: one copy, the patch block pin: {all:?}"
+        );
+        assert!(
+            pin_matches(&all[0], "fs-module-person", &rev, Some("0.7.2")),
+            "fs-person: {} is not the patch block pin at 0.7.2",
+            all[0]
         );
         return;
     }

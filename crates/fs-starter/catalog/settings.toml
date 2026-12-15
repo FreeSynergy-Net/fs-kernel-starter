@@ -46,13 +46,6 @@ group = "look"
 
 [[setting]]
 owner = "fs.look"
-key = "fs.look.font"
-enum-from = "resource:font"
-schema = { type = "string", default = "default" }
-group = "look"
-
-[[setting]]
-owner = "fs.look"
 key = "fs.look.motion"
 enum-from = "resource:motion"
 schema = { type = "string", default = "default" }

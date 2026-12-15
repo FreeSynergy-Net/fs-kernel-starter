@@ -233,22 +233,22 @@ fn a_source_that_misses_a_list_is_refused() {
     assert!(scaffold_catalog(&OnlyThemes).is_err());
 }
 
-struct Serif;
-impl ChoiceSource for Serif {
+struct Bell;
+impl ChoiceSource for Bell {
     fn choices(&self, from: &str) -> Option<Vec<String>> {
-        Some(if from == "resource:font" {
-            vec!["serif".to_owned()]
+        Some(if from == "resource:sound" {
+            vec!["bell".to_owned()]
         } else {
             Vec::new()
         })
     }
 }
 
-/// Font, motion and sound are the same kind of setting as theme and icon set: an empty list is no error (only the default is offered),
+/// Motion and sound are the same kind of setting as theme and icon set: an empty list is no error (only the default is offered),
 /// a list handed in becomes the choices.
 #[test]
-fn font_motion_and_sound_share_one_shape_and_an_empty_list_shows_only_the_default() {
-    use fs_starter::{FONT, MOTION, RESOURCE_DEFAULT, SOUND};
+fn motion_and_sound_share_one_shape_and_an_empty_list_shows_only_the_default() {
+    use fs_starter::{MOTION, RESOURCE_DEFAULT, SOUND};
     let bare = all();
     for which in [MOTION, SOUND] {
         let key = StarterSettings::key(which).expect("key");
@@ -261,16 +261,16 @@ fn font_motion_and_sound_share_one_shape_and_an_empty_list_shows_only_the_defaul
         );
         assert_eq!(d.default, Value::Choice(RESOURCE_DEFAULT.to_owned()));
     }
-    let with = scaffold_catalog(&Serif)
+    let with = scaffold_catalog(&Bell)
         .expect("filled")
         .declarations()
         .expect("declares");
-    let key = StarterSettings::key(FONT).expect("key");
+    let key = StarterSettings::key(SOUND).expect("key");
     let d = with.iter().find(|d| d.key == key).expect("declared");
     assert_eq!(
         d.kind,
         Kind::Choice {
-            keys: vec![RESOURCE_DEFAULT.to_owned(), "serif".to_owned()]
+            keys: vec![RESOURCE_DEFAULT.to_owned(), "bell".to_owned()]
         }
     );
 }
