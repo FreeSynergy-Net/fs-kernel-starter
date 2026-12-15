@@ -13,7 +13,7 @@ impl ChoiceSource for Names {
         let names: &[&str] = match from {
             "resource:theme" => &["soft", "admin"],
             "resource:icon-set" => &["lines"],
-            "resource:font" | "resource:motion" | "resource:sound" => &[],
+            "resource:motion" | "resource:sound" => &[],
             _ => return None,
         };
         Some(names.iter().map(|s| (*s).to_owned()).collect())
@@ -193,8 +193,8 @@ fn the_look_settings_take_their_lists_from_outside_and_have_words() {
         .collect();
     assert_eq!(
         list.len(),
-        6,
-        "theme, color-scheme, icon-set, font, motion, sound"
+        5,
+        "theme, color-scheme, icon-set, motion, sound (the font is declared by fs-components 0.8.1)"
     );
     Catalog::of(all()).expect("no clash with the scaffold's keys");
     for d in &list {
@@ -216,7 +216,7 @@ fn the_look_settings_take_their_lists_from_outside_and_have_words() {
 #[test]
 fn the_scaffold_lists_all_its_settings_in_one() {
     let all = all();
-    assert_eq!(all.len(), 9);
+    assert_eq!(all.len(), 8);
     Catalog::of(all).expect("one catalog");
 }
 
