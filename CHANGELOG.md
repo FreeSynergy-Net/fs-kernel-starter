@@ -4,7 +4,7 @@ Version = tag.
 
 ## Unreleased
 
-- Pins: the starter builds against forms v0.9.0 (tag) and components v0.8.1 (tag), one copy of every fs-* crate in the normal graph; interfaces v0.7.1, rpc v0.7.0, planning v0.7.2, person v0.7.2 by tag, fs-module-setting main ec3ac332 (0.9.0, not tagged yet). The window host now reads the forms 0.9.0 words (`at = "block:..."` of an action, `type`, the surveys key). Written with AI help, Claude Sonnet 5.5.
+- Pins: everything served is taken by registry version (interfaces 0.7.2, rpc and trusted-path 0.7.0, planning and person 0.7.2, settings 0.9.0, types 0.1.13); forms v0.10.0 and components v0.8.1 stay git by tag (not in the registry), with a `[patch]` of exactly four component names so the graph has one copy of them; the dev revs are gone; `rust-version` 1.95 (measured floor). The window host now reads the forms 0.9.0 words (`at = "block:..."` of an action, `type`, the surveys key). Written with AI help, Claude Sonnet 5.5.
 
 ## 0.7.0
 

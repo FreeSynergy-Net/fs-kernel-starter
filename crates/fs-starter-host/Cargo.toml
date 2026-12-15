@@ -30,13 +30,13 @@ path = "src/main.rs"
 # (fs-rpc, fs-interfaces: the same revs as here, one source each) and the description reader; `fs-forms-bin` is NOT a dependency (it depends on `fs-starter`: a cycle).
 [dependencies]
 # The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
-fs-module = { version = "0.7.0", registry = "freesynergy" }
+fs-module = { version = "0.7.2", registry = "freesynergy" }
 fs-starter = { path = "../fs-starter", version = "0.7.0" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
-fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.9.0", version = "0.9.0" }
-fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.9.0", version = "0.9.0" }
+fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.10.0", version = "0.10.0" }
+fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.10.0", version = "0.10.0" }
 # The test data of `--sample-data` (a `SampleModule` made from the description, held in this process; ADR: sample data are a module). Same repo and tag as fs-forms-run (one source).
-fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.9.0", version = "0.9.0" }
+fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.10.0", version = "0.10.0" }
 toml = "0.8"
 # The one reader of module versions (`Version`), already in the lock; ranges are `fs_types::interface::InterfaceReq`.
 semver = "1.0.28"
@@ -45,9 +45,9 @@ serde_json = "1"
 # The command model (no dependencies of its own); the same tag as the one the scaffold settings come from (one source, lock check).
 fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1", version = "0.8.1" }
 # Single instance (ADR 0097): the contract `Instance` of fs-interfaces, served and called through fs-rpc (the same pins as fs-forms-run).
-fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
+fs-interfaces = { version = "0.7.2", registry = "freesynergy" }
 # `Keyed::key` of a refusal kind (the word of a refusal); the same source as fs-interfaces.
-fs-kernel-registry = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-registry = { version = "0.7.2", registry = "freesynergy" }
 fs-rpc = { version = "0.7.0", registry = "freesynergy" }
 # The client of the settings service (E3): `ensure_service` + `RpcSettingsStore`. Same repo and rev as fs-rpc (one source).
 fs-settings-rpc = { version = "0.9.0", registry = "freesynergy" }
@@ -95,34 +95,34 @@ path = "examples/test_host.rs"
 # Picture tests: the host binary draws the window without a window (`--picture`), the test reads the PNG back.
 [dev-dependencies]
 # The suite `module_v1`, its fixture trait and the fake service of `tests/module_fake.rs` and `examples/fake_module.rs`.
-fs-module = { version = "0.7.0", registry = "freesynergy", features = ["fake"] }
+fs-module = { version = "0.7.2", registry = "freesynergy", features = ["fake"] }
 # The made-up persons of `tests/sources_linked.rs`.
-fs-interfaces = { version = "0.7.0", registry = "freesynergy", features = ["fake"] }
+fs-interfaces = { version = "0.7.2", registry = "freesynergy", features = ["fake"] }
 # The tests use `SystemPlaces::for_test` (the feature only here: a program never builds its own circle of trust).
 fs-starter = { path = "../fs-starter", version = "0.7.0", features = ["test-support"] }
 tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 # Reading a description in the host tests (the layout `Described` carries): the same tag as fs-forms-run.
-fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.9.0", version = "0.9.0" }
-fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.9.0", version = "0.9.0" }
+fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.10.0", version = "0.10.0" }
+fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.10.0", version = "0.10.0" }
 
 # The real person module (the service as a linked maker), for the e2e proof of the carried revision (`tests/expect_person.rs`): the registry crate.
 [target.'cfg(unix)'.dev-dependencies.fs-person-service]
-version = "0.7.0"
+version = "0.7.2"
 registry = "freesynergy"
 
 [target.'cfg(unix)'.dev-dependencies.fs-setting-service]
 # The settings module as it reads the installed Scaffold files (`tests/scaffold_package.rs`).
 git = "https://github.com/FreeSynergy-Net/fs-module-setting"
-rev = "ec3ac332726e5ef19ea19c1b3568ddf3a8de5426"
+tag = "v0.9.0"
 version = "0.9.0"
 
 # The real planning service in this process (Unix only: its tests use a Unix socket); every library on the same tag as above (one source each).
 [target.'cfg(unix)'.dev-dependencies]
 fs-trusted-path = { version = "0.7.0", registry = "freesynergy", features = ["test-support"] }
-fs-modules-planning = { version = "0.7.0", registry = "freesynergy" }
-fs-tasks-core = { version = "0.7.0", registry = "freesynergy" }
+fs-modules-planning = { version = "0.7.2", registry = "freesynergy" }
+fs-tasks-core = { version = "0.7.2", registry = "freesynergy" }
 fs-objects = { version = "0.2.1", registry = "freesynergy", features = ["testing"] }
 
 # RPM (cargo-generate-rpm, built by the release CI only). The package is called `fs-starter` (the host crate keeps its name) and replaces the

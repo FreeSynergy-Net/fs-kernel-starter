@@ -7,58 +7,18 @@ version = "0.7.0"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 edition = "2024"
 license = "MIT OR Apache-2.0"
-rust-version = "1.89"
+rust-version = "1.95"
 repository = "https://github.com/FreeSynergy-Net/fs-starter"
 
+# WHAT IS PATCHED AND WHY: forms (fs-kernel-forms v0.10.0) and components (fs-kernel-components v0.8.1) are git-by-tag dependencies, because
+# their Blinc-based crates are not in the registry (forms: not served at all; components: only words, mf2, commands, fs-settings, ... are, not kanban, form, styles).
+# The git crates of forms and components ask for fs-settings, fs-components-words, fs-components-mf2 and fs-components-commands by path, and the
+# SERVED crates (fs-setting, fs-settings-rpc, ...) ask for the same names from the registry: without this block the graph holds two copies of each
+# and their types do not match (E0308). So exactly these four registry names go to the same git tag (foreign code untouched, no fork).
+# Everything else (interfaces, rpc, person, planning, setting 0.9.0) is served and is taken by registry version; it is NOT patched.
+# ENDS when forms and the Blinc crates of components are served by the registry: then all pins go by version and this block is deleted.
 [patch."https://github.com/FreeSynergy-Net/fs-crates"]
-# TRANSITION (ends as soon as the core of fs-components is in the registry): the registry names `fs-settings`, `-words` and `-mf2` that registry crates ask for
-# go to the same source as the git dependencies below, so the graph has ONE copy of each (foreign code untouched, no fork).
-# DEV-ONLY (CLAUDE.md 4b, 0.7.0 line): fs-kernel-components main 27a4017d (landed), fs-kernel-interfaces next/0.7.0 and fs-kernel-rpc next/0.7.0 by rev. Ends when the 0.7.0 crates are in the registry (then pin by version).
 fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1" }
 fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1" }
 fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1" }
-
-fs-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-module = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-events = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-group-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-proposal-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-agreement-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-actor-kinds = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-decision = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-registry = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-formats = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-signing = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-catalogs = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-license = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-interfaces = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-module = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-agreement-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-proposal-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-group-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-person-directory = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-events = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-actor-kinds = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-fixture-kit = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-mcp = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-storage = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-scene-frame = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-kernel-scene-stage = { git = "https://github.com/FreeSynergy-Net/fs-kernel-interfaces", tag = "v0.7.1" }
-fs-rpc = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", tag = "v0.7.0" }
-fs-trusted-path = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", tag = "v0.7.0" }
-fs-kernel-providers = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", tag = "v0.7.0" }
-fs-kernel-rights = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", tag = "v0.7.0" }
-fs-kernel-service-kit = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", tag = "v0.7.0" }
-fs-kernel-service-shell = { git = "https://github.com/FreeSynergy-Net/fs-kernel-rpc", tag = "v0.7.0" }
-
-# Modules: fs-module-setting main ec3ac332 (0.9.0, pins the served 0.7.0 crates; not tagged yet), fs-module-planning v0.7.2, fs-module-person v0.7.2.
-fs-setting = { git = "https://github.com/FreeSynergy-Net/fs-module-setting", rev = "ec3ac332726e5ef19ea19c1b3568ddf3a8de5426" }
-fs-settings-rpc = { git = "https://github.com/FreeSynergy-Net/fs-module-setting", rev = "ec3ac332726e5ef19ea19c1b3568ddf3a8de5426" }
-fs-modules-planning = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", tag = "v0.7.2" }
-fs-modules-planning-client = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", tag = "v0.7.2" }
-fs-tasks-core = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", tag = "v0.7.2" }
-fs-tasks-sample = { git = "https://github.com/FreeSynergy-Net/fs-module-planning", tag = "v0.7.2" }
-fs-person = { git = "https://github.com/FreeSynergy-Net/fs-module-person", tag = "v0.7.2" }
-fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-module-person", tag = "v0.7.2" }
-
+fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1" }

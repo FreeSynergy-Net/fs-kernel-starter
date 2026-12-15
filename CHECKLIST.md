@@ -13,8 +13,8 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] N2: the type-to-module mapping lives in the program description `[[type]]` rows AND in the modules' `[[kinds]]`; derive one from the other, or check that they agree.
 - [ ] N3: `Refusal` of ReferencedActions should implement the Why trait when it is touched.
 - [x] 2026-12-15: delete the starter catalog copy of `fs.look.font` (components 0.8.1 declares fs.look.font/style/scheme/compact/zoom); the starter keeps theme, color-scheme, icon-set, motion, sound.
-- [ ] pins test: remove the known dev exception for fs-trusted-path 0.6.7 once person 0.7.3 is on trusted-path 0.7.
-- [x] 2026-12-15: starter pinned onto forms v0.9.0 / components v0.8.1 (window host reads the 0.9.0 description words). Open: dev-graph holds a second fs-trusted-path 0.6.7 through fs-person-service v0.7.2 (asks ^0.6.0); needs person 0.7.3 on trusted-path 0.7; setting main ec3ac332 needs its tag.
+- [ ] pins test: remove the known exception for fs-trusted-path 0.6.7 once person 0.7.3 is on trusted-path 0.7 (the dev block itself is gone, 2026-12-15).
+- [x] 2026-12-15: starter pinned onto forms v0.9.0 / components v0.8.1 (window host reads the 0.9.0 description words). Open: dev-graph holds a second fs-trusted-path 0.6.7 through fs-person-service v0.7.2 (asks ^0.6.0); needs person 0.7.3 on trusted-path 0.7; setting is now tag v0.9.0 (done 2026-12-15).
 - [ ] N4: at the fs-interfaces 0.7.0 pin, add a doc line: the `may` of the form wire is the per-row key list, not RightsRules::may (now `decide`).
 - [ ] No tag or publish of a starter that calls ReferencedActions before an end-to-end test against a real door (Package single-record) exists (IO-2).
 
@@ -73,3 +73,4 @@ Open items for 0.7.0 stay `[ ]` until the 0.7.0 branch has landed.
 - [ ] K1 gate, CI half (owner C4/C5, in fs-tool-release): the release job also runs `cargo tree -e features -i fs-starter-host` on the shipped binary graph and is red if `test-support` appears (the manifest half is `crates/fs-starter/tests/test_support_gate.rs`).
 - [ ] W-1 / N1 (SECURITY, FULL review before V1; owner fs-rpc, with a card there): Windows pipe names are global (the cause of the run 7/8 test isolation trouble). Production pipe per user SID and/or owner-only DACL plus `FILE_FLAG_FIRST_PIPE_INSTANCE`; the client verifies the identity of the server (a squatter that creates the pipe first must be refused).
 - [ ] V1: one operating-system user per module service (see the V1 line above); the first-start module-seat proof depends on it.
+- [ ] Release pins: forms and the Blinc crates of components are git by tag with a four-name `[patch]` (Cargo.toml); drop it and move to registry versions when forms and components are served. Dev-only second copy of `fs-settings-rpc` through the unserved `fs-setting-service` (tag v0.9.0).
