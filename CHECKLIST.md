@@ -12,6 +12,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] N1: texts (word ids, en + de as text data) for the refusal codes ref-kind-unknown, ref-module-not-admitted, ref-record-unserved, ref-nothing-allowed, ref-action-not-offered, before IO-2 shows them.
 - [ ] N2: the type-to-module mapping lives in the program description `[[type]]` rows AND in the modules' `[[kinds]]`; derive one from the other, or check that they agree.
 - [ ] N3: `Refusal` of ReferencedActions should implement the Why trait when it is touched.
+- [x] 2026-12-15: starter pinned onto forms v0.9.0 / components v0.8.1 (window host reads the 0.9.0 description words). Open: dev-graph holds a second fs-trusted-path 0.6.7 through fs-person-service v0.7.2 (asks ^0.6.0); needs person 0.7.3 on trusted-path 0.7; setting main ec3ac332 needs its tag.
 - [ ] N4: at the fs-interfaces 0.7.0 pin, add a doc line: the `may` of the form wire is the per-row key list, not RightsRules::may (now `decide`).
 - [ ] No tag or publish of a starter that calls ReferencedActions before an end-to-end test against a real door (Package single-record) exists (IO-2).
 

@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Pins: the starter builds against forms v0.9.0 (tag) and components v0.8.1 (tag), one copy of every fs-* crate in the normal graph; interfaces v0.7.1, rpc v0.7.0, planning v0.7.2, person v0.7.2 by tag, fs-module-setting main ec3ac332 (0.9.0, not tagged yet). The window host now reads the forms 0.9.0 words (`at = "block:..."` of an action, `type`, the surveys key). Written with AI help, Claude Sonnet 5.5.
+
 ## 0.7.0
 
 - starter 0.7.0: the 0.7.0 contract line (module seat contract, window attestation Attested::Program, ready-refresh reload, 0.7 API).
