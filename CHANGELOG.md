@@ -5,7 +5,10 @@ Version = tag.
 ## 0.7.0
 
 - starter 0.7.0: the 0.7.0 contract line (module seat contract, window attestation Attested::Program, ready-refresh reload, 0.7 API).
-- Written with AI help (Claude Sonnet 5.5), tested by CI, not by a person.
+- Working version, only lightly tested, may change. Written with AI help (Claude Sonnet 5.5, worker), tested by CI, not by a person.
+- Honest limits. The first-start window path is NOT proven in a real launch loop (a real window on a real desktop with an installed person module and zero `me` records; see the 0.0.26 report, acceptance is the publish run). Known limits FW-1, FW-2 and K1 are unchanged.
+- K1 test-support gate: a release build must never carry the `test-support` feature; the gate refuses it (a virtual workspace needs a resolver of 2 or 3 and the dev-dependency allowance rests on that).
+- Pins: the release commit still carries the development `[patch]` (git revs of fs-kernel-interfaces, fs-kernel-rpc, fs-kernel-components, fs-module-person). In a later pin-only commit the registry pins replace the git `[patch]` once the 0.7.0 crates are served; the tag follows that commit.
 
 ## 0.0.29
 
