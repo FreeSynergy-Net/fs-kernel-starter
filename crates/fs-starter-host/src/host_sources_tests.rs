@@ -4,7 +4,9 @@
 //! Pattern: none - tests (fake modules folders in temp folders).
 
 use super::*;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+use crate::sources::ModuleSource;
 
 /// The set of a module of this name (one command; the registry reads only this file of the folder).
 fn put(folder: &Path, name: &str) {
@@ -70,13 +72,27 @@ fn the_adding_word_reads_the_folder_beside_the_system_folder() {
     );
 }
 
+/// A source of modules that is not the folder of the person (what a build registers).
+struct BuildModules(PathBuf);
+
+impl ModuleSource for BuildModules {
+    fn modules(&self, places: &SystemPlaces) -> Modules {
+        Modules::in_folders(places, &ModulesDir::replacing(&self.0).folders(None))
+    }
+}
+
 #[test]
-fn without_the_word_the_registered_modules_are_used() {
+fn without_the_word_the_registered_modules_are_used_and_with_it_they_are_not() {
     let (_root, places) = system_with("gamma");
-    let got = sources_of(&Registered::default(), &places, None, None);
-    assert!(
-        names(&got).contains(&"gamma".to_owned()),
-        "{:?}",
-        names(&got)
-    );
+    let build = tempfile::tempdir().unwrap();
+    put(build.path(), "delta");
+    let mut registered = Registered::default();
+    registered.modules = std::sync::Arc::new(BuildModules(build.path().to_path_buf()));
+    let got = sources_of(&registered, &places, None, None);
+    assert_eq!(names(&got), ["delta"]);
+    let bundled = tempfile::tempdir().unwrap();
+    put(bundled.path(), "alpha");
+    let named = ModulesDir::replacing(bundled.path());
+    let got = sources_of(&registered, &places, None, Some(&named));
+    assert_eq!(names(&got), ["alpha"]);
 }

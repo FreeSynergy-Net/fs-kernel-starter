@@ -14,7 +14,7 @@ use crate::frontend_apply;
 use crate::host_sources::{admitting, ending_if_picture, say_open_line, settings_of, sources_of};
 use crate::identity;
 use crate::layouts::Layouts;
-use crate::modules_dir::ModulesDir;
+use crate::modules_dir;
 use crate::program_arg::with_installed;
 use crate::registered::Registered;
 use crate::slots;
@@ -62,7 +62,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
     }
     let (args, new_window) = slots::strip(args);
     // the folder of modules of a window start (`--modules DIR`, `--only-modules DIR`): a word of the host, taken out before the words go on
-    let (args, folder) = match take_folder(&args) {
+    let (args, folder) = match modules_dir::take_folder(&args) {
         Ok(got) => got,
         Err(code) => return code,
     };
@@ -83,7 +83,9 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             ExitCode::from(Exit::USAGE.code())
         }
         // the folder of modules belongs to a real window only: no other command, and no sample data (it attaches no module at all)
-        Ok(ref command) if folder.is_some() && !takes_modules(command) => modules_refused(),
+        Ok(ref command) if folder.is_some() && !modules_dir::takes_modules(command) => {
+            modules_dir::refused()
+        }
         Ok(Command::Version) => {
             println!("{}", version_line());
             ExitCode::from(Exit::DONE.code())
@@ -201,28 +203,6 @@ fn check_only(registered: &Registered, places: &SystemPlaces, c: &Config) -> Exi
         Ok(layouts) => crate::check_one::run(registered, places, c, layouts.as_ref()),
         Err(code) => code,
     }
-}
-
-/// The words without the folder of modules, and the folder; wrong words end the start with the code of wrong words.
-fn take_folder(args: &[String]) -> Result<(Vec<String>, Option<ModulesDir>), ExitCode> {
-    ModulesDir::strip(args).map_err(|why| {
-        eprintln!("fs-starter: {why}\nTry `fs-starter --help`.");
-        ExitCode::from(Exit::USAGE.code())
-    })
-}
-
-/// The line when the folder of modules is named for anything but a window with real data.
-const MODULES_REFUSED: &str = "modules-dir-window-only: --modules / --only-modules go with a window start (--description or --program) without --sample-data; sample data attaches no module";
-
-/// The folder of modules was named for a command that has no window with real data: said, exit `Exit::USAGE`.
-fn modules_refused() -> ExitCode {
-    eprintln!("fs-starter: {MODULES_REFUSED}\nTry `fs-starter --help`.");
-    ExitCode::from(Exit::USAGE.code())
-}
-
-/// Whether the command may carry a folder of modules: a window that is not `--sample-data`.
-fn takes_modules(command: &Command) -> bool {
-    matches!(command, Command::Window(c) if !c.sample_data)
 }
 
 /// The exit code of a command of `fs-forms-run` this host does not build: said on stderr (never silent), exit `Exit::USAGE`.
