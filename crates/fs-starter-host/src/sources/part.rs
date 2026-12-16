@@ -176,6 +176,20 @@ impl Part {
         self.run(job, what, limit.saturating_sub(began.elapsed()))
     }
 
+    /// As [`Self::write`] for a job whose io error the caller reads itself (an `unimplemented` of the service is not "unreachable").
+    ///
+    /// # Errors
+    /// The codes of the upkeep and of the opening; the io error of the job inside.
+    pub(super) fn write_once<T: Send + 'static>(
+        &self,
+        job: Job<T>,
+        limit: Duration,
+    ) -> Result<io::Result<T>, Coded> {
+        let began = Instant::now();
+        self.stand(limit)?;
+        Ok(self.call(job, limit.saturating_sub(began.elapsed())))
+    }
+
     fn run<T: Send + 'static>(
         &self,
         job: Job<Result<T, Coded>>,

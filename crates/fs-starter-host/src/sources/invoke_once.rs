@@ -41,8 +41,9 @@ pub(super) fn call(
         run.as_str().to_owned(),
         "1".into(),
     );
+    // the part of a call without a window is not open yet: it is opened like for every other write
     let reply = part
-        .call(job, limits.time)
+        .write_once(job, limits.time)?
         .map_err(|e: io::Error| lacking(module, &e))?;
     if reply.failed {
         return Err(refusal_of(module, &reply, "form-source-conflict"));

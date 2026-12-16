@@ -18,6 +18,8 @@ mod env;
 mod groups;
 #[path = "fake_module/late.rs"]
 mod late;
+#[path = "fake_module/packages.rs"]
+mod packages;
 #[path = "fake_module/readlog.rs"]
 mod readlog;
 
@@ -45,6 +47,18 @@ mod service {
         cards: Rc<FakeSource>,
         /// The groups data of the other forms (one module for all connections, like the cards).
         groups: Rc<Groups>,
+    }
+
+    /// The package door ([`crate::packages`]): the module name `packages` serves it instead of the groups data.
+    struct Door {
+        _beat: Heartbeat,
+    }
+
+    impl PerConnection for Door {
+        fn bootstrap(&mut self, _: &Caller) -> capnp::capability::Client {
+            let root: form_source::Client = new_client(crate::packages::Packages);
+            root.client
+        }
     }
 
     /// The service: a new [`Fake`] for each connection, so two windows are two connections and `introduce` holds for one of them.
@@ -256,6 +270,13 @@ mod service {
         let mut serving = Serving::new(ServerIdentity::new("fake-module", ""));
         if let Some(idle) = crate::env::idle() {
             serving = serving.with_idle_timeout(idle);
+        }
+        if module == "packages" {
+            return run_until_signal_serving(&socket.clone(), serving, || async move {
+                Ok(Door {
+                    _beat: Heartbeat::start(&socket)?,
+                })
+            });
         }
         run_until_signal_serving(&socket.clone(), serving, || async move {
             let beat = if mode == "nobeat" {

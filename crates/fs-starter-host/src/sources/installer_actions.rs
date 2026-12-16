@@ -10,7 +10,7 @@ use std::sync::Arc;
 
 use fs_components_words::{Locale, TextId};
 use fs_forms_run::{
-    Companion, Companions, Readable, ReferencedAction, ReferencedActions as PortActions,
+    Coded, Companion, Companions, Readable, ReferencedAction, ReferencedActions as PortActions,
     RequestAnswer, accepted, refused, session_locale,
 };
 use fs_interfaces::module::{RecordId, TargetType};
@@ -21,6 +21,8 @@ use super::outdated_words::told;
 use super::referenced::{Action, Actions, ReferencedActions, Refusal};
 use super::starter::{StarterSources, line};
 
+/// The refusal of a set that is not the one shown (the module's and forms' word).
+const SET_CHANGED: &str = "set-changed";
 /// The languages the host's own words are in.
 const HOST_LANGUAGES: [&str; 2] = ["en", "de"];
 
@@ -77,18 +79,29 @@ impl HostActions {
         let press = move |seen: &Companions| -> RequestAnswer {
             // exactly the set the person read, else nothing is sent
             if !seen.all().iter().map(Companion::record).eq(along.iter()) {
-                return refused("set-changed");
+                return refused(SET_CHANGED);
             }
             match sources.send(&from, &chosen, &[]) {
                 Ok(_) => accepted(),
                 Err(code) => {
                     eprintln!("fs-starter: {}", line(&code));
-                    refused(&code.code)
+                    refused(door_word(&code))
                 }
             }
         };
         ReferencedAction::enabled(label, Arc::new(press)).bringing(companions)
     }
+}
+
+/// The word of the door's refusal forms has a sentence for: `set-changed` comes as the detail of a rejected command. Only this
+/// one known word is taken from the door's text; anything else stays the code.
+fn door_word(code: &Coded) -> &str {
+    let changed = code.code == "form-source-rejected"
+        && code
+            .params
+            .iter()
+            .any(|(name, said)| name == "reason" && said == SET_CHANGED);
+    if changed { SET_CHANGED } else { &code.code }
 }
 
 /// "Open": start the installed program.
