@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- Fixed: a stored "dark" (for all programs or for one) had no effect. The starter reads the key the settings write, `fs.look.scheme`; the other name `fs.look.color-scheme` is gone. Changed (behaviour): a value stored by hand under the old name is no longer read. Written with AI help, Claude Sonnet 5.5.
 - Pins fs-kernel-forms v0.13.0 and fs-kernel-components v0.11.0. Changed (behaviour): a double click no longer empties a table list (the known fault of 0.10.0). Written with AI help, Claude Sonnet 5.5.
 - The window can show another scope of a list (`Writer::open_scope`): the module is asked once on trial, a refusal leaves the list as it was. Entering a folder in the files program does not work yet: fs-module-files 0.1.0 does not offer `files.list` on a row. Written with AI help, Claude Sonnet 5.5.
 - Releases are signed with a named purpose (release caller on fs-tool-release d2a5b2da). Written with AI help, Claude Sonnet 5.5.

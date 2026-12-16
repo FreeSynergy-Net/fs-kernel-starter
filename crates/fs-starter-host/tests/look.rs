@@ -3,8 +3,10 @@
 use std::sync::Arc;
 
 use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind, ThemeName};
-use fs_settings::{MemoryStore, NoSystem, Place, ProgramName, Raw, Scope, Settings, SettingsStore};
-use fs_starter::{COLOR_SCHEME, ICON_SET, StarterSettings, THEME};
+use fs_settings::{
+    MemoryStore, NoSystem, Place, ProgramName, Raw, SCHEME, Scope, Settings, SettingsStore,
+};
+use fs_starter::{ICON_SET, StarterSettings, THEME};
 use fs_starter_host::look::{Layer, Stage, Wanted, resolve, style_word, with_style};
 use fs_starter_host::look_read::{catalog_with_look, read_layers};
 
@@ -195,7 +197,7 @@ fn the_settings_say_which_layer_a_value_came_from() {
     let store = MemoryStore::default();
     let program = Scope::Program(ProgramName::new("tasks").expect("program"));
     put(&store, &Scope::General, THEME, "soft");
-    put(&store, &Scope::General, COLOR_SCHEME, "dark");
+    put(&store, &Scope::General, SCHEME, "dark");
     put(&store, &program, THEME, "mine");
     let (p, g) = read_layers(&open(&store, &registry()));
     assert_eq!(p.theme.as_deref(), Some("mine"));

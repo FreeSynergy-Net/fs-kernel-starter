@@ -1,7 +1,7 @@
 //! The settings the scaffold owns (ADR 0100 item 3: the owner declares), as DATA in `catalog/settings.toml` (read with `CatalogFile` of fs-settings, no Rust
 //! declaration per setting): `fs.open.when-open` (what happens when it is already open; default ask), `fs.rpc.single.ask` (the person is asked first about a
-//! server that could not be ended; default yes) and `fs.mcp.enabled` (MCP may be switched on; default NO, MCP is off by default); plus the six of the look
-//! (`fs.look.theme`, `color-scheme`, `icon-set`, `font`, `motion`, `sound`; the lists of names come from a [`ChoiceSource`], see [`scaffold_catalog`]).
+//! server that could not be ended; default yes) and `fs.mcp.enabled` (MCP may be switched on; default NO, MCP is off by default); plus the five of the look
+//! (`fs.look.theme`, `icon-set`, `font`, `motion`, `sound`; the lists of names come from a [`ChoiceSource`], see [`scaffold_catalog`]).
 //! The key names are the constants of fs-rpc (`SINGLE_ASK_KEY`, `MCP_ENABLED_KEY`); a test keeps both in step. The words are
 //! MessageFormat 2 files of this crate ([`TEXT_EN`], [`TEXT_DE`]; ADR 0057).
 //!
@@ -29,7 +29,7 @@ pub const TEXT_DE: &str = include_str!("../texts/de.mf2");
 pub const WHEN_OPEN: (&str, &str) = ("open", "when-open");
 
 /// The package file of the scaffold's own settings (E2, TOML since P2): the declarations are DATA, read with [`CatalogFile`] (fs-settings).
-/// It holds the three own settings and the six of the look; the lists of names of the look are named by `enum-from`.
+/// It holds the three own settings and the five of the look; the lists of names of the look are named by `enum-from`.
 pub const SETTINGS_TOML: &str = include_str!("../catalog/settings.toml");
 
 /// The name the file is read under (in `catalog-invalid` and `catalog-clash`).

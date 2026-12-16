@@ -2,6 +2,8 @@
 
 **Arbeitsversion / Working version** (nur oberflächlich getestet, kann sich ändern / only lightly tested, may change)
 
+- Choosing dark in the settings now has an effect, also for one program only. Written with AI help (Claude Sonnet 5.5).
+- Die Wahl „dunkel“ in den Einstellungen wirkt jetzt, auch für nur ein Programm. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - A double click on a row no longer empties the table lists. Opening a folder by double click does not work yet. Written with AI help (Claude Sonnet 5.5).
 - Ein Doppelklick auf eine Zeile leert die Tabellenlisten nicht mehr. Ein Ordner lässt sich per Doppelklick noch nicht öffnen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - The install buttons exist, but installing has not yet been proven on a real system. Written with AI help (Claude Sonnet 5.5).

@@ -1,21 +1,19 @@
-//! The keys and words of the look settings of the scaffold: `fs.look.theme` (the style, by name), `fs.look.color-scheme` (`system`, `light`,
-//! `dark`), `fs.look.icon-set`, `fs.look.motion`, `fs.look.sound` (by name). A theme is only CSS (no icon, no font), global and
+//! The keys and words of the look settings of the scaffold: `fs.look.theme` (the style, by name), `fs.look.icon-set`, `fs.look.motion`, `fs.look.sound` (by name). A theme is only CSS (no icon, no font), global and
 //! complete, overridable per program (the layers of fs-settings: program over person over default).
 //!
 //! The DECLARATIONS are not here: they are data in `catalog/settings.toml` (`scaffold_catalog` in [`crate::settings`]); the lists of names are named there
 //! by `enum-from = "resource:<kind>"` and come from the theme registry through a `ChoiceSource`. What stays here are the constants the host reads
-//! the values with.
+//! the values with. Light or dark is NOT a key of the scaffold: it is `fs.look.scheme` of the shared catalog (`fs_settings::SCHEME`,
+//! `light` or `dark`); nothing stored means: follow the system.
 //!
 //! Pattern: none of its own (constants); the Strategy is `ChoiceSource` of fs-settings.
 
 /// `fs.look.theme`: the style (CSS) by name.
 pub const THEME: (&str, &str) = ("look", "theme");
-/// `fs.look.color-scheme`: [`SCHEME_SYSTEM`], [`SCHEME_LIGHT`] or [`SCHEME_DARK`].
-pub const COLOR_SCHEME: (&str, &str) = ("look", "color-scheme");
 /// `fs.look.icon-set`: the icon set by name, or [`ICON_SET_OWN`].
 pub const ICON_SET: (&str, &str) = ("look", "icon-set");
 
-/// Follow the system (the portal's `color-scheme`).
+/// Nothing stored: follow the system (the portal's `color-scheme`). Never a stored value.
 pub const SCHEME_SYSTEM: &str = "system";
 /// Light.
 pub const SCHEME_LIGHT: &str = "light";

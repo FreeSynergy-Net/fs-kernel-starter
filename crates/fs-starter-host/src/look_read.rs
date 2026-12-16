@@ -10,12 +10,11 @@ use fs_components_styles::StyleName;
 use fs_components_styles::theme_registry::ThemeRegistry;
 use fs_rpc::SingleTimes;
 use fs_settings::{
-    Catalog, Coded, Declares, Layer as Level, ProgramName, STYLE, SettingCode, Settings,
+    Catalog, Coded, Declares, Layer as Level, ProgramName, SCHEME, STYLE, SettingCode, Settings,
     ShellSettings, Value,
 };
 use fs_starter::{
-    COLOR_SCHEME, ICON_SET, RESOURCE_DEFAULT, StarterSettings, THEME, THEME_FALLBACK,
-    scaffold_catalog,
+    ICON_SET, RESOURCE_DEFAULT, StarterSettings, THEME, THEME_FALLBACK, scaffold_catalog,
 };
 
 use crate::look::{Layer, Locked, Wanted};
@@ -95,7 +94,7 @@ pub fn read_layers(settings: &Settings) -> (Layer, Layer) {
     let (p, g) = value_of(settings, STYLE);
     let (old_p, old_g) = value_of(settings, THEME);
     (program.theme, global.theme) = (p.or(old_p), g.or(old_g));
-    let (p, g) = value_of(settings, COLOR_SCHEME);
+    let (p, g) = value_of(settings, SCHEME);
     (program.scheme, global.scheme) = (p, g);
     let (p, g) = value_of(settings, ICON_SET);
     (program.icon_set, global.icon_set) = (p, g);

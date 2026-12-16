@@ -102,7 +102,7 @@ fn every_declared_setting_has_all_its_words_in_en_and_de() {
         .expect("filled")
         .declarations()
         .expect("declares");
-    assert!(declarations.len() >= 8, "the file declares at least eight");
+    assert!(declarations.len() >= 7, "the file declares at least seven");
     for d in &declarations {
         let mut ids = vec![
             d.label_key(),
