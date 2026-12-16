@@ -16,8 +16,8 @@ jobs:
       - shell: bash
         run: |
           set +e
-          cargo test -p fs-starter-host --test warp_cases --no-run 2>&1 | tail -n 5
-          for c in c20_alpha_bar c21_clipped_transparent_rounded c22_all_four_rects; do
-            echo "=== $c"
-            cargo test -p fs-starter-host --test warp_cases -- --exact $c --nocapture 2>&1 | grep -E "wgpu-device|CASE|panicked|test result" | cut -c1-200
+          cargo test --release -p fs-starter-host --test warp_cases --no-run 2>&1 | tail -n 3
+          for c in c1_box c4_text c8_big_texts c17_alternating_kinds c22_all_four_rects; do
+            echo "=== $c (release)"
+            cargo test --release -p fs-starter-host --test warp_cases -- --exact $c --nocapture 2>&1 | grep -E "wgpu-device|CASE|panicked|test result" | cut -c1-200
           done
