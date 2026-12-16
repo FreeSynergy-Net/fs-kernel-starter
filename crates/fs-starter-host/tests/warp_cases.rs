@@ -140,3 +140,25 @@ fn c19_border_radius_plain_mix_with_text() {
         div().w(w).h(h).class("p").child(text("a")).child(div().w(40.0).h(20.0).class("r")).child(text("b")).child(div().w(40.0).h(20.0).class("p"))
     });
 }
+
+#[test]
+fn c20_alpha_bar() {
+    run_sized("c20_alpha_bar", 1000, 760, false, ".b{background:#f3f3f3;} .a{background:rgba(209,52,56,0.1);}", |w, h| {
+        div().w(w).h(h).class("b").flex_col().child(div().w(w).h(688.0)).child(div().w(w).h(28.0).class("a"))
+    });
+}
+#[test]
+fn c21_clipped_transparent_rounded() {
+    run_sized("c21_clip_transparent", 1000, 760, false, ".b{background:#f3f3f3;} .bar{background:#ffffff;overflow:hidden;} .t{background:transparent;border-radius:2px;}", |w, h| {
+        div().w(w).h(h).class("b").child(div().w(w).h(44.0).class("bar").overflow_clip().child(div().w(48.0).h(28.0).class("t")))
+    });
+}
+#[test]
+fn c22_all_four_rects() {
+    run_sized("c22_four_rects", 1000, 760, false, ".b{background:#f3f3f3;} .bar{background:#ffffff;overflow:hidden;} .t{background:transparent;border-radius:2px;} .a{background:rgba(209,52,56,0.1);}", |w, h| {
+        div().w(w).h(h).class("b").flex_col()
+            .child(div().w(w).h(44.0).class("bar").overflow_clip().child(div().w(48.0).h(28.0).class("t")).child(text("Tasks")))
+            .child(div().w(w).h(688.0))
+            .child(div().w(w).h(28.0).class("a").overflow_clip().child(text("Locked: detail; the rest works")))
+    });
+}
