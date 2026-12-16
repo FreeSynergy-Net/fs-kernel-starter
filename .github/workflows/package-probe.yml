@@ -17,11 +17,18 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - id: version
+        name: the Cargo version of this branch (workspace.package), so the probe never goes stale at a version bump
+        run: |
+          set -euo pipefail
+          v=$(awk '/^\[workspace\.package\]/{w=1;next} /^\[/{w=0} w && /^version[[:space:]]*=/{gsub(/[" ]/,"",$3); print $3; exit}' Cargo.toml)
+          [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::no workspace version in Cargo.toml (got '$v')"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
       - id: plan
         uses: FreeSynergy-Net/fs-tool-release/actions/plan@75d96558f59120bd64f752a2d91952bf788032cd
         with:
-          # the Cargo version of this branch as the tag name (no tag exists; tag-on-main does nothing on a branch). ADJUST this line at every version bump.
-          tag: v0.7.0
+          # the Cargo version of this branch as the tag name (no tag exists; tag-on-main does nothing on a branch); read from Cargo.toml by the step above.
+          tag: v${{ steps.version.outputs.version }}
           binaries: fs-starter
           cargo-package: fs-starter-host
           name: fs-starter
