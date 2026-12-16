@@ -6,18 +6,25 @@
 use fs_forms_run::Config;
 use fs_settings::Owner;
 
+use crate::modules_dir::ModulesDir;
 use crate::registered::{NoSettings, Registered, SettingsStart};
-use crate::sources::{DeclaredModules, DeclaredTypes, Limits, StarterSources};
+use crate::sources::{DeclaredModules, DeclaredTypes, Limits, Modules, StarterSources};
 use fs_starter::SystemPlaces;
 
-/// The sources of a window of `program`, over what the build registered.
+/// The sources of a window of `program`: over what the build registered, or, when the person named a folder of modules
+/// (`--modules DIR`, `--only-modules DIR`), over the modules of that folder read the way `--check-system` reads them
+/// ([`Modules::in_folders`]); the registered modules of the build are then not used.
 pub(crate) fn sources_of(
     registered: &Registered,
     places: &SystemPlaces,
     program: Option<&str>,
+    named: Option<&ModulesDir>,
 ) -> StarterSources {
-    let sources = StarterSources::new(registered.modules.modules(places), Limits::default())
-        .registered(registered);
+    let modules = match named {
+        Some(named) => Modules::in_folders(places, &named.folders(places.modules().as_deref())),
+        None => registered.modules.modules(places),
+    };
+    let sources = StarterSources::new(modules, Limits::default()).registered(registered);
     match program {
         Some(name) => sources.named(name),
         None => sources,
@@ -84,3 +91,7 @@ pub(crate) fn ending_if_picture(sources: StarterSources, c: &Config) -> StarterS
         sources
     }
 }
+
+#[cfg(test)]
+#[path = "host_sources_tests.rs"]
+mod tests;

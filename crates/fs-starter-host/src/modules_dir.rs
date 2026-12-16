@@ -56,6 +56,31 @@ impl ModulesDir {
         flag == FLAG_ADD || flag == FLAG_ONLY
     }
 
+    /// The words of a window start without the folder choice, and the choice itself (`None`: no word). The two words are taken out
+    /// where they stand, with the value after each; like `--new-instance` this is a known edge for a path that is spelled like a word.
+    ///
+    /// # Errors
+    /// A word without a value, or a second choice (the same word twice, or both words): one folder choice only, as on the other commands.
+    pub(crate) fn strip(args: &[String]) -> Result<(Vec<String>, Option<Self>), String> {
+        let mut rest = Vec::with_capacity(args.len());
+        let mut chosen: Option<Self> = None;
+        let mut it = args.iter();
+        while let Some(word) = it.next() {
+            if !Self::is_word(word) {
+                rest.push(word.clone());
+                continue;
+            }
+            let dir = it.next().ok_or_else(|| format!("{word} needs a value"))?;
+            if chosen.is_some() {
+                return Err(format!(
+                    "{FLAG_ADD} and {FLAG_ONLY} are said once, one of them"
+                ));
+            }
+            chosen = Self::of(word, dir);
+        }
+        Ok((rest, chosen))
+    }
+
     /// The named folder, made absolute (the word of the person is meant from where they stand).
     pub(crate) fn dir(&self) -> PathBuf {
         std::path::absolute(&self.dir).unwrap_or_else(|_| self.dir.clone())

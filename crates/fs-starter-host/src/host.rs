@@ -14,6 +14,7 @@ use crate::frontend_apply;
 use crate::host_sources::{admitting, ending_if_picture, say_open_line, settings_of, sources_of};
 use crate::identity;
 use crate::layouts::Layouts;
+use crate::modules_dir::ModulesDir;
 use crate::program_arg::with_installed;
 use crate::registered::Registered;
 use crate::slots;
@@ -35,6 +36,8 @@ fs-starter me [--modules DIR | --only-modules DIR] [--name NAME]\n\
 fs-starter --list-commands [--modules DIR | --only-modules DIR]\n\
     Lists the commands the host knows: the shared app.* and those of the bundled modules (id, module, version).\n\
     --modules DIR reads DIR as the bundled modules and the system modules folder as well; --only-modules DIR reads DIR INSTEAD of the system modules folder (no system module is read at all). The same two words work for --check-system and me.\n\
+fs-starter (window start words above) [--modules DIR | --only-modules DIR]\n\
+    The same two words on a window start (not with --sample-data, not with --check): the window host attaches the modules of DIR (with --only-modules, no system module), the forms, data and command labels come from them. A second start that hands its words to a running window of the program does not carry the folder: that window keeps the modules it was started with (use --new-instance for another folder).\n\
 fs-starter --check-system [--modules DIR | --only-modules DIR] [--program NAME]... [--description PATH]...\n\
     Checks what is installed and whether it runs: one line per finding, `ok|yellow|red code key=value`; exit 0 (ok, yellow) or 3 (red).\n\
     Starts each module service (and ends it again if it started it), asks its heartbeat, checks that MCP is off.\n\
@@ -58,6 +61,11 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
         return code;
     }
     let (args, new_window) = slots::strip(args);
+    // the folder of modules of a window start (`--modules DIR`, `--only-modules DIR`): a word of the host, taken out before the words go on
+    let (args, folder) = match take_folder(&args) {
+        Ok(got) => got,
+        Err(code) => return code,
+    };
     let (args, named) = match with_installed(&args, places) {
         Ok(args) => (
             package::with_standard_frontend(&args),
@@ -74,6 +82,8 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             eprintln!("fs-starter: {message}\nTry `fs-starter --help`.");
             ExitCode::from(Exit::USAGE.code())
         }
+        // the folder of modules belongs to a real window only: no other command, and no sample data (it attaches no module at all)
+        Ok(ref command) if folder.is_some() && !takes_modules(command) => modules_refused(),
         Ok(Command::Version) => {
             println!("{}", version_line());
             ExitCode::from(Exit::DONE.code())
@@ -86,15 +96,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
         Ok(Command::ListBlocks) => {
             ExitCode::from(Exit::of_frontend(fs_forms_run::run_code(args)).code())
         }
-        Ok(Command::Check(c)) => {
-            if let Err(code) = announce(&c, registered, places) {
-                return code;
-            }
-            match Layouts::of_words(&c, places) {
-                Ok(layouts) => crate::check_one::run(registered, places, &c, layouts.as_ref()),
-                Err(code) => code,
-            }
-        }
+        Ok(Command::Check(c)) => check_only(registered, places, &c),
         Ok(Command::Window(c)) => {
             let (program, link, modules, types) = match announce(&c, registered, places) {
                 Ok(said) => said,
@@ -106,7 +108,8 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 Err(code) => return code,
             };
             let frontends = layouts.as_ref().map_or(&[][..], Layouts::places);
-            let sources = sources_of(registered, places, program.as_deref()).linked_by(link);
+            let sources =
+                sources_of(registered, places, program.as_deref(), folder.as_ref()).linked_by(link);
             let (sources, owners) = admitting(sources, modules, types, &c);
             // the stored choice of a frontend (`fs.shell.frontend`), where no word names one
             let own = own_window(&c);
@@ -187,6 +190,39 @@ fn host_command(
         return Some(crate::list_commands::run(places, args));
     }
     None
+}
+
+/// `--check`: say what the description is and which parts are pending, then match it against the places.
+fn check_only(registered: &Registered, places: &SystemPlaces, c: &Config) -> ExitCode {
+    if let Err(code) = announce(c, registered, places) {
+        return code;
+    }
+    match Layouts::of_words(c, places) {
+        Ok(layouts) => crate::check_one::run(registered, places, c, layouts.as_ref()),
+        Err(code) => code,
+    }
+}
+
+/// The words without the folder of modules, and the folder; wrong words end the start with the code of wrong words.
+fn take_folder(args: &[String]) -> Result<(Vec<String>, Option<ModulesDir>), ExitCode> {
+    ModulesDir::strip(args).map_err(|why| {
+        eprintln!("fs-starter: {why}\nTry `fs-starter --help`.");
+        ExitCode::from(Exit::USAGE.code())
+    })
+}
+
+/// The line when the folder of modules is named for anything but a window with real data.
+const MODULES_REFUSED: &str = "modules-dir-window-only: --modules / --only-modules go with a window start (--description or --program) without --sample-data; sample data attaches no module";
+
+/// The folder of modules was named for a command that has no window with real data: said, exit `Exit::USAGE`.
+fn modules_refused() -> ExitCode {
+    eprintln!("fs-starter: {MODULES_REFUSED}\nTry `fs-starter --help`.");
+    ExitCode::from(Exit::USAGE.code())
+}
+
+/// Whether the command may carry a folder of modules: a window that is not `--sample-data`.
+fn takes_modules(command: &Command) -> bool {
+    matches!(command, Command::Window(c) if !c.sample_data)
 }
 
 /// The exit code of a command of `fs-forms-run` this host does not build: said on stderr (never silent), exit `Exit::USAGE`.
