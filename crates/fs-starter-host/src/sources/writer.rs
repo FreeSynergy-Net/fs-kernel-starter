@@ -6,7 +6,7 @@
 
 use super::follow::Wires;
 use super::lines::reload_problem;
-use fs_forms_run::{Coded, FormData, FormRow, Invocation, Writer};
+use fs_forms_run::{Coded, FormData, FormRow, Invocation, SourceId, Writer};
 
 use std::sync::Arc;
 
@@ -87,6 +87,21 @@ impl Writer for ModuleWriter {
         }
         self.forms.rest_gone(&read.problems);
         Ok(read.forms)
+    }
+
+    /// The new scope is read once on trial: a refusal of the module leaves the source as it was.
+    fn open_scope(&self, source: SourceId, _form: &str, scope: &str) -> Result<(), Coded> {
+        let n = source.number();
+        let trial = self
+            .forms
+            .entering(n, scope)
+            .ok_or_else(|| Coded::new("host-open-scope-unsupported"))?;
+        let read = self.sources.read_forms(&self.part, &self.module, &trial)?;
+        if let Some((_, code)) = read.problems.into_iter().find(|(s, _)| *s == n) {
+            return Err(code);
+        }
+        self.forms.enter(n, scope);
+        Ok(())
     }
 
     fn page(&self, form: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {

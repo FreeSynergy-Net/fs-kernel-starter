@@ -64,6 +64,25 @@ impl Wires {
         }
     }
 
+    /// The reads as they would be with `source` read in `scope`; nothing changes yet. `None` = no read of that source now.
+    pub(super) fn entering(&self, source: u32, scope: &str) -> Option<Vec<Wire>> {
+        let mut wires = self.snapshot();
+        let mut any = false;
+        for w in wires.iter_mut().filter(|w| w.source == source) {
+            scope.clone_into(&mut w.scope);
+            any = true;
+        }
+        any.then_some(wires)
+    }
+
+    /// From now on `source` is read in `scope` (after [`Self::entering`] was read without a refusal).
+    pub(super) fn enter(&self, source: u32, scope: &str) {
+        let mut state = self.0.write().unwrap_or_else(PoisonError::into_inner);
+        for w in state.wires.iter_mut().filter(|w| w.source == source) {
+            scope.clone_into(&mut w.scope);
+        }
+    }
+
     /// Take `now` (the want as the choice makes it, `Want::scoped`) into every read of its source: its scope, and whether it reads at all.
     fn retarget(&self, now: &Want) {
         let mut state = self.0.write().unwrap_or_else(PoisonError::into_inner);
