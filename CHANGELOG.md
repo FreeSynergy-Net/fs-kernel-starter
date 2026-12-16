@@ -2,8 +2,13 @@
 
 Version = tag.
 
-## Unreleased
+## 0.8.0
 
+- Working version, only lightly tested, may change (pre-V1; the full security review is still to come).
+- Changed (behaviour): `--sample-data` follows a choice in a list and skips sources that read nothing at start (empty panes until a choice; the detail is read with the chosen id), as the real road does.
+- Changed (behaviour): `--check-system` reports a scoped form that a module refuses with its own 404 `unknown-scope` as `yellow check-skipped scoped form` (exit 0), where it was red `module-down` (exit 3).
+- Changed (behaviour): `--list-commands` makes the folder given with `--modules` an absolute path, as `--check-system` already did.
+- Changed (behaviour): `fs-starter me` asks for the name first, then yes or no (it asked only yes or no); `--name NAME` is the human's own input and skips only the name question.
 - `--sample-data` follows a choice and skips `reads_nothing` sources like the real road: a source in a template scope (`{selected-list}`, `members?group={selected-list}`) is no longer read at the start with the scope `""` (the detail pane was refused as one record without an id, and the members pane listed every person); it reads nothing until a choice, then it is read in the scope the choice makes of it (`Records::rescope`, `Want::scoped`), so the detail shows the chosen record. The sample road now uses the same `Wires` and `Followed` as the real road, so the two cannot drift again. Written with AI help, Claude Sonnet 5.5.
 - Window with a folder of modules: every start with `--modules DIR` / `--only-modules DIR` now says on stderr where its modules come from ("Modules from DIR, not the installed ones" / "as well as"; en and de), so real data is never shown silently. A second start with a folder word that would go to a window of the program that is already open is refused (exit 2, `modules-dir-running-window`) instead of handing words that cannot carry the folder; `--new-instance` opens one more window with the folder. Written with AI help, Claude Sonnet 5.5.
 - Window with real data: `--modules DIR` / `--only-modules DIR` now also on a window start (`--description PATH`, `--program NAME`, `--picture`): the window host attaches the modules found in DIR (read the way `--check-system` reads them; `--only-modules` leaves the system modules out), so a program shows real persons, captures and files. With `--sample-data` (attaches no module), with a second folder word, without a value, or on another command it is a usage error (exit 2). The human-only door, the seats and the vault access are unchanged. Written with AI help, Claude Sonnet 5.5.
