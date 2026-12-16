@@ -76,9 +76,18 @@ tokio = { version = "1", features = ["rt", "sync", "time", "net"] }
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
+# The desktop notification when the window is refused and nobody reads a terminal (`src/notice/desktop.rs`): freedesktop Notifications
+# over the session bus, pure Rust over `zbus`. Held at 4.18: it uses the zbus 5 that is already in the lock (4.19 would bring zbus 6 beside it).
+[target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
+notify-rust = "~4.18.2"
+
+# The native message box for the same sentence on Windows and macOS (`src/notice/dialog.rs`); without default features (the Linux ones).
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+rfd = { version = "0.18", default-features = false }
+
 # The Windows Installer mutex (`update/installer.rs`): the same version as the lock already holds (windows-sys 0.61.2, many crates use it); only the features of the calls are named.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Threading"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_Storage_FileSystem", "Win32_System_Console", "Win32_System_Threading"] }
 
 # Test support: a fake module service (`FormSource`, made-up groups data), see its first lines. It is an EXAMPLE, not a `[[bin]]`: a release build
 # (`cargo build --release`, cargo-deb, cargo-generate-rpm, cargo-wix) never builds or lists it, `cargo test` builds it next to the test binaries

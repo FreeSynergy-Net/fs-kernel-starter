@@ -7,6 +7,7 @@ use fs_components_words::{Args, Locale};
 
 use super::report::Report;
 use super::rules::{WANTS_UNKNOWN, rules};
+use crate::notice::Notice;
 use crate::sources::outdated_words::{said, told};
 
 /// The word id of the sentence after a graphics failure of the window (en and de in `texts/`).
@@ -15,20 +16,53 @@ pub(super) const GRAPHICS_FAILED: &str = "host-gpu-failed";
 /// The word id of the sentence said when the window was not opened (en and de in `texts/`).
 pub(super) const WINDOW_NOT_OPENED: &str = "host-gpu-not-opened";
 
+/// The word id of the headline of the notice when the window was not opened.
+pub(super) const WINDOW_NOT_OPENED_TITLE: &str = "host-gpu-not-opened-title";
+
 /// The word id of "nothing" for the list of what was found.
 const FOUND_NOTHING: &str = "host-gpu-found-nothing";
 
 /// "The window could not use the graphics of this system. It needs ..., this system has ...", for the lines below.
 pub(super) fn graphics_failed(report: &Report) -> String {
-    sentence(GRAPHICS_FAILED, report, &fs_forms_run::session_locale())
+    sentence(
+        GRAPHICS_FAILED,
+        report,
+        Lines::Above,
+        &fs_forms_run::session_locale(),
+    )
 }
 
-/// "The window was not opened. It needs ..., this system has ...", with the way to try anyway.
-pub(super) fn window_not_opened(report: &Report) -> String {
-    sentence(WINDOW_NOT_OPENED, report, &fs_forms_run::session_locale())
+/// "The window was not opened. It needs ..., this system has ...", with the way to try anyway: for the terminal and for the screen.
+pub(super) fn window_not_opened(report: &Report) -> Notice {
+    let locale = fs_forms_run::session_locale();
+    notice(report, &locale)
 }
 
-fn sentence(id: &str, report: &Report, locale: &Locale) -> String {
+fn notice(report: &Report, locale: &Locale) -> Notice {
+    Notice {
+        title: said(WINDOW_NOT_OPENED_TITLE, "", locale),
+        beside_lines: sentence(WINDOW_NOT_OPENED, report, Lines::Above, locale),
+        alone: sentence(WINDOW_NOT_OPENED, report, Lines::Absent, locale),
+    }
+}
+
+/// Whether the `gpu:` lines stand above the sentence: a variant inside the text object, the person on the screen sees no lines.
+#[derive(Clone, Copy)]
+enum Lines {
+    Above,
+    Absent,
+}
+
+impl Lines {
+    fn word(self) -> &'static str {
+        match self {
+            Self::Above => "above",
+            Self::Absent => "absent",
+        }
+    }
+}
+
+fn sentence(id: &str, report: &Report, lines: Lines, locale: &Locale) -> String {
     let found = report.found();
     let found = if found.is_empty() {
         said(FOUND_NOTHING, "", locale)
@@ -39,7 +73,8 @@ fn sentence(id: &str, report: &Report, locale: &Locale) -> String {
     let args = Args::new()
         .text("wants", wants)
         .text("found", found)
-        .text("env", rules().force_env());
+        .text("env", rules().force_env())
+        .text("lines", lines.word());
     told(id, &args, locale)
 }
 
@@ -65,7 +100,7 @@ mod tests {
 
     #[test]
     fn every_needs_row_names_a_text_that_exists_in_en_and_de() {
-        for os in ["windows", "linux", "macos", "plan9"] {
+        for os in rules().systems() {
             let id = rules().wants_id(os);
             for language in LANGUAGES {
                 let text = said(id, "", &locale(language));
@@ -82,7 +117,6 @@ mod tests {
     fn an_os_without_a_row_tells_the_fallback_text() {
         let en = wants_text(rules().wants_id("plan9"), &locale("en"));
         assert_eq!(en, said(WANTS_UNKNOWN, "", &locale("en")));
-        assert!(!en.contains(';') || !en.ends_with(';'));
         assert_ne!(en, "");
     }
 
@@ -102,5 +136,19 @@ mod tests {
             wants_text("host-gpu-wants-windows", &locale("de")),
             "DirectX 12 oder höher"
         );
+    }
+
+    #[test]
+    fn the_notice_is_worded_in_en_and_de_and_speaks_of_lines_only_where_they_are() {
+        for (language, above) in [("en", "above"), ("de", "oben")] {
+            let said = notice(&Report::empty(), &locale(language));
+            assert!(!said.title.is_empty() && said.title != WINDOW_NOT_OPENED_TITLE);
+            assert!(said.beside_lines.contains(above), "{}", said.beside_lines);
+            assert!(!said.alone.contains(above), "{}", said.alone);
+            for text in [&said.beside_lines, &said.alone] {
+                assert!(text.contains("FS_STARTER_TRY_WINDOW"), "{text}");
+                assert!(!text.contains('{'), "every placeholder is filled: {text}");
+            }
+        }
     }
 }

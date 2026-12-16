@@ -17,6 +17,7 @@ use fs_starter::Exit;
 
 use super::report::Report;
 use super::rules::rules;
+use crate::notice::{Teller, tellers};
 
 /// What the hook and the run share.
 struct Seen {
@@ -50,14 +51,23 @@ pub(crate) fn guarded(survey: bool, open: impl FnOnce() -> i32) -> i32 {
         let name = rules().force_env();
         !name.is_empty() && std::env::var_os(name).is_some_and(|v| !v.is_empty())
     };
-    guarded_after(report, forced, open)
+    guarded_after(report, forced, tellers, open)
 }
 
-/// [`guarded`] with the preflight report and the forcing already known (the seam of the tests: no adapter, no environment).
-fn guarded_after(report: Report, forced: bool, open: impl FnOnce() -> i32) -> i32 {
+/// [`guarded`] with the preflight report and the forcing already known, and the ways to tell a refusal (the seam of the tests: no
+/// adapter, no environment, no dialog and no notification).
+fn guarded_after(
+    report: Report,
+    forced: bool,
+    ways: impl FnOnce() -> Vec<Box<dyn Teller>>,
+    open: impl FnOnce() -> i32,
+) -> i32 {
     report.print();
     if report.refuses_window() && !rules().tries_unusable(forced) {
-        eprintln!("fs-starter: {}", super::words::window_not_opened(&report));
+        let notice = super::words::window_not_opened(&report);
+        for way in ways() {
+            way.tell(&notice);
+        }
         return i32::from(Exit::GRAPHICS.code());
     }
     let me = thread::current().id();
@@ -127,7 +137,20 @@ fn say(report: &Report, survey_all: bool) {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::RefCell;
+    use std::rc::Rc;
+
     use super::*;
+    use crate::notice::Notice;
+
+    /// The fake way: no test ever opens a dialog or sends a notification.
+    struct Recording(Rc<RefCell<Vec<Notice>>>);
+
+    impl Teller for Recording {
+        fn tell(&self, notice: &Notice) {
+            self.0.borrow_mut().push(notice.clone());
+        }
+    }
 
     #[test]
     fn a_graphics_panic_ends_with_its_own_code_and_every_other_panic_goes_on() {
@@ -162,40 +185,45 @@ mod tests {
             opened.set(opened.get() + 1);
             0
         };
-        assert_eq!(guarded_after(no(), false, open), code);
+        let told = Rc::new(RefCell::new(Vec::new()));
+        let ways = || -> Vec<Box<dyn Teller>> { vec![Box::new(Recording(Rc::clone(&told)))] };
+        assert_eq!(guarded_after(no(), false, ways, open), code);
+        assert_eq!(told.borrow().len(), 1, "refused: the person is told once");
+        assert!(told.borrow()[0].alone.contains("FS_STARTER_TRY_WINDOW"));
         assert_eq!(
             opened.get(),
             0,
             "windows, software adapter: refused, usable=no: the window is never opened"
         );
-        assert_eq!(guarded_after(no(), true, open), 0);
+        assert_eq!(guarded_after(no(), true, ways, open), 0);
         assert_eq!(opened.get(), 1, "forced: the window is tried");
         let unknown = Report::of(rules(), "plan9", &[], true);
-        assert_eq!(guarded_after(unknown, false, open), 0);
+        assert_eq!(guarded_after(unknown, false, ways, open), 0);
         assert_eq!(opened.get(), 2, "unknown: the window opens (warning only)");
-        assert_eq!(guarded_after(Report::empty(), false, open), 0);
+        assert_eq!(guarded_after(Report::empty(), false, ways, open), 0);
         assert_eq!(opened.get(), 3, "no survey (--picture): the window opens");
         let on_linux = Adapter {
             backend: "vulkan".into(),
             ..soft.clone()
         };
         let linux = Report::of(rules(), "linux", &[on_linux], true);
-        assert_eq!(guarded_after(linux, false, open), 0);
+        assert_eq!(guarded_after(linux, false, ways, open), 0);
         assert_eq!(
             opened.get(),
             4,
             "linux, software adapter: the window opens (warning only)"
         );
         let macos = Report::of(rules(), "macos", &[], true);
-        assert_eq!(guarded_after(macos, false, open), 0);
+        assert_eq!(guarded_after(macos, false, ways, open), 0);
         assert_eq!(opened.get(), 5, "macos, no adapter: not refused by data");
+        assert_eq!(told.borrow().len(), 1, "an opened window is told nothing");
     }
 
     #[test]
     fn the_sentence_names_what_to_report() {
         let r = Report::empty();
         assert!(super::super::words::graphics_failed(&r).contains("gpu:"));
-        let no = super::super::words::window_not_opened(&r);
+        let no = super::super::words::window_not_opened(&r).beside_lines;
         assert!(no.contains("FS_STARTER_TRY_WINDOW"), "{no}");
         assert!(!no.contains('{'), "every placeholder is filled: {no}");
     }

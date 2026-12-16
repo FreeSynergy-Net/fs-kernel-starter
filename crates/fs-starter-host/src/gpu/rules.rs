@@ -112,6 +112,12 @@ impl Rules {
             .unwrap_or(WANTS_UNKNOWN)
     }
 
+    /// The systems the data has a row for.
+    #[cfg(test)]
+    pub(super) fn systems(&self) -> impl Iterator<Item = &str> {
+        self.needs.iter().map(|n| n.os.as_str())
+    }
+
     /// Does the data of `os` name `reason` (the code of a `gpu-summary` line) as a reason to refuse the window? No row, no entry: no.
     pub(super) fn refuses(&self, os: &str, reason: &str) -> bool {
         self.needs

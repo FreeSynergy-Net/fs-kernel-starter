@@ -1,0 +1,7 @@
+# How a sentence is shown to a person who sees no terminal (DATA, not code: CLAUDE.md 7a rule 10). Read by `src/notice/rules.rs`.
+# `icon` is an icon NAME of the installed theme (the icon the package ships), `desktop_entry` the id of the desktop file the desktop files
+# the notification under, `wait_ms` how long the start waits for the notification service before it ends anyway.
+[desktop]
+icon = "net.freesynergy.Starter"
+desktop_entry = "net.freesynergy.Starter"
+wait_ms = 3000
