@@ -1,0 +1,11 @@
+[package]
+name = "wgpu-probe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+wgpu = { version = "=26.0.1", default-features = false, features = ["dx12", "wgsl"] }
+pollster = "0.4"
