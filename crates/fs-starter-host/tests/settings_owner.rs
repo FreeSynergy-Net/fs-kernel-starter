@@ -2,13 +2,14 @@
 //! ones of `app_settings.rs` (a temp folder as the one system place; one `catalog/settings.toml` per package).
 use std::fs;
 
-use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind};
+use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind, ThemeName};
 use fs_settings::OwnerKind;
 use fs_starter::SystemPlaces;
 use fs_starter_host::app_settings::AppSettings;
 
 fn registry() -> MemoryRegistry {
-    MemoryRegistry::new(Origin::System).with(ThemeKind::Style, "soft", "css")
+    let soft = ThemeName::parse("soft").expect("theme name");
+    MemoryRegistry::new(Origin::System).with(ThemeKind::Style, &soft, "css")
 }
 
 /// A temp folder as the one system place (owned by the user who runs the test), and the places that trust it.

@@ -33,38 +33,38 @@ path = "src/main.rs"
 fs-module = { version = "0.7.2", registry = "freesynergy" }
 fs-starter = { path = "../fs-starter", version = "0.10.0" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
-fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.10.0", version = "0.10.0" }
-fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.10.0", version = "0.10.0" }
+fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.11.0", version = "0.11.0" }
+fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.11.0", version = "0.11.0" }
 # The test data of `--sample-data` (a `SampleModule` made from the description, held in this process; ADR: sample data are a module). Same repo and tag as fs-forms-run (one source).
-fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.10.0", version = "0.10.0" }
+fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.11.0", version = "0.11.0" }
 toml = "0.8"
 # The one reader of module versions (`Version`), already in the lock; ranges are `fs_types::interface::InterfaceReq`.
 semver = "1.0.28"
 # The exchange file of a module (`catalog/commands.json` of fs-capture); already in the lock.
 serde_json = "1"
 # The command model (no dependencies of its own); the same tag as the one the scaffold settings come from (one source, lock check).
-fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1", version = "0.8.1" }
+fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.10.0", version = "0.10.0" }
 # Single instance (ADR 0097): the contract `Instance` of fs-interfaces, served and called through fs-rpc (the same pins as fs-forms-run).
 fs-interfaces = { version = "0.7.2", registry = "freesynergy" }
 # `Keyed::key` of a refusal kind (the word of a refusal); the same source as fs-interfaces.
 fs-kernel-registry = { version = "0.7.2", registry = "freesynergy" }
 fs-rpc = { version = "0.7.0", registry = "freesynergy" }
 # The client of the settings service (E3): `ensure_service` + `RpcSettingsStore`. Same repo and rev as fs-rpc (one source).
-fs-settings-rpc = { version = "0.9.0", registry = "freesynergy" }
+fs-settings-rpc = { version = "0.10.0", registry = "freesynergy" }
 # `Settings::open`, `Catalog`, `CatalogFile` (E1): the same rev as fs-starter.
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1", version = "0.8.1" }
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.10.0", version = "0.10.0" }
 # Same file as an open handle (Unix: device + inode, Windows: volume + file index); instead of an own `same_file`. Already in the lock.
 same-file = "1"
 # The sort of the start order of the modules (`sources/order.rs`: `tarjan_scc`, depth first, cycles found by the same call); MIT OR Apache-2.0, pure Rust, Windows like Linux. Without default features (no `stable_graph`, `serde`, `rayon`).
 petgraph = { version = "0.8", default-features = false }
 # The words a module brings (`catalog/texts/`, packed: `Mf2Texts::from_packed`) and the `Words` they answer as; the same rev as fs-settings (one source). `compile` only for the host's own sentences in `fs-starter/texts/*.mf2` (`layouts.rs`) and `fs-starter-host/texts/*.mf2` (`sources/outdated_words.rs`) (fs-forms-run switches it on already, nothing new in the graph); the words of a module stay the runtime way.
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1", version = "0.8.1", default-features = false, features = ["compile"] }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1", version = "0.8.1" }
-fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1", version = "0.8.1" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.10.0", version = "0.10.0", default-features = false, features = ["compile"] }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.10.0", version = "0.10.0" }
+fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.10.0", version = "0.10.0" }
 # The choice of the page (`PageScope`, `MemoryScope`, `NoScope`): what `Want::scoped` of fs-forms-run takes; neutral part, no toolkit. Same rev (one source).
-fs-components-form = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1", version = "0.8.1" }
+fs-components-form = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.10.0", version = "0.10.0" }
 # The names of the themes and the other resource kinds (`ThemeRegistry`, `ThemeKind`, `default_registry`, `MemoryRegistry`): the same repo and rev as the other fs-components crates (one source).
-fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1", version = "0.8.1" }
+fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.10.0", version = "0.10.0" }
 # The adapter list before the window opens (`src/gpu/survey.rs`): the ONE wgpu of the graph (Blinc's, 26.0.1, in the lock once); only the backends Blinc uses, no new crate.
 wgpu = { version = "26.0.1", default-features = false, features = ["std", "dx12", "vulkan", "metal", "gles"] }
 capnp = "0.27"
@@ -115,8 +115,8 @@ tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 # Reading a description in the host tests (the layout `Described` carries): the same tag as fs-forms-run.
-fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.10.0", version = "0.10.0" }
-fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.10.0", version = "0.10.0" }
+fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.11.0", version = "0.11.0" }
+fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.11.0", version = "0.11.0" }
 
 # The real person module (the service as a linked maker), for the e2e proof of the carried revision (`tests/expect_person.rs`): the registry crate.
 [target.'cfg(unix)'.dev-dependencies.fs-person-service]
@@ -126,8 +126,8 @@ registry = "freesynergy"
 [target.'cfg(unix)'.dev-dependencies.fs-setting-service]
 # The settings module as it reads the installed Scaffold files (`tests/scaffold_package.rs`).
 git = "https://github.com/FreeSynergy-Net/fs-module-setting"
-tag = "v0.9.0"
-version = "0.9.0"
+tag = "v0.10.0"
+version = "0.10.0"
 
 # The real planning service in this process (Unix only: its tests use a Unix socket); every library on the same tag as above (one source each).
 [target.'cfg(unix)'.dev-dependencies]

@@ -42,9 +42,9 @@ fn sources_of(name: &str) -> Vec<String> {
 
 const ROOT: &str = include_str!("../../../Cargo.toml");
 const REG: &str = "registry+https://github.com/FreeSynergy-Net/fs-crates@";
-const COMPONENTS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231@0.8.1";
-const FORMS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.10.0#c3a0d74c93be01af1a52bb2a4b8883206135ec9c@0.10.0";
-const SETTING_GIT: &str = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.9.0#ec3ac332726e5ef19ea19c1b3568ddf3a8de5426@0.9.0";
+const COMPONENTS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa@0.10.0";
+const FORMS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.11.0#ccb3970471fa4472cb6ea64e0745944823de7f4f@0.11.0";
+const SETTING_GIT: &str = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.10.0#8e3735fe599f649e9bf02c0af95b5a61bc0fe810@0.10.0";
 
 /// Each lifted library is its registry version, or its tag at exactly the commit of that tag (forms and components: not served by the registry).
 /// The lock holds exactly the listed copies of each name, no other source.
@@ -52,27 +52,27 @@ const SETTING_GIT: &str = "git+https://github.com/FreeSynergy-Net/fs-module-sett
 fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
     let reg = |v: &str| format!("{REG}{v}");
     let table: Vec<(&str, Vec<String>)> = vec![
-        ("fs-types", vec![reg("0.1.13")]),
-        ("fs-conformance", vec![reg("0.1.0")]),
-        ("fs-interfaces", vec![reg("0.7.2")]),
-        ("fs-module", vec![reg("0.7.2")]),
+        ("fs-types", vec![reg("0.1.17")]),
+        ("fs-conformance", vec![reg("0.1.17")]),
+        ("fs-interfaces", vec![reg("0.7.8")]),
+        ("fs-module", vec![reg("0.7.8")]),
         ("fs-objects", vec![reg("0.2.1")]),
-        ("fs-rpc", vec![reg("0.7.0")]),
+        ("fs-rpc", vec![reg("0.7.1")]),
         // KNOWN EXCEPTION (card in CHECKLIST.md: person 0.7.3 on trusted-path 0.7): `fs-person-service` v0.7.2 asks for `fs-trusted-path ^0.6.0`,
         // so the lock also holds the registry copy 0.6.7, reached ONLY through the person service (a dev-dependency of the host tests).
-        ("fs-trusted-path", vec![reg("0.6.7"), reg("0.7.0")]),
-        ("fs-kernel-service-kit", vec![reg("0.7.0")]),
+        ("fs-trusted-path", vec![reg("0.6.7"), reg("0.7.1")]),
+        ("fs-kernel-service-kit", vec![reg("0.7.1")]),
         ("fs-modules-planning", vec![reg("0.7.2")]),
         ("fs-tasks-core", vec![reg("0.7.2")]),
         ("fs-person", vec![reg("0.7.2")]),
         ("fs-person-service", vec![reg("0.7.2")]),
-        // `fs-setting-service` is not served (it reads catalog/ outside its crate): the dev-dependency of the scaffold test is the tag v0.9.0, and
+        // `fs-setting-service` is not served (it reads catalog/ outside its crate): the dev-dependency of the scaffold test is the tag v0.10.0, and
         // its sibling crates come with it from the same tag (a second copy of `fs-settings-rpc` next to the registry one, dev-only).
         ("fs-setting", vec![SETTING_GIT.to_owned()]),
         ("fs-setting-service", vec![SETTING_GIT.to_owned()]),
         (
             "fs-settings-rpc",
-            vec![reg("0.9.0"), SETTING_GIT.to_owned()],
+            vec![reg("0.10.0"), SETTING_GIT.to_owned()],
         ),
         ("fs-forms-run", vec![FORMS.to_owned()]),
         ("fs-forms-bind", vec![FORMS.to_owned()]),
@@ -102,7 +102,7 @@ fn the_conformance_and_the_types_come_from_the_registry() {
     assert!(source_of("fs-types").starts_with(REG));
 }
 
-/// The `[patch]` of the workspace: ONE section (our registry source), exactly the four component names, each on the components tag v0.8.1
+/// The `[patch]` of the workspace: ONE section (our registry source), exactly the four component names, each on the components tag v0.10.0
 /// (the git crates of forms and components ask for them by path; without the block the graph holds two copies with unequal types).
 #[test]
 fn the_only_patch_is_the_four_component_names_on_the_components_tag() {
@@ -129,7 +129,7 @@ fn the_only_patch_is_the_four_component_names_on_the_components_tag() {
         "fs-components-commands",
     ]
     .map(|name| {
-        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-kernel-components\", tag = \"v0.8.1\" }}")
+        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-kernel-components\", tag = \"v0.10.0\" }}")
     });
     assert_eq!(lines, want);
 }

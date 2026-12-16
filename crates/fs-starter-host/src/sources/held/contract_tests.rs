@@ -148,7 +148,7 @@ fn every_method_with_a_default_says_what_the_wrapped_records_say() {
     );
     assert_ne!(
         h.invoke(AT, "nothing", None, &[]),
-        Answer::Accepted,
+        accepted(),
         "refused, as the wrapped records"
     );
     // the calls answer the same on a locked and on a given gesture
@@ -187,12 +187,8 @@ fn a_command_is_carried_out_and_not_called_unsupported() {
         Some(&row),
         &[("column".to_owned(), column)],
     );
-    assert_ne!(
-        answer,
-        Answer::Refused(Reason::new("unsupported", "")),
-        "{answer:?}"
-    );
-    assert_eq!(answer, Answer::Accepted);
+    assert_ne!(answer, refused("unsupported"), "{answer:?}");
+    assert_eq!(answer, accepted());
 }
 
 /// The drop way (`invoke`, the channel itself) goes to the module too, and the board is read again after it.
@@ -205,7 +201,7 @@ fn a_gesture_on_a_channel_is_carried_out() {
         .expect("a column")
         .to_owned();
     let answer = h.invoke(AT, "move", Some(&row), &[("column".to_owned(), column)]);
-    assert_eq!(answer, Answer::Accepted, "{answer:?}");
+    assert_eq!(answer, accepted(), "{answer:?}");
 }
 
 /// `reread` reads through the writer (the default of `FormRecords` reads nothing) and says nothing stale afterwards.

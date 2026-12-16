@@ -13,11 +13,11 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use fs_components_kanban::Answer;
 use fs_forms_exchange::{Format, read_layout};
 use fs_forms_layout::{Layout, Limits, OpenCatalog};
 use fs_forms_run::{
-    Config, Described, FormAt, Opened, Records, SourceId, open, session_locale, view_of, words,
+    Config, Described, FormAt, Opened, Records, Ruling, SourceId, open, session_locale, view_of,
+    words,
 };
 use fs_starter_host::registry::SystemPackaged;
 use fs_starter_host::sources::{Limits as Borders, Modules, StarterSources};
@@ -239,7 +239,7 @@ fn a_command_stays_in_the_process_no_door_knocked_no_net_socket() {
         Some(&key),
         &[("column".to_owned(), to.clone())],
     );
-    assert!(matches!(answer, Answer::Accepted), "{answer:?}");
+    assert!(matches!(answer, Ruling::Yes(_)), "{answer:?}");
     let moved = cards(&records)
         .into_iter()
         .find(|(k, _)| *k == key)
@@ -247,7 +247,7 @@ fn a_command_stays_in_the_process_no_door_knocked_no_net_socket() {
     assert_eq!(moved.1, [to], "the card is in its new column");
     assert_ne!(moved.1, columns);
     assert_eq!(records.history().undoable, 1);
-    assert!(matches!(records.step_back(false), Answer::Accepted));
+    assert!(matches!(records.step_back(false), Ruling::Yes(_)));
     let back = cards(&records)
         .into_iter()
         .find(|(k, _)| *k == key)

@@ -2,7 +2,7 @@
 //!
 //! Pattern: none - tests.
 
-use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind};
+use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind, ThemeName};
 use fs_settings::{FRONTEND, MemoryStore, STYLE, ShellSettings};
 use fs_starter::StarterSettings;
 
@@ -13,10 +13,14 @@ fn name(text: &str) -> ProgramName {
     ProgramName::new(text).expect("program")
 }
 
+fn theme(word: &str) -> ThemeName {
+    ThemeName::parse(word).expect("theme name")
+}
+
 fn catalog() -> Catalog {
     let registry = MemoryRegistry::new(Origin::System)
-        .with(ThemeKind::Style, "soft", "s")
-        .with(ThemeKind::Style, "mine", "m");
+        .with(ThemeKind::Style, &theme("soft"), "s")
+        .with(ThemeKind::Style, &theme("mine"), "m");
     catalog_with_frontends(&registry, &["core".to_owned(), "sources".to_owned()]).expect("catalog")
 }
 

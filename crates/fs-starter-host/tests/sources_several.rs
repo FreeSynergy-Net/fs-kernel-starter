@@ -11,8 +11,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use fs_components_kanban::Answer;
-use fs_forms_run::{Coded, FormAt, Records, SourceId, Sources, Want};
+use fs_forms_run::{Coded, FormAt, Records, RequestAnswer, SourceId, Sources, Want, accepted};
 use fs_starter_host::sources::{DeclaredModules, ModuleName, StarterSources};
 use support::inproc::{InProc, is_up};
 use support::requires::{all, module};
@@ -58,7 +57,7 @@ fn rows_of(records: &Arc<dyn Records>, source: u32) -> usize {
         .sum()
 }
 
-fn mv(records: &Arc<dyn Records>, source: u32, card: &str) -> Answer {
+fn mv(records: &Arc<dyn Records>, source: u32, card: &str) -> RequestAnswer {
     let at = FormAt::new(SourceId::from_layout(source), FORM);
     records.invoke_command(
         at,
@@ -95,20 +94,20 @@ fn two_modules_with_the_same_form_and_command_are_read_written_and_undone_each_i
     let (a, b) = (watch("al1"), watch("be1"));
     let (a0, b0) = (a.changed(), b.changed());
 
-    assert_eq!(mv(&window, 2, "c1"), Answer::Accepted);
+    assert_eq!(mv(&window, 2, "c1"), accepted());
     waits_for("be1 was written", || b.changed() > b0);
     std::thread::sleep(Duration::from_millis(300));
     assert_eq!(a.changed(), a0, "al1 was not touched");
-    assert_eq!(mv(&window, 1, "c1"), Answer::Accepted);
+    assert_eq!(mv(&window, 1, "c1"), accepted());
     waits_for("al1 was written", || a.changed() > a0);
 
     assert_eq!(window.history().undoable, 2);
     let (a1, b1) = (a.changed(), b.changed());
-    assert_eq!(window.step_back(false), Answer::Accepted, "last first: al1");
+    assert_eq!(window.step_back(false), accepted(), "last first: al1");
     waits_for("al1 was taken back", || a.changed() > a1);
     std::thread::sleep(Duration::from_millis(300));
     assert_eq!(b.changed(), b1, "be1 still holds its write");
-    assert_eq!(window.step_back(false), Answer::Accepted, "then be1");
+    assert_eq!(window.step_back(false), accepted(), "then be1");
     waits_for("be1 was taken back", || b.changed() > b1);
 }
 
@@ -131,8 +130,8 @@ fn a_module_that_is_down_is_the_problem_of_its_sources_and_the_other_works() {
         [(2, why.clone()), (3, why)],
         "only the sources of be2"
     );
-    assert_eq!(mv(&window, 1, "c1"), Answer::Accepted);
-    assert_ne!(mv(&window, 2, "c1"), Answer::Accepted);
+    assert_eq!(mv(&window, 1, "c1"), accepted());
+    assert_ne!(mv(&window, 2, "c1"), accepted());
 }
 
 #[test]
@@ -162,7 +161,7 @@ fn a_module_the_description_does_not_declare_is_never_started() {
         window.source_problems(),
         [(2, Coded::new(NO).with("contract", "be4"))]
     );
-    assert_ne!(mv(&window, 2, "c1"), Answer::Accepted);
+    assert_ne!(mv(&window, 2, "c1"), accepted());
     // alone, as the first source, and over the one-range door of the port: refused too
     assert_eq!(open(&sources, &[want(1, "be4")]).err().unwrap().code, NO);
     let one = sources.connect(&range("be4"), None, Path::new("x"));

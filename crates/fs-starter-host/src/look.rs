@@ -113,11 +113,17 @@ fn first_known(
     None
 }
 
+/// The names of one kind as the words the settings and `--style` say.
+fn names_of(registry: &dyn ThemeRegistry, kind: ThemeKind) -> Vec<String> {
+    let names = registry.names(kind);
+    names.iter().map(|n| n.as_str().to_owned()).collect()
+}
+
 /// Decides the look: the order of the theme is word, program, global, `admin`; scheme and icon set know no word (program, global, default).
 #[must_use]
 pub fn resolve(wanted: &Wanted, registry: &dyn ThemeRegistry) -> Look {
     let mut notices = Vec::new();
-    let styles = registry.names(ThemeKind::Style);
+    let styles = names_of(registry, ThemeKind::Style);
     let locked = wanted.locked.as_ref().filter(|l| styles.contains(&l.theme));
     if let (Some(l), Some(word)) = (locked, wanted.word.as_deref())
         && word != l.theme
@@ -165,7 +171,7 @@ pub fn resolve(wanted: &Wanted, registry: &dyn ThemeRegistry) -> Look {
         &mut notices,
     )
     .map_or_else(|| SCHEME_SYSTEM.to_owned(), |(_, s)| s);
-    let mut icons = registry.names(ThemeKind::IconSet);
+    let mut icons = names_of(registry, ThemeKind::IconSet);
     icons.push(ICON_SET_OWN.to_owned());
     let icon_set = first_known(
         "icon-set",

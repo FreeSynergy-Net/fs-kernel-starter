@@ -6,7 +6,9 @@
 //! `ChoiceSource` of the settings (Strategy: [`ResourceChoices`], ONE adapter for the five kinds): the settings service and the host get one list.
 
 use fs_components_styles::StyleId;
-use fs_components_styles::theme_registry::{ThemeError, ThemeFile, ThemeKind, ThemeRegistry};
+use fs_components_styles::theme_registry::{
+    ThemeError, ThemeFile, ThemeKind, ThemeName, ThemeRegistry,
+};
 use fs_settings::ChoiceSource;
 
 /// An inner registry with the built-in style names added.
@@ -24,17 +26,21 @@ impl<R: ThemeRegistry> HostRegistry<R> {
 }
 
 impl<R: ThemeRegistry> ThemeRegistry for HostRegistry<R> {
-    fn names(&self, kind: ThemeKind) -> Vec<String> {
+    fn names(&self, kind: ThemeKind) -> Vec<ThemeName> {
         let mut all = self.inner.names(kind);
         if kind == ThemeKind::Style {
-            all.extend(StyleId::ALL.iter().map(|s| s.name().to_owned()));
+            all.extend(
+                StyleId::ALL
+                    .iter()
+                    .filter_map(|s| ThemeName::parse(s.name()).ok()),
+            );
         }
         all.sort();
         all.dedup();
         all
     }
 
-    fn load(&self, kind: ThemeKind, name: &str) -> Result<ThemeFile, ThemeError> {
+    fn load(&self, kind: ThemeKind, name: &ThemeName) -> Result<ThemeFile, ThemeError> {
         match self.inner.load(kind, name) {
             Err(ThemeError::NotFound(_)) if self.names(kind).iter().any(|n| n == name) => Err(
                 ThemeError::Unreadable(format!("{name}: built in, there is no CSS text of it")),
@@ -50,9 +56,9 @@ pub fn standard() -> HostRegistry<impl ThemeRegistry> {
     HostRegistry::over(fs_components_styles::default_registry())
 }
 
-/// The kind a source text names: `resource:<word>`, the word asked of the ONE owner of the kinds (`ThemeKind::from_key` of the styles crate), no copy of its table here.
+/// The kind a source text names: `resource:<word>`, the word asked of the ONE owner of the kinds (`ThemeKind::from_word` of the styles crate), no copy of its table here.
 fn kind_of(from: &str) -> Option<ThemeKind> {
-    ThemeKind::from_key(from.strip_prefix("resource:")?)
+    ThemeKind::from_word(from.strip_prefix("resource:")?)
 }
 
 /// Any registry as the source of the choices `resource:<kind>` (`enum-from` of `catalog/settings.toml`). An unknown kind is `None`
@@ -63,7 +69,8 @@ pub struct ResourceChoices<'a>(pub &'a dyn ThemeRegistry);
 
 impl ChoiceSource for ResourceChoices<'_> {
     fn choices(&self, from: &str) -> Option<Vec<String>> {
-        Some(self.0.names(kind_of(from)?))
+        let names = self.0.names(kind_of(from)?);
+        Some(names.iter().map(|n| n.as_str().to_owned()).collect())
     }
 }
 
@@ -80,7 +87,7 @@ mod tests {
     #[test]
     fn every_kind_is_found_by_its_word_and_nothing_else_is() {
         for kind in ThemeKind::ALL {
-            assert_eq!(kind_of(&format!("resource:{}", kind.key())), Some(kind));
+            assert_eq!(kind_of(&format!("resource:{}", kind.word())), Some(kind));
         }
         assert_eq!(kind_of("resource:theme"), Some(ThemeKind::Style));
         assert_eq!(kind_of("resource:nothing"), None);

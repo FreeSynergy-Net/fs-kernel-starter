@@ -2,18 +2,22 @@
 //! name is never guessed (the next step holds and a `yellow look-unknown` line says which name). Tests with `MemoryRegistry`, no folder.
 use std::sync::Arc;
 
-use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind};
+use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind, ThemeName};
 use fs_settings::{MemoryStore, NoSystem, Place, ProgramName, Raw, Scope, Settings, SettingsStore};
 use fs_starter::{COLOR_SCHEME, ICON_SET, StarterSettings, THEME};
 use fs_starter_host::look::{Layer, Stage, Wanted, resolve, style_word, with_style};
 use fs_starter_host::look_read::{catalog_with_look, read_layers};
 
+fn style_name(word: &str) -> ThemeName {
+    ThemeName::parse(word).expect("theme name")
+}
+
 fn registry() -> MemoryRegistry {
     MemoryRegistry::new(Origin::System)
-        .with(ThemeKind::Style, "admin", "a")
-        .with(ThemeKind::Style, "soft", "s")
-        .with(ThemeKind::Style, "mine", "m")
-        .with(ThemeKind::IconSet, "lines", "l")
+        .with(ThemeKind::Style, &style_name("admin"), "a")
+        .with(ThemeKind::Style, &style_name("soft"), "s")
+        .with(ThemeKind::Style, &style_name("mine"), "m")
+        .with(ThemeKind::IconSet, &style_name("lines"), "l")
 }
 
 fn theme(name: &str) -> Layer {
@@ -248,7 +252,7 @@ fn the_declared_choices_come_from_the_registry() {
     let key = StarterSettings::key(ICON_SET).expect("key");
     let d = cat.get(&key).expect("declared");
     assert!(format!("{:?}", d.kind).contains("lines"), "{:?}", d.kind);
-    let more = registry().with(ThemeKind::IconSet, "filled", "f");
+    let more = registry().with(ThemeKind::IconSet, &style_name("filled"), "f");
     let d2 = catalog_with_look(&more).expect("catalog");
     assert!(format!("{:?}", d2.get(&key).expect("declared").kind).contains("filled"));
 }
@@ -270,9 +274,9 @@ fn the_host_registry_is_the_choice_source_of_all_five_kinds() {
     use fs_starter_host::look_registry::HostRegistry;
     let reg = HostRegistry::over(
         registry()
-            .with(ThemeKind::Font, "serif", "f")
-            .with(ThemeKind::Motion, "calm", "m")
-            .with(ThemeKind::Sound, "bell", "b"),
+            .with(ThemeKind::Font, &style_name("serif"), "f")
+            .with(ThemeKind::Motion, &style_name("calm"), "m")
+            .with(ThemeKind::Sound, &style_name("bell"), "b"),
     );
     let has = |from: &str, name: &str| {
         reg.choices(from)

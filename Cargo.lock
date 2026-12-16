@@ -478,6 +478,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "atomic-polyfill"
+version = "1.0.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8cf2bce30dfe09ef0bfaef228b9d414faaf7e563035494d7fe092dba54b300f4"
+dependencies = [
+ "critical-section",
+]
+
+[[package]]
 name = "atomic-waker"
 version = "1.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1424,6 +1433,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "critical-section"
+version = "1.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "790eea4361631c5e7d22598ecd5723ff611904e3344ce8720784c93e3d83d40b"
+
+[[package]]
 name = "crossbeam-channel"
 version = "0.5.17"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1887,6 +1902,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8bf7cc16383c4b8d58b9905a8509f02926ce3058053c056376248d958c9df1e8"
 
 [[package]]
+name = "fnv"
+version = "1.0.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
+
+[[package]]
 name = "foldhash"
 version = "0.1.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1996,8 +2017,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_animation",
  "blinc_app",
@@ -2008,18 +2029,20 @@ dependencies = [
  "blinc_theme",
  "fs-components-app",
  "fs-components-calendar-grid",
+ "fs-components-canvas-blinc",
  "fs-components-core",
  "fs-components-kanban",
  "fs-components-lists",
  "fs-components-timeline",
  "fs-components-widgets",
  "fs-components-workbenches",
+ "fs-types",
 ]
 
 [[package]]
 name = "fs-components-app"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_app",
  "blinc_cn",
@@ -2048,8 +2071,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-calendar-grid"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2068,9 +2091,44 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-components-canvas"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
+dependencies = [
+ "blinc_layout",
+ "fs-components-catalog",
+ "fs-components-core",
+ "fs-components-form",
+ "fs-kernel-decision",
+ "fs-types",
+ "toml 0.8.23",
+]
+
+[[package]]
+name = "fs-components-canvas-blinc"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
+dependencies = [
+ "blinc_app",
+ "blinc_core",
+ "blinc_layout",
+ "blinc_theme",
+ "fs-components-canvas",
+ "fs-components-catalog",
+ "fs-components-core",
+ "fs-components-fields",
+ "fs-components-form",
+ "fs-components-render",
+ "fs-components-styles",
+ "fs-kernel-decision",
+ "fs-types",
+ "toml 0.8.23",
+]
+
+[[package]]
 name = "fs-components-catalog"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "fs-components-contract",
  "fs-records",
@@ -2081,21 +2139,24 @@ dependencies = [
 
 [[package]]
 name = "fs-components-commands"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "fs-types",
 ]
 
 [[package]]
 name = "fs-components-contract"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
+dependencies = [
+ "toml 0.8.23",
+]
 
 [[package]]
 name = "fs-components-core"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2103,23 +2164,28 @@ dependencies = [
  "blinc_theme",
  "freedesktop_entry_parser",
  "fs-components-catalog",
+ "fs-components-commands",
  "fs-components-form",
  "fs-components-mf2",
  "fs-components-styles",
  "fs-components-words",
+ "fs-kernel-components",
+ "fs-kernel-decision",
  "fs-kernel-registry",
+ "fs-types",
  "image",
+ "toml 0.8.23",
 ]
 
 [[package]]
 name = "fs-components-editor"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 
 [[package]]
 name = "fs-components-fields"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_core",
  "blinc_layout",
@@ -2135,10 +2201,11 @@ dependencies = [
 
 [[package]]
 name = "fs-components-form"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "fs-components-commands",
+ "fs-components-contract",
  "fs-components-mf2",
  "fs-components-styles",
  "fs-components-words",
@@ -2146,12 +2213,13 @@ dependencies = [
  "fs-kernel-decision",
  "fs-kernel-registry",
  "fs-types",
+ "toml 0.8.23",
 ]
 
 [[package]]
 name = "fs-components-kanban"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2169,8 +2237,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-lists"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2187,12 +2255,13 @@ dependencies = [
  "fs-kernel-decision",
  "fs-kernel-registry",
  "fs-types",
+ "toml 0.8.23",
 ]
 
 [[package]]
 name = "fs-components-measures"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2206,8 +2275,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-mf2"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "fs-components-words",
  "fs-types",
@@ -2222,8 +2291,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-overlays"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2238,8 +2307,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-primitives"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2251,8 +2320,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-render"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_app",
  "blinc_cn",
@@ -2264,15 +2333,17 @@ dependencies = [
  "fs-components-styles",
  "fs-settings",
  "image",
+ "log",
  "toml 0.8.23",
+ "tracing",
  "ttf-parser 0.24.1",
  "wgpu",
 ]
 
 [[package]]
 name = "fs-components-replay"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_core",
  "blinc_recorder",
@@ -2282,20 +2353,21 @@ dependencies = [
 
 [[package]]
 name = "fs-components-styles"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_css",
  "csscolorparser",
  "dirs",
  "fs-components-words",
+ "fs-kernel-catalogs",
  "toml 0.8.23",
 ]
 
 [[package]]
 name = "fs-components-timeline"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2313,8 +2385,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-when"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_layout",
  "fs-components-core",
@@ -2330,8 +2402,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-widgets"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_cn",
  "blinc_core",
@@ -2356,8 +2428,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-words"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "fs-types",
  "serde",
@@ -2366,8 +2438,8 @@ dependencies = [
 
 [[package]]
 name = "fs-components-workbenches"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "blinc_app",
  "blinc_cn",
@@ -2388,27 +2460,26 @@ dependencies = [
 
 [[package]]
 name = "fs-conformance"
-version = "0.1.0"
+version = "0.1.17"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "5e0dcaad0af757018ecade79c8d7aeb43f1d8c6acd1e93f941fd6680e65f0201"
+checksum = "e3488f9e79f2247341b357843c08e74107acedec274e1311800068e757deea2e"
 dependencies = [
- "async-trait",
- "fs-types",
+ "fs-kernel-types-conformance",
 ]
 
 [[package]]
 name = "fs-events"
-version = "0.7.2"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "14809e2ea5911f3a2a637f099c0d75de89886ef5de157c0eee904c59795f14c3"
+checksum = "94d3288f1038be8f4100299d7785e95161b7c5324b517a8d8a7cc7bea9b96f79"
 dependencies = [
  "fs-kernel-events",
 ]
 
 [[package]]
 name = "fs-forms-bind"
-version = "0.10.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.10.0#c3a0d74c93be01af1a52bb2a4b8883206135ec9c"
+version = "0.11.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.11.0#ccb3970471fa4472cb6ea64e0745944823de7f4f"
 dependencies = [
  "fs-components-commands",
  "sha2 0.10.9",
@@ -2416,8 +2487,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-client"
-version = "0.10.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.10.0#c3a0d74c93be01af1a52bb2a4b8883206135ec9c"
+version = "0.11.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.11.0#ccb3970471fa4472cb6ea64e0745944823de7f4f"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2429,8 +2500,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-exchange"
-version = "0.10.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.10.0#c3a0d74c93be01af1a52bb2a4b8883206135ec9c"
+version = "0.11.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.11.0#ccb3970471fa4472cb6ea64e0745944823de7f4f"
 dependencies = [
  "fs-forms-layout",
  "toml_edit 0.22.27",
@@ -2438,9 +2509,10 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-layout"
-version = "0.10.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.10.0#c3a0d74c93be01af1a52bb2a4b8883206135ec9c"
+version = "0.11.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.11.0#ccb3970471fa4472cb6ea64e0745944823de7f4f"
 dependencies = [
+ "fs-interfaces",
  "fs-module",
  "semver",
  "sha2 0.10.9",
@@ -2448,8 +2520,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-run"
-version = "0.10.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.10.0#c3a0d74c93be01af1a52bb2a4b8883206135ec9c"
+version = "0.11.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.11.0#ccb3970471fa4472cb6ea64e0745944823de7f4f"
 dependencies = [
  "chrono",
  "fs-components",
@@ -2470,6 +2542,7 @@ dependencies = [
  "fs-forms-exchange",
  "fs-forms-layout",
  "fs-interfaces",
+ "fs-kernel-decision",
  "fs-module",
  "fs-notification",
  "fs-objects",
@@ -2482,8 +2555,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-testdata"
-version = "0.10.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.10.0#c3a0d74c93be01af1a52bb2a4b8883206135ec9c"
+version = "0.11.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.11.0#ccb3970471fa4472cb6ea64e0745944823de7f4f"
 dependencies = [
  "chrono",
  "fake",
@@ -2505,9 +2578,9 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.7.2"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "ea5eac0b4754d7afd0e0f7fdbe5ac7bd38fcd3b65807a20c1bfa5f3480ffa96f"
+checksum = "e1a0ba6e8d7aba7e8d8c8cd1e029c0bb255840f536aa7e1b62a7b8c22eee43f9"
 dependencies = [
  "fs-kernel-interfaces",
 ]
@@ -2531,9 +2604,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-actor-kinds"
-version = "0.7.2"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "d04e30f9181d77cefd4c8e7eb664e57c97981964a37bdd9044dabe0b2a7e588c"
+checksum = "4f481a37d62e8b2c1fee2d3baf557e4cef554ef3e1a0a122f613746fc3751a4e"
 dependencies = [
  "fs-kernel-decision",
  "fs-kernel-registry",
@@ -2542,10 +2615,32 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-kernel-decision"
-version = "0.7.2"
+name = "fs-kernel-catalogs"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "3a4eeeb5e86210eb27444734c21bc7f1f2bea17d7ce44b5fa52aca3175ea9501"
+checksum = "26cdd878720e914668d8add0911aeee7d538d73b584a2a9fdfbb2b7b228ba628"
+dependencies = [
+ "fs-kernel-decision",
+ "fs-kernel-formats",
+ "fs-kernel-registry",
+ "fs-kernel-signing",
+ "fs-types",
+]
+
+[[package]]
+name = "fs-kernel-components"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
+dependencies = [
+ "fs-kernel-registry",
+ "fs-types",
+]
+
+[[package]]
+name = "fs-kernel-decision"
+version = "0.7.8"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "6d619fccf36d1a94bc7f53121777cdf845f2b6f42561c44dc9e2f35c1be1c34f"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -2553,9 +2648,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-events"
-version = "0.7.2"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "59c906b3c69af3f5e5ac39b2230ce7946208ea60d329f1988fcbe7719dc8b521"
+checksum = "9c801fed09e33db55e9fb6e5a4dff6d3f8a66c5f8c79ca96c0993c39a3f470f6"
 dependencies = [
  "async-trait",
  "chrono",
@@ -2570,18 +2665,18 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-fixture-kit"
-version = "0.7.2"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "d5ccf68d8f224eb817c6554a372ebcd045569909df6931dd1bc5f1947d3661c6"
+checksum = "1d3d6724755c5fb109cbf4e51c0bec205de6bdbf5b842184e424ecd3e05f4caa"
 dependencies = [
  "async-trait",
 ]
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.7.2"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "edd4c7eccb6d705b9dae61ae2e55df2e4cd872c90845d7754f43c19fbcb3ed6e"
+checksum = "fd6200ab6ea7d780335efa4a2bcf92b7415b506deaac32eeef4489ead2be2e71"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -2589,24 +2684,26 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-interfaces"
-version = "0.7.2"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "f923e85f4531004a6b6672b7242f7bd4280f542e69c19a29d85804b4c6c981ca"
+checksum = "1724d71858f67b747f0c55eae24bbbbfc44d422664062a0fb576ceb52c8b8fef"
 dependencies = [
+ "async-trait",
  "capnp",
  "fs-kernel-decision",
  "fs-kernel-formats",
  "fs-kernel-registry",
  "fs-types",
  "semver",
+ "serde_json",
  "toml 0.8.23",
 ]
 
 [[package]]
 name = "fs-kernel-module"
-version = "0.7.2"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "2f51ca559ffcff5d4de51ed5efd2c08ceaff41f46d75c0bdc5428ba4e471f8e7"
+checksum = "102cc231b6e9af1e5e9ac48c7a885a748c38904efcd52526e634e8b773d19a1f"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2621,9 +2718,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-person-directory"
-version = "0.7.2"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "9b74b9a67699dce5c064af041c02a5417e2e14115eecf35f2ef34a03bafc755e"
+checksum = "1fbbd945fd6120ad049159f1fa9c54ee7d9a803cc6a0781364307e2dcb60dbdb"
 dependencies = [
  "async-trait",
  "capnp",
@@ -2636,15 +2733,15 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.7.2"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "7ecef8879c80985b3bf9553eab750adf364f15f404d4334ca39ed7c72331175f"
+checksum = "24f8e4cacdd79d9f888625e70a0e8dc78e7d748846319b75a5db8610a8135622"
 
 [[package]]
 name = "fs-kernel-rights"
-version = "0.7.0"
+version = "0.7.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "bda6649e882f3e0c3653cd87b82b2db80a730309ae81100ab05e7d9a44858430"
+checksum = "bb9399d0d6055723bfd5b2275ca09f04366c1c12ac24e26a4ca86d4ad36c2228"
 dependencies = [
  "fs-kernel-interfaces",
  "fs-types",
@@ -2652,9 +2749,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-service-kit"
-version = "0.7.0"
+version = "0.7.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "a03f2d59cad9e651d8803fb0914724adc395ff687fe4ee1bd0e7fbb2b9218dc5"
+checksum = "d10b5744cc714408644fb085a32b73d2d3b19fdc2aecd75c01b0f44279d4ec40"
 dependencies = [
  "capnp",
  "fs-kernel-interfaces",
@@ -2667,9 +2764,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-service-shell"
-version = "0.7.0"
+version = "0.7.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "bef61c14b33402f24c7585889d206e63b68dc85b4e90df5f225f5c0f1a1da3b3"
+checksum = "df3ef090dd3626a9f6ef91c23f535d1705527c098f89907abc708ad1a198e1a0"
 dependencies = [
  "fs-kernel-interfaces",
  "fs-rpc",
@@ -2680,10 +2777,20 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-kernel-types"
-version = "0.1.13"
+name = "fs-kernel-signing"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "13745b8eb66e8ee24057a259bd00622f9ff8db73543b19de408087014165a853"
+checksum = "91779921f968abf7f4825c664509b7c3b438bd7f0d7a3696b46aee7f4c18573c"
+dependencies = [
+ "fs-kernel-registry",
+ "fs-types",
+]
+
+[[package]]
+name = "fs-kernel-types"
+version = "0.1.17"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "0b2fb70b07e33e096db2277962fe176e41e9062a6c65532e0ff29171085aff9a"
 dependencies = [
  "capnp",
  "chrono",
@@ -2698,13 +2805,34 @@ dependencies = [
  "num-traits",
  "oxilangtag",
  "percent-encoding",
+ "phonenumber",
  "rust_decimal",
  "semver",
  "strsim",
  "strum 0.28.0",
+ "toml 1.2.3+spec-1.1.0",
  "unicode-normalization",
  "uuid",
  "zeroize",
+]
+
+[[package]]
+name = "fs-kernel-types-conformance"
+version = "0.1.17"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "270882aff0280cbce8b27fd76f2e1b68d5b7b29738248de425c6da2c01b83b47"
+dependencies = [
+ "async-trait",
+ "fs-kernel-types",
+]
+
+[[package]]
+name = "fs-kernel-types-records"
+version = "0.1.17"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "29b7b3f66f758e4f175557adc76feee7b2a1e7c4edc1861f36b7cf476a6b6c4a"
+dependencies = [
+ "fs-kernel-types",
 ]
 
 [[package]]
@@ -2730,9 +2858,9 @@ dependencies = [
 
 [[package]]
 name = "fs-module"
-version = "0.7.2"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "ba9e8ddb39fd2a7e4d74f50526c9c4b13730ea1eeedc91561ff2971f0acfa3f8"
+checksum = "35cefb1037a2bad0522872b140a967253627bb90b9dd15a56621ec6c8c35818e"
 dependencies = [
  "fs-kernel-module",
 ]
@@ -2782,8 +2910,8 @@ dependencies = [
 
 [[package]]
 name = "fs-notification"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "fs-components-commands",
  "fs-components-words",
@@ -2859,9 +2987,9 @@ dependencies = [
 
 [[package]]
 name = "fs-person-directory"
-version = "0.7.2"
+version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "455429dc0a28a54f24b80511f1b880cb928226f328078fbe9be14705718666a7"
+checksum = "2c9f0cf6df07c57840fff75b047cffc42acd05e6f70bc81fb359456a59f274a7"
 dependencies = [
  "fs-kernel-person-directory",
 ]
@@ -2892,18 +3020,18 @@ dependencies = [
 
 [[package]]
 name = "fs-records"
-version = "0.1.0"
+version = "0.1.17"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "dc13fcfc9da8e017b248c90798c4cc031092f260b4c61eab4f28c81b129fe68e"
+checksum = "e1c0e1c7e440fe04cebc45753a346d31918ac7af1cb11a1877c6598e8a8e3bd7"
 dependencies = [
- "fs-types",
+ "fs-kernel-types-records",
 ]
 
 [[package]]
 name = "fs-rpc"
-version = "0.7.0"
+version = "0.7.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "be5671cbe4850caac0c1db464be1edacc82aa3e1d4daa9f610dde6bdeaba0d7d"
+checksum = "67457bb5ad59d626722acea8ec4fae7059de27c7e34b34b31281110381880b77"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2911,7 +3039,7 @@ dependencies = [
  "fs-kernel-interfaces",
  "fs-kernel-rights",
  "fs-objects",
- "fs-trusted-path 0.7.0",
+ "fs-trusted-path 0.7.1",
  "fs-types",
  "futures",
  "getrandom 0.4.3",
@@ -2927,8 +3055,8 @@ dependencies = [
 
 [[package]]
 name = "fs-setting"
-version = "0.9.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.9.0#ec3ac332726e5ef19ea19c1b3568ddf3a8de5426"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.10.0#8e3735fe599f649e9bf02c0af95b5a61bc0fe810"
 dependencies = [
  "fs-interfaces",
  "fs-objects",
@@ -2941,8 +3069,8 @@ dependencies = [
 
 [[package]]
 name = "fs-setting-service"
-version = "0.9.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.9.0#ec3ac332726e5ef19ea19c1b3568ddf3a8de5426"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.10.0#8e3735fe599f649e9bf02c0af95b5a61bc0fe810"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2957,8 +3085,8 @@ dependencies = [
  "fs-rpc",
  "fs-setting",
  "fs-settings",
- "fs-settings-rpc 0.9.0 (git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.9.0)",
- "fs-trusted-path 0.7.0",
+ "fs-settings-rpc 0.10.0 (git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.10.0)",
+ "fs-trusted-path 0.7.1",
  "fs-types",
  "rustix 1.1.6",
  "serde",
@@ -2968,8 +3096,8 @@ dependencies = [
 
 [[package]]
 name = "fs-settings"
-version = "0.8.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.8.1#3286eb705518410c46a6b8c0ee814ef6e29ad231"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa"
 dependencies = [
  "fs-components-words",
  "fs-interfaces",
@@ -2983,9 +3111,9 @@ dependencies = [
 
 [[package]]
 name = "fs-settings-rpc"
-version = "0.9.0"
+version = "0.10.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "b1bc4b7cbe6629ed4dd10211e55bdd8f09b5564cd8744d17a3015199c746f889"
+checksum = "6edba35c95a91f984eebfa92fe59c010a3df35e7065201a68ea174587b1264ba"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -3002,8 +3130,8 @@ dependencies = [
 
 [[package]]
 name = "fs-settings-rpc"
-version = "0.9.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.9.0#ec3ac332726e5ef19ea19c1b3568ddf3a8de5426"
+version = "0.10.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.10.0#8e3735fe599f649e9bf02c0af95b5a61bc0fe810"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -3028,7 +3156,7 @@ dependencies = [
  "fs-rpc",
  "fs-settings",
  "fs-starter",
- "fs-trusted-path 0.7.0",
+ "fs-trusted-path 0.7.1",
  "fs-types",
  "roxmltree",
  "semver",
@@ -3064,10 +3192,10 @@ dependencies = [
  "fs-rpc",
  "fs-setting-service",
  "fs-settings",
- "fs-settings-rpc 0.9.0 (registry+https://github.com/FreeSynergy-Net/fs-crates)",
+ "fs-settings-rpc 0.10.0 (registry+https://github.com/FreeSynergy-Net/fs-crates)",
  "fs-starter",
  "fs-tasks-core",
- "fs-trusted-path 0.7.0",
+ "fs-trusted-path 0.7.1",
  "fs-types",
  "futures",
  "libc",
@@ -3131,9 +3259,9 @@ dependencies = [
 
 [[package]]
 name = "fs-trusted-path"
-version = "0.7.0"
+version = "0.7.1"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "14a15cf053f59413847965b16453cea1ac85c82d3e4f6b3719b22dd154acba6c"
+checksum = "db0a5b3a4e802399989a0e384a9fca146386f5a4f7f1a6c7a7907fe492e33a9b"
 dependencies = [
  "rustix 1.1.6",
  "same-file",
@@ -3142,9 +3270,9 @@ dependencies = [
 
 [[package]]
 name = "fs-types"
-version = "0.1.13"
+version = "0.1.17"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "e3fd34172bf7449dc373fb57f08ee5a5fa2ff881e679348b3ef09791a4a5b98f"
+checksum = "5d266b023f266d766b9a9b98386b5fab40d718c809e80729743a7816ef794595"
 dependencies = [
  "fs-kernel-types",
 ]
@@ -3528,6 +3656,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "hash32"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b0c35f58762feb77d74ebe43bdbc3210f09be9fe6742234d573bacc26ed92b67"
+dependencies = [
+ "byteorder",
+]
+
+[[package]]
 name = "hashbrown"
 version = "0.14.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3578,6 +3715,20 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "heapless"
+version = "0.7.17"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cdc6457c0eb62c71aac4bc17216026d8410337c4126773b9c5daba343f17964f"
+dependencies = [
+ "atomic-polyfill",
+ "hash32",
+ "rustc_version",
+ "serde",
+ "spin",
+ "stable_deref_trait",
 ]
 
 [[package]]
@@ -4431,6 +4582,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "linked-hash-map"
+version = "0.5.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0717cef1bc8b636c6e1c1bbdefc09e6322da8a9321966e8928ef80d20f7f770f"
+
+[[package]]
 name = "linkme"
 version = "0.3.38"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4512,6 +4669,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "234cf4f4a04dc1f57e24b96cc0cd600cf2af460d4161ac5ecdd0af8e1f3b2a38"
 dependencies = [
  "hashbrown 0.15.5",
+]
+
+[[package]]
+name = "lru-cache"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "31e24f1ad8321ca0e8a1e0ac13f23cb668e6f5466c2c57319f6a5cf1cc8e3b1c"
+dependencies = [
+ "linked-hash-map",
 ]
 
 [[package]]
@@ -5350,6 +5516,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
 
 [[package]]
+name = "oncemutex"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "44d11de466f4a3006fe8a5e7ec84e93b79c70cb992ae0aa0eb631ad2df8abfe2"
+
+[[package]]
 name = "opaque-debug"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5597,6 +5769,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "phonenumber"
+version = "0.3.10+9.0.33"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "66d85d3cc5477bfe2f357939e7f02a5a566632508633af1a2c37577d0bef87d9"
+dependencies = [
+ "either",
+ "fnv",
+ "nom 7.1.3",
+ "once_cell",
+ "postcard",
+ "quick-xml",
+ "regex",
+ "regex-cache",
+ "serde",
+ "serde_derive",
+ "strum 0.26.3",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "pico-args"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5733,6 +5925,7 @@ dependencies = [
  "cobs",
  "embedded-io 0.4.0",
  "embedded-io 0.6.1",
+ "heapless",
  "serde",
 ]
 
@@ -6068,7 +6261,7 @@ dependencies = [
  "aho-corasick",
  "memchr",
  "regex-automata",
- "regex-syntax",
+ "regex-syntax 0.8.12",
 ]
 
 [[package]]
@@ -6079,8 +6272,26 @@ checksum = "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158"
 dependencies = [
  "aho-corasick",
  "memchr",
- "regex-syntax",
+ "regex-syntax 0.8.12",
 ]
+
+[[package]]
+name = "regex-cache"
+version = "0.2.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2f7b62d69743b8b94f353b6b7c3deb4c5582828328bcb8d5fedf214373808793"
+dependencies = [
+ "lru-cache",
+ "oncemutex",
+ "regex",
+ "regex-syntax 0.6.29",
+]
+
+[[package]]
+name = "regex-syntax"
+version = "0.6.29"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f162c6dd7b008981e4d40210aca20b4bd0f9b60ca9271061b07f78537722f2e1"
 
 [[package]]
 name = "regex-syntax"
@@ -6629,6 +6840,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c63890bd112432d974bab5e562a256e2ea23c6b690c02f0e2210d774e6ead2b"
 
 [[package]]
+name = "spin"
+version = "0.9.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e"
+dependencies = [
+ "lock_api",
+]
+
+[[package]]
 name = "spirv"
 version = "0.3.0+sdk-1.3.268.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7087,6 +7307,7 @@ version = "0.1.44"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100"
 dependencies = [
+ "log",
  "pin-project-lite",
  "tracing-attributes",
  "tracing-core",
@@ -7232,7 +7453,7 @@ dependencies = [
  "rand 0.9.5",
  "rapidhash",
  "regex",
- "regex-syntax",
+ "regex-syntax 0.8.12",
  "roaring",
  "rustc-hash 2.1.3",
  "rustix 1.1.6",

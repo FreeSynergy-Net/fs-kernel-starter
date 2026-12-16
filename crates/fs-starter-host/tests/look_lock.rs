@@ -1,19 +1,23 @@
 //! The lock of the administrator over the theme (decision 8e), the registry of the host and the hand-over of the words to the window host.
 use std::sync::Arc;
 
-use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind};
+use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind, ThemeName};
 use fs_settings::{MemoryStore, NoSystem, ProgramName, Settings};
 use fs_starter::{StarterSettings, THEME};
 use fs_starter_host::look::{Layer, Locked, Stage, Wanted, hand_over, resolve};
 use fs_starter_host::look_read::{catalog_with_look, read_layers, read_lock};
 use fs_starter_host::look_registry::HostRegistry;
 
+fn style_name(word: &str) -> ThemeName {
+    ThemeName::parse(word).expect("theme name")
+}
+
 fn registry() -> MemoryRegistry {
     MemoryRegistry::new(Origin::System)
-        .with(ThemeKind::Style, "admin", "a")
-        .with(ThemeKind::Style, "soft", "s")
-        .with(ThemeKind::Style, "mine", "m")
-        .with(ThemeKind::IconSet, "lines", "l")
+        .with(ThemeKind::Style, &style_name("admin"), "a")
+        .with(ThemeKind::Style, &style_name("soft"), "s")
+        .with(ThemeKind::Style, &style_name("mine"), "m")
+        .with(ThemeKind::IconSet, &style_name("lines"), "l")
 }
 
 fn theme(name: &str) -> Layer {
@@ -154,12 +158,12 @@ fn the_host_registry_adds_the_builtin_names() {
     assert!(
         ["admin", "craft", "soft", "mine"]
             .iter()
-            .all(|n| names.contains(&(*n).to_owned())),
+            .all(|n| names.contains(&style_name(n))),
         "{names:?}"
     );
-    assert_eq!(r.names(ThemeKind::IconSet), ["lines"]);
-    assert!(r.load(ThemeKind::Style, "craft").is_err());
-    assert!(r.load(ThemeKind::Style, "soft").is_ok());
+    assert_eq!(r.names(ThemeKind::IconSet), [style_name("lines")]);
+    assert!(r.load(ThemeKind::Style, &style_name("craft")).is_err());
+    assert!(r.load(ThemeKind::Style, &style_name("soft")).is_ok());
 }
 
 /// The hand-over: `--style` always; the new words only when the window host knows them; what cannot be handed over is said, never dropped.

@@ -15,7 +15,9 @@
 
 use std::path::PathBuf;
 
-use fs_forms_run::{Answer, DialogKey, Expectation, FormAt, Pin, Records, SourceId};
+use fs_forms_run::{
+    DialogKey, Expectation, FormAt, Pin, Records, RequestAnswer, Ruling, SourceId, code_of_answer,
+};
 use fs_interfaces::object::LinkPlan;
 use fs_starter::SystemPlaces;
 use fs_starter_host::Registered;
@@ -76,8 +78,8 @@ fn at() -> FormAt<'static> {
 
 const UPDATE: &str = "person.update";
 
-fn accepted(answer: &(Answer, Option<String>)) -> bool {
-    matches!(answer.0, Answer::Accepted)
+fn accepted(answer: &(RequestAnswer, Option<String>)) -> bool {
+    matches!(answer.0, Ruling::Yes(_))
 }
 
 /// Every text of the rows of the `rows` form (source 1), in one line; the owner's own profile (made by `me.create`) is among them.
@@ -126,7 +128,12 @@ fn open(records: &dyn Records, id: &str) -> DialogKey {
 }
 
 /// What the write gate does at the save: the `expect` is the pin, the call is `invoke_command_expecting`; nothing is an argument.
-fn save(records: &dyn Records, key: &DialogKey, id: &str, name: &str) -> (Answer, Option<String>) {
+fn save(
+    records: &dyn Records,
+    key: &DialogKey,
+    id: &str,
+    name: &str,
+) -> (RequestAnswer, Option<String>) {
     let decl = records.command_decl(SourceId::from_layout(1), UPDATE);
     let pin = records.dialogs(at()).and_then(|d| d.pinned(key));
     let expect = Expectation::of(decl.as_ref())
@@ -202,10 +209,14 @@ fn the_carried_revision_is_saved_and_a_stale_save_is_a_conflict_over_the_real_pe
     assert_ne!(rev2, rev1);
     // the first dialog still holds rev1: refused as a conflict, nothing written
     let stale = save(first, &key, &id, "Stale save");
-    let Answer::Refused(why) = &stale.0 else {
+    let Ruling::No(why) = &stale.0 else {
         panic!("(b) a stale save must be refused: {stale:?}")
     };
-    assert_eq!(why.code, "form-source-conflict", "(b) {why:?}");
+    assert_eq!(
+        code_of_answer(&stale.0).as_deref(),
+        Some("form-source-conflict"),
+        "(b) {why:?}"
+    );
     // the host read again: the new record and its revision, the spent dialog holds no pin, and the stale name was never applied
     assert_eq!(
         first.revision(at(), &id),

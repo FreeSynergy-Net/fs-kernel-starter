@@ -82,7 +82,10 @@ pub(crate) fn apply_if_alone() {
 #[cfg(any(feature = "linked", test))]
 /// Whether the environment may be changed now, else the cause word for the log. `threads`: how many the process has, `None` when the
 /// system does not tell (no `/proc`, e.g. macOS).
-fn may_change_environment(thread_safe_calls: bool, threads: Option<usize>) -> Result<(), &'static str> {
+fn may_change_environment(
+    thread_safe_calls: bool,
+    threads: Option<usize>,
+) -> Result<(), &'static str> {
     match threads {
         _ if thread_safe_calls => Ok(()),
         Some(1) => Ok(()),
@@ -122,7 +125,10 @@ mod tests {
         assert_eq!(may_change_environment(false, Some(1)), Ok(()));
         assert_eq!(may_change_environment(true, Some(7)), Ok(()));
         assert_eq!(may_change_environment(true, None), Ok(()));
-        assert_eq!(may_change_environment(false, Some(2)), Err("not-single-threaded"));
+        assert_eq!(
+            may_change_environment(false, Some(2)),
+            Err("not-single-threaded")
+        );
         assert_eq!(may_change_environment(false, None), Err("threads-unknown"));
     }
 

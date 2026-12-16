@@ -53,7 +53,7 @@ fn a_clean_system_module_is_accepted_and_registered() {
     assert!(v.verify(&genuine()));
     let mut r = Registry::new();
     r.add_package(Actor::Person, genuine(), &v).unwrap();
-    assert_eq!(r.entries().len(), 7);
+    assert_eq!(r.entries().len(), 8);
 }
 
 #[test]
@@ -72,7 +72,7 @@ fn a_forged_set_named_like_an_installed_module_is_refused() {
         let mut r = Registry::new();
         let why = r.add_package(Actor::Person, forged, &v).unwrap_err();
         assert_eq!(why, [Refusal::NotTrusted]);
-        assert_eq!(r.entries().len(), 6);
+        assert_eq!(r.entries().len(), 7);
     }
 }
 
@@ -103,7 +103,7 @@ fn a_user_writable_folder_a_link_and_a_wrong_owner_are_refused() {
         )
         .unwrap_err();
     assert_eq!(why, [Refusal::NotTrusted]);
-    assert_eq!(r.entries().len(), 6);
+    assert_eq!(r.entries().len(), 7);
 }
 
 #[test]

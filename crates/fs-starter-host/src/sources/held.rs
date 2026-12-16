@@ -16,9 +16,9 @@ use super::links::{Held, Links};
 use super::range::Version;
 use super::session::Session;
 use super::watch::{Attach, Identity};
-use fs_components_kanban::{Answer, Reason};
 use fs_forms_run::{
-    ChangeCounter, Coded, FormData, FormRecords, Records, SideItem, UndoState, Want,
+    ChangeCounter, Coded, FormData, FormRecords, Records, RequestAnswer, SideItem, UndoState, Want,
+    accepted, refused,
 };
 
 /// What `connect` gives the window: the records of the read and, as long as they live, the table of the parts it holds.
@@ -87,7 +87,7 @@ impl HeldRecords {
 
     /// A command of the host itself (`app.undo`, `app.redo`): one step back or forward. `None` = not a command of this kind.
     #[must_use]
-    pub fn answer_app(&self, command: &str) -> Option<Answer> {
+    pub fn answer_app(&self, command: &str) -> Option<RequestAnswer> {
         match command {
             crate::registry::UNDO => Some(self.step_back(false)),
             crate::registry::REDO => Some(self.step_back(true)),
@@ -133,18 +133,18 @@ impl Records for HeldRecords {
         self.session()
             .map_or_else(UndoState::default, |s| s.state())
     }
-    fn step_back(&self, redo: bool) -> Answer {
+    fn step_back(&self, redo: bool) -> RequestAnswer {
         let Some(session) = self.session() else {
-            return Answer::Refused(Reason::new("unsupported", ""));
+            return refused("unsupported");
         };
         if let Err(c) = session.step_back(redo) {
             // visible, never silent; the unit stays in the history
             eprintln!("fs-starter: {}", super::starter::line(&c));
-            return Answer::Refused(Reason::new(c.code, ""));
+            return refused(&c.code);
         }
         // accepted: the forms are read again, as after a write
         self.reload();
-        Answer::Accepted
+        accepted()
     }
     fn changed(&self) -> u64 {
         // one counter: the session of a level 2 window holds the same one; a window of a waiting module (level 1) has no session

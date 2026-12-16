@@ -11,8 +11,7 @@ mod support;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
-use fs_components_kanban::{Answer, Reason};
-use fs_forms_run::{Invocation, Records, SourceId};
+use fs_forms_run::{Invocation, Records, SourceId, accepted, refused};
 use fs_starter_host::sources::HeldRecords;
 use support::inproc::{commands_of, setup};
 
@@ -69,14 +68,14 @@ fn a_write_is_in_the_history_and_app_undo_and_redo_go_over_revert() {
     assert_eq!((w.history().undoable, w.history().redoable), (0, 0));
     mv(&w, "c1", "done");
     assert_eq!((w.history().undoable, w.history().redoable), (1, 0));
-    assert_eq!(w.answer_app("app.undo"), Some(Answer::Accepted));
+    assert_eq!(w.answer_app("app.undo"), Some(accepted()));
     assert_eq!((w.history().undoable, w.history().redoable), (0, 1));
-    assert_eq!(w.answer_app("app.redo"), Some(Answer::Accepted));
+    assert_eq!(w.answer_app("app.redo"), Some(accepted()));
     assert_eq!((w.history().undoable, w.history().redoable), (1, 0));
     // no step left: refused with its code, not silent, not unsupported
     assert_eq!(
         w.answer_app("app.redo"),
-        Some(Answer::Refused(Reason::new("host-notice-undo-empty", "")))
+        Some(refused("host-notice-undo-empty"))
     );
     assert_eq!(w.answer_app("app.quit"), None);
 }
@@ -104,15 +103,12 @@ fn an_undo_after_another_window_changed_the_card_is_a_conflict_and_keeps_the_ste
     mv(&b, "c1", "todo");
     assert_eq!(
         a.answer_app("app.undo"),
-        Some(Answer::Refused(Reason::new(
-            "host-notice-undo-conflict",
-            ""
-        )))
+        Some(refused("host-notice-undo-conflict"))
     );
     // nothing overwritten, nothing lost: the step is still there
     assert_eq!((a.history().undoable, a.history().redoable), (1, 0));
     // B can still take back its own change
-    assert_eq!(b.answer_app("app.undo"), Some(Answer::Accepted));
+    assert_eq!(b.answer_app("app.undo"), Some(accepted()));
 }
 
 #[cfg(unix)]
@@ -156,7 +152,7 @@ fn a_one_time_run_has_a_history_and_ends_the_service_it_started_itself() {
     assert!(up(&s), "the one-time run holds the service it started");
     mv(&w, "c1", "done");
     assert_eq!((w.history().undoable, w.history().redoable), (1, 0));
-    assert_eq!(w.answer_app("app.undo"), Some(Answer::Accepted));
+    assert_eq!(w.answer_app("app.undo"), Some(accepted()));
     assert_eq!((w.history().undoable, w.history().redoable), (0, 1));
     drop(w);
     // well below the idle time of the fake (5000 ms): only the guard can have ended it, not the idle end
@@ -179,5 +175,5 @@ fn a_one_time_run_leaves_a_service_that_was_up_before() {
     let w = one_time(&s);
     drop(w);
     std::thread::sleep(Duration::from_millis(500));
-    assert_eq!(other.answer_app("app.undo"), Some(Answer::Accepted));
+    assert_eq!(other.answer_app("app.undo"), Some(accepted()));
 }

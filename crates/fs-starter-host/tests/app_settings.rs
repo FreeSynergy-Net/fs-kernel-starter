@@ -1,50 +1,25 @@
 //! `app.settings` in the host: the gathered catalog as data. `MemoryRegistry`, a temp folder for the installed package files; nothing drawn.
+#[path = "support/places.rs"]
+mod test_places;
+
 use std::fs;
 
-use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind};
+use fs_components_styles::theme_registry::{MemoryRegistry, Origin, ThemeKind, ThemeName};
 use fs_settings::{Owner, OwnerKind, ScopedView, SettingCode};
-use fs_starter::SystemPlaces;
 use fs_starter_host::app_settings::AppSettings;
 
+use test_places::{no_places, places};
+
+fn style_name(word: &str) -> ThemeName {
+    ThemeName::parse(word).expect("theme name")
+}
+
 fn registry() -> MemoryRegistry {
-    MemoryRegistry::new(Origin::System).with(ThemeKind::Style, "soft", "css")
+    MemoryRegistry::new(Origin::System).with(ThemeKind::Style, &style_name("soft"), "css")
 }
 
 fn ids(v: &ScopedView) -> Vec<&str> {
     v.groups().iter().map(|g| g.id().as_str()).collect()
-}
-
-/// No system place at all (only the scaffold's own file is read).
-#[cfg(unix)]
-fn no_places() -> SystemPlaces {
-    SystemPlaces::for_test(vec![], 0)
-}
-#[cfg(windows)]
-fn no_places() -> SystemPlaces {
-    SystemPlaces::for_test_as_user(vec![])
-}
-
-/// A temp folder as the one system place (owned by the user who runs the test), and the places that trust it.
-#[cfg(unix)]
-fn places() -> (tempfile::TempDir, SystemPlaces) {
-    use std::os::unix::fs::MetadataExt;
-    let top = tempfile::tempdir().unwrap();
-    let owner = fs::metadata(top.path()).unwrap().uid();
-    let places = SystemPlaces::for_test(vec![top.path().to_path_buf()], owner);
-    (top, places)
-}
-#[cfg(windows)]
-fn places() -> (tempfile::TempDir, SystemPlaces) {
-    // a folder only Administrators may touch (as `system_windows.rs` of fs-starter does): a plain temp folder is writable by others
-    let top = tempfile::tempdir_in(env!("CARGO_TARGET_TMPDIR")).unwrap();
-    let out = std::process::Command::new("icacls")
-        .arg(top.path())
-        .args(["/inheritance:r", "/grant:r", "*S-1-5-32-544:(OI)(CI)F"])
-        .output()
-        .expect("icacls runs");
-    assert!(out.status.success(), "icacls: {out:?}");
-    let places = SystemPlaces::for_test_as_user(vec![top.path().to_path_buf()]);
-    (top, places)
 }
 
 fn scaffold_only() -> AppSettings {

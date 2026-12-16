@@ -108,11 +108,8 @@ fn no_method_of_the_port_falls_back_to_its_default() {
 
     // the two gestures reach the connection, with the source they were asked for
     let column = [("column".to_owned(), "c".to_owned())];
-    assert_eq!(h.invoke(AT, "move", rec, &column), Answer::Accepted);
-    assert_eq!(
-        h.invoke_command(AT, CREATE, None, &column),
-        Answer::Accepted
-    );
+    assert_eq!(h.invoke(AT, "move", rec, &column), accepted());
+    assert_eq!(h.invoke_command(AT, CREATE, None, &column), accepted());
     let calls = probe.calls.lock().expect("calls");
     assert_eq!(calls.len(), 2, "invoke and invoke_command");
     assert!(calls.iter().all(|c| c.source == SOURCE), "{calls:?}");

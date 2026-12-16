@@ -14,6 +14,7 @@ What is new since v0.9.0 (details in CHANGELOG.md, section 0.10.0). Written with
 - Letters no longer vanish in open windows; the program sets BLINC_MOTION_PROMOTION=1 for itself unless you have set it.
 - When the graphics card cannot be used (Windows, software renderer only), no window is opened: the program ends with exit code 4 and says what the window needs. To try anyway, set FS_STARTER_TRY_WINDOW=1. Started without a terminal, the sentence appears as a message box (Windows, macOS) or a desktop notification (Linux). The refusal and the notification have not been tried on a real machine yet.
 - A frontend or look chosen for one program only is followed when that program starts.
+- Known fault: a double click on a row empties the table lists (files, groups, people); reopening the window brings the rows back. The fix follows in the next release.
 
 Honest note: session, help, MCP and the update source are still placeholders (`--check-system` reports them yellow). The host does not find or start a module service on Windows yet. A folder given with `--modules` or `--only-modules` is trusted like an installed one; the ownership check comes before V1. This is a pre-release, not for production use. Written with AI help (Claude Sonnet 5.5).
 
@@ -23,3 +24,4 @@ Neu seit v0.9.0 (Details im CHANGELOG.md, Abschnitt 0.10.0). Mit KI-Hilfe geschr
 - In offenen Fenstern verschwinden keine Buchstaben mehr; das Programm setzt BLINC_MOTION_PROMOTION=1 für sich selbst, sofern du die Variable nicht gesetzt hast.
 - Kann die Grafikkarte nicht genutzt werden (Windows, nur Software-Renderer), wird kein Fenster geöffnet: das Programm endet mit Exit-Code 4 und sagt, was das Fenster braucht. Zum Trotzdem-Versuchen FS_STARTER_TRY_WINDOW=1 setzen. Ohne Terminal gestartet, erscheint der Satz als Meldungsfenster (Windows, macOS) oder als Desktop-Benachrichtigung (Linux). Ablehnung und Benachrichtigung wurden noch nicht auf einem echten Rechner ausprobiert.
 - Ein nur für ein Programm gewähltes Frontend oder Aussehen gilt beim Start dieses Programms.
+- Bekannter Fehler: Ein Doppelklick auf eine Zeile leert die Tabellenlisten (Dateien, Gruppen, Personen); nach erneutem Öffnen des Fensters sind die Zeilen wieder da. Die Behebung folgt im nächsten Release.

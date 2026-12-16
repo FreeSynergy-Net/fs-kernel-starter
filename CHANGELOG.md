@@ -7,8 +7,10 @@ Version = tag.
 ## 0.10.0
 
 - Working version, only lightly tested, may change (pre-V1; the full security review is still to come).
+- Known limit: a double click on a row empties every `grid` list (seen in fs-files, fs-groups, fs-people); reopening the window brings it back. The cause is in fs-kernel-components; the fix comes in a later release (0.9.0 has the same fault).
 - Changed (behaviour): the window is drawn by fs-kernel-forms v0.11.0 with the components of fs-kernel-components v0.10.0 (see their changelogs). The first-start window now has the page that asks for your name (a required field, checked at the field; a refusal is shown and the form stays open). Written with AI help, Claude Sonnet 5.5.
 - Pins: interfaces/registry crates 0.7.8, fs-settings 0.10.0 and fs-settings-rpc 0.10.0 (fs-module-setting v0.10.0), theme names are checked values (`ThemeName`, `ThemeKind::from_word`), one copy of each fs crate in the shipped graph. Written with AI help, Claude Sonnet 5.5.
+- Changed (behaviour): the command list (`--list-commands`) has one more shared command, `app.open-row` (double click or Ctrl+Enter on a row), from fs-kernel-components 0.10.0. Written with AI help, Claude Sonnet 5.5.
 - The log line of skipped environment defaults says `cause=threads-unknown` where the system does not tell the thread count (macOS). Written with AI help, Claude Sonnet 5.5.
 - Release gate: the CI checks that the test feature `testing` of fs-forms-run is off in the shipped graph. Written with AI help, Claude Sonnet 5.5.
 
