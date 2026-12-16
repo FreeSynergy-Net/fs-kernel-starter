@@ -29,6 +29,9 @@ const FOREIGN: &str = "instance-foreign-user";
 const HANDED: &str = "host-notice-window-handed-over";
 const REPLACED: &str = "host-notice-window-replaced";
 const REFUSED: &str = "host-notice-window-refused";
+/// The code (and the sentence) when a start with a folder of modules would be handed to a window that is already open.
+pub const RUNNING_WINDOW: &str = "modules-dir-running-window";
+const RUNNING_WINDOW_TEXT: &str = "host-notice-modules-running-window";
 /// The first and the last place a further window can take.
 const FIRST: u8 = 2;
 const LAST: u8 = 9;
@@ -175,6 +178,7 @@ pub(crate) fn single(
     args: &[String],
     picture: bool,
     new_window: bool,
+    folder: bool,
 ) -> Result<Place, ExitCode> {
     let Some(name) = program else {
         return Ok((None, None));
@@ -235,6 +239,12 @@ pub(crate) fn single(
     match step.map_err(|e| refused(&e))? {
         Step::Take(k, guard) => Ok(((!picture).then_some(guard), Some(k))),
         Step::HandOver(k) => {
+            // a folder of modules is no word a running window can take: it keeps the modules it was started with
+            if folder {
+                eprintln!("fs-starter: {RUNNING_WINDOW}");
+                tell(RUNNING_WINDOW_TEXT, name);
+                return Err(ExitCode::from(Exit::USAGE.code()));
+            }
             let path = of(k).ok_or_else(|| refused(instance::OFF))?;
             instance::hand_over(&path, args, InstanceTimes::default()).map_err(|e| refused(&e))?;
             eprintln!("fs-starter: {}", instance::HANDED_OVER);

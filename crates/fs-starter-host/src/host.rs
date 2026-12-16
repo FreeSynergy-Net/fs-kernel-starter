@@ -37,7 +37,7 @@ fs-starter --list-commands [--modules DIR | --only-modules DIR]\n\
     Lists the commands the host knows: the shared app.* and those of the bundled modules (id, module, version).\n\
     --modules DIR reads DIR as the bundled modules and the system modules folder as well; --only-modules DIR reads DIR INSTEAD of the system modules folder (no system module is read at all). The same two words work for --check-system and me.\n\
 fs-starter (window start words above) [--modules DIR | --only-modules DIR]\n\
-    The same two words on a window start (not with --sample-data, not with --check): the window host attaches the modules of DIR (with --only-modules, no system module), the forms, data and command labels come from them. A second start that hands its words to a running window of the program does not carry the folder: that window keeps the modules it was started with (use --new-instance for another folder).\n\
+    The same two words on a window start (not with --sample-data, not with --check): the window host attaches the modules of DIR (with --only-modules, no system module), the forms, data and command labels come from them. A start with a folder says where the modules come from. A second start with a folder that would go to a window already open is refused (modules-dir-running-window, exit 2): that window keeps its modules; use --new-instance for one more window with the folder.\n\
 fs-starter --check-system [--modules DIR | --only-modules DIR] [--program NAME]... [--description PATH]...\n\
     Checks what is installed and whether it runs: one line per finding, `ok|yellow|red code key=value`; exit 0 (ok, yellow) or 3 (red).\n\
     Starts each module service (and ends it again if it started it), asks its heartbeat, checks that MCP is off.\n\
@@ -90,10 +90,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             println!("{}", version_line());
             ExitCode::from(Exit::DONE.code())
         }
-        Ok(Command::Help) => {
-            println!("{HELP}{}", fs_forms_run::HELP);
-            ExitCode::from(Exit::DONE.code())
-        }
+        Ok(Command::Help) => help(),
         // the list of blocks this build does not draw: the line of fs-forms-run itself (no copy here)
         Ok(Command::ListBlocks) => {
             ExitCode::from(Exit::of_frontend(fs_forms_run::run_code(args)).code())
@@ -128,10 +125,12 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 args,
                 c.picture.is_some(),
                 new_window,
+                folder.is_some(),
             ) {
                 Ok(place) => place,
                 Err(code) => return code,
             };
+            modules_dir::say_notice(folder.as_ref());
             let sources = sources.slot(slot);
             let settings = settings_of(&sources, registered, own);
             say_open_line(settings, acting);
@@ -203,6 +202,12 @@ fn check_only(registered: &Registered, places: &SystemPlaces, c: &Config) -> Exi
         Ok(layouts) => crate::check_one::run(registered, places, c, layouts.as_ref()),
         Err(code) => code,
     }
+}
+
+/// `--help`: the words of the host, then those of the window host.
+fn help() -> ExitCode {
+    println!("{HELP}{}", fs_forms_run::HELP);
+    ExitCode::from(Exit::DONE.code())
 }
 
 /// The exit code of a command of `fs-forms-run` this host does not build: said on stderr (never silent), exit `Exit::USAGE`.

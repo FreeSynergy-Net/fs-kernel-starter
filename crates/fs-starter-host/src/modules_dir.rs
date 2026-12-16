@@ -14,6 +14,10 @@ pub(crate) const FLAG_ADD: &str = "--modules";
 /// The word that takes a folder of modules INSTEAD of the system folder.
 pub(crate) const FLAG_ONLY: &str = "--only-modules";
 
+/// The sentences of `texts/` (`--modules`: beside the installed ones, `--only-modules`: instead of them).
+const NOTICE_ADDED: &str = "host-notice-modules-added";
+const NOTICE_ONLY: &str = "host-notice-modules-only";
+
 /// The folder the person named and what happens to the system folder.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct ModulesDir {
@@ -84,6 +88,20 @@ impl ModulesDir {
         Ok((rest, chosen))
     }
 
+    /// The line every window start with a folder says, never silent: where the modules come from, and whether the installed ones are left out.
+    pub(crate) fn notice(&self) -> String {
+        let id = if self.replaces_system {
+            NOTICE_ONLY
+        } else {
+            NOTICE_ADDED
+        };
+        crate::sources::outdated_words::naming_dir(
+            id,
+            &self.dir().to_string_lossy(),
+            &fs_forms_run::session_locale(),
+        )
+    }
+
     /// The named folder, made absolute (the word of the person is meant from where they stand).
     pub(crate) fn dir(&self) -> PathBuf {
         std::path::absolute(&self.dir).unwrap_or_else(|_| self.dir.clone())
@@ -108,6 +126,13 @@ pub(crate) fn take_folder(args: &[String]) -> Result<(Vec<String>, Option<Module
         eprintln!("fs-starter: {why}\nTry `fs-starter --help`.");
         ExitCode::from(Exit::USAGE.code())
     })
+}
+
+/// Say [`ModulesDir::notice`] when the start has a folder (never silent).
+pub(crate) fn say_notice(folder: Option<&ModulesDir>) {
+    if let Some(named) = folder {
+        eprintln!("{}", named.notice());
+    }
 }
 
 /// The line when the folder of modules is named for anything but a window with real data.

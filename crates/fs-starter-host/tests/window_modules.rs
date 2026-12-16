@@ -66,3 +66,40 @@ fn a_folder_goes_with_a_window_and_no_other_command() {
     usage(&["--version", "--modules", &dir]);
     usage(&["--description", &tasks, "--check", "--only-modules", &dir]);
 }
+
+/// What a window start with `args` says on stderr (a picture that cannot be written ends it; the notice comes before any drawing).
+fn said(args: &[&str]) -> String {
+    text(&host(args, "light").stderr)
+}
+
+#[test]
+fn a_start_with_a_folder_says_where_the_modules_come_from_and_one_without_says_nothing() {
+    let (tasks, dir) = (tasks(), dir());
+    let never = "/nonexistent/never.png";
+    let only = said(&[
+        "--description",
+        &tasks,
+        "--only-modules",
+        &dir,
+        "--picture",
+        never,
+    ]);
+    assert!(
+        only.contains(&dir) && only.contains("not the installed ones"),
+        "{only}"
+    );
+    let added = said(&[
+        "--description",
+        &tasks,
+        "--modules",
+        &dir,
+        "--picture",
+        never,
+    ]);
+    assert!(
+        added.contains(&dir) && added.contains("as well as the installed ones"),
+        "{added}"
+    );
+    let plain = said(&["--description", &tasks, "--picture", never]);
+    assert!(!plain.contains("installed ones"), "{plain}");
+}
