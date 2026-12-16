@@ -162,3 +162,18 @@ fn c22_all_four_rects() {
             .child(div().w(w).h(28.0).class("a").overflow_clip().child(text("Locked: detail; the rest works")))
     });
 }
+
+#[test]
+fn c23_border_bottom_only() {
+    run("c23_border_bottom", ".b{background:#ffffff;border-bottom:1px solid #cccccc;}", |w, h| div().w(w).h(h).class("b"));
+}
+#[test]
+fn c24_border_left_only_rounded() {
+    run("c24_border_left_rounded", ".b{background:#ffffff;border-left:3px solid #336699;border-radius:4px;}", |w, h| div().w(w).h(h).class("b"));
+}
+#[test]
+fn c25_bar_with_bottom_border_in_page() {
+    run_sized("c25_bar_page", 1000, 760, false, ".p{background:#f3f3f3;} .bar{background:#ffffff;border-bottom:1px solid #d0d0d0;}", |w, h| {
+        div().w(w).h(h).class("p").child(div().w(w).h(44.0).class("bar"))
+    });
+}

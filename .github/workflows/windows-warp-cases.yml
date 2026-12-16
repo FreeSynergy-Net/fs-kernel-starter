@@ -16,7 +16,7 @@ jobs:
       - shell: bash
         run: |
           set +e
-          for c in c1_box c2_radius_border c3_shadow c5_many c6_opacity_layer c7_overflow_clip c15_linear_gradient c17_alternating_kinds c18_border_only c19_border_radius_plain_mix_with_text c20_alpha_bar c21_clipped_transparent_rounded c22_all_four_rects; do
+          for c in c23_border_bottom_only c24_border_left_only_rounded c25_bar_with_bottom_border_in_page; do
             echo "=== $c"
-            FS_GPU_LOG=trace cargo test -p fs-starter-host --test warp_cases -- --exact $c --nocapture 2>&1 | grep -E "set_pipeline|CASE" | sed 's/.*RenderPipeline with //' | uniq -c | cut -c1-120
+            FS_GPU_LOG=trace cargo test -p fs-starter-host --test warp_cases -- --exact $c --nocapture 2>&1 | grep -E "set_pipeline|CASE|device-lost" | sed 's/.*RenderPipeline with //' | uniq -c | cut -c1-120
           done
