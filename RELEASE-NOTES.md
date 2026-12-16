@@ -10,14 +10,14 @@ This is a working version of FreeSynergy, meant for trying things out. So far it
 
 What is new since v0.10.0 (details in CHANGELOG.md, section 0.11.0). Written with AI help (Claude Sonnet 5.5).
 
-- A package in the installer has buttons: Install, Remove and Open (starts the installed program). Every one asks before it does anything. Installing needs a newer package module than 0.2.0, which is not released yet; with 0.2.0 Install stays greyed. A cancelled question shows no sentence yet.
+- A package in the installer has buttons: Install, Remove and Open (starts the installed program). Every one asks before it does anything. Installing needs a newer package module than 0.2.0, which is not released yet; with 0.2.0 Install stays greyed. Remove is shown, but every removal is refused for now. In the test run a rule allowed the install without asking, so the system's real password question has not been tried yet. A cancelled question shows no sentence yet.
 - A double click on a row no longer empties the table lists. Opening a folder by double click does not work yet.
 - Choosing dark in the settings now has an effect, also for one program only.
 - Releases are signed with a named purpose.
 
 Neu seit v0.10.0 (Details im CHANGELOG.md, Abschnitt 0.11.0). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
-- Ein Paket im Installer hat Knöpfe: Installieren, Entfernen und Öffnen (startet das installierte Programm). Jeder fragt, bevor er etwas tut. Zum Installieren braucht es ein neueres Paket-Modul als 0.2.0, das noch nicht veröffentlicht ist; mit 0.2.0 bleibt Installieren ausgegraut. Eine abgebrochene Frage zeigt noch keinen Satz.
+- Ein Paket im Installer hat Knöpfe: Installieren, Entfernen und Öffnen (startet das installierte Programm). Jeder fragt, bevor er etwas tut. Zum Installieren braucht es ein neueres Paket-Modul als 0.2.0, das noch nicht veröffentlicht ist; mit 0.2.0 bleibt Installieren ausgegraut. Entfernen wird angezeigt, aber jedes Entfernen wird zurzeit abgelehnt. Im Testlauf hat eine Regel das Installieren ohne Rückfrage erlaubt, die echte Kennwortfrage des Systems ist also noch nicht ausprobiert. Eine abgebrochene Frage zeigt noch keinen Satz.
 - Ein Doppelklick auf eine Zeile leert die Tabellenlisten nicht mehr. Ein Ordner lässt sich per Doppelklick noch nicht öffnen.
 - Die Wahl „dunkel“ in den Einstellungen wirkt jetzt, auch für nur ein Programm.
 - Releases werden mit einem genannten Zweck signiert.

@@ -125,5 +125,5 @@ Open items for 0.7.0 stay `[ ]` until the 0.7.0 branch has landed.
 
 ## Forms 0.13.0 pin (16.12.2026)
 
-- [ ] Builds only once fs-module-setting is released for fs-kernel-components 0.11.0; then `cargo update` the settings crates, move the `fs-setting-service` tag and the lock expectations in `crates/fs-starter/tests/pins.rs`.
-- [ ] Entering a folder by double click: the starter side (`Writer::open_scope`) is done; fs-module-files must offer `files.list` on a row and take the record as its folder, and fs-files may need `trigger = "open"`.
+- [x] 17.12. Builds only once fs-module-setting is released for fs-kernel-components 0.11.0; then `cargo update` the settings crates, move the `fs-setting-service` tag and the lock expectations in `crates/fs-starter/tests/pins.rs`.
+- [ ] Entering a folder by double click: the starter side (`Writer::open_scope`) is done and fs-module-files 0.2.0 offers `files.list`; only `trigger = "open"` in fs-files is missing.
