@@ -100,6 +100,19 @@ fn socket_for(_: &Path, module: &str) -> PathBuf {
 
 /// The module `module` (`forms.json` and `commands.json` as given); the fake ends after `idle_ms` without a connection.
 pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc {
+    setup_cold(module, forms, commands, idle_ms, 0, Limits::default())
+}
+
+/// [`setup`] for a COLD start: the fake listens only `start_ms` after it was started (`FAKE_START_MS`, set once per test binary, like the
+/// idle time) and the host has the borders `limits` (`Limits::start` is the wait for the listening).
+pub fn setup_cold(
+    module: &str,
+    forms: &str,
+    commands: &str,
+    idle_ms: u32,
+    start_ms: u32,
+    limits: Limits,
+) -> InProc {
     #[cfg(windows)]
     let one = ONE_AT_A_TIME
         .lock()
@@ -117,6 +130,7 @@ pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc 
             std::env::set_var("FAKE_MODULE", module);
             std::env::set_var("FAKE_IDLE_MS", idle_ms.to_string());
             std::env::set_var("FAKE_READ_LOG", read_log());
+            std::env::set_var("FAKE_START_MS", start_ms.to_string());
             std::env::remove_var("FAKE_MODE");
         }
     });
@@ -136,8 +150,7 @@ pub fn setup(module: &str, forms: &str, commands: &str, idle_ms: u32) -> InProc 
     );
     assert!(modules.find(module).is_some(), "{:?}", modules.refused());
     InProc {
-        sources: StarterSources::new(modules, Limits::default())
-            .registered(&super::composition::registered()),
+        sources: StarterSources::new(modules, limits).registered(&super::composition::registered()),
         socket: socket_for(&runtime, module),
         dir,
         #[cfg(windows)]

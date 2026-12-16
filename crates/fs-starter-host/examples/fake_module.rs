@@ -265,6 +265,14 @@ mod service {
         let socket = fs_rpc::default_socket(&module).expect("a runtime folder");
         // `FAKE_IDLE_MS`: the service ends by itself after this long without a connection (what `MODULE_IDLE` is for a module), so a test
         // can show that it lives while held and ends after the hold dropped; without it the service runs until it is stopped
+        // `FAKE_START_MS`: a cold start; the service makes nothing listen for this long (the socket is not there yet), as a module does
+        // that makes its database first
+        if let Some(ms) = std::env::var("FAKE_START_MS")
+            .ok()
+            .and_then(|v| v.parse::<u64>().ok())
+        {
+            std::thread::sleep(Duration::from_millis(ms));
+        }
         let mut serving = Serving::new(ServerIdentity::new("fake-module", ""));
         if let Some(ms) = std::env::var("FAKE_IDLE_MS")
             .ok()
