@@ -4,21 +4,26 @@
 
 use super::*;
 
+/// An absolute folder of this OS (a drive letter on Windows): `dir()` makes a path absolute, so the expected value must be one already.
+fn there(name: &str) -> PathBuf {
+    std::env::temp_dir().join(name)
+}
+
 #[test]
 fn the_adding_word_keeps_the_system_folder_in_the_list() {
-    let got = ModulesDir::of(FLAG_ADD, "/m")
+    let got = ModulesDir::of(FLAG_ADD, there("m"))
         .unwrap()
-        .folders(Some(Path::new("/sys")));
-    assert_eq!(got.bundled, PathBuf::from("/m"));
-    assert_eq!(got.system, Some(PathBuf::from("/sys")));
+        .folders(Some(&there("sys")));
+    assert_eq!(got.bundled, there("m"));
+    assert_eq!(got.system, Some(there("sys")));
 }
 
 #[test]
 fn the_replacing_word_leaves_the_system_folder_out() {
-    let got = ModulesDir::of(FLAG_ONLY, "/m")
+    let got = ModulesDir::of(FLAG_ONLY, there("m"))
         .unwrap()
-        .folders(Some(Path::new("/sys")));
-    assert_eq!(got.bundled, PathBuf::from("/m"));
+        .folders(Some(&there("sys")));
+    assert_eq!(got.bundled, there("m"));
     assert_eq!(got.system, None);
 }
 
