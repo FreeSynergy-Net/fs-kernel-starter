@@ -12,6 +12,8 @@
 //!
 //! Pattern: Fixture (a fake service) + Decorator (the process around `FakeSource`) + Adapter (`SampleModule::page` -> the wire of `FormSource`); every system (`fs_rpc::default_socket`: a Unix socket or a Windows pipe).
 
+#[path = "fake_module/env.rs"]
+mod env;
 #[path = "fake_module/groups.rs"]
 mod groups;
 #[path = "fake_module/late.rs"]
@@ -247,38 +249,13 @@ mod service {
             eprintln!("fake-module: only `serve`");
             std::process::exit(2);
         }
-        let module = std::env::var("FAKE_MODULE").unwrap_or_else(|_| "groups".into());
-        // `by-folder`: the name of the folder this copy sits in (several modules served by copies of the fake in one test)
-        let module = if module == "by-folder" {
-            std::env::current_exe()
-                .ok()
-                .and_then(|e| {
-                    e.parent()?
-                        .file_name()
-                        .map(|n| n.to_string_lossy().into_owned())
-                })
-                .expect("the folder of the service")
-        } else {
-            module
-        };
+        let module = crate::env::module_name();
         let mode = std::env::var("FAKE_MODE").unwrap_or_default();
         let socket = fs_rpc::default_socket(&module).expect("a runtime folder");
-        // `FAKE_IDLE_MS`: the service ends by itself after this long without a connection (what `MODULE_IDLE` is for a module), so a test
-        // can show that it lives while held and ends after the hold dropped; without it the service runs until it is stopped
-        // `FAKE_START_MS`: a cold start; the service makes nothing listen for this long (the socket is not there yet), as a module does
-        // that makes its database first
-        if let Some(ms) = std::env::var("FAKE_START_MS")
-            .ok()
-            .and_then(|v| v.parse::<u64>().ok())
-        {
-            std::thread::sleep(Duration::from_millis(ms));
-        }
+        crate::env::wait_for_start();
         let mut serving = Serving::new(ServerIdentity::new("fake-module", ""));
-        if let Some(ms) = std::env::var("FAKE_IDLE_MS")
-            .ok()
-            .and_then(|v| v.parse().ok())
-        {
-            serving = serving.with_idle_timeout(Duration::from_millis(ms));
+        if let Some(idle) = crate::env::idle() {
+            serving = serving.with_idle_timeout(idle);
         }
         run_until_signal_serving(&socket.clone(), serving, || async move {
             let beat = if mode == "nobeat" {
