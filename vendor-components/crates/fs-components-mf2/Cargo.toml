@@ -1,0 +1,62 @@
+[package]
+name = "fs-components-mf2"
+description = "FreeSynergy texts as Unicode MessageFormat 2 (ADR 0057): Words over the mf2 library, fallback chain, pairing check, loader of packed catalogs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[features]
+# `compile` = the old way: `.mf2` sources are compiled at run time (`Mf2Texts::new`, `check_pairs`). It pulls the parser and the
+# CLDR data crates of `mf2` (157 crates with ICU4X). The runtime way (`Mf2Texts::from_packed`) does not need it; wave C of the
+# texts draft moves the callers over, then this feature and its default go away.
+default = ["compile"]
+compile = ["mf2/compile"]
+
+[dependencies]
+fs-components-words = { path = "../fs-components-words", version = "0.8.1", registry = "freesynergy" }
+# `Language`, the tag of one single message.
+fs-types = { workspace = true }
+# The reader of packed catalogs and manifests (no writer) and the date table of a language (`with_server_data`, no axum).
+mf2-catalog = { version = "=3.0.0", features = ["manifest", "server-data"] }
+# The calendar names (weekday, month, titles, week start) of a language: ICU4X formatters over the packed `names.blob`.
+icu_calendar = { version = "=2.4.0", default-features = false }
+icu_datetime = { version = "=2.4.0", default-features = false, features = ["serde"] }
+icu_locale = { version = "=2.4.0", default-features = false }
+icu_provider_blob = { version = "=2.4.0", default-features = false }
+# `sync`: the data cart is an `Arc` (not `Rc`), so the formatters are `Send + Sync` (`DateNames`). Without it a build with `--no-default-features` fails (E0277); `compile` only switched it on by accident.
+icu_provider = { version = "=2.4.0", default-features = false, features = ["sync"] }
+
+# `mf2` is asked for per target: its runtime set (texts + numbers + dates by ICU4X from a data table; no `compile`, no data
+# crates) names the host it runs on. The browser (`wasm32-unknown-unknown`) takes the web host, everything else the native one.
+[target.'cfg(not(all(target_arch = "wasm32", target_os = "unknown")))'.dependencies]
+mf2 = { version = "=3.0.0", features = ["host-std", "number", "host-std-datetime-icu"] }
+
+[target.'cfg(all(target_arch = "wasm32", target_os = "unknown"))'.dependencies]
+mf2 = { version = "=3.0.0", features = ["host-web", "number", "host-web-datetime-icu"] }
+
+[dev-dependencies]
+serde_json = "1"
+
+# These tests compile `.mf2` sources at run time, the old way; without `compile` there is nothing for them to test.
+[[test]]
+name = "conformance"
+required-features = ["compile"]
+[[test]]
+name = "core"
+required-features = ["compile"]
+[[test]]
+name = "counts"
+required-features = ["compile"]
+[[test]]
+name = "dates"
+required-features = ["compile"]
+[[test]]
+name = "texts"
+required-features = ["compile"]
+
+[[test]]
+name = "single"
+required-features = ["compile"]

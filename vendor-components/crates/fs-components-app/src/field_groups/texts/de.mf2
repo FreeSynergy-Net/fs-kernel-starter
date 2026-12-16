@@ -1,0 +1,20 @@
+# Die Texte des Befehlsdialogs, Deutsch (ADR 0057: MessageFormat 2). Jede Id braucht ihr englisches Gegenstück in en.mf2.
+ask-save = Speichern
+ask-cancel = Abbrechen
+ask-required = Dieses Feld muss ausgefüllt werden.
+ask-add = Weiteren hinzufügen
+ask-remove = Entfernen
+ask-choose = Person wählen
+ask-nobody = Niemand gewählt
+ask-locked = Gesperrt
+ask-ok = OK
+ask-delete = Löschen
+ask-color-0 = Rot
+ask-color-1 = Orange
+ask-color-2 = Gelb
+ask-color-3 = Grün
+ask-color-4 = Blau
+ask-color-5 = Violett
+ask-color-6 = Grau
+# Das Wort, das der Host fuer Felder in Gruppen sagt (Schluessel von `Say`): der Satz einer Sperre ohne eigenen Grund.
+reason.locked = Nur wer das Recht hat, darf das aendern.

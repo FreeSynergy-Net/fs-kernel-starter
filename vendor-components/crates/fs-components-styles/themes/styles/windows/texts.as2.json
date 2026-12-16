@@ -1,0 +1,7 @@
+{
+  "@context": ["https://www.w3.org/ns/activitystreams", { "fs": "https://freesynergy.net/ns#" }],
+  "type": "Collection",
+  "items": [
+    {"type": "fs:Text", "id": "style.windows", "summary": "Name of the built-in style windows", "contentMap": {"en": "Windows", "de": "Windows"}}
+  ]
+}

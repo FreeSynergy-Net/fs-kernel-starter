@@ -1,0 +1,31 @@
+[package]
+name = "fs-components-when"
+description = "FreeSynergy date and time inputs: the input of the value kinds date, dateTime, localDateTime and time, with the small month and the list of times"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+blinc_layout.workspace = true
+fs-kernel-registry.workspace = true
+fs-types.workspace = true
+fs-components-fields = { path = "../fs-components-fields", version = "0.8.1" }
+fs-components-widgets = { path = "../fs-components-widgets", version = "0.8.1" }
+fs-components-words = { path = "../fs-components-words", version = "0.8.1" }
+fs-components-primitives = { path = "../fs-components-primitives", version = "0.8.1" }
+fs-components-mf2 = { path = "../fs-components-mf2", version = "0.8.1" }
+# The component base (CV-3): the 2D family traits and the shared draft and states.
+fs-components-core = { path = "../fs-components-core", version = "0.8.1" }
+fs-components-form = { path = "../fs-components-form", version = "0.8.1" }
+
+[dev-dependencies]
+fs-components-render = { path = "../fs-components-render", version = "0.8.1" }
+fs-components-styles = { path = "../fs-components-styles", version = "0.8.1" }
+# To build the mounted input in a test.
+blinc_cn.workspace = true
+blinc_core.workspace = true
+blinc_theme.workspace = true
+fs-kernel-decision.workspace = true

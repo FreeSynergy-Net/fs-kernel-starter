@@ -1,0 +1,31 @@
+[package]
+name = "fs-components-lists"
+description = "FreeSynergy widgets, lists (cut out of fs-components-widgets): listbox, list view, grid, table, tree, tree view, feed, sortable list, chip. Builds on fs-components-core; fs-components-widgets re-exports it."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+blinc_core.workspace = true
+blinc_layout.workspace = true
+blinc_cn.workspace = true
+blinc_theme.workspace = true
+fs-components-primitives = { path = "../fs-components-primitives", version = "0.8.1" }
+fs-components-core ={ path = "../fs-components-core", version = "0.8.1" }
+fs-components-styles = { path = "../fs-components-styles", version = "0.8.1" }
+fs-components-words = { path = "../fs-components-words", version = "0.8.1" }
+fs-components-mf2 = { path = "../fs-components-mf2", version = "0.8.1" }
+# The list base (H-1): the block entry, the capabilities and the shown values.
+fs-components-catalog = { path = "../fs-components-catalog", version = "0.8.1" }
+fs-components-commands = { path = "../fs-components-commands", version = "0.8.1" }
+fs-components-form = { path = "../fs-components-form", version = "0.8.1" }
+fs-types.workspace = true
+fs-kernel-decision.workspace = true
+fs-kernel-registry.workspace = true
+
+[dev-dependencies]
+fs-components-render = { path = "../fs-components-render", version = "0.8.1" }
+proptest = "1"

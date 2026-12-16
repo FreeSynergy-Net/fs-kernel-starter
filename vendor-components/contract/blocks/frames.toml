@@ -1,0 +1,232 @@
+# General frames and shapes that ARIA and Open UI have no name for (naming = "own", each with its reason). Scope general:
+# every program has them in some form.
+
+[block.app-window]
+accepts = []
+naming = "own"
+reason = "ADR 0065: the standard window shell (menus, navigation, main area, status); no ARIA role or Open UI component is a whole window."
+scope = "general"
+summary = "The standard window shell of a program: menu bar, navigation, main area, status line."
+summary_de = "Die Standard-Fensterhülle eines Programms: Menüleiste, Navigation, Hauptfläche, Statuszeile."
+parts = ["root", "bar", "nav", "main", "row", "title", "title-box", "empty", "partial", "status"]
+states = ["focus", "busy"]
+places = [
+  { place = "bar",    takes = ["command"],        min = 0, max = 1 },
+  { place = "nav",    takes = ["form", "frame"],  min = 0, max = 1 },
+  { place = "main",   takes = ["form", "frame"],  min = 1, max = 1 },
+  { place = "status", takes = ["value"],          min = 0, max = 1 },
+  { place = "empty",   takes = ["any"],           min = 0, max = 1 },
+  { place = "partial", takes = ["any"],           min = 0, max = 1 },
+]
+user = ["resize"]
+
+[block.workbench]
+accepts = []
+naming = "own"
+reason = "ADR 0037 and DESIGN.md: a workbench is the full working surface of a program; ARIA has no landmark for it (closest: main)."
+scope = "general"
+summary = "The working surface of a program: toolbar, side, main area with its body, status."
+summary_de = "Die Arbeitsfläche eines Programms: Werkzeugleiste, Seite, Hauptfläche mit Inhalt, Status."
+parts = ["root", "toolbar", "side", "work", "main", "body", "status", "preview", "tree", "panel", "band", "empty", "partial"]
+states = ["busy", "empty", "invalid"]
+places = [
+  { place = "toolbar", takes = ["command"],                min = 0, max = 1 },
+  { place = "side",    takes = ["form", "frame"],          min = 0, max = 1 },
+  { place = "main",    takes = ["form", "frame"],          min = 1, max = 1 },
+  { place = "panel",   takes = ["form", "value", "frame"], min = 0, max = "n", order = "layout" },
+  { place = "status",  takes = ["value"],                  min = 0, max = 1 },
+  { place = "empty",   takes = ["any"],                    min = 0, max = 1 },
+  { place = "partial", takes = ["any"],                    min = 0, max = 1 },
+]
+user = ["resize"]
+
+[block.sidebar]
+accepts = []
+naming = "own"
+reason = "The ARIA role is complementary, which says where it sits, not what it is; every design system calls this a sidebar."
+scope = "general"
+summary = "The strip beside the main area: headings, items to go to, a tree or a list."
+summary_de = "Der Streifen neben der Hauptfläche: Überschriften, Ziele zum Anspringen, ein Baum oder eine Liste."
+parts = ["root", "inner", "body", "head", "heading", "section", "item", "count", "title"]
+states = ["expanded", "collapsed", "selected", "hover", "disabled"]
+sizing = "fill"
+reads = ["bounds", "content-size"]
+sets = ["width", "min-width", "max-width", "opacity", "hidden"]
+defaults = {}
+
+[block.detail-page]
+mark = "drawn"
+# Gestures as at `card` (see there): `menu` = right click or the Menu key on the page, one entry per `[[action]]` (edit, delete ...); the
+# record of the call is the one the page shows. `activate` is not bound by a click (the page is already open).
+accepts = [
+  { slot = "menu", kind = "command", repeat = 8 },
+]
+forms = ["single-record@^1.2.0"]
+naming = "own"
+reason = "One object opened on its own (a task, a person, an event); ARIA article is too generic to style by."
+scope = "general"
+widget = "DetailPage"
+summary = "The page of one object: head with title and actions, sections, fields."
+summary_de = "Die Seite eines Objekts: Kopf mit Titel und Aktionen, Abschnitte, Felder."
+parts = ["root", "head", "title", "title-text", "face", "summary", "state", "actions", "body", "section", "bar", "pinned"]
+states = ["editing", "busy", "default"]
+places = [
+  { place = "head",    takes = ["form", "value"],  min = 0, max = 1 },
+  { place = "actions", takes = ["command"],        min = 0, max = "n", order = "layout" },
+  { place = "section", takes = ["form", "frame"],  min = 0, max = "n", order = "layout" },
+]
+user = []
+sizing = "fill"
+reads = ["bounds", "content-size"]
+sets = ["width", "min-width", "max-width", "opacity", "hidden"]
+defaults = {}
+
+[block.section]
+accepts = []
+naming = "own"
+reason = "The ARIA role region is a landmark; a section with a title inside a page is what a style needs to name."
+scope = "general"
+summary = "A titled group inside a page (title, content, actions at the end)."
+summary_de = "Eine Gruppe mit Titel innerhalb einer Seite (Titel, Inhalt, Aktionen am Ende)."
+parts = ["root", "head", "title", "body", "actions", "footer"]
+states = ["expanded", "collapsed"]
+places = [
+  { place = "body",    takes = ["form", "value", "frame"], min = 0, max = "n", order = "layout" },
+  { place = "actions", takes = ["command"],                min = 0, max = "n", order = "layout" },
+  { place = "footer",  takes = ["value"],                  min = 0, max = 1 },
+]
+user = []
+
+[block.form-field]
+accepts = [
+  { slot = "record", kind = "records", cardinality = "single", required = true },
+  { slot = "value", kind = "value", basic = ["any"], role = "input", cardinality = "multiple", within = "record", required = true },
+]
+naming = "own"
+reason = "ARIA role group has no label and value parts; a form row (label, value or input, choices) needs them."
+scope = "general"
+summary = "One row of a form or detail view: label, value or input, choices, a hint. The variant display is a key and value row (a list of facts: the label is the key)."
+summary_de = "Eine Zeile eines Formulars oder einer Detailansicht: Beschriftung, Wert oder Eingabe, Auswahl, Hinweis. Die Variante display ist eine Schlüssel-und-Wert-Zeile (Liste von Angaben: die Beschriftung ist der Schlüssel)."
+parts = ["root", "label", "value", "input", "choices", "hint", "cell"]
+states = ["required", "invalid", "disabled", "focus", "checked"]
+sizing = "content"
+reads = ["max-content-width", "min-content-width", "baseline", "part-size"]
+sets = ["width", "min-width", "max-width", "align", "size-group", "prefix", "suffix", "placeholder", "order", "opacity", "hidden"]
+defaults = { min-width = "12em", max-width = "40em" }
+variants = ["display"]
+
+[block.empty-state]
+# The action of the empty state ("Create new"): the slot name is the trigger of `[[action]]`, the label comes with the action (its own
+# texts, de and en), so no channel and no place attribute of ours. Since 0.9 the slot takes several bindings (`repeat`): each is one named action,
+# the first is the main one; the description may give an action the condition `needs` = the name of a page scope (`boards`): it is offered
+# only while the page scope has a choice for it, else it is not drawn (the host checks it; the slot only says how many). Like `card`, the record of the call is none (nothing is there yet).
+accepts = [
+  { slot = "activate", kind = "command", repeat = 4 },
+]
+naming = "own"
+reason = "Neither ARIA nor Open UI names the text a list shows when it has nothing to show."
+scope = "general"
+summary = "What a list or page shows when there is nothing: text, optional icon and one or more actions (the main one first; one may need a chosen scope)."
+summary_de = "Was eine Liste oder Seite zeigt, wenn nichts da ist: Text, optional Symbol und eine oder mehrere Aktionen (die Hauptaktion zuerst; eine kann eine gewählte Auswahl brauchen)."
+parts = ["root", "icon", "title", "text", "action"]
+states = ["default"]
+
+[block.load-more]
+accepts = []
+naming = "own"
+reason = "The row at the end of a long list that fetches the next rows; no standard name."
+scope = "general"
+summary = "The row at the end of a list that fetches more."
+summary_de = "Die Zeile am Ende einer Liste, die mehr nachlädt."
+parts = ["root", "button", "label"]
+states = ["default", "busy", "disabled"]
+
+[block.confirm-bar]
+accepts = []
+naming = "own"
+reason = "A bar that asks again before a destructive action and shows the confirming button; ARIA alertdialog is a dialog, this is a bar."
+scope = "general"
+summary = "The bar that asks once more (really delete?) with the confirming button."
+summary_de = "Die Leiste, die noch einmal fragt (wirklich löschen?), mit dem bestätigenden Knopf."
+parts = ["root", "text", "confirm", "cancel"]
+states = ["default", "busy"]
+
+[block.tile-grid]
+mark = "drawn"
+# Gestures as at `card` (see there): `activate` = click on a tile; `menu` = right click or Menu key on a tile, one entry per `[[action]]`; the
+# record of the call is the tile.
+accepts = [
+  { slot = "activate", kind = "command" },
+  { slot = "menu", kind = "command", repeat = 8 },
+]
+reports = ["choice"]
+forms = ["tiles@^1.0.0"]
+naming = "own"
+reason = "Craft look: tiles that share their lines (ArtCraft measures); no standard name for a grid of tiles with shared borders."
+scope = "block"
+widget = "TileGrid"
+summary = "Rows of numbered tiles that share their lines, with head and body per tile."
+summary_de = "Reihen nummerierter Kacheln, die ihre Linien teilen, mit Kopf und Körper je Kachel."
+parts = ["root", "tile", "head", "body", "number", "footer", "face", "facts", "fact-label"]
+states = ["hover", "selected"]
+
+[block.search-hit]
+accepts = []
+forms = ["rows@^1.0.0"]
+naming = "own"
+reason = "One result of a search in the reader or the wiki (path, title, snippet); ARIA has no role for a result."
+scope = "general"
+summary = "One hit of a search: title, path, snippet."
+summary_de = "Ein Treffer einer Suche: Titel, Pfad, Textauszug."
+parts = ["root", "title", "path", "snippet"]
+states = ["selected", "hover", "focus"]
+
+[block.split]
+accepts = []
+naming = "own"
+reason = "WAI-ARIA APG window splitter: the separator is a role, but the frame that owns the panes and their sizes has no name in ARIA or Open UI."
+scope = "general"
+summary = "A frame that divides its area into two or more panes along one axis (row or column); the frame sets the sizes."
+summary_de = "Ein Rahmen, der seine Fläche entlang einer Achse (Zeile oder Spalte) in zwei oder mehr Bereiche teilt; der Rahmen bestimmt die Größen."
+parts = ["root", "pane", "divider"]
+states = ["default", "focus"]
+places = [{ place = "pane", takes = ["any"], min = 2, max = "n", order = "layout" }]
+sets = ["axis", "sizes"]
+user = ["resize", "move", "close", "float"]
+
+[block.tabs]
+# `from`: where the names come from (`places`, the default: the titles of the children at `tab`; `records`: the records of the child at `names`,
+# and then exactly one child at `tab`, drawn for the chosen record). `position`: the edge the names stand on (`top`, the default, `bottom`,
+# `left`, `right`). `look`: how the set is shown (`tabs`, the default); an unknown word is drawn as tabs and SAID by the host, never silently.
+accepts = []
+naming = "own"
+reason = "WAI-ARIA APG tabs pattern: tablist, tab and tabpanel are three roles; the frame that owns the tabs, picks the active one and lets the person reorder them has no single name."
+scope = "general"
+summary = "A frame that shows one of several named children at a time (tabs by default). Their names come from the children themselves or from the records of the `names` child; where the names stand and which look draws them are settings; the person may reorder the tabs."
+summary_de = "Ein Rahmen, der von mehreren benannten Kindern jeweils eines zeigt (als Reiter, wenn nichts anderes gesagt ist). Die Namen kommen von den Kindern selbst oder von den Einträgen des Kinds `names`; wo die Namen stehen und welche Darstellung sie zeichnet, sind Einstellungen; die Person darf die Reiter umordnen."
+parts = ["root", "list", "tab", "panel", "names"]
+states = ["default", "focus"]
+places = [
+  { place = "tab",   takes = ["form", "frame"], min = 1, max = "n", order = "user" },
+  { place = "names", takes = ["form"],          min = 0, max = 1 },
+]
+sets = ["active", "from", "position", "look"]
+user = ["reorder", "move", "close", "float"]
+
+[block.field-groups]
+# Fields of a module in titled groups (settings, properties). Read only in this version: `change` and `reset` of the form come with the
+# write stage. The parts and the classes (`fs-ask-*`) are those of `command-dialog`: the same drawing (`FieldGroups`) sets them.
+accepts = []
+forms = ["fields-in-groups@^1.0.0"]
+naming = "own"
+reason = "ARIA group (HTML fieldset) is each group; the whole (titled groups of label, value, hint, lock) has no standard name."
+scope = "general"
+widget = "FieldGroups"
+summary = "Fields of a module in titled groups: label, value, hint; a locked field says why, a field that cannot be changed yet says so in a tooltip."
+summary_de = "Felder eines Moduls in Gruppen mit Titel: Beschriftung, Wert, Hinweis; ein gesperrtes Feld sagt warum, ein noch nicht änderbares Feld sagt es im Tooltip."
+parts = ["root", "group", "group-title", "field", "label", "hint", "value", "fixed", "problem"]
+states = ["default", "focus", "locked", "readonly", "unsupported", "disabled", "hidden"]
+sizing = "fill"
+reads = ["bounds", "content-size"]
+sets = ["width", "min-width", "max-width", "opacity", "hidden"]
+defaults = {}

@@ -1,0 +1,4 @@
+# A built-in style of fs-components-styles. A package installs this folder as it is: /usr/share/freesynergy/themes/styles/simple/
+id = "simple"
+text = "style.simple"
+rules = "built-in"

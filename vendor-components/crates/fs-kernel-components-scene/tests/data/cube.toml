@@ -1,0 +1,15 @@
+# The form description of the proof picture: one `scene` block, and the menu laid over it (an ordinary component).
+[scene]
+kind = "Board"
+root = "board-1"
+depth = 1
+
+[[scene.on]]
+signal = "scene.picked"
+of = "Piece"
+activity = "Update"
+command = "piece.select"
+
+[menu]
+title = "Menu"
+entries = ["Resume", "Settings", "Quit"]

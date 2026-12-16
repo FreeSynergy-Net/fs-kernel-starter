@@ -1,0 +1,29 @@
+[package]
+name = "fs-components-primitives"
+description = "FreeSynergy primitives (layer 1): search-field; Blinc stays behind this API"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[features]
+# A read-only way for a test to ask what is typed into the text fields (see `src/test_access.rs`). Never in a release.
+test-access = []
+
+[dependencies]
+blinc_core.workspace = true
+blinc_layout.workspace = true
+blinc_cn.workspace = true
+blinc_theme.workspace = true
+fs-types.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+# O_NOFOLLOW for the file of the feature `test-access`.
+libc = "0.2"
+
+[dev-dependencies]
+fs-components-render = { path = "../fs-components-render", version = "0.8.1" }
+# The file of the test of `test-access` lives in a folder that is removed on drop, also when an assert fails.
+tempfile = "3"

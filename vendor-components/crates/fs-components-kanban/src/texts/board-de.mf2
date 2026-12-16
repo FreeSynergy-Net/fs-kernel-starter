@@ -1,0 +1,33 @@
+# Die Texte der Board-Werkbank, Deutsch (ADR 0057: MessageFormat 2). Jede Id braucht ihr englisches Gegenstück in en.mf2.
+board-add = Karte hinzufügen
+board-quick-hint = Titel der Karte
+board-empty = Noch keine Karten
+board-hidden =
+  .input {$count :number}
+  .match $count one {{{$count} ausgeblendet}} * {{{$count} ausgeblendet}}
+board-more =
+  .input {$count :number}
+  .match $count one {{+ {$count} weitere}} * {{+ {$count} weitere}}
+board-moved = Verschoben
+board-undo = Rückgängig
+board-open = Öffnen
+board-close = Schließen
+board-column-menu = Spaltenmenü
+board-settings = Spalten
+board-over-limit = Mehr Karten als erlaubt
+board-yes = Trotzdem verschieben
+board-no = Abbrechen
+board-create-many =
+  .input {$count :number}
+  .match $count one {{{$count} Karte anlegen?}} * {{{$count} Karten anlegen?}}
+board-create = Anlegen
+board-detail-set = setzen
+board-wip-over = über dem Limit
+setting-label-fs-workbenches-board-detail-elements = Felder im Detailrahmen
+setting-about-fs-workbenches-board-detail-elements = Wie viele Feldwerte der Rahmen am Rand des Boards für eine Karte zeigt (er wächst; nichts wird verschluckt).
+board-move-to = Verschieben nach...
+board-move-soon = Karten verschieben: noch nicht fertig
+board-move-edge-prev = Keine Spalte davor
+board-move-edge-next = Keine Spalte danach
+board-lane-none = Ohne Bahn
+board-lanes-missing = Die Bahnliste fehlt: die Spalten werden ohne Bahnen gezeigt.

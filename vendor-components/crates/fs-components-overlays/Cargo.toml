@@ -1,0 +1,20 @@
+[package]
+name = "fs-components-overlays"
+description = "FreeSynergy widgets, overlays (cut out of fs-components-widgets): popover, tooltip, toast, dialogs, name dialog. Builds on fs-components-core; fs-components-widgets re-exports it."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+blinc_core.workspace = true
+blinc_layout.workspace = true
+blinc_cn.workspace = true
+blinc_theme.workspace = true
+fs-components-primitives = { path = "../fs-components-primitives", version = "0.8.1" }
+fs-components-core ={ path = "../fs-components-core", version = "0.8.1" }
+fs-components-styles = { path = "../fs-components-styles", version = "0.8.1" }
+fs-components-words = { path = "../fs-components-words", version = "0.8.1" }
+fs-components-mf2 = { path = "../fs-components-mf2", version = "0.8.1" }

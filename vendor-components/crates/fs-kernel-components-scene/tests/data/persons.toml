@@ -1,0 +1,10 @@
+# A block with a scope and no root: the persons of a group as markers.
+[scene]
+kind = "Person"
+scope = "group-1"
+
+[[scene.on]]
+signal = "scene.picked"
+of = "Person"
+activity = "Update"
+command = "person.select"

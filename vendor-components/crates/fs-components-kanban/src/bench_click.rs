@@ -1,0 +1,51 @@
+//! The click-to-move on the workbench, and the right to move asked live.
+//!
+//! Pattern: Facade methods of `BoardBench` (split from `bench.rs`) + Command (the same `place` as the mouse and the menu). The
+//! right to move (`supports(Move)`) is asked of the program before every gesture and a right taken back while a card is held is seen
+//! at once. `load` (reload, sync) runs through `with_source`: the program is not asked with the state lock held.
+
+use crate::Operation;
+use crate::bench::BoardBench;
+
+impl BoardBench {
+    /// Ask the program whether it takes moves now and tell the state (never with the lock held).
+    pub(crate) fn sync_rights(&self) {
+        let live = self.source.supports(Operation::Move);
+        self.lock().can_move = live;
+    }
+
+    /// The line under the board says moving is not supported yet (a card was clicked that cannot be moved).
+    pub fn say_move_soon(&self) {
+        self.lock().notice = Some(crate::state::Notice {
+            text: self.labels.move_soon.clone(),
+            undo: None,
+            refused: false,
+        });
+        self.refresh();
+    }
+
+    /// A click on column `column` while a card is held puts the card down there (the click-to-move). Nothing held: nothing happens.
+    pub fn click_cell(&self, column: &str) {
+        self.sync_rights();
+        let action = self.with_source(|s| s.click_cell(column, self.source.as_ref()));
+        self.perform(action);
+    }
+
+    /// A click on a card: with a card held it is a click on the card's column (put down there), otherwise it opens the card.
+    pub(crate) fn card_click(&self, card: &str) {
+        let column = {
+            let state = self.lock();
+            state.held().and_then(|_| {
+                state
+                    .lanes()
+                    .iter()
+                    .find(|l| l.items.iter().any(|i| i.key == card))
+                    .map(|l| l.key.clone())
+            })
+        };
+        match column {
+            Some(column) => self.click_cell(&column),
+            None => self.open(card),
+        }
+    }
+}

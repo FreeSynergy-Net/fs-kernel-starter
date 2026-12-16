@@ -1,0 +1,49 @@
+[package]
+name = "fs-components-filepicker"
+description = "FreeSynergy file chooser: one trait, the system dialog over xdg-desktop-portal (ashpd), a marked path field as fallback, a fake for tests; Blinc only in the optional `ui` part"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[features]
+default = ["portal", "ui"]
+# The system dialog (xdg-desktop-portal FileChooser over ashpd). Linux only: on other systems the feature changes nothing
+# and the path field (marked as provisional) is the answer.
+portal = ["dep:ashpd", "dep:tokio"]
+# The Blinc parts: `FilePickButton` and the view of the path field. The core (trait, request, fake, fallback) has no Blinc.
+ui = ["dep:blinc_layout", "dep:blinc_cn", "dep:fs-components-widgets", "dep:fs-components-primitives"]
+
+[dependencies]
+fs-components-words = { path = "../fs-components-words", version = "0.8.1" }
+fs-components-mf2 = { path = "../fs-components-mf2", version = "0.8.1" }
+blinc_layout = { workspace = true, optional = true }
+blinc_cn = { workspace = true, optional = true }
+fs-components-widgets = { path = "../fs-components-widgets", version = "0.8.1", optional = true }
+fs-components-primitives = { path = "../fs-components-primitives", version = "0.8.1", optional = true }
+
+# ashpd is pinned exactly (wrapper by pin + adapter, no fork). `default-features = false` keeps GTK, Wayland and pipewire out;
+# `tokio` makes zbus run on the tokio that is in the tree anyway, no second async runtime.
+[target.'cfg(target_os = "linux")'.dependencies]
+ashpd = { version = "=0.14.0", optional = true, default-features = false, features = ["tokio", "file_chooser"] }
+tokio = { version = "1", optional = true, default-features = false, features = ["rt", "time"] }
+
+[dev-dependencies]
+fs-components-render = { path = "../fs-components-render", version = "0.8.1" }
+blinc_core.workspace = true
+blinc_theme.workspace = true
+# `tests/ui_build.rs` calls `init_text_measurer`, which exists only with this feature; without it
+# `cargo clippy -p fs-components-filepicker --all-targets` alone does not build (the workspace union hid that).
+blinc_layout = { workspace = true, features = ["text_measurer"] }
+blinc_cn.workspace = true
+fs-components-widgets = { path = "../fs-components-widgets", version = "0.8.1" }
+
+[[test]]
+name = "worker"
+required-features = ["ui"]
+
+[[test]]
+name = "ui_build"
+required-features = ["ui"]

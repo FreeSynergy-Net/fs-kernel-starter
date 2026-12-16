@@ -2,7 +2,7 @@
 # Never finalizes, signs, tags or publishes (`contents: read` only). On a push of this branch and by hand.
 name: windows-smoke-probe
 on:
-  push: { branches: ["unreviewed/windows-smoke-start-test"], paths: [".github/workflows/windows-smoke-probe.yml"] }
+  push: { branches: ["unreviewed/windows-smoke-start-test", "unreviewed/windows-smoke-diag-2"], paths: [".github/workflows/windows-smoke-probe.yml"] }
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,3 +42,4 @@ jobs:
     with:
       plan: ${{ needs.plan.outputs.plan }}
       smoke-start-args: --description tests/data/fs-tasks --sample-data --picture {picture}
+# diag-2: components from the vendored branch unreviewed/render-uncaptured-error-v081 (prints wgpu-uncaptured-error lines)

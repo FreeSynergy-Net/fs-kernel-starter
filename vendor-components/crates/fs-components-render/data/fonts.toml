@@ -1,0 +1,23 @@
+# The family names behind the choice words of `fs.look.font` (`src/font.rs`): data, not code (CLAUDE.md 7a.10). The words and their
+# kind are declared ONCE, in the settings catalog; the reader is given that declaration. The key of a table is a declared word;
+# `family` is asked of the installed fonts by name and `fallbacks` follow it. `style` (the style's own fonts) is the default and has no entry: it is no family.
+# Only families that are open licences and already named by a style or by the mono list of the repo.
+[font.system]
+family = "sans-serif"
+fallbacks = []
+
+[font.inter]
+family = "Inter"
+fallbacks = ["Noto Sans", "DejaVu Sans"]
+
+[font.noto-sans]
+family = "Noto Sans"
+fallbacks = ["DejaVu Sans"]
+
+[font.dejavu-sans]
+family = "DejaVu Sans"
+fallbacks = []
+
+[font.atkinson]
+family = "Atkinson Hyperlegible"
+fallbacks = ["Noto Sans", "DejaVu Sans"]

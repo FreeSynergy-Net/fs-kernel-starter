@@ -1,0 +1,36 @@
+[package]
+name = "fs-components-calendar-grid"
+description = "FreeSynergy calendar grid component: month grid, week grid, day column with time axis, all-day row, multi-day spans; plain data in, Blinc stays behind this API"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+blinc_core.workspace = true
+blinc_layout.workspace = true
+blinc_cn.workspace = true
+fs-kernel-registry.workspace = true
+fs-types.workspace = true
+fs-components-when = { path = "../fs-components-when", version = "0.8.1" }
+fs-components-styles = { path = "../fs-components-styles", version = "0.8.1" }
+fs-components-fields = { path = "../fs-components-fields", version = "0.8.1" }
+fs-components-widgets = { path = "../fs-components-widgets", version = "0.8.1" }
+fs-components-core = { path = "../fs-components-core", version = "0.8.1" }
+fs-components-words = { path = "../fs-components-words", version = "0.8.1" }
+fs-components-primitives = { path = "../fs-components-primitives", version = "0.8.1" }
+fs-components-mf2 = { path = "../fs-components-mf2", version = "0.8.1" }
+# ISO 8601 week numbers: chrono's `iso_week` (the same crate and features as the widgets)
+chrono = { version = "0.4", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+fs-components-render = { path = "../fs-components-render", version = "0.8.1" }
+# The kit row: the views of the registry are the `views` of the block contract.
+fs-components-catalog = { path = "../fs-components-catalog", version = "0.8.1" }
+blinc_theme.workspace = true
+blinc_app.workspace = true
+wgpu = "26"
+blinc_animation.workspace = true
+image = { version = "0.25", default-features = false, features = ["png"] }

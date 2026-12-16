@@ -1,0 +1,49 @@
+[package]
+name = "fs-components-app"
+description = "FreeSynergy application shell (layer 4): window, navigation between screens, title bar and status line around workbenches; Blinc stays behind this API"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[features]
+# The window starts the writer of `FS_TEST_ACCESS_FILE` (see `fs-components-primitives`). Never in a release.
+test-access = ["fs-components-widgets/test-access"]
+# `AppWidget::play`: a described input played offscreen (needs a graphics adapter to run).
+play = ["dep:fs-components-replay", "dep:blinc_recorder"]
+
+[dependencies]
+fs-components-calendar-grid = { path = "../fs-components-calendar-grid", version = "0.8.1" }
+fs-components-when = { path = "../fs-components-when", version = "0.8.1" }
+fs-components-catalog = { path = "../fs-components-catalog", version = "0.8.1" }
+fs-components-core = { path = "../fs-components-core", version = "0.8.1" }
+fs-components-fields = { path = "../fs-components-fields", version = "0.8.1" }
+fs-components-commands = { path = "../fs-components-commands", version = "0.8.1" }
+fs-components-form = { path = "../fs-components-form", version = "0.8.1" }
+fs-components-mf2 = { path = "../fs-components-mf2", version = "0.8.1" }
+fs-components-primitives = { path = "../fs-components-primitives", version = "0.8.1" }
+fs-components-render = { path = "../fs-components-render", version = "0.8.1" }
+fs-settings = { path = "../fs-settings", version = "0.8.1" }
+fs-components-replay = { path = "../fs-components-replay", version = "0.8.1", features = ["headless"], optional = true }
+fs-components-widgets = { path = "../fs-components-widgets", version = "0.8.1" }
+fs-components-words = { path = "../fs-components-words", version = "0.8.1" }
+fs-types.workspace = true
+# a ruling of fs-settings is told to the states of an element (`setting_states.rs`)
+fs-kernel-decision.workspace = true
+blinc_app = { workspace = true, features = ["windowed"] }
+blinc_cn.workspace = true
+blinc_core.workspace = true
+blinc_layout.workspace = true
+blinc_theme.workspace = true
+blinc_recorder = { workspace = true, optional = true, features = ["headless"] }
+tracing = "0.1"
+
+[dev-dependencies]
+# the problem kind of the test reasons (`setting_states/tests.rs`)
+fs-kernel-registry.workspace = true
+image = { version = "0.25", default-features = false, features = ["png"] }
+tempfile = "3"
+fs-components-kanban = { path = "../fs-components-kanban", version = "0.8.1" }
+fs-components-styles = { path = "../fs-components-styles", version = "0.8.1" }

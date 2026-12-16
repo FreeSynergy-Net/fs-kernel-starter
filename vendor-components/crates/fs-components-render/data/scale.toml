@@ -1,0 +1,3 @@
+# The number of the scale (`src/scale.rs`): data, not code (CLAUDE.md 7a.10). `compact` is the density in percent while
+# `fs.look.compact` is on. The zoom bounds are NOT here: the declaration of `fs.look.zoom` (fs-settings catalog) is their one source.
+compact = 85

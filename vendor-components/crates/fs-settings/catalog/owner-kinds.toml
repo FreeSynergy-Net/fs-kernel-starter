@@ -1,0 +1,47 @@
+# The kinds of owners that declare settings: per kind the first part of its keys and where its packages are installed.
+# The order is the order in which owners of different kinds sort.
+# `one-folder = true`: all owners of the kind share the root; else each has `<root>/<name>`.
+# The roots of theme, frontend, motion and sound are provisional (S2a section 2: "later, the same rule").
+
+# A framework crate of every program (shell, look, session ...).
+[[kind]]
+key = "framework"
+prefix = "fs"
+root = "/usr/share/freesynergy/scaffold"
+one-folder = true
+
+# A module (ADR 0097 decision 3).
+[[kind]]
+key = "module"
+prefix = "module"
+root = "/usr/libexec/freesynergy/modules"
+
+# A theme package (ADR 0074).
+[[kind]]
+key = "theme"
+prefix = "theme"
+root = "/usr/share/freesynergy/themes/styles"
+
+# A program.
+[[kind]]
+key = "program"
+prefix = "program"
+root = "/usr/share/freesynergy/programs"
+
+# A frontend package (proposal, ADR 0094: it may bring its own settings).
+[[kind]]
+key = "frontend"
+prefix = "frontend"
+root = "/usr/share/freesynergy/frontends"
+
+# The motion settings (reduced motion, animation speed; ADR 0074; b7 decision O13).
+[[kind]]
+key = "motion"
+prefix = "motion"
+root = "/usr/share/freesynergy/motion"
+
+# A sound theme (ADR 0074; b7 decision O13).
+[[kind]]
+key = "sound-theme"
+prefix = "sound"
+root = "/usr/share/freesynergy/sounds"

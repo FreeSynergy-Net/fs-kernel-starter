@@ -1,0 +1,20 @@
+# The words of the command dialog, English (ADR 0057: MessageFormat 2). Every id needs a German twin in de.mf2.
+ask-save = Save
+ask-cancel = Cancel
+ask-required = This field is required.
+ask-add = Add another
+ask-remove = Remove
+ask-choose = Choose a person
+ask-nobody = Nobody chosen
+ask-locked = Locked
+ask-ok = OK
+ask-delete = Delete
+ask-color-0 = Red
+ask-color-1 = Orange
+ask-color-2 = Yellow
+ask-color-3 = Green
+ask-color-4 = Blue
+ask-color-5 = Purple
+ask-color-6 = Gray
+# The word the host says for fields in groups (a key of `Say`): the sentence of a lock without its own reason.
+reason.locked = Only a person with the right may change this.

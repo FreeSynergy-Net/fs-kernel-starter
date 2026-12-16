@@ -1,0 +1,24 @@
+[package]
+name = "fs-components-charts"
+description = "FreeSynergy charts (widget): a validated subset of Vega-Lite, parsed and laid out without a GUI, drawn on a Blinc canvas"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+serde_json = "1"
+fs-kernel-registry.workspace = true
+semver.workspace = true
+blinc_core.workspace = true
+blinc_layout.workspace = true
+blinc_theme.workspace = true
+
+[dev-dependencies]
+fs-components-render = { path = "../fs-components-render", version = "0.8.1" }
+blinc_app.workspace = true
+blinc_cn.workspace = true
+wgpu = "26"
+image = { version = "0.25", default-features = false, features = ["png"] }

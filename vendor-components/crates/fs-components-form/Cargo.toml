@@ -1,0 +1,27 @@
+[package]
+name = "fs-components-form"
+description = "FreeSynergy neutral form contract (no toolkit): FormInput, FormWrite, PlaceInfo, Clock, Key, Load and DrawCtx; fs-components-core re-exports it under the old paths."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+# The one word rule of a view name (`KindKey`).
+fs-types.workspace = true
+# `TargetType`, the type a reference field points to (`FieldInfo::target`).
+fs-interfaces = { version = "0.7.0", registry = "freesynergy" }
+fs-components-styles = { path = "../fs-components-styles", version = "0.8.1" }
+fs-components-words = { path = "../fs-components-words", version = "0.8.1" }
+fs-components-mf2 = { path = "../fs-components-mf2", version = "0.8.1" }
+# The component interfaces (CV-3): the decision standard (a state is told as a `Ruling`) and the one `TextKey`. All neutral, no toolkit.
+fs-components-commands = { path = "../fs-components-commands", version = "0.8.1" }
+fs-kernel-decision.workspace = true
+# `Keyed`, the key trait every problem kind has (the `no-say` kind of `Reason::no_say`).
+fs-kernel-registry.workspace = true
+
+[dev-dependencies]
+# The kit row of `ViewName` (`check_name`).
+fs-types = { workspace = true, features = ["conformance"] }

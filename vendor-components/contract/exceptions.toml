@@ -1,0 +1,41 @@
+# Names that appear in the source but are no class or id of a visual element. Each has its reason.
+[not-a-class]
+"fs-admin-command" = "name of a worker thread (`.name(..)`)"
+"fs-admin-reconnect" = "name of a worker thread (`.name(..)`)"
+"fs-app-context-outside" = "key of a Blinc state value (outside click), not an element"
+"fs-app-menu-outside" = "key of a Blinc state value (outside click), not an element"
+"fs-app-status-outside" = "key of a Blinc state value (outside click), not an element"
+"fs-components" = "crate name in a string of fs-components-render"
+"fs-components-kanban" = "name of the widget a form mounts (`WIDGET`), not an element"
+"fs-components-render" = "crate name at the start of a message of fs-components-render"
+"fs-software" = "name of a program in a message of fs-components-render"
+"fs-settings" = "crate name: file label of the shell catalog in fs-settings"
+"fs-types" = "crate name in a panic message of fs-settings"
+"fs-app-overlay-menu-outside" = "key of a Blinc state value (outside click), not an element"
+"fs-board" = "id of a widget handle (`id: ..`), prefix of the ids of the board workbench, not a class"
+"fs-columns" = "id of a widget handle (`id: ..`), prefix of the ids of the column table, not a class"
+"fs-dropdown" = "key of a widget instance (`InstanceKey::new(..)`) and prefix of ids and state keys, not a class"
+"fs-files-job" = "name of a worker thread (`.name(..)`)"
+"fs-lightbox" = "id of a widget handle (`id: ..`), not a class"
+"fs-map-tile" = "name of a worker thread (`.name(..)`)"
+"fs-map-watchdog" = "name of a worker thread (`.name(..)`)"
+"fs-share" = "id of a widget handle (`id: ..`), not a class"
+"fs-filepicker" = "name of a worker thread (`.name(..)`)"
+"fs-pick" = "id of a widget handle (`id: ..`), not a class"
+"fs-sortable" = "id of a widget handle (`id: ..`), not a class"
+"fs-toolcall" = "id of a widget handle (`id: ..`), not a class"
+"tabindex=0" = "BUG, not a class: `.class(\"tabindex=0\")` in file_manager/view/actions.rs tries to set an attribute; to be replaced by a real focus API in step 4"
+
+# Class names that have no place in the contract yet. Empty on purpose: a new name must be mapped or explained here.
+[unmapped]
+
+# Files whose fixed values are no violation (ADR 0074, section 2 and strategy 3 and 4). The reason starts with `style:` (a style
+# definition: it IS the style) or `content:` (a drawing of its own: the content belongs to the content). Read by contract/lib/contractlib/hard.py.
+[fixed-values]
+"crates/fs-components-widgets/src/icon_kind.rs" = "content: drawn icon of a kind of thing; its colours, line and shadow are the picture"
+"crates/fs-components-widgets/src/icon_export.rs" = "content: drawn icon; its colour is the picture"
+"crates/fs-components-styles/src/styles/craft_sheet.rs" = "style: the CSS sheet of Craft; the sheet IS the style"
+
+# Files whose COLOURS are content (colours the person chose in the data of a drawing); other fixed values of the file still count.
+# Charts need no row: charts/src/view/look.rs reads 7 theme colour tokens, there is no literal colour.
+[data-colours]

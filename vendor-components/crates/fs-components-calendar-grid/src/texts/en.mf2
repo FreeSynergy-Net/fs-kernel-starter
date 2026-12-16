@@ -1,0 +1,17 @@
+# The words of the calendar components, English (ADR 0057: MessageFormat 2). Every id needs its German counterpart in de.mf2.
+# One word, one id: the buttons of the grid, the timeline and the other calendar views all ask for the same ids.
+calendar-view-month = Month
+calendar-view-week = Week
+calendar-view-day = Day
+calendar-view-agenda = Agenda
+calendar-today = Today
+calendar-previous = Previous
+calendar-next = Next
+calendar-week-short = Wk
+calendar-all-day = All day
+calendar-empty = Nothing planned
+calendar-more = +{$n}
+
+calendar-colour-unreadable = Items with a colour that could not be read (shown without colour): {$n}
+calendar-colour-faint = Items with a colour that is hard to see in this style (with an outline): {$n}
+calendar-drag-unsupported = That does not work here.

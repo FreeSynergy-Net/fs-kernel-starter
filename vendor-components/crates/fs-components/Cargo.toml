@@ -1,0 +1,83 @@
+[package]
+name = "fs-components"
+description = "The one entry point of fs-components for programs: re-exports Blinc (pinned once, at one tag) so a program needs no blinc_* dependency and no [patch] line"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+blinc_animation.workspace = true
+blinc_app.workspace = true
+blinc_cn.workspace = true
+blinc_core.workspace = true
+blinc_layout.workspace = true
+blinc_noto_emoji.workspace = true
+blinc_theme.workspace = true
+
+# The views: which widget of the block contract is drawn by which component (`views()`). The host asks the catalog for the widget of a
+# block and this table for the component; a program that only wants Blinc leaves the feature off and gets no component crate.
+[features]
+default = []
+# The colours of the code editor by media type; off = plain text there.
+syntect = ["fs-components-workbenches?/syntect"]
+views = [
+    "dep:fs-components-app",
+    "dep:fs-components-calendar-grid",
+    "dep:fs-components-core",
+    "dep:fs-components-kanban",
+    "dep:fs-components-timeline",
+    "fs-components-kanban/form",
+    "dep:fs-components-lists",
+    "dep:fs-components-widgets",
+    "dep:fs-components-workbenches",
+]
+
+[dependencies.fs-components-app]
+path = "../fs-components-app"
+version = "0.8.1"
+optional = true
+
+[dependencies.fs-components-calendar-grid]
+path = "../fs-components-calendar-grid"
+version = "0.8.1"
+optional = true
+
+[dependencies.fs-components-core]
+path = "../fs-components-core"
+version = "0.8.1"
+optional = true
+
+[dependencies.fs-components-kanban]
+path = "../fs-components-kanban"
+version = "0.8.1"
+default-features = false
+optional = true
+
+[dependencies.fs-components-lists]
+path = "../fs-components-lists"
+version = "0.8.1"
+optional = true
+
+[dependencies.fs-components-widgets]
+path = "../fs-components-widgets"
+version = "0.8.1"
+optional = true
+
+[dependencies.fs-components-workbenches]
+path = "../fs-components-workbenches"
+version = "0.8.1"
+optional = true
+
+[dev-dependencies]
+fs-components-render = { path = "../fs-components-render", version = "0.8.1" }
+fs-components-catalog = { path = "../fs-components-catalog", version = "0.8.1" }
+fs-components-styles = { path = "../fs-components-styles", version = "0.8.1" }
+fs-components-words = { path = "../fs-components-words", version = "0.8.1" }
+
+[dependencies.fs-components-timeline]
+path = "../fs-components-timeline"
+version = "0.8.1"
+optional = true

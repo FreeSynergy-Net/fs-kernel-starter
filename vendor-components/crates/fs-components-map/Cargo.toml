@@ -1,0 +1,26 @@
+[package]
+name = "fs-components-map"
+description = "FreeSynergy component Karte (ADR 0066): the map view (Web-Mercator tiles, vector tiles decoded from MVT, markers, pan and zoom) and its surface for the window shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+blinc_core.workspace = true
+blinc_layout.workspace = true
+blinc_theme.workspace = true
+fs-components-widgets = { path = "../fs-components-widgets", version = "0.8.1" }
+fs-components-app = { path = "../fs-components-app", version = "0.8.1" }
+mvt-reader = "2"
+geo-types = "0.7"
+
+[dev-dependencies]
+fs-components-render = { path = "../fs-components-render", version = "0.8.1" }
+blinc_app.workspace = true
+blinc_cn.workspace = true
+mvt = "0.15"
+wgpu = "26"
+image = { version = "0.25", default-features = false, features = ["png"] }

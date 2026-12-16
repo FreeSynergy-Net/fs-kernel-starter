@@ -1,0 +1,12 @@
+# The package is rooted HERE, in `contract/`, so a packaged crate carries the contract files where they are: one source, no copy
+# and no symlink (a symlink breaks a Windows checkout). The tools of this folder (Python, markdown) are not part of the package.
+[package]
+name = "fs-components-contract"
+description = "The files of the FreeSynergy block contract (contract.toml and the block files), compiled in as text. Data only; fs-components-catalog reads them and re-exports them."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+include = ["/src/lib.rs", "/contract.toml", "/blocks/*.toml"]

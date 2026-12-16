@@ -1,0 +1,22 @@
+[package]
+name = "fs-components-rich"
+description = "The RichTextEditor building block of FreeSynergy, stage 1: a living writing surface over the typed block tree of fs-components-editor (headings, lists, tasks, code, quotes, rules, shortcuts, a cursor over the blocks); styles follow the theme"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+blinc_core.workspace = true
+blinc_layout.workspace = true
+blinc_theme.workspace = true
+fs-components-editor = { path = "../fs-components-editor", version = "0.8.1" }
+fs-components-styles = { path = "../fs-components-styles", version = "0.8.1" }
+
+[dev-dependencies]
+fs-components-widgets = { path = "../fs-components-widgets", version = "0.8.1" }
+blinc_app.workspace = true
+fs-components-render = { path = "../fs-components-render", version = "0.8.1" }
+image = { version = "0.25", default-features = false, features = ["png"] }
