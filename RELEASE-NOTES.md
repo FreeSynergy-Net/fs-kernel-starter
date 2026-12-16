@@ -10,7 +10,7 @@ This is a working version of FreeSynergy, meant for trying things out. So far it
 
 What is new since v0.9.0 (details in CHANGELOG.md, section 0.10.0). Written with AI help (Claude Sonnet 5.5).
 
-- The first start of a new account asks for your name in the window.
+- The first start of a new account asks for your name in the window. Tried on Linux with the keyboard only, not with a mouse. The name field has no focus at first: press Tab or click into it.
 - Letters no longer vanish in open windows; the program sets BLINC_MOTION_PROMOTION=1 for itself unless you have set it.
 - When the graphics card cannot be used (Windows, software renderer only), no window is opened: the program ends with exit code 4 and says what the window needs. To try anyway, set FS_STARTER_TRY_WINDOW=1. Started without a terminal, the sentence appears as a message box (Windows, macOS) or a desktop notification (Linux). The refusal and the notification have not been tried on a real machine yet.
 - A frontend or look chosen for one program only is followed when that program starts.
@@ -20,8 +20,10 @@ Honest note: session, help, MCP and the update source are still placeholders (`-
 
 Neu seit v0.9.0 (Details im CHANGELOG.md, Abschnitt 0.10.0). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
-- Beim ersten Start eines neuen Kontos fragt das Fenster nach deinem Namen.
+- Beim ersten Start eines neuen Kontos fragt das Fenster nach deinem Namen. Ausprobiert unter Linux nur mit der Tastatur, nicht mit der Maus. Das Namensfeld ist am Anfang nicht angewählt: Tab drücken oder hineinklicken.
 - In offenen Fenstern verschwinden keine Buchstaben mehr; das Programm setzt BLINC_MOTION_PROMOTION=1 für sich selbst, sofern du die Variable nicht gesetzt hast.
 - Kann die Grafikkarte nicht genutzt werden (Windows, nur Software-Renderer), wird kein Fenster geöffnet: das Programm endet mit Exit-Code 4 und sagt, was das Fenster braucht. Zum Trotzdem-Versuchen FS_STARTER_TRY_WINDOW=1 setzen. Ohne Terminal gestartet, erscheint der Satz als Meldungsfenster (Windows, macOS) oder als Desktop-Benachrichtigung (Linux). Ablehnung und Benachrichtigung wurden noch nicht auf einem echten Rechner ausprobiert.
 - Ein nur für ein Programm gewähltes Frontend oder Aussehen gilt beim Start dieses Programms.
 - Bekannter Fehler: Ein Doppelklick auf eine Zeile leert die Tabellenlisten (Dateien, Gruppen, Personen); nach erneutem Öffnen des Fensters sind die Zeilen wieder da. Die Behebung folgt im nächsten Release.
+
+Ehrlicher Hinweis: Sitzung, Hilfe, MCP und Update-Quelle sind noch Platzhalter (`--check-system` meldet sie gelb). Der Host findet und startet unter Windows noch keinen Modul-Dienst. Ein mit `--modules` oder `--only-modules` angegebener Ordner wird wie ein installierter behandelt; die Besitzer-Prüfung kommt vor V1. Vorabversion, nicht für den Produktivbetrieb. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).

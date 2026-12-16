@@ -31,6 +31,13 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] N7: the Windows message box waits for OK with no limit, so a session without a person (service, scheduled task) would hang: ask first whether the session is interactive.
 - [ ] N8: a Linux desktop may read the notification body as markup: escape the values (the adapter names come from the driver).
 
+## First start (T4, 16.12.2026)
+
+- [ ] The name field of the first-start window has no focus when the window opens (forms; Tab needed).
+- [ ] "This field is required." stays visible while the name is typed (forms).
+- [ ] After the confirm the window title stayed "Set up this installation" (forms).
+- [ ] First-start log: settings `store-unreachable` lines before "me" exists, `remember-unavailable` at start, one doubled prefix `fs-starter: fs-starter: hold`.
+
 ## Settings, themes and frontend choice
 
 - [ ] S-1: a settings-backed `Preference` replaces `NoPreference` (shell.rs): the starter reads the frontend choice from `fs.shell.frontend` and the look from `fs.look.*`. Acceptance: installed package, change the setting, the next start uses it, proven by a test.
