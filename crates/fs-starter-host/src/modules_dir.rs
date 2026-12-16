@@ -5,6 +5,9 @@
 //! Pattern: Value Object with a Parser (the two words in, one folder choice out; nothing else of the host spells the flag names).
 
 use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+use fs_starter::Exit;
 
 /// The word that adds a folder of bundled modules next to the system folder.
 pub(crate) const FLAG_ADD: &str = "--modules";
@@ -97,6 +100,28 @@ impl ModulesDir {
             },
         }
     }
+}
+
+/// The words without the folder of modules, and the folder; wrong words end the start with the code of wrong words.
+pub(crate) fn take_folder(args: &[String]) -> Result<(Vec<String>, Option<ModulesDir>), ExitCode> {
+    ModulesDir::strip(args).map_err(|why| {
+        eprintln!("fs-starter: {why}\nTry `fs-starter --help`.");
+        ExitCode::from(Exit::USAGE.code())
+    })
+}
+
+/// The line when the folder of modules is named for anything but a window with real data.
+const MODULES_REFUSED: &str = "modules-dir-window-only: --modules / --only-modules go with a window start (--description or --program) without --sample-data; sample data attaches no module";
+
+/// The folder of modules was named for a command that has no window with real data: said, exit `Exit::USAGE`.
+pub(crate) fn refused() -> ExitCode {
+    eprintln!("fs-starter: {MODULES_REFUSED}\nTry `fs-starter --help`.");
+    ExitCode::from(Exit::USAGE.code())
+}
+
+/// Whether the command may carry a folder of modules: a window that is not `--sample-data`.
+pub(crate) fn takes_modules(command: &fs_forms_run::Command) -> bool {
+    matches!(command, fs_forms_run::Command::Window(c) if !c.sample_data)
 }
 
 #[cfg(test)]
