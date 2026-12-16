@@ -49,18 +49,6 @@ mod service {
         groups: Rc<Groups>,
     }
 
-    /// The package door ([`crate::packages`]): the module name `packages` serves it instead of the groups data.
-    struct Door {
-        _beat: Heartbeat,
-    }
-
-    impl PerConnection for Door {
-        fn bootstrap(&mut self, _: &Caller) -> capnp::capability::Client {
-            let root: form_source::Client = new_client(crate::packages::Packages);
-            root.client
-        }
-    }
-
     /// The service: a new [`Fake`] for each connection, so two windows are two connections and `introduce` holds for one of them.
     struct Per {
         mode: String,
@@ -273,9 +261,7 @@ mod service {
         }
         if module == "packages" {
             return run_until_signal_serving(&socket.clone(), serving, || async move {
-                Ok(Door {
-                    _beat: Heartbeat::start(&socket)?,
-                })
+                Ok(crate::packages::Door::new(Heartbeat::start(&socket)?))
             });
         }
         run_until_signal_serving(&socket.clone(), serving, || async move {

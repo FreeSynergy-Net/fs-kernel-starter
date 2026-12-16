@@ -9,8 +9,28 @@
 
 use std::io::Write;
 
+use capnp_rpc::new_client;
 use fs_interfaces::forms::FORM_SOURCE_LEVEL;
 use fs_interfaces::formsource_capnp::form_source;
+use fs_rpc::{Caller, Heartbeat, PerConnection};
+
+/// The service of the package door: the module name `packages` serves it instead of the groups data.
+pub struct Door {
+    _beat: Heartbeat,
+}
+
+impl Door {
+    pub fn new(beat: Heartbeat) -> Self {
+        Self { _beat: beat }
+    }
+}
+
+impl PerConnection for Door {
+    fn bootstrap(&mut self, _: &Caller) -> capnp::capability::Client {
+        let root: form_source::Client = new_client(Packages);
+        root.client
+    }
+}
 
 /// The revision the door expects for `record`.
 fn current(record: &str) -> String {
@@ -64,7 +84,7 @@ fn decide(command: &str, record: &str, expect: &str) -> Option<&'static str> {
 
 /// One connection of the package door.
 #[derive(Clone, Copy)]
-pub struct Packages;
+struct Packages;
 
 #[allow(clippy::unused_async_trait_impl)] // the generated trait wants async methods
 impl form_source::Server for Packages {
