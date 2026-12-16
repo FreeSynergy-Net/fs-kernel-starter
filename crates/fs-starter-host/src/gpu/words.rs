@@ -140,11 +140,12 @@ mod tests {
 
     #[test]
     fn the_notice_is_worded_in_en_and_de_and_speaks_of_lines_only_where_they_are() {
-        for (language, above) in [("en", "above"), ("de", "oben")] {
+        // the lines are recognised by their prefix: "above" also stands in what Windows needs ("DirectX 12 or above")
+        for language in LANGUAGES {
             let said = notice(&Report::empty(), &locale(language));
             assert!(!said.title.is_empty() && said.title != WINDOW_NOT_OPENED_TITLE);
-            assert!(said.beside_lines.contains(above), "{}", said.beside_lines);
-            assert!(!said.alone.contains(above), "{}", said.alone);
+            assert!(said.beside_lines.contains("gpu:"), "{}", said.beside_lines);
+            assert!(!said.alone.contains("gpu:"), "{}", said.alone);
             for text in [&said.beside_lines, &said.alone] {
                 assert!(text.contains("FS_STARTER_TRY_WINDOW"), "{text}");
                 assert!(!text.contains('{'), "every placeholder is filled: {text}");
