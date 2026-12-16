@@ -13,9 +13,18 @@ pub(super) struct Report {
 }
 
 impl Report {
-    /// Lists the adapters of this machine and judges them for this operating system.
+    /// Lists the adapters of the backends this operating system needs (only those are started) and judges them.
     pub(super) fn survey() -> Self {
-        let found = survey::adapters();
+        Self::survey_of(survey::Scope::Needed)
+    }
+
+    /// After a graphics failure: every backend this build knows, so the report shows what else the machine has.
+    pub(super) fn survey_all() -> Self {
+        Self::survey_of(survey::Scope::All)
+    }
+
+    fn survey_of(scope: survey::Scope) -> Self {
+        let found = survey::adapters(scope);
         let listed = found.is_some();
         Self::of(
             rules(),
@@ -39,6 +48,11 @@ impl Report {
     /// A report that says nothing (no survey was asked for).
     pub(super) fn empty() -> Self {
         Self { lines: Vec::new() }
+    }
+
+    /// Nothing was surveyed.
+    pub(super) fn is_empty(&self) -> bool {
+        self.lines.is_empty()
     }
 
     #[cfg(test)]

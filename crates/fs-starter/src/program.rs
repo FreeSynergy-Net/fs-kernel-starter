@@ -27,7 +27,7 @@ impl Exit {
     /// The window ended on a graphics failure (no usable graphics card, a lost device): the words say it; before, the process died with a panic and 101.
     pub const GRAPHICS: Self = Self(4);
 
-    /// A frontend's exit code: 0 to 255 as it is, anything else (a signal, out of range) is [`Exit::FAILED`].
+    /// A frontend's exit code (0 done, 1 failed, 2 wrong words, 3 contract, 4 graphics): 0 to 255 as it is, anything else (a signal, out of range) is [`Exit::FAILED`].
     #[must_use]
     pub fn of_frontend(code: i32) -> Self {
         u8::try_from(code).map_or(Self::FAILED, Self)
