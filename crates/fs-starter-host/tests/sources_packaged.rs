@@ -99,7 +99,7 @@ impl Drop for Foreign {
 #[test]
 fn another_program_file_on_the_socket_of_a_packaged_module_gets_nothing_over_the_held_handle() {
     let s = setup("cards", FORMS, &commands_of("cards", "card.move"), 20000);
-    let elsewhere = tempfile::Builder::new().prefix("he").tempdir().unwrap();
+    let elsewhere = support::runtime::Runtime::new();
     let foreign: PathBuf = elsewhere.path().join("service");
     place_program(&fake_module(), &foreign);
     let window = s

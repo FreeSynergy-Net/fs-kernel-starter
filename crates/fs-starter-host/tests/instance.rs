@@ -225,7 +225,7 @@ fn t7_without_a_runtime_folder_the_program_starts_and_says_single_instance_off()
 
 #[test]
 fn t9_a_second_start_of_the_picture_against_a_held_package_hands_over_and_exits_0() {
-    let runtime = tempfile::tempdir().unwrap();
+    let runtime = support::runtime::Runtime::new();
     let guard = first(claim(Some(&at(runtime.path(), "tasks")), &[], times()));
     let png = runtime.path().join("never.png");
     let _no_reclaim = no_fork_meanwhile();

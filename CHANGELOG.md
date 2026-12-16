@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- Tests only (CLAUDE.md 4a2): the tests that start a host or a module service keep their runtime folder below `XDG_RUNTIME_DIR` of the person (short paths: a socket path is limited to about 100 characters) or `CARGO_TARGET_TMPDIR`, never /tmp (`tests/support/runtime.rs`, ONE helper), and end what runs in it by socket (`fs_rpc::stop_server`) before the folder is removed; before, `tests/sample_window.rs` left 4 settings/person services per run, hours old, unreachable. No code of the starter changed. Written with AI help, Claude Sonnet 5.5.
 - Tests only (WIN-HOST slice 1, workflow bugfix/feature; AI-assisted by Claude Sonnet 5.5): a system frontend is `Trust::Packaged` only through the same `SystemPlaces::check` as a module, now also for a writable `frontends` folder or its parent on Unix (`xdg_trust.rs`) and, new, on Windows (`xdg_trust_windows.rs`, run by the `windows` job): closed anchor gives Packaged; a frontends folder, program folder, manifest or anchor that Users or Everyone may write, or a junction as the program folder, gives LocalUnchecked; the default system level without `XDG_DATA_DIRS` is `<anchor>\frontends`. No code change: the check for frontends was already the one of modules.
 - Fix (advisor card C-6): the setting word `resource:<word>` is turned into a `ThemeKind` by `ThemeKind::from_key` of the styles crate (its one owner), not by a copy of its table in `look_registry.rs`; no behaviour change, new test `look_registry::tests`. Written with AI help, Claude Sonnet 5.5.
 

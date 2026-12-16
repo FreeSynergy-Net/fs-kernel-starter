@@ -122,7 +122,7 @@ fn plain(text: &str) -> String {
 
 #[test]
 fn a_start_is_not_handed_to_a_window_of_the_replaced_file() {
-    let runtime = tempfile::tempdir().unwrap();
+    let runtime = support::runtime::Runtime::new();
     let (_holder, program) = upgraded_under_an_open_window(runtime.path());
     let out = start(&program, runtime.path());
     let err = plain(&support::text(&out.stderr));
@@ -145,7 +145,7 @@ fn a_start_is_not_handed_to_a_window_of_the_replaced_file() {
 
 #[test]
 fn a_third_start_reaches_the_window_behind_the_replaced_one() {
-    let runtime = tempfile::tempdir().unwrap();
+    let runtime = support::runtime::Runtime::new();
     let (_holder, program) = upgraded_under_an_open_window(runtime.path());
     let Ok(Claim::First(second)) = claim_with(
         Some(&at(runtime.path(), "tasks.window-2")),

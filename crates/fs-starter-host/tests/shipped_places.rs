@@ -17,7 +17,7 @@ const NAME: &str = "no-such-program-of-a-test";
 
 /// A copy of `binary` with the made-up data package in `test-system/programs/` next to it, started with `--program NAME --check`.
 fn answer(binary: &Path) -> String {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = support::runtime::Runtime::new();
     let package = dir.path().join("test-system").join("programs").join(NAME);
     std::fs::create_dir_all(&package).unwrap();
     let scaffold = format!("[program]\nname = \"{NAME}\"\n");

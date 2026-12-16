@@ -86,7 +86,7 @@ fn give() {
 
 pub struct Install {
     pub dir: TempDir,
-    pub runtime: TempDir,
+    pub runtime: super::runtime::Runtime,
 }
 
 /// `commands.json` of a module of this version (one command of its own name space).
@@ -107,7 +107,7 @@ pub fn groups() -> String {
 /// every inheritable handle, also the write end of a pipe) would keep a pipe open after the host ended, and `Command::output` would wait for
 /// the end of that service. A file has no end to wait for.
 fn output_of(c: &mut std::process::Command) -> std::io::Result<Output> {
-    let dir = tempfile::tempdir()?;
+    let dir = super::runtime::tempdir();
     let (out, err) = (dir.path().join("out"), dir.path().join("err"));
     let mut child = c
         .stdin(std::process::Stdio::null())
@@ -143,7 +143,7 @@ impl Install {
     pub fn new() -> Self {
         #[cfg(windows)]
         take();
-        let dir = tempfile::tempdir().unwrap();
+        let dir = super::runtime::tempdir();
         place_program(
             &test_host(),
             &fs_starter::program_file(dir.path(), "fs-starter"),
@@ -151,7 +151,7 @@ impl Install {
         std::fs::create_dir(dir.path().join("modules")).unwrap();
         Self {
             dir,
-            runtime: tempfile::tempdir().unwrap(),
+            runtime: super::runtime::Runtime::new(),
         }
     }
 
@@ -179,7 +179,7 @@ impl Install {
 
     /// The copied host with `args`; `env` is set on top of a clean environment (no session, own HOME and runtime folder).
     pub fn run(&self, args: &[&str], scheme: &str, env: &[(&str, &str)]) -> Output {
-        let home = tempfile::tempdir().unwrap();
+        let home = super::runtime::tempdir();
         let mut c =
             std::process::Command::new(fs_starter::program_file(self.dir.path(), "fs-starter"));
         c.args(args)
