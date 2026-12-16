@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+- Pins fs-kernel-forms v0.13.0 and fs-kernel-components v0.11.0. Changed (behaviour): a double click no longer empties a table list (the known fault of 0.10.0). Written with AI help, Claude Sonnet 5.5.
+- The window can show another scope of a list (`Writer::open_scope`): the module is asked once on trial, a refusal leaves the list as it was. Entering a folder in the files program does not work yet: fs-module-files 0.1.0 does not offer `files.list` on a row. Written with AI help, Claude Sonnet 5.5.
+- Releases are signed with a named purpose (release caller on fs-tool-release d2a5b2da). Written with AI help, Claude Sonnet 5.5.
 - Changed (behaviour): every command of a referred record asks first. An install shows what comes along (without the record itself), also when that is nothing; a removal (`access = delete`) asks without a list; a list of names without a revision turns the button off with the reason. Written with AI help, Claude Sonnet 5.5.
 - Fix (changed behaviour): a command sent with the revision of the shown row never arrived (its connection was not opened), so no install with a revision could run; a set that changed is now said as such. Written with AI help, Claude Sonnet 5.5.
 - The names of referred records are read by one worker per module, in turn; a failed name is asked again (3 times, 500 ms apart, `Limits`). Written with AI help, Claude Sonnet 5.5.

@@ -2,6 +2,10 @@
 
 **Arbeitsversion / Working version** (nur oberflächlich getestet, kann sich ändern / only lightly tested, may change)
 
+- A double click on a row no longer empties the table lists. Opening a folder by double click does not work yet. Written with AI help (Claude Sonnet 5.5).
+- Ein Doppelklick auf eine Zeile leert die Tabellenlisten nicht mehr. Ein Ordner lässt sich per Doppelklick noch nicht öffnen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+- The install buttons exist, but installing has not yet been proven on a real system. Written with AI help (Claude Sonnet 5.5).
+- Die Knöpfe zum Installieren sind da, aber das Installieren ist noch auf keinem echten System nachgewiesen. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - A program entry in the installer now has buttons: Install, Remove and Open (starts the installed program). Installing does not work yet with the packages module running on its own: it cannot reach the catalog and says so. Written with AI help (Claude Sonnet 5.5).
 - Ein Programm im Installer hat jetzt Knöpfe: Installieren, Entfernen und Öffnen (startet das installierte Programm). Das Installieren geht mit dem eigenständig laufenden Paket-Modul noch nicht: es erreicht den Katalog nicht und sagt das auch. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 - Every button of a program entry now asks before it does anything: Install shows what comes along, Remove asks for a yes. Written with AI help (Claude Sonnet 5.5).

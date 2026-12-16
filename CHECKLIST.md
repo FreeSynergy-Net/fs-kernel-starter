@@ -122,3 +122,8 @@ Open items for 0.7.0 stay `[ ]` until the 0.7.0 branch has landed.
 - [x] 2026-12-16: tests that start a service use `support::runtime::Runtime` (a folder below `XDG_RUNTIME_DIR` or `CARGO_TARGET_TMPDIR`, ends its services by socket before it goes); `sample_window`: 4 orphans per run before, 0 after. Open: the unit tests in `src/` and the tests that only claim a place (`instance.rs` claims) still use `tempfile::tempdir()` in /tmp (small files, no service).
 - [ ] 16.12. The settings service (and the person service it starts) needs an idle end (`Serving::with_idle_timeout`): card in fs-module-setting (owner C1/controller), not here.
 - [ ] 16.12. `tests/support/inproc.rs` keeps its runtime folder in a `static OnceLock<TempDir>` that is never dropped: one empty folder (and `reads.log`) per test binary stays under `XDG_RUNTIME_DIR` (before: in /tmp); end it with an `atexit`-free guard (a per-test `InProc` folder) or clean it in the helper.
+
+## Forms 0.13.0 pin (16.12.2026)
+
+- [ ] Builds only once fs-module-setting is released for fs-kernel-components 0.11.0; then `cargo update` the settings crates, move the `fs-setting-service` tag and the lock expectations in `crates/fs-starter/tests/pins.rs`.
+- [ ] Entering a folder by double click: the starter side (`Writer::open_scope`) is done; fs-module-files must offer `files.list` on a row and take the record as its folder, and fs-files may need `trigger = "open"`.

@@ -42,8 +42,8 @@ fn sources_of(name: &str) -> Vec<String> {
 
 const ROOT: &str = include_str!("../../../Cargo.toml");
 const REG: &str = "registry+https://github.com/FreeSynergy-Net/fs-crates@";
-const COMPONENTS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.10.0#f8eb110f0c751760c2257e47d01953ce25ff15fa@0.10.0";
-const FORMS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.12.0#abf60337141601ac81ec606ec34b62184d591c3d@0.12.0";
+const COMPONENTS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.11.0#6e505af46a858ee3c57da4b6a9d489b3aa59d6d1@0.11.0";
+const FORMS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.13.0#3754ee1db08d0021846c324afe9f0e17b7787b3b@0.13.0";
 const SETTING_GIT: &str = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.10.0#8e3735fe599f649e9bf02c0af95b5a61bc0fe810@0.10.0";
 
 /// Each lifted library is its registry version, or its tag at exactly the commit of that tag (forms and components: not served by the registry).
@@ -102,7 +102,7 @@ fn the_conformance_and_the_types_come_from_the_registry() {
     assert!(source_of("fs-types").starts_with(REG));
 }
 
-/// The `[patch]` of the workspace: ONE section (our registry source), exactly the four component names, each on the components tag v0.10.0
+/// The `[patch]` of the workspace: ONE section (our registry source), exactly the four component names, each on the components tag v0.11.0
 /// (the git crates of forms and components ask for them by path; without the block the graph holds two copies with unequal types).
 #[test]
 fn the_only_patch_is_the_four_component_names_on_the_components_tag() {
@@ -129,7 +129,7 @@ fn the_only_patch_is_the_four_component_names_on_the_components_tag() {
         "fs-components-commands",
     ]
     .map(|name| {
-        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-kernel-components\", tag = \"v0.10.0\" }}")
+        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-kernel-components\", tag = \"v0.11.0\" }}")
     });
     assert_eq!(lines, want);
 }
