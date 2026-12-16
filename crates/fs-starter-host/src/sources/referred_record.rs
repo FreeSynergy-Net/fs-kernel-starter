@@ -106,11 +106,7 @@ impl ReferredRecord {
     ///
     /// # Errors
     /// [`Unshowable`]: a name cannot be read as a record, or names are listed and the read gave no revision.
-    pub(super) fn along(
-        &self,
-        id: &RecordId,
-        removes: bool,
-    ) -> Result<Vec<RecordId>, Unshowable> {
+    pub(super) fn along(&self, id: &RecordId, removes: bool) -> Result<Vec<RecordId>, Unshowable> {
         if removes {
             return Ok(Vec::new());
         }
@@ -161,7 +157,10 @@ mod tests {
             vec![],
             Some(&[("with", "fs-x, fs-a, fs-b")]),
         ));
-        assert_eq!(r.along(&id("fs-x"), false).unwrap(), [id("fs-a"), id("fs-b")]);
+        assert_eq!(
+            r.along(&id("fs-x"), false).unwrap(),
+            [id("fs-a"), id("fs-b")]
+        );
         let alone = ReferredRecord::saying(vec![], None);
         assert_eq!(alone.along(&id("fs-x"), false).unwrap(), []);
     }

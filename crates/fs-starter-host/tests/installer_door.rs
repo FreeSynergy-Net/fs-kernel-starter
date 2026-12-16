@@ -8,9 +8,7 @@
 mod support;
 use std::sync::OnceLock;
 
-use fs_forms_run::{
-    ActionState, Companions, ReferencedAction, Sources as _, accepted, refused,
-};
+use fs_forms_run::{ActionState, Companions, ReferencedAction, Sources as _, accepted, refused};
 use fs_interfaces::module::{RecordId, TargetType};
 use fs_starter_host::read_package;
 use fs_starter_host::sources::{ReferencedActions as _, StarterSources};
@@ -65,7 +63,11 @@ fn actions(s: &StarterSources, name: &str) -> Vec<ReferencedAction> {
 }
 
 fn named(companions: &Companions) -> Vec<&str> {
-    companions.all().iter().map(|c| c.record().as_str()).collect()
+    companions
+        .all()
+        .iter()
+        .map(|c| c.record().as_str())
+        .collect()
 }
 
 /// The yes of the confirm step of `action`.
@@ -96,9 +98,16 @@ fn the_revision_the_person_saw_is_accepted() {
     let all = actions(&s, "fs-app");
     assert_eq!(all.len(), 1, "install only");
     assert_eq!(named(all[0].brings().unwrap()), ["fs-lib-a"]);
-    assert_eq!(sent("fs-app"), Vec::<String>::new(), "drawing sends nothing");
+    assert_eq!(
+        sent("fs-app"),
+        Vec::<String>::new(),
+        "drawing sends nothing"
+    );
     assert_eq!(yes(&all[0]), accepted());
-    assert_eq!(sent("fs-app"), ["invoked package.install fs-app seen:fs-app"]);
+    assert_eq!(
+        sent("fs-app"),
+        ["invoked package.install fs-app seen:fs-app"]
+    );
 }
 
 #[test]
@@ -116,7 +125,10 @@ fn a_yes_to_another_set_than_the_one_shown_sends_nothing() {
     let ActionState::Enabled(invoke) = all[0].state() else {
         panic!("off")
     };
-    assert_eq!(invoke.invoke(&Companions::default()), refused("set-changed"));
+    assert_eq!(
+        invoke.invoke(&Companions::default()),
+        refused("set-changed")
+    );
     assert_eq!(sent("fs-other"), Vec::<String>::new());
 }
 
