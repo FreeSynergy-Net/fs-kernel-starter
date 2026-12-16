@@ -19,6 +19,7 @@ mod follow;
 mod held;
 mod hold_spec;
 mod home;
+mod installed_program;
 mod installer_actions;
 mod invoke;
 mod invoke_if;

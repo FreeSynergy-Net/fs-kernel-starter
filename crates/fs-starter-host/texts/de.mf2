@@ -25,5 +25,6 @@ host-gpu-wants-windows = DirectX 12 oder höher
 host-gpu-wants-linux = Vulkan oder OpenGL
 host-gpu-wants-macos = Metal
 host-gpu-wants-unknown = ein Grafiksystem, das das Fenster nutzen kann
+common.open = Öffnen
 common.install = Installieren
 host-action-set-unreadable = Was mitkommt, lässt sich nicht anzeigen, darum wird nichts installiert

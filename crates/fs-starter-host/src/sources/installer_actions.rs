@@ -1,5 +1,5 @@
 //! The port `ReferencedActions` of forms on the host: the commands the owner of a referred record allows (with the set the person is
-//! shown and the revision of the SAME read as `expect`).
+//! shown and the revision of the SAME read as `expect`), and the host's own "Open" for an installed program.
 //!
 //! Pattern: Adapter (the host's mediator [`super::referenced`] as the forms port) + Command (one object per press).
 //!
@@ -16,6 +16,7 @@ use fs_forms_run::{
 use fs_interfaces::module::{RecordId, TargetType};
 use fs_types::{BasicValue as _, Language, Line, Text};
 
+use super::installed_program::{InstalledProgram, InstalledPrograms};
 use super::outdated_words::told;
 use super::referenced::{Action, Actions, ReferencedActions, Refusal};
 use super::starter::{StarterSources, line};
@@ -27,11 +28,15 @@ const HOST_LANGUAGES: [&str; 2] = ["en", "de"];
 #[derive(Clone, Debug)]
 pub(super) struct HostActions {
     sources: StarterSources,
+    programs: InstalledPrograms,
 }
 
 impl HostActions {
     pub(super) fn new(sources: StarterSources) -> Self {
-        Self { sources }
+        Self {
+            sources,
+            programs: InstalledPrograms::of_system(),
+        }
     }
 
     /// The words of the module's command in the language of the session; the key itself where the module says none.
@@ -97,6 +102,20 @@ impl HostActions {
     }
 }
 
+/// "Open": start the installed program.
+fn open(program: InstalledProgram) -> ReferencedAction {
+    let press = move |_: &Companions| -> RequestAnswer {
+        match program.start() {
+            Ok(()) => accepted(),
+            Err(e) => {
+                eprintln!("fs-starter: program-not-started {e}");
+                refused("program-not-started")
+            }
+        }
+    };
+    ReferencedAction::enabled(Arc::new(host("common.open")), Arc::new(press))
+}
+
 /// A sentence of the host, in every language it is written in.
 fn host(id: &str) -> Line {
     one_line(HOST_LANGUAGES.map(|tag| {
@@ -141,6 +160,11 @@ impl PortActions for HostActions {
                 Arc::new(host("common.install")),
                 Arc::new(same_everywhere(why)),
             ));
+        }
+        if from.found().on_system()
+            && let Some(program) = self.programs.of_package(record.as_str())
+        {
+            all.push(open(program));
         }
         all
     }
