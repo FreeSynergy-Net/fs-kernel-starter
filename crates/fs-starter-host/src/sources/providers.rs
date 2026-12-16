@@ -205,7 +205,8 @@ impl StarterSources {
             return Err(Coded::new("host-notice-source-unknown"));
         }
         // one module alone, or none that is there: the answer of the first one the window requires, as for a window of one module
-        if (got.len() == 1 || got.iter().all(|(_, records)| records.is_err()))
+        let names = self.typed_names();
+        if ((got.len() == 1 && names.is_empty()) || got.iter().all(|(_, records)| records.is_err()))
             && let Some(at) = got.iter().position(|(g, _)| g.need == Need::Required)
         {
             let (group, records) = got.swap_remove(at);
@@ -220,6 +221,8 @@ impl StarterSources {
                     RecordsPart::failed(group.numbers, why)
                 }
             })
+            // the owners of the referred types answer their names (no source of their own)
+            .chain(names.into_iter().map(|n| RecordsPart::new(Vec::new(), n)))
             .collect();
         CompositeRecords::new(parts).map(|all| Arc::new(all) as Arc<dyn Records>)
     }

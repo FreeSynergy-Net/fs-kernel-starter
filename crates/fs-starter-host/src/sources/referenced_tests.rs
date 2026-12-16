@@ -57,12 +57,12 @@ impl RecordDoor for Door {
         self.reach
     }
 
-    fn may(
+    fn read(
         &self,
         module: &ModuleName,
         of: &TargetType,
         record: &RecordId,
-    ) -> Result<Option<Vec<String>>, Coded> {
+    ) -> Result<Option<ReferredRecord>, Coded> {
         self.calls.borrow_mut().push((
             format!("may {module} {} {}", of.as_str(), record.as_str()),
             self.seat,
@@ -74,10 +74,11 @@ impl RecordDoor for Door {
             return Ok(None);
         }
         // the module's door: a bot gets nothing; a person gets what the module's rules say (and a key the module never listed)
-        Ok(Some(match self.seat {
+        let may = match self.seat {
             Held::Bot => Vec::new(),
             Held::Person => vec!["package.install".to_owned(), "package.hidden".to_owned()],
-        }))
+        };
+        Ok(Some(ReferredRecord::saying(may, None)))
     }
 
     fn listed(&self, _: &ModuleName) -> Vec<Listed> {
@@ -92,6 +93,7 @@ impl RecordDoor for Door {
         module: &ModuleName,
         command: &CommandId,
         record: &RecordId,
+        _: Option<&RevisionToken>,
         _: &[(String, String)],
     ) -> Result<Written, Coded> {
         self.calls.borrow_mut().push((

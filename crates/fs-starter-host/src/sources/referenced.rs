@@ -18,6 +18,8 @@ use fs_interfaces::module::{RecordId, TargetType};
 use super::admission::ModuleName;
 use super::declared_types::DeclaredTypes;
 use super::invoke::Written;
+use super::referred_record::ReferredRecord;
+use fs_forms_run::RevisionToken;
 
 /// The command of a module, as the module names it: its id in the host's command registry and the key of its words.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -46,6 +48,8 @@ pub struct Actions {
     module: ModuleName,
     record: RecordId,
     offered: Vec<Action>,
+    /// What the SAME read said of the record: the revision (the `expect` of a press), the set it stands for, state and reason.
+    found: ReferredRecord,
 }
 
 impl Actions {
@@ -55,10 +59,15 @@ impl Actions {
         &self.module
     }
 
-    /// The commands, in the order the module's command set lists them. Never empty (an empty answer is a [`Refusal`]).
+    /// The commands, in the order the module's command set lists them. Empty only from [`ReferencedActions::look`].
     #[must_use]
     pub fn offered(&self) -> &[Action] {
         &self.offered
+    }
+
+    /// The record as the same read saw it.
+    pub(super) fn found(&self) -> &ReferredRecord {
+        &self.found
     }
 }
 
@@ -98,7 +107,19 @@ pub trait ReferencedActions {
     ///
     /// # Errors
     /// A [`Refusal`]: no action is offered, and the reason.
-    fn actions(&self, of: &TargetType, record: &RecordId) -> Result<Actions, Refusal>;
+    fn actions(&self, of: &TargetType, record: &RecordId) -> Result<Actions, Refusal> {
+        let got = self.look(of, record)?;
+        if got.offered.is_empty() {
+            return Err(Refusal::NothingAllowed);
+        }
+        Ok(got)
+    }
+
+    /// As [`Self::actions`], also when the door allows nothing: the record itself still says its state.
+    ///
+    /// # Errors
+    /// A [`Refusal`] other than [`Refusal::NothingAllowed`].
+    fn look(&self, of: &TargetType, record: &RecordId) -> Result<Actions, Refusal>;
 
     /// Send `chosen` (one of `from.offered()`) for the record `from` was asked about, on the same seat, with `args` (by the field
     /// names of the module).
@@ -125,20 +146,20 @@ pub(super) struct Listed {
 pub(super) trait RecordDoor {
     /// Whether this program may reach `module` at all.
     fn reaches(&self, module: &ModuleName) -> bool;
-    /// The keys `may` of the single record `record` of the type `of`; `None`: the module serves no single record of this type, or its
-    /// answer holds no such record.
+    /// The single record `record` of the type `of` (`may`, revision, values) from ONE read; `None`: the module serves no single record of
+    /// this type, or its answer holds no such record.
     ///
     /// # Errors
     /// The refusal of the door or the code of the connection.
-    fn may(
+    fn read(
         &self,
         module: &ModuleName,
         of: &TargetType,
         record: &RecordId,
-    ) -> Result<Option<Vec<String>>, Coded>;
+    ) -> Result<Option<ReferredRecord>, Coded>;
     /// The commands of the module's own set.
     fn listed(&self, module: &ModuleName) -> Vec<Listed>;
-    /// Run `command` of `module` on `record`.
+    /// Run `command` of `module` on `record`; with `expect` the call carries it as its precondition (`invokeIf`).
     ///
     /// # Errors
     /// As [`StarterSources::invoke`].
@@ -147,6 +168,7 @@ pub(super) trait RecordDoor {
         module: &ModuleName,
         command: &CommandId,
         record: &RecordId,
+        expect: Option<&RevisionToken>,
         args: &[(String, String)],
     ) -> Result<Written, Coded>;
 }
@@ -158,14 +180,14 @@ pub(super) struct Mediator<'a, D: RecordDoor + ?Sized> {
 }
 
 impl<D: RecordDoor + ?Sized> ReferencedActions for Mediator<'_, D> {
-    fn actions(&self, of: &TargetType, record: &RecordId) -> Result<Actions, Refusal> {
+    fn look(&self, of: &TargetType, record: &RecordId) -> Result<Actions, Refusal> {
         let module = self.types.module_of(of).ok_or(Refusal::UndeclaredType)?;
         if !self.door.reaches(module) {
             return Err(Refusal::ModuleNotAdmitted);
         }
-        let may = self
+        let found = self
             .door
-            .may(module, of, record)
+            .read(module, of, record)
             .map_err(Refusal::Door)?
             .ok_or(Refusal::NoRecord)?;
         // only what the door said AND the module lists in its own set; a key the module never listed is dropped (never sent), and the
@@ -174,16 +196,14 @@ impl<D: RecordDoor + ?Sized> ReferencedActions for Mediator<'_, D> {
             .door
             .listed(module)
             .into_iter()
-            .filter(|l| may.contains(&l.key))
+            .filter(|l| found.may().contains(&l.key))
             .map(|l| l.action)
             .collect();
-        if offered.is_empty() {
-            return Err(Refusal::NothingAllowed);
-        }
         Ok(Actions {
             module: module.clone(),
             record: record.clone(),
             offered,
+            found,
         })
     }
 
@@ -198,8 +218,13 @@ impl<D: RecordDoor + ?Sized> ReferencedActions for Mediator<'_, D> {
                 .with("module", from.module.as_str())
                 .with("command", chosen.command.as_str()));
         }
-        self.door
-            .invoke(&from.module, &chosen.command, &from.record, args)
+        self.door.invoke(
+            &from.module,
+            &chosen.command,
+            &from.record,
+            from.found.revision(),
+            args,
+        )
     }
 }
 

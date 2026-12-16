@@ -51,6 +51,18 @@ impl DeclaredTypes {
     pub fn module_of(&self, of: &TargetType) -> Option<&ModuleName> {
         self.owners.get(of).and_then(Option::as_ref)
     }
+
+    /// Each module that owns a type, once.
+    #[must_use]
+    pub(super) fn modules(&self) -> Vec<&ModuleName> {
+        let mut all: Vec<&ModuleName> = Vec::new();
+        for owner in self.owners.values().flatten() {
+            if !all.contains(&owner) {
+                all.push(owner);
+            }
+        }
+        all
+    }
 }
 
 #[cfg(test)]
