@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Fix (advisor card C-6): the setting word `resource:<word>` is turned into a `ThemeKind` by `ThemeKind::from_key` of the styles crate (its one owner), not by a copy of its table in `look_registry.rs`; no behaviour change, new test `look_registry::tests`. Written with AI help, Claude Sonnet 5.5.
+
 ## 0.8.0
 
 - Working version, only lightly tested, may change (pre-V1; the full security review is still to come).

@@ -50,16 +50,9 @@ pub fn standard() -> HostRegistry<impl ThemeRegistry> {
     HostRegistry::over(fs_components_styles::default_registry())
 }
 
-/// The kind a source text names: `resource:theme` is a style, `resource:icon-set`, `font`, `motion`, `sound` the others. One table, no case per setting.
+/// The kind a source text names: `resource:<word>`, the word asked of the ONE owner of the kinds (`ThemeKind::from_key` of the styles crate), no copy of its table here.
 fn kind_of(from: &str) -> Option<ThemeKind> {
-    Some(match from.strip_prefix("resource:")? {
-        "theme" => ThemeKind::Style,
-        "icon-set" => ThemeKind::IconSet,
-        "font" => ThemeKind::Font,
-        "motion" => ThemeKind::Motion,
-        "sound" => ThemeKind::Sound,
-        _ => return None,
-    })
+    ThemeKind::from_key(from.strip_prefix("resource:")?)
 }
 
 /// Any registry as the source of the choices `resource:<kind>` (`enum-from` of `catalog/settings.toml`). An unknown kind is `None`
@@ -77,5 +70,20 @@ impl ChoiceSource for ResourceChoices<'_> {
 impl<R: ThemeRegistry> ChoiceSource for HostRegistry<R> {
     fn choices(&self, from: &str) -> Option<Vec<String>> {
         ResourceChoices(self).choices(from)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_kind_is_found_by_its_word_and_nothing_else_is() {
+        for kind in ThemeKind::ALL {
+            assert_eq!(kind_of(&format!("resource:{}", kind.key())), Some(kind));
+        }
+        assert_eq!(kind_of("resource:theme"), Some(ThemeKind::Style));
+        assert_eq!(kind_of("resource:nothing"), None);
+        assert_eq!(kind_of("theme"), None);
     }
 }
