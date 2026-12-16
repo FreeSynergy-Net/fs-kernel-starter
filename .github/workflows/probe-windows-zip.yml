@@ -84,7 +84,7 @@ jobs:
           if ((Get-FileHash mesa.7z -Algorithm SHA256).Hash.ToLower() -ne '64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1') { throw 'mesa sha256 mismatch' }
           7z x mesa.7z -omesa -y | Select-Object -Last 3
           Get-ChildItem mesa -Recurse -Filter *.dll | Select-Object FullName,Length | Format-Table -AutoSize
-      - name: GL only, Mesa beside the exe (PROOF: WGPU_BACKEND=gl; llvmpipe is a CPU GL adapter)
+      - name: "GL only, Mesa beside the exe (PROOF, WGPU_BACKEND=gl; llvmpipe is a CPU GL adapter)"
         shell: pwsh
         continue-on-error: true
         env: { RUST_LOG: info, WGPU_BACKEND: gl, GALLIUM_DRIVER: llvmpipe }
