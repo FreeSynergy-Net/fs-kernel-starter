@@ -100,12 +100,20 @@ impl ReferredRecord {
             .filter(|_| self.value("state") == Some(ABSENT))
     }
 
-    /// What comes along with a command on the record `id`: the module's list of names (`with`) without the record itself. A list
+    /// What comes along with a command on the record `id`: the module's list of names (`with`) without the record itself; nothing
+    /// when the command `removes` (the list is what an install would bring). A list
     /// is shown only when the SAME read gave the revision it stands for; never a set the press could not be held to.
     ///
     /// # Errors
     /// [`Unshowable`]: a name cannot be read as a record, or names are listed and the read gave no revision.
-    pub(super) fn along(&self, id: &RecordId) -> Result<Vec<RecordId>, Unshowable> {
+    pub(super) fn along(
+        &self,
+        id: &RecordId,
+        removes: bool,
+    ) -> Result<Vec<RecordId>, Unshowable> {
+        if removes {
+            return Ok(Vec::new());
+        }
         let listed = self.value("with").unwrap_or_default().split(',');
         let mut all = listed
             .map(str::trim)
@@ -153,15 +161,16 @@ mod tests {
             vec![],
             Some(&[("with", "fs-x, fs-a, fs-b")]),
         ));
-        assert_eq!(r.along(&id("fs-x")).unwrap(), [id("fs-a"), id("fs-b")]);
+        assert_eq!(r.along(&id("fs-x"), false).unwrap(), [id("fs-a"), id("fs-b")]);
         let alone = ReferredRecord::saying(vec![], None);
-        assert_eq!(alone.along(&id("fs-x")).unwrap(), []);
+        assert_eq!(alone.along(&id("fs-x"), false).unwrap(), []);
     }
 
     #[test]
     fn a_list_without_a_revision_is_never_shown_as_the_set() {
         let r = ReferredRecord::saying(vec![], Some(&[("with", "fs-a")]));
-        assert_eq!(r.along(&id("fs-x")), Err(Unshowable::Unseen));
+        assert_eq!(r.along(&id("fs-x"), false), Err(Unshowable::Unseen));
+        assert_eq!(r.along(&id("fs-x"), true), Ok(Vec::new()), "a removal");
     }
 
     #[test]

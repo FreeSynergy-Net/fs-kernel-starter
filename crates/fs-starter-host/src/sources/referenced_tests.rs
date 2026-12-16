@@ -45,6 +45,7 @@ fn listed(key: &str, id: &str) -> Listed {
         action: Action {
             command: CommandId::new(id),
             label: TextKey::new(format!("{id}.label")),
+            access: None,
         },
     }
 }

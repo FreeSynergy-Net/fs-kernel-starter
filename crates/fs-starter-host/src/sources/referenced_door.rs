@@ -76,6 +76,7 @@ impl RecordDoor for StarterSources {
                     action: Action {
                         command: e.command.id.clone(),
                         label: e.command.label.clone(),
+                        access: e.access,
                     },
                 })
             })

@@ -59,10 +59,11 @@ impl HostActions {
         Arc::new(one_line([("en", text.clone()), ("de", text)]))
     }
 
-    /// The command of the owner as a button: the press first shows what comes along (nothing else is said too) and asks.
+    /// The command of the owner as a button: every press first asks (with what comes along, or that nothing else does); a removal
+    /// (`access = delete`) brings no list.
     fn command(&self, from: &Actions, record: &RecordId, action: &Action) -> ReferencedAction {
         let label = self.label(from, action);
-        let along = match from.found().along(record) {
+        let along = match from.found().along(record, action.removes()) {
             Ok(along) => along,
             Err(why) => {
                 return ReferencedAction::disabled(label, Arc::new(host(why.text_id())));

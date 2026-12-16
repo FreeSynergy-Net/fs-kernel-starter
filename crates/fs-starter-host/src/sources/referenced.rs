@@ -19,6 +19,7 @@ use super::admission::ModuleName;
 use super::declared_types::DeclaredTypes;
 use super::invoke::Written;
 use super::referred_record::ReferredRecord;
+use crate::registry::Access;
 use fs_forms_run::RevisionToken;
 
 /// The command of a module, as the module names it: its id in the host's command registry and the key of its words.
@@ -26,6 +27,8 @@ use fs_forms_run::RevisionToken;
 pub struct Action {
     pub(super) command: CommandId,
     pub(super) label: TextKey,
+    /// What the module declares the command does to the data (`access` of `commands.json`).
+    pub(super) access: Option<Access>,
 }
 
 impl Action {
@@ -39,6 +42,12 @@ impl Action {
     #[must_use]
     pub fn label(&self) -> &TextKey {
         &self.label
+    }
+
+    /// Whether it removes (`access = delete`): nothing comes along with it.
+    #[must_use]
+    pub(super) fn removes(&self) -> bool {
+        self.access == Some(Access::Delete)
     }
 }
 
