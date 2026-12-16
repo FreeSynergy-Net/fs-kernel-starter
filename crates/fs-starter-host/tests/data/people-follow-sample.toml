@@ -1,0 +1,148 @@
+# Test description of the sample road that FOLLOWS A CHOICE (starter `sources/sample`): the people on the left (source 1, the list the reader
+# chooses in), the chosen person on the right (source 2, `single-record` in the scope `{selected-list}`: ONE record, never `""`), and a second
+# source that follows the same choice (source 3, a list in a template scope, as the members of the chosen group). Nothing is chosen at the start:
+# sources 2 and 3 read nothing. IMPORT FORM ONLY; AI help: Claude Sonnet 5.5.
+schema = 4
+kind = "frontend"
+id = "people-follow"
+extends = "net.freesynergy.People"
+exec = "fs-forms-run"
+title = "people-follow-title"
+style = "default"
+
+[[requires]]
+elem = "requires:1"
+contract = "person@>=0.0.1, <0.1.0"
+
+[[source]]
+elem = "source:1"
+n = 1
+contract = "person@>=0.0.1, <0.1.0"
+type = "Profile"
+scope = "people"
+
+[[source]]
+elem = "source:2"
+n = 2
+contract = "person@>=0.0.1, <0.1.0"
+type = "Profile"
+scope = "{selected-list}"
+
+[[source]]
+elem = "source:3"
+n = 3
+contract = "person@>=0.0.1, <0.1.0"
+type = "Profile"
+scope = "members?group={selected-list}"
+
+[[menu]]
+elem = "menu:0"
+kind = "standard-program"
+
+[[menu]]
+elem = "menu:9"
+kind = "standard-help"
+
+[[page]]
+elem = "page:people"
+page = "people"
+frame = "workbench"
+navigation = "list-detail"
+
+[[page.place]]
+elem = "frame:people/split"
+at = "main"
+frame = "split"
+set = { axis = "row", sizes = "35 65" }
+
+[[page.place.place]]
+elem = "block:people/list"
+at = "pane"
+block = "grid"
+source = 1
+
+[[page.place.place]]
+elem = "frame:people/right"
+at = "pane"
+frame = "split"
+set = { axis = "column", sizes = "50 50" }
+
+[[page.place.place.place]]
+elem = "block:people/detail"
+at = "pane"
+block = "detail-page"
+source = 2
+
+[[page.place.place.place]]
+elem = "block:people/members"
+at = "pane"
+block = "grid"
+source = 3
+
+[[page.place]]
+elem = "block:people/empty"
+at = "empty"
+block = "empty-state"
+title = "people-empty-title"
+text = "people-empty-text"
+
+[[view]]
+elem = "view:people"
+view = "people"
+
+[sample]
+anchor = { month = "2026-11", zone = "Europe/Berlin" }
+
+[[sample.set]]
+source = 1
+form = "rows@^1.0.0"
+type = "Profile"
+fixed = "person-directory.sample"
+
+[[sample.set]]
+source = 2
+form = "single-record@^1.2.0"
+type = "Profile"
+fixed = "person-directory.sample"
+
+[[sample.set]]
+source = 3
+form = "rows@^1.0.0"
+type = "Profile"
+fixed = "person-directory.sample"
+
+[[message]]
+elem = "message:people-follow-title/de"
+key = "people-follow-title"
+lang = "de"
+text = "FreeSynergy Personen"
+
+[[message]]
+elem = "message:people-follow-title/en"
+key = "people-follow-title"
+lang = "en"
+text = "FreeSynergy People"
+
+[[message]]
+elem = "message:people-empty-title/de"
+key = "people-empty-title"
+lang = "de"
+text = "Noch keine Personen"
+
+[[message]]
+elem = "message:people-empty-title/en"
+key = "people-empty-title"
+lang = "en"
+text = "No people yet"
+
+[[message]]
+elem = "message:people-empty-text/de"
+key = "people-empty-text"
+lang = "de"
+text = "Lege das erste Profil an."
+
+[[message]]
+elem = "message:people-empty-text/en"
+key = "people-empty-text"
+lang = "en"
+text = "Create the first profile."

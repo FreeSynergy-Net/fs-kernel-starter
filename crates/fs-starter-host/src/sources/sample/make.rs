@@ -1,6 +1,7 @@
 //! The make of the sample records of a window: the description in, the held units and the records out ([`connect`]).
 //!
-//! Pattern: Facade over the units (one sample module per `[[source]]`), see the parent module.
+//! Pattern: Facade over the units (one sample module per `[[source]]`), see the parent module. The reads of the window are ONE `Wires` shared with the
+//! real road (`follow.rs`: idle at start, `rescope` after a choice), so the sample road cannot drift from it.
 
 use std::sync::Arc;
 use std::time::Instant;
@@ -11,10 +12,11 @@ use fs_forms_run::{
 use fs_forms_testdata::{SAMPLE_PROVIDER, SampleSpec};
 use fs_types::coded::{ErrorCode, Param, message_key};
 
-use super::unit::Unit;
+use super::unit::{Unit, wires_of};
 use super::writer::SampleWriter;
 use crate::sources::connect::identity;
 use crate::sources::describe::describe;
+use crate::sources::follow::{Wires, idle_at_start};
 use crate::sources::held::HeldRecords;
 use crate::sources::links::{Held, Links};
 use crate::sources::starter::{StarterSources, read_lines};
@@ -53,8 +55,9 @@ pub(in crate::sources) fn connect(
         .map_err(|e| failed("spec", &e))?;
     let began = Instant::now();
     let me = identity(sources.program.as_deref(), sources.slot);
-    let mut units: Vec<Arc<Unit>> = Vec::new();
     let mut now = None;
+    let mut built = Vec::new();
+    let mut all = Vec::new();
     for spec in &specs {
         let mut set = spec.build().map_err(|e| failed("build", &e))?;
         // the "now" of the set (the first source that has one) is the clock of the records, as a real module brings the system clock
@@ -64,10 +67,20 @@ pub(in crate::sources) fn connect(
                 .map_err(|e| failed("build", &e))?;
         }
         super::bind::commands(&mut set);
+        let own = wires_of(&set.declared, spec.source, wants);
+        all.extend(own.iter().cloned());
+        built.push((set, spec.source, own));
+    }
+    // ONE list of reads for the window, as on the real road (`connect_with`): a source that reads nothing yet (a template with nothing
+    // chosen) is idle, a source that follows a choice is marked, and the records read again after a choice (`Followed::rescope`)
+    let wires = Wires::new(all, idle_at_start(wants)).following(wants);
+    let mut units: Vec<Arc<Unit>> = Vec::new();
+    for (set, source, own) in built {
         units.push(Arc::new(Unit::start(
             set,
-            spec.source,
-            wants,
+            source,
+            &own,
+            wires.clone(),
             &me,
             sources.limits,
         )?));
@@ -106,5 +119,7 @@ pub(in crate::sources) fn connect(
     // the sample module is no part of the link plan: it is made here, in this process, and only fills the table
     let mut links = Links::default();
     links.put(NAME, Held::Session(session));
-    Ok(Arc::new(HeldRecords::new(records, NAME, links)))
+    Ok(Arc::new(
+        HeldRecords::new(records, NAME, links).following(wants.to_vec(), wires),
+    ))
 }

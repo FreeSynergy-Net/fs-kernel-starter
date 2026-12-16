@@ -18,6 +18,7 @@ use fs_types::{BasicValue, PersonArt, PersonRef, Reference};
 use super::make::{NAME, failed};
 use crate::sources::answer::Limits;
 use crate::sources::entries::{Entry, Wanted, Wire, select};
+use crate::sources::follow::Wires;
 use crate::sources::pages::{Pages, read_pages};
 use crate::sources::part::Part;
 use crate::sources::service::{UNREACHABLE, cause};
@@ -39,23 +40,29 @@ fn person() -> PersonRef {
 pub(super) struct Unit {
     source: u32,
     session: Arc<Session>,
-    wires: Vec<Wire>,
+    /// The reads of the whole window (the SAME [`Wires`] as the real road: a choice changes the scope of a read here, the records read again);
+    /// this unit reads only those of its own source.
+    wires: Wires,
+    /// The names of the forms this source serves (whether it reads them now or not).
+    forms: Vec<String>,
     limits: Limits,
 }
 
 impl Unit {
-    /// Hold the module of `set` and introduce this window to it (history of the window, `app.undo`).
+    /// Hold the module of `set` and introduce this window to it (history of the window, `app.undo`). `own` are the reads of this source
+    /// ([`wires_of`]), which the shared `wires` of the window hold too.
     ///
     /// # Errors
     /// `host-notice-sample-module` (the set gives no module), `host-notice-data-unreachable` (cause `hold`, `introduce`).
     pub(super) fn start(
         set: SampleSet,
         source: u32,
-        wants: &[Want],
+        own: &[Wire],
+        wires: Wires,
         me: &Identity,
         limits: Limits,
     ) -> Result<Self, Coded> {
-        let wires = wires_of(&set.declared, source, wants);
+        let forms = own.iter().map(|w| w.form.form.name.clone()).collect();
         // the module is `!Send` (built on the thread of the hold): checked here first, so the build there cannot fail
         SampleModule::new(&set).map_err(|e| failed("module", &e))?;
         let hold = hold_in_process(NAME, move || {
@@ -76,6 +83,7 @@ impl Unit {
             source,
             session,
             wires,
+            forms,
             limits,
         })
     }
@@ -87,15 +95,19 @@ impl Unit {
     /// Whether a call on the form `name` of `source` can go here: this source serves the form, and the call names this source or none.
     pub(super) fn serves(&self, source: SourceId, name: &str) -> bool {
         (source == SourceId::UNSAID || source.number() == self.source)
-            && self.wires.iter().any(|w| w.form.form.name == name)
+            && self.forms.iter().any(|f| f == name)
     }
 
-    /// The pages of every form of this source, read through the module.
+    /// The pages of every form of this source that reads now (a source that reads nothing, `Want::reads_nothing`, gives none), read through the module.
     ///
     /// # Errors
     /// The codes of `read_pages`, `host-notice-data-unreachable` (cause `hold`).
     pub(super) fn read(&self) -> Result<Pages, Coded> {
-        let (wires, limits) = (self.wires.clone(), self.limits);
+        let source = self.source;
+        let wires: Vec<Wire> = (self.wires.snapshot().into_iter())
+            .filter(|w| w.source == source)
+            .collect();
+        let limits = self.limits;
         let job: Job<Result<Pages, Coded>> = Box::new(move |client| {
             Box::pin(async move {
                 let source: form_source::Client = FromClientHook::new(client.hook);
@@ -106,18 +118,18 @@ impl Unit {
     }
 }
 
-/// The reads of one source: with a `Want` of this source (`Want::n`), its scope goes to the module as it stands and only the forms
+/// The reads of one source at the start: with a `Want` of this source (`Want::n`), its scope goes to the module as it stands and only the forms
 /// the blocks draw (`Want::forms`) are read, placed by the same `select` as for a service; without one (no layout asked) every
 /// declared form is read in scope `""`. What `select` could not place is said on stderr, never silent.
-fn wires_of(declared: &[ModuleForm], source: u32, wants: &[Want]) -> Vec<Wire> {
+pub(super) fn wires_of(declared: &[ModuleForm], source: u32, wants: &[Want]) -> Vec<Wire> {
     let wanted: Vec<Wanted> = wants
         .iter()
         .filter(|w| w.n == source)
         .map(|w| Wanted {
             n: w.n,
             data_type: w.data_type.clone(),
-            // NOT `Want::scoped`: the sample road follows no choice (the sample module ignores the scope of list forms); when `rescope` comes
-            // here, apply the same rule as `connect_wanted` (`idle_at_start`: a source with `Want::reads_nothing` is not read)
+            // the template stays as it is: the shared `Wires` hold it idle (`idle_at_start`) and a choice fills it (`Followed::rescope`),
+            // exactly as on the real road
             scope: w.scope.clone(),
             forms: w.forms.clone(),
         })
@@ -173,7 +185,7 @@ fn introduce(session: &Session, me: &Identity) -> Result<(), Coded> {
 impl std::fmt::Debug for Unit {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("Unit")
-            .field("wires", &self.wires.len())
+            .field("forms", &self.forms.len())
             .finish_non_exhaustive()
     }
 }

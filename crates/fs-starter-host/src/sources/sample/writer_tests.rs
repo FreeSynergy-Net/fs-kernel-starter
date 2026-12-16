@@ -11,6 +11,7 @@ use fs_forms_testdata::SampleSpec;
 use super::*;
 use crate::sources::answer::Limits;
 use crate::sources::connect::identity;
+use crate::sources::follow::Wires;
 
 const BOARD: &str = include_str!("../../../tests/data/board-sample.toml");
 const FORM: &str = "cards-in-columns";
@@ -34,7 +35,9 @@ fn two_sources() -> SampleWriter {
         .map(|source| {
             let mut set = specs[0].build().expect("builds");
             crate::sources::sample::bind::commands(&mut set);
-            Arc::new(Unit::start(set, source, &[], &me, Limits::default()).expect("starts"))
+            let own = crate::sources::sample::unit::wires_of(&set.declared, source, &[]);
+            let wires = Wires::new(own.clone(), std::collections::BTreeSet::new());
+            Arc::new(Unit::start(set, source, &own, wires, &me, Limits::default()).expect("starts"))
         })
         .collect();
     SampleWriter::new(units)
