@@ -37,3 +37,44 @@ fn a_system_that_is_not_there_stays_not_there_and_other_words_are_none_of_the_tw
     assert!(ModulesDir::is_word(FLAG_ONLY) && ModulesDir::is_word(FLAG_ADD));
     assert!(!ModulesDir::is_word("--bogus"));
 }
+
+fn words(list: &[&str]) -> Vec<String> {
+    list.iter().map(|w| (*w).to_owned()).collect()
+}
+
+#[test]
+fn a_window_start_loses_the_two_words_and_keeps_the_others_in_order() {
+    let dir = there("m");
+    let dir = dir.to_str().unwrap();
+    let (rest, got) = ModulesDir::strip(&words(&[
+        "--description",
+        "p",
+        "--only-modules",
+        dir,
+        "--style",
+        "x",
+    ]))
+    .unwrap();
+    assert_eq!(rest, words(&["--description", "p", "--style", "x"]));
+    assert_eq!(got, Some(ModulesDir::replacing(dir)));
+    let (rest, got) = ModulesDir::strip(&words(&["--modules", dir])).unwrap();
+    assert_eq!(rest, Vec::<String>::new());
+    assert_eq!(got, Some(ModulesDir::adding(dir)));
+    assert_eq!(
+        ModulesDir::strip(&words(&["--description", "p"]))
+            .unwrap()
+            .1,
+        None
+    );
+}
+
+#[test]
+fn a_second_choice_or_a_word_without_a_value_is_refused() {
+    for list in [
+        &["--modules", "a", "--only-modules", "b"][..],
+        &["--modules", "a", "--modules", "b"][..],
+        &["--description", "p", "--only-modules"][..],
+    ] {
+        assert!(ModulesDir::strip(&words(list)).is_err(), "{list:?}");
+    }
+}
