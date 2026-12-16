@@ -4,6 +4,10 @@
 //! offer is never sent.
 //!
 //! Pattern: Scenario test (given a record, when the person says yes, then the door decides).
+//!
+//! Unix only: the packages module is a thing of the system package manager (rpm), and the shared test module holds a lock on Windows
+//! that cannot live in the `static` of this file.
+#![cfg(unix)]
 
 mod support;
 use std::sync::OnceLock;
