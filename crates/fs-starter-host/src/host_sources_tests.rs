@@ -86,8 +86,10 @@ fn without_the_word_the_registered_modules_are_used_and_with_it_they_are_not() {
     let (_root, places) = system_with("gamma");
     let build = tempfile::tempdir().unwrap();
     put(build.path(), "delta");
-    let mut registered = Registered::default();
-    registered.modules = std::sync::Arc::new(BuildModules(build.path().to_path_buf()));
+    let registered = Registered {
+        modules: std::sync::Arc::new(BuildModules(build.path().to_path_buf())),
+        ..Registered::default()
+    };
     let got = sources_of(&registered, &places, None, None);
     assert_eq!(names(&got), ["delta"]);
     let bundled = tempfile::tempdir().unwrap();
