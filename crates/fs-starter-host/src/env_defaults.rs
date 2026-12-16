@@ -66,6 +66,26 @@ pub unsafe fn apply() {
     }
 }
 
+#[cfg(any(feature = "linked", test))]
+/// [`apply`] where the process can see that it is safe, else nothing: for a public way whose caller may already run threads.
+pub(crate) fn apply_if_alone() {
+    let threads = std::fs::read_dir("/proc/self/task")
+        .ok()
+        .map(Iterator::count);
+    if may_change_environment(cfg!(windows), threads) {
+        // SAFETY: the system's environment calls are thread-safe (Windows), or this is the only thread and so none can read meanwhile
+        unsafe { apply() };
+    } else {
+        eprintln!("fs-starter: yellow env-defaults-not-set cause=not-single-threaded");
+    }
+}
+
+#[cfg(any(feature = "linked", test))]
+/// Whether the environment may be changed now. `threads`: how many the process has, `None` when the system does not tell.
+fn may_change_environment(thread_safe_calls: bool, threads: Option<usize>) -> bool {
+    thread_safe_calls || threads == Some(1)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -90,6 +110,15 @@ mod tests {
         assert_eq!(set_for(&[]), [owned("A", "1"), owned("B", "two")]);
         assert_eq!(set_for(&[("A", "0")]), [owned("B", "two")]);
         assert_eq!(set_for(&[("A", ""), ("B", "x")]), []);
+    }
+
+    #[test]
+    fn the_environment_changes_only_alone_or_where_the_calls_are_thread_safe() {
+        assert!(may_change_environment(false, Some(1)));
+        assert!(may_change_environment(true, Some(7)));
+        assert!(may_change_environment(true, None));
+        assert!(!may_change_environment(false, Some(2)));
+        assert!(!may_change_environment(false, None));
     }
 
     #[test]

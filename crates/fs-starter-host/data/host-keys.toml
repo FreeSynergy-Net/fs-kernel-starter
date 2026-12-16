@@ -1,0 +1,4 @@
+# The host's OWN keys: what the starter itself reads out of the settings of the ONE program being started, over the person's
+# `manage` road (`src/own_keys.rs`). Read only. A key outside these prefixes never leaves that object, although the service answers
+# with the whole scope of the program. Widening this list widens what the host sees: it is a decision, not a tidy-up.
+prefixes = ["fs.shell.", "fs.look."]

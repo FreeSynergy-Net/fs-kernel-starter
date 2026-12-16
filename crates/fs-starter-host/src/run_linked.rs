@@ -37,12 +37,11 @@ fn composed(
 /// ([`crate::run_as`]). The modules keep their data where their services keep it: `<data>/freesynergy/modules/<provider id>`.
 /// The order of the list says nothing: the source of persons is made first, the rest follows from `Maker::needs`.
 ///
-/// It is the one call of the program's `main` and is made before that program starts a thread: the variables of
-/// [`crate::env_defaults`] are set here.
+/// It is the one call of the program's `main`. The variables of [`crate::env_defaults`] are set here, only when the process still has
+/// one thread (or the system's environment calls are thread-safe); else they are left as they are and one line says so.
 #[must_use = "the exit code is the result of the program"]
 pub fn run_linked(makers: Vec<Box<dyn Maker>>) -> ExitCode {
-    // SAFETY: the contract above (the one call of `main`, no thread yet; a maker is a plain value until `Maker::make`)
-    unsafe { crate::env_defaults::apply() };
+    crate::env_defaults::apply_if_alone();
     let mut words = std::env::args_os();
     let called = words.next().unwrap_or_default();
     let args: Vec<String> = words.map(|w| w.to_string_lossy().into_owned()).collect();

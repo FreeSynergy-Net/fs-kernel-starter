@@ -167,6 +167,23 @@ pub fn open_settings(
     usr_bin: Option<&Path>,
     times: &SingleTimes,
 ) -> Result<Settings, Coded<SettingCode>> {
+    let store = open_store(program, socket, running, usr_bin, times)?;
+    Ok(Settings::open(
+        program.clone(),
+        catalog,
+        store,
+        Arc::new(NoSystem),
+    ))
+}
+
+/// The store of [`open_settings`]: the service is started when needed and connected to with `open()`.
+pub(crate) fn open_store(
+    program: &ProgramName,
+    socket: &Path,
+    running: &Path,
+    usr_bin: Option<&Path>,
+    times: &SingleTimes,
+) -> Result<Arc<RpcSettingsStore>, Coded<SettingCode>> {
     let Some(exe) = module_service(usr_bin).or_else(|| service_program(running, usr_bin)) else {
         return Err(unreachable_at(socket).with_text("cause", "no-server"));
     };
@@ -179,17 +196,11 @@ pub fn open_settings(
         ],
     );
     ensure_service_with(socket, &Expected::new(""), &starter, Some(&exe), times)?;
-    let store = Arc::new(RpcSettingsStore::open(
+    Ok(Arc::new(RpcSettingsStore::open(
         socket,
         program,
         ClientTimes::default(),
-    ));
-    Ok(Settings::open(
-        program.clone(),
-        catalog,
-        store,
-        Arc::new(NoSystem),
-    ))
+    )))
 }
 
 /// Opens the settings of `program` over the service on `socket` and reads the value.

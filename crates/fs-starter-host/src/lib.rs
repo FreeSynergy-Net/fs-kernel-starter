@@ -46,6 +46,7 @@ mod modules_dir;
 mod notice;
 pub mod open_setting;
 mod open_setting_waiting;
+mod own_keys;
 mod package;
 mod pending;
 mod plan_gate;

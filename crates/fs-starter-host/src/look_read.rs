@@ -20,7 +20,8 @@ use fs_starter::{
 
 use crate::look::{Layer, Locked, Wanted};
 use crate::look_registry::ResourceChoices;
-use crate::open_setting::{open_settings, system_bin};
+use crate::open_setting::{open_store, system_bin};
+use crate::own_keys::OwnKeys;
 
 /// The styles the shell offers: every name of `StyleName::all` over the registry, and the default style even where the registry has
 /// none (an empty list, or one without the default, would refuse the whole catalog).
@@ -125,26 +126,26 @@ pub fn wanted_among(
     registry: &dyn ThemeRegistry,
 ) -> (Wanted, Option<String>) {
     let opened = catalog_with_frontends(registry, frontends).and_then(|c| {
-        open_settings(
+        let store = open_store(
             program,
-            c,
             socket,
             running,
             system_bin(),
             &SingleTimes::default(),
-        )
+        )?;
+        Ok((c, store))
     });
     match opened {
-        Ok(settings) => {
-            let (program, global) = read_layers(&settings);
+        Ok((catalog, store)) => {
+            let got = OwnKeys::of_service(store, socket, program.clone()).look(catalog);
             (
                 Wanted {
                     word,
-                    program,
-                    global,
-                    locked: read_lock(&settings),
+                    program: got.program,
+                    global: got.global,
+                    locked: got.locked,
                 },
-                None,
+                got.unread,
             )
         }
         Err(why) => (
