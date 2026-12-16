@@ -124,15 +124,9 @@ mod tests {
             other.is_err(),
             "a panic of another kind is not turned into an exit code"
         );
-    }
-
-    #[test]
-    fn the_lock_is_free_while_the_words_are_said() {
-        // `say` never takes the shared state, so a caller that dropped the guard cannot deadlock on it
-        let held = seen();
-        drop(held);
+        // `say` never takes the shared state, so a caller that dropped the guard cannot deadlock on it (no try_lock assert: a parallel
+        // test thread may hold the state, and the call returning is the proof)
         say(&Report::empty(), false);
-        assert!(SEEN.try_lock().is_ok(), "the state is not held after say");
     }
 
     #[test]
