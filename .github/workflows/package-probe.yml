@@ -25,7 +25,7 @@ jobs:
           [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::no workspace version in Cargo.toml (got '$v')"; exit 1; }
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - id: plan
-        uses: FreeSynergy-Net/fs-tool-release/actions/plan@75d96558f59120bd64f752a2d91952bf788032cd
+        uses: FreeSynergy-Net/fs-tool-release/actions/plan@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
         with:
           # the Cargo version of this branch as the tag name (no tag exists; tag-on-main does nothing on a branch); read from Cargo.toml by the step above.
           tag: v${{ steps.version.outputs.version }}
@@ -52,12 +52,12 @@ jobs:
           ! grep -q 'fs-forms-run feature "testing"' <<<"$graph" || { echo "::error::feature testing of fs-forms-run is ON in the shipped binary"; exit 1; }
   linux:
     needs: plan
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_release-linux.yml@75d96558f59120bd64f752a2d91952bf788032cd
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_release-linux.yml@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
     with:
       plan: ${{ needs.plan.outputs.plan }}
   windows:
     needs: plan
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_release-windows.yml@75d96558f59120bd64f752a2d91952bf788032cd
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_release-windows.yml@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
     with:
       plan: ${{ needs.plan.outputs.plan }}
   # Gate: the names inside the built packages (not the manifest) are the same for deb and rpm, and both take over the earlier `fs-starter-host`.
