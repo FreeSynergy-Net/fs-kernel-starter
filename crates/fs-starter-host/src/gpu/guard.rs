@@ -64,13 +64,18 @@ pub(crate) fn guarded(survey: bool, open: impl FnOnce() -> i32) -> i32 {
         if let Some(state) = held.as_mut() {
             if rules().is_graphics_panic(&text) && !state.windows.contains(&thread::current().id())
             {
-                say(&state.report);
+                // copy out and drop the lock first; only the stored report is printed here (no adapter survey inside a panic hook)
+                let report = state.report.clone();
+                drop(held);
+                say(&report, false);
                 std::process::exit(i32::from(Exit::GRAPHICS.code()));
             }
             state.panic_text = Some(text);
         }
     }));
     let ended = panic::catch_unwind(AssertUnwindSafe(open));
+    // The previous hook is shared with the hook above (an `Arc`, since a hook may run on any thread), so it cannot be moved back as the
+    // original `Box`; this wrapper forwards to it and is equivalent.
     panic::set_hook(Box::new(move |info| previous(info)));
     let mut held = seen();
     let state = held.as_mut().expect("set above");
@@ -80,7 +85,9 @@ pub(crate) fn guarded(survey: bool, open: impl FnOnce() -> i32) -> i32 {
         Err(payload) => {
             let text = state.panic_text.take().unwrap_or_default();
             if rules().is_graphics_panic(&text) {
-                say(&state.report);
+                let report = state.report.clone();
+                drop(held); // no lock while the survey runs
+                say(&report, true);
                 i32::from(Exit::GRAPHICS.code())
             } else {
                 drop(held);
@@ -91,10 +98,12 @@ pub(crate) fn guarded(survey: bool, open: impl FnOnce() -> i32) -> i32 {
 }
 
 /// The words for the person, then the adapter lines again (one output file holds them all).
-fn say(report: &Report) {
+///
+/// `survey_all` starts every backend of the build: only on the window-thread path (hook restored, no lock held), never inside a hook.
+fn say(report: &Report, survey_all: bool) {
     eprintln!("fs-starter: {}", super::words::graphics_failed());
     report.print();
-    if !report.is_empty() {
+    if survey_all && !report.is_empty() {
         eprintln!("gpu: all backends of this build:");
         Report::survey_all().print();
     }
@@ -115,6 +124,15 @@ mod tests {
             other.is_err(),
             "a panic of another kind is not turned into an exit code"
         );
+    }
+
+    #[test]
+    fn the_lock_is_free_while_the_words_are_said() {
+        // `say` never takes the shared state, so a caller that dropped the guard cannot deadlock on it
+        let held = seen();
+        drop(held);
+        say(&Report::empty(), false);
+        assert!(SEEN.try_lock().is_ok(), "the state is not held after say");
     }
 
     #[test]
