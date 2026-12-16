@@ -14,3 +14,4 @@ host-first-start-name-again = Please type a name: not empty, one line
 host-first-start-ask-again = Please answer yes or no
 host-first-start-born = The person of this installation is set up
 host-first-start-not-set-up = The person of this installation is not set up yet; run fs-starter me in a terminal
+host-gpu-failed = This graphics card cannot run the program: it has no DirectX 12 (or only the slow software renderer, which failed). Details are in the output above. Please report the lines starting with gpu: below

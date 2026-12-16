@@ -1,0 +1,81 @@
+//! What the preflight found, kept for the end of the run: the adapter lines and the summary line.
+//!
+//! Pattern: Value object - made once before the window, printed twice (at the start and again after a graphics failure).
+
+use super::adapter::{Adapter, Summary};
+use super::rules::rules;
+use super::survey;
+
+/// The lines of the preflight.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Report {
+    lines: Vec<String>,
+}
+
+impl Report {
+    /// Lists the adapters of this machine and judges them for this operating system.
+    pub(super) fn survey() -> Self {
+        let found = survey::adapters();
+        let listed = found.is_some();
+        Self::of(
+            rules(),
+            std::env::consts::OS,
+            &found.unwrap_or_default(),
+            listed,
+        )
+    }
+
+    pub(super) fn of(
+        rules: &super::rules::Rules,
+        os: &str,
+        adapters: &[Adapter],
+        listed: bool,
+    ) -> Self {
+        let mut lines: Vec<String> = adapters.iter().map(Adapter::line).collect();
+        lines.push(Summary::of(rules, os, adapters, listed).line());
+        Self { lines }
+    }
+
+    /// A report that says nothing (no survey was asked for).
+    pub(super) fn empty() -> Self {
+        Self { lines: Vec::new() }
+    }
+
+    #[cfg(test)]
+    pub(super) fn lines(&self) -> &[String] {
+        &self.lines
+    }
+
+    /// Every line on stderr, one each.
+    pub(super) fn print(&self) {
+        for line in &self.lines {
+            eprintln!("{line}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::gpu::adapter::Kind;
+
+    #[test]
+    fn the_report_ends_with_the_summary_after_one_line_per_adapter() {
+        let a = Adapter {
+            name: "Microsoft Basic Render Driver".into(),
+            backend: "dx12".into(),
+            kind: Kind::Software,
+            driver: "1.0".into(),
+            meets_limits: true,
+        };
+        let r = Report::of(rules(), "windows", &[a], true);
+        assert_eq!(r.lines().len(), 2);
+        assert!(r.lines()[0].starts_with("gpu: adapter="));
+        assert_eq!(r.lines()[1], "gpu-summary: usable=no reason=software-only");
+    }
+
+    #[test]
+    fn an_empty_report_prints_nothing() {
+        assert_eq!(Report::empty().lines(), [] as [String; 0]);
+    }
+}

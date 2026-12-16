@@ -27,6 +27,7 @@ mod frontend_alias;
 mod frontend_apply;
 mod frontend_choice;
 pub mod frontend_read;
+mod gpu;
 #[cfg(target_os = "linux")]
 mod holder;
 mod host;
@@ -59,6 +60,7 @@ pub mod slots;
 pub mod sources;
 mod state_place;
 pub mod update;
+mod window_run;
 
 pub use first_start::Seat;
 pub use host::{HELP, run, version_line};

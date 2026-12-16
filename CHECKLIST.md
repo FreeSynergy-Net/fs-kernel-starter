@@ -2,6 +2,8 @@
 
 These are the open items for this repo, moved here from the program checklist.
 
+- [x] 16.12. GPU preflight and graphics failure text (strategy order, Windows HD 4000 crash): adapter lines + summary before the window, `Exit::GRAPHICS` (4) and a sentence instead of panic 101, patterns as data; branch `unreviewed/starter-gpu-preflight`.
+- [ ] 16.12. Card (not now): a GPU-less / software path for the window. Needs the window toolkit to offer a non-DX12 route on Windows (today `adapter_choice.rs` tries DX12 only) or wgpu 30; see the report of this branch. Owner: Blinc/components upstream, then the preflight data (`graphics.toml` needs) follows.
 - [ ] 16.12. WIN-HOST slice 4 (places object; advisors' joint YES): a Windows USER frontend level (`<LocalAppData>\FreeSynergy\frontends`, always `LocalUnchecked`, never Packaged); today `XdgManifests::user` is `None` on Windows because `XDG_DATA_HOME`/`HOME` are unset. Not now (advisors, 16.12.).
 - [ ] 16.12. N1 (owner fs-rpc, card there): the Windows `run_dir` fallback to `temp_dir()` (`transport/windows.rs`) goes; the places object returns `None` and the caller decides. Pointer only: the change is in fs-kernel-rpc.
 - [ ] README describes the target instead of the current state; rewrite it to the real state.

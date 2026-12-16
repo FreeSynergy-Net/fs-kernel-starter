@@ -24,6 +24,8 @@ impl Exit {
     pub const USAGE: Self = Self(2);
     /// The frontend's answer to `--check`: the server's contract does not fit (ADR 0094 item 4, proposal 3).
     pub const CONTRACT: Self = Self(3);
+    /// The window ended on a graphics failure (no usable graphics card, a lost device): the words say it; before, the process died with a panic and 101.
+    pub const GRAPHICS: Self = Self(4);
 
     /// A frontend's exit code: 0 to 255 as it is, anything else (a signal, out of range) is [`Exit::FAILED`].
     #[must_use]

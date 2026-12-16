@@ -1,0 +1,45 @@
+# What the window needs from the graphics card and which panic texts mean "the card cannot run it" (DATA, not code: CLAUDE.md 7a rule 10).
+# Read by `src/gpu/rules.rs`. The needs MIRROR what the window toolkit tries (Blinc `adapter_choice.rs`: Windows DX12 only, Linux Vulkan then
+# OpenGL, macOS Metal); a toolkit change is a change HERE, never in code.
+
+# The backends the window can use, per operating system (`std::env::consts::OS`).
+[[needs]]
+os = "windows"
+backends = ["dx12"]
+
+[[needs]]
+os = "linux"
+backends = ["vulkan", "gl"]
+
+[[needs]]
+os = "macos"
+backends = ["metal"]
+
+# A panic whose text contains the parts, in this order (`*` between parts), is a graphics failure. `known` names the report it was seen in.
+[[panic]]
+pattern = "Parent device is lost"
+known = "windows report: Surface::present on a lost device"
+
+[[panic]]
+pattern = "device is lost"
+known = "any backend: a device that was removed"
+
+[[panic]]
+pattern = "Surface::present"
+known = "present failed"
+
+[[panic]]
+pattern = "create_view*layer_texture"
+known = "windows report: Texture::create_view of 'layer_texture' is invalid"
+
+[[panic]]
+pattern = "DXGI_ERROR_DEVICE_REMOVED"
+known = "windows report: DEVICE_REMOVED"
+
+[[panic]]
+pattern = "0x887A0005"
+known = "windows report: the code of DXGI_ERROR_DEVICE_REMOVED"
+
+[[panic]]
+pattern = "No suitable GPU adapters"
+known = "no adapter at all"

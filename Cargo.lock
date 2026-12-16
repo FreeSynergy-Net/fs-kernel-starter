@@ -3068,6 +3068,7 @@ dependencies = [
  "tempfile",
  "tokio",
  "toml 0.8.23",
+ "wgpu",
  "windows-sys 0.61.2",
 ]
 

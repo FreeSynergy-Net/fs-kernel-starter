@@ -151,14 +151,11 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 slot,
                 &c.frontend,
                 c.resumed,
-                || match first {
-                    Some(first) => fs_forms_run::run_code_with_first_act(
-                        args,
-                        Arc::clone(&sources) as Arc<dyn fs_forms_run::Sources>,
-                        frontends,
-                        first,
-                    ),
-                    None => fs_forms_run::run_code_in(args, &*sources, frontends),
+                // a graphics failure ends with words and its own exit code (`gpu`), every other panic as before
+                || {
+                    crate::gpu::guarded(c.picture.is_none(), || {
+                        crate::window_run::open(args, &sources, frontends, first)
+                    })
                 },
             );
             // not left to the drop of the records: the window may keep them alive
