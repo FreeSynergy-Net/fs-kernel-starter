@@ -38,6 +38,17 @@ jobs:
             png=$(stat -c %s "v-$n.png" 2>/dev/null || echo none)
             printf '%-12s rc=%s lost=%s png=%s %s\n' "$n" "$rc" "$lost" "$png" "$prim" | tee -a table.txt
           done
+          run2() { # name, extra args; env via E
+            n=$1; shift
+            rm -f "v-$n.png"
+            env $E timeout 120 "$exe" --description var-nothing --sample-data --picture "v-$n.png" "$@" </dev/null > "full-$n.txt" 2>&1
+            rc=$?
+            printf '%-14s rc=%s lost=%s png=%s\n' "$n" "$rc" "$(grep -c wgpu-device-lost full-$n.txt)" "$(stat -c %s v-$n.png 2>/dev/null || echo none)" | tee -a table.txt
+          }
+          for st in admin simple apple windows craft; do E=A=1 run2 "style-$st" --style $st; done
+          E=FS_COLOR_SCHEME=dark run2 scheme-dark
+          E=FS_GPU_LOG=trace run2 trace-nothing
+          E=A=1 run2 frontend-list --frontend list
           echo "---- table"; cat table.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
@@ -46,5 +57,6 @@ jobs:
           path: |
             v-*.png
             table.txt
+            full-trace-nothing.txt
           if-no-files-found: warn
           retention-days: 3
