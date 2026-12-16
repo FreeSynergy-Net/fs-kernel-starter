@@ -1,4 +1,4 @@
-//! `--list-commands [--modules DIR]`: the commands the host knows, one line each.
+//! `--list-commands [--modules DIR | --only-modules DIR]`: the commands the host knows, one line each.
 //!
 //! Pattern: Adapter (the registry in, lines and an exit code of the starter out).
 
@@ -7,27 +7,37 @@ use std::process::ExitCode;
 
 use fs_starter::{Exit, SystemPlaces};
 
-/// `--list-commands [--modules DIR]`: the registry (`app.*` plus the bundled modules' sets) as lines, one per command. The folder
-/// of the bundled modules is `--modules DIR`, else `modules/` next to the binary. A set that is refused is said on stderr and left
+use crate::modules_dir::ModulesDir;
+
+/// `--list-commands [--modules DIR | --only-modules DIR]`: the registry (`app.*` plus the bundled modules' sets) as lines, one per command. The folder
+/// of the bundled modules is `--modules DIR` (the system folder is read too) or `--only-modules DIR` (the system folder is not read), else `modules/` next to the binary. A set that is refused is said on stderr and left
 /// out; the exit code is then 1.
 pub(crate) fn run(places: &SystemPlaces, args: &[String]) -> ExitCode {
     // Only the default folder next to the binary may be missing; a folder that was named must be there (never silent).
     let system = places.modules();
-    let (dir, named): (Option<PathBuf>, bool) = match args {
+    let chosen = match args {
+        [_, flag, dir] => ModulesDir::of(flag, dir),
+        _ => None,
+    };
+    let (dir, named, system): (Option<PathBuf>, bool, Option<PathBuf>) = match (args, chosen) {
         // no folder next to the binary is `None` (no empty path stands for it); where it is the system folder too (Windows install) it
         // is read once, as a package
-        [_] => (
+        ([_], _) => (
             fs_starter::bundled_modules_dir().filter(|b| {
                 !system
                     .as_deref()
                     .is_some_and(|s| crate::registry::is_same_folder(b, s))
             }),
             false,
+            system,
         ),
-        [_, flag, dir] if flag == "--modules" => (Some(dir.into()), true),
+        (_, Some(named)) => {
+            let f = named.folders(system.as_deref());
+            (Some(f.bundled), true, f.system)
+        }
         _ => {
             eprintln!(
-                "fs-starter: --list-commands takes only --modules DIR\nTry `fs-starter --help`."
+                "fs-starter: --list-commands takes only --modules DIR or --only-modules DIR\nTry `fs-starter --help`."
             );
             return ExitCode::from(Exit::USAGE.code());
         }

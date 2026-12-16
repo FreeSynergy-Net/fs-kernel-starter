@@ -104,10 +104,19 @@ impl Modules {
     /// to the binary. The system folder is read as always.
     #[must_use]
     pub fn in_places_with_bundled(places: &SystemPlaces, dir: &Path) -> Self {
+        Self::in_folders(
+            places,
+            &crate::modules_dir::ModulesDir::adding(dir).folders(places.modules().as_deref()),
+        )
+    }
+
+    /// The folders a command line chose ([`crate::modules_dir::ModulesDir`]): the named one as the bundled folder, the system folder
+    /// only when the choice does not replace it (`--only-modules DIR`: no system folder is read at all).
+    #[must_use]
+    pub(crate) fn in_folders(places: &SystemPlaces, folders: &crate::modules_dir::Folders) -> Self {
         Self::load_places(
-            // the word of the person on the command line is meant from where they stand: made absolute here, once
-            Some(&std::path::absolute(dir).unwrap_or_else(|_| dir.to_path_buf())),
-            places.modules().as_deref(),
+            Some(&folders.bundled),
+            folders.system.as_deref(),
             &SystemPackaged::in_places(places),
         )
     }

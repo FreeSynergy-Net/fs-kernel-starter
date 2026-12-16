@@ -30,11 +30,12 @@ pub const HELP: &str = "fs-starter (--description PATH | --program NAME | NAME |
     A bare word without a slash is NAME of --program; write a file or folder with its path (./NAME).\n\
     A program is the folder name of the installed package: its scaffold.toml must name the same (else program-name-differs). Another description that names an installed program runs without that program's identity (no window place, no settings, no run mark).\n\
     --new-instance opens one more window of the program next to the running ones (window-2 .. window-9); without it a second start hands its words to the first window. With --picture it takes no place.\n\
-fs-starter me\n\
-    Sets up the one person of this installation (the first start): asks yes or no at a terminal, never a default. A window start of a program only says that the person is not set up yet.\n\
-fs-starter --list-commands [--modules DIR]\n\
+fs-starter me [--modules DIR | --only-modules DIR] [--name NAME]\n\
+    Sets up the one person of this installation (the first start): asks for your name (or takes --name NAME, which is still your own input), then yes or no, at a terminal, never a default. A window start of a program only says that the person is not set up yet.\n\
+fs-starter --list-commands [--modules DIR | --only-modules DIR]\n\
     Lists the commands the host knows: the shared app.* and those of the bundled modules (id, module, version).\n\
-fs-starter --check-system [--modules DIR] [--program NAME]... [--description PATH]...\n\
+    --modules DIR reads DIR as the bundled modules and the system modules folder as well; --only-modules DIR reads DIR INSTEAD of the system modules folder (no system module is read at all). The same two words work for --check-system and me.\n\
+fs-starter --check-system [--modules DIR | --only-modules DIR] [--program NAME]... [--description PATH]...\n\
     Checks what is installed and whether it runs: one line per finding, `ok|yellow|red code key=value`; exit 0 (ok, yellow) or 3 (red).\n\
     Starts each module service (and ends it again if it started it), asks its heartbeat, checks that MCP is off.\n\
     The words below are read by the window host (`fs-forms-run`), the one reader of them.\n";

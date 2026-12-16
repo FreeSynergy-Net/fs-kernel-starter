@@ -8,7 +8,7 @@ use fs_components_words::Locale;
 use fs_forms_run::Coded;
 
 use super::ask::Ask;
-use super::birth::{Birth, Reply};
+use super::birth::{Birth, PersonName, Reply};
 use super::door::{Anchor, Born, PersonDoor};
 use super::waiting::{Started, Waiting};
 
@@ -19,6 +19,8 @@ pub(super) struct FakeDoor {
     pub(super) refuse_birth: bool,
     pub(super) reads: Cell<u32>,
     pub(super) births: Cell<u32>,
+    /// The arguments of the last birth the door was asked for.
+    pub(super) last_args: RefCell<Vec<(String, String)>>,
 }
 
 impl FakeDoor {
@@ -29,6 +31,7 @@ impl FakeDoor {
             refuse_birth: false,
             reads: Cell::new(0),
             births: Cell::new(0),
+            last_args: RefCell::new(Vec::new()),
         }
     }
 }
@@ -43,8 +46,9 @@ impl PersonDoor for FakeDoor {
         })
     }
 
-    fn birth(&self, _: &Birth) -> Result<Born, Coded> {
+    fn birth(&self, birth: &Birth) -> Result<Born, Coded> {
         self.births.set(self.births.get() + 1);
+        *self.last_args.borrow_mut() = birth.args();
         if self.refuse_birth {
             return Err(Coded::new("form-source-forbidden"));
         }
@@ -61,7 +65,10 @@ impl Ask for YesAsk {
     fn ask(&mut self, _: &Locale) -> Result<Birth, Coded> {
         self.0.set(self.0.get() + 1);
         match Reply::of("yes") {
-            Some(Reply::Yes(consent)) => Ok(Birth::new(consent)),
+            Some(Reply::Yes(consent)) => Ok(Birth::new(
+                consent,
+                PersonName::parse("Test Person").unwrap(),
+            )),
             _ => unreachable!("yes is a yes"),
         }
     }

@@ -28,6 +28,8 @@ mod words;
 #[cfg(test)]
 mod fakes;
 #[cfg(test)]
+mod me_name_tests;
+#[cfg(test)]
 mod rule_tests;
 #[cfg(test)]
 mod step_tests;

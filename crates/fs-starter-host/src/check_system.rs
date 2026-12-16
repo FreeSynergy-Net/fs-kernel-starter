@@ -1,4 +1,4 @@
-//! `--check-system [--modules DIR] [--program NAME]... [--description PATH]...`: what is installed and whether it runs (SB-2). A word of
+//! `--check-system [--modules DIR | --only-modules DIR] [--program NAME]... [--description PATH]...`: what is installed and whether it runs (SB-2). A word of
 //! the host like `--list-commands`, read before `fs_forms_run::parse`; it draws nothing and runs the same on Linux and Windows.
 //!
 //! One line per finding, `ok|yellow|red <code> key=value ...`. It uses only the roads the window takes: the registry (bundled and
@@ -8,13 +8,14 @@
 //!
 //! Pattern: Adapter (registry, sources and the `--check` match in, lines and an exit code out).
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process::ExitCode;
 
 use fs_starter::{Exit, SystemPlaces};
 
 use crate::check_program::check_program;
 use crate::check_report::{Report, Verdict, val};
+use crate::modules_dir::ModulesDir;
 use crate::registered::Registered;
 use crate::sources::{Limits, Modules, StarterSources};
 use crate::{pending, shell};
@@ -22,7 +23,7 @@ use crate::{pending, shell};
 /// The words of `--check-system`, read.
 #[derive(Debug, Default, PartialEq, Eq)]
 struct Words {
-    modules: Option<PathBuf>,
+    modules: Option<ModulesDir>,
     programs: Vec<String>,
     descriptions: Vec<String>,
 }
@@ -37,7 +38,10 @@ fn words(args: &[String]) -> Result<Words, String> {
                 .ok_or_else(|| format!("{flag} needs a value"))
         };
         match flag.as_str() {
-            "--modules" if w.modules.is_none() => w.modules = Some(value()?.into()),
+            // one folder choice only: `--modules` and `--only-modules` do not meet, and neither is said twice
+            word if ModulesDir::is_word(word) && w.modules.is_none() => {
+                w.modules = ModulesDir::of(word, value()?);
+            }
             "--program" => w.programs.push(value()?),
             "--description" => w.descriptions.push(value()?),
             _ => return Err(format!("--check-system does not take {flag:?}")),
@@ -55,9 +59,9 @@ pub(crate) fn run(registered: &Registered, places: &SystemPlaces, args: &[String
             return ExitCode::from(Exit::USAGE.code());
         }
     };
-    let modules = w.modules.as_deref().map_or_else(
+    let modules = w.modules.as_ref().map_or_else(
         || Modules::in_places(places),
-        |dir| Modules::in_places_with_bundled(places, dir),
+        |named| Modules::in_folders(places, &named.folders(places.modules().as_deref())),
     );
     let sources = StarterSources::new(modules, Limits::default())
         .registered(registered)

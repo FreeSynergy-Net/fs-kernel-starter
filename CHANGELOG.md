@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- Modules folder and `me`: new word `--only-modules DIR` (`--check-system`, `--list-commands`, `me`) reads DIR INSTEAD of the system modules folder, so an old system module cannot meet the ones of DIR (`--modules DIR` still adds, default unchanged). `fs-starter me` now asks for the NAME of the person (terminal line, or `--name NAME` as the person's own input; empty, too long or multi-line names are refused), passes it as the `name` argument of the `human_only` command `person.me.create`, and takes the same modules words. The terminal check, the yes/no and the seat rule come first, as before. Written with AI help, Claude Sonnet 5.5.
 - Pins: everything served is taken by registry version (interfaces 0.7.2, rpc and trusted-path 0.7.0, planning and person 0.7.2, settings 0.9.0, types 0.1.13); forms v0.10.0 and components v0.8.1 stay git by tag (not in the registry), with a `[patch]` of exactly four component names so the graph has one copy of them; the dev revs are gone; `rust-version` 1.95 (measured floor). The window host now reads the forms 0.9.0 words (`at = "block:..."` of an action, `type`, the surveys key). Written with AI help, Claude Sonnet 5.5.
 
 ## 0.7.0

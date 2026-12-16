@@ -40,6 +40,7 @@ pub mod look;
 mod look_apply;
 pub mod look_read;
 pub mod look_registry;
+mod modules_dir;
 pub mod open_setting;
 mod open_setting_waiting;
 mod package;

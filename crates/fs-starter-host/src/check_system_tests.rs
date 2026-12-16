@@ -20,11 +20,28 @@ fn the_words_are_read_and_a_wrong_word_is_refused() {
         "b",
     ]))
     .unwrap();
-    assert_eq!(got.modules, Some(PathBuf::from("/m")));
+    assert_eq!(got.modules, Some(ModulesDir::adding("/m")));
     assert_eq!(got.programs, ["a", "b"]);
     assert!(words(&w(&["--check-system", "--bogus"])).is_err());
     assert!(words(&w(&["--check-system", "--modules"])).is_err());
     assert!(words(&w(&["--check-system", "--modules", "a", "--modules", "b"])).is_err());
+}
+
+#[test]
+fn the_replacing_word_is_read_and_never_meets_the_adding_one() {
+    let got = words(&w(&["--check-system", "--only-modules", "/m"])).unwrap();
+    assert_eq!(got.modules, Some(ModulesDir::replacing("/m")));
+    assert!(words(&w(&["--check-system", "--only-modules"])).is_err());
+    assert!(
+        words(&w(&[
+            "--check-system",
+            "--modules",
+            "a",
+            "--only-modules",
+            "b"
+        ]))
+        .is_err()
+    );
 }
 
 #[test]

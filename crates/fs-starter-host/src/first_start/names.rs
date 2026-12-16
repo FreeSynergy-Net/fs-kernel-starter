@@ -16,12 +16,21 @@ pub(crate) const ME_COMMAND: &str = "fs-starter me";
 /// The word the host takes for `fs-starter me`.
 pub(crate) const ME_WORD: &str = "me";
 
+/// The one argument of `person.me.create` (a required text: the name of the person).
+pub(crate) const ME_NAME_ARG: &str = "name";
+/// The longest name of a person the host passes on (characters); the module may take less.
+pub(crate) const NAME_MAX_CHARS: usize = 200;
+/// The word of `fs-starter me` that gives the name on the command line (the person's own input).
+pub(crate) const FLAG_NAME: &str = "--name";
+
 /// How often a question is asked again after an answer that is neither yes nor no (then the step ends, never with a default).
 pub(crate) const ASK_ATTEMPTS: usize = 3;
 
 /// The words of the person (ids in `texts/en.mf2` and `texts/de.mf2`).
 pub(crate) mod word {
     pub(crate) const ASK_CONFIRM: &str = "host-first-start-ask-confirm";
+    pub(crate) const ASK_NAME: &str = "host-first-start-ask-name";
+    pub(crate) const NAME_AGAIN: &str = "host-first-start-name-again";
     pub(crate) const ASK_AGAIN: &str = "host-first-start-ask-again";
     pub(crate) const BORN: &str = "host-first-start-born";
     pub(crate) const NOT_SET_UP: &str = "host-first-start-not-set-up";
@@ -32,6 +41,7 @@ pub(crate) mod code {
     pub(crate) const PENDING: &str = "first-start-pending";
     pub(crate) const NO_TERMINAL: &str = "first-start-no-terminal";
     pub(crate) const DECLINED: &str = "first-start-declined";
+    pub(crate) const NO_NAME: &str = "first-start-no-name";
     pub(crate) const NO_ANSWER: &str = "first-start-no-answer";
     pub(crate) const FAILED: &str = "first-start-failed";
     pub(crate) const UNREACHABLE: &str = "first-start-unreachable";
