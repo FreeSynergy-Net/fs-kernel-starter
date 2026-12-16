@@ -1,0 +1,20 @@
+# Diagnostic only: the Blinc-only reproducer (one box with a bottom border) on the WARP adapter of a windows-2022 runner; the uniform border is the control.
+name: windows-repro
+on:
+  push: { branches: ["unreviewed/windows-smoke-diag-2"], paths: [".github/workflows/windows-repro.yml", ".github/probe/repro/**"] }
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repro:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - shell: bash
+        working-directory: .github/probe/repro
+        run: |
+          set +e
+          cargo build --release 2>&1 | tail -n 2
+          for a in uniform bottom; do echo "=== $a"; ./target/release/warp-core-simple-repro.exe $a 2>&1 | grep -v "^WARN wgpu_hal::vulkan" | cut -c1-250; echo "rc=$?"; done
