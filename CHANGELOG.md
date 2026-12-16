@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- Tests only (WIN-HOST slice 1, workflow bugfix/feature; AI-assisted by Claude Sonnet 5.5): a system frontend is `Trust::Packaged` only through the same `SystemPlaces::check` as a module, now also for a writable `frontends` folder or its parent on Unix (`xdg_trust.rs`) and, new, on Windows (`xdg_trust_windows.rs`, run by the `windows` job): closed anchor gives Packaged; a frontends folder, program folder, manifest or anchor that Users or Everyone may write, or a junction as the program folder, gives LocalUnchecked; the default system level without `XDG_DATA_DIRS` is `<anchor>\frontends`. No code change: the check for frontends was already the one of modules.
 - Fix (advisor card C-6): the setting word `resource:<word>` is turned into a `ThemeKind` by `ThemeKind::from_key` of the styles crate (its one owner), not by a copy of its table in `look_registry.rs`; no behaviour change, new test `look_registry::tests`. Written with AI help, Claude Sonnet 5.5.
 
 ## 0.8.0

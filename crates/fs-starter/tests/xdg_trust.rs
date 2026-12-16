@@ -74,6 +74,24 @@ fn a_folder_the_user_can_write_is_never_packaged() {
     );
 }
 
+/// The `frontends` folder itself and the folder above it (the frontend package's own): a user who can write there can swap a
+/// whole program folder, so nothing below is packaged (the Windows twin is `xdg_trust_windows.rs`).
+#[test]
+fn a_frontends_folder_the_user_can_write_is_never_packaged() {
+    let (_t, place, front, uid) = world();
+    mode(&front, 0o777);
+    assert_eq!(
+        trust(&front, at(&place, uid)),
+        Some((Place::System, Trust::LocalUnchecked))
+    );
+    mode(&front, 0o755);
+    mode(&place.join("freesynergy"), 0o775);
+    assert_eq!(
+        trust(&front, at(&place, uid)),
+        Some((Place::System, Trust::LocalUnchecked))
+    );
+}
+
 #[test]
 fn a_wrong_owner_is_never_packaged() {
     let (_t, place, front, uid) = world();

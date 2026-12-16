@@ -2,6 +2,8 @@
 
 These are the open items for this repo, moved here from the program checklist.
 
+- [ ] 16.12. WIN-HOST slice 4 (places object; advisors' joint YES): a Windows USER frontend level (`<LocalAppData>\FreeSynergy\frontends`, always `LocalUnchecked`, never Packaged); today `XdgManifests::user` is `None` on Windows because `XDG_DATA_HOME`/`HOME` are unset. Not now (advisors, 16.12.).
+- [ ] 16.12. N1 (owner fs-rpc, card there): the Windows `run_dir` fallback to `temp_dir()` (`transport/windows.rs`) goes; the places object returns `None` and the caller decides. Pointer only: the change is in fs-kernel-rpc.
 - [ ] README describes the target instead of the current state; rewrite it to the real state.
 - [ ] Host answers the settings contract itself, so an installed settings module is never asked; hand the contract to the module and drop the host adapter.
 - [ ] Setting names show as raw keys; the words exist in starter texts but the rows do not read them.
