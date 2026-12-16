@@ -13,6 +13,26 @@ const ON_SYSTEM: [&str; 3] = ["installed", "changed", "not-ours"];
 /// The word of `state` with which it is not.
 const ABSENT: &str = "absent";
 
+/// Why what comes along cannot be shown, so nothing may be run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Unshowable {
+    /// A name of the list is no record name.
+    Unreadable,
+    /// The read gave no revision: the press could not be held to what was shown.
+    Unseen,
+}
+
+impl Unshowable {
+    /// The host's text for it.
+    #[must_use]
+    pub(super) fn text_id(self) -> &'static str {
+        match self {
+            Self::Unreadable => "host-action-set-unreadable",
+            Self::Unseen => "host-action-set-unseen",
+        }
+    }
+}
+
 /// A record of another module, as the read that gave its actions saw it.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ReferredRecord {
@@ -80,19 +100,23 @@ impl ReferredRecord {
             .filter(|_| self.value("state") == Some(ABSENT))
     }
 
-    /// Everything a person reads before the yes: the record itself and what comes along (`with`, the module's list of names).
-    /// `None`: a name cannot be read as a record, so the set cannot be shown.
-    #[must_use]
-    pub(super) fn set(&self, id: &RecordId) -> Option<Vec<RecordId>> {
-        let along = self.value("with").unwrap_or_default().split(',');
-        std::iter::once(Some(id.clone()))
-            .chain(
-                along
-                    .map(str::trim)
-                    .filter(|n| !n.is_empty())
-                    .map(RecordId::parse),
-            )
-            .collect()
+    /// What comes along with a command on the record `id`: the module's list of names (`with`) without the record itself. A list
+    /// is shown only when the SAME read gave the revision it stands for; never a set the press could not be held to.
+    ///
+    /// # Errors
+    /// [`Unshowable`]: a name cannot be read as a record, or names are listed and the read gave no revision.
+    pub(super) fn along(&self, id: &RecordId) -> Result<Vec<RecordId>, Unshowable> {
+        let listed = self.value("with").unwrap_or_default().split(',');
+        let mut all = listed
+            .map(str::trim)
+            .filter(|n| !n.is_empty())
+            .map(|n| RecordId::parse(n).ok_or(Unshowable::Unreadable))
+            .collect::<Result<Vec<_>, _>>()?;
+        all.retain(|other| other != id);
+        if !all.is_empty() && self.revision.is_none() {
+            return Err(Unshowable::Unseen);
+        }
+        Ok(all)
     }
 
     /// A record a test says: the door's `may` and the values.
@@ -118,15 +142,26 @@ mod tests {
         RecordId::parse(s).unwrap()
     }
 
+    fn seen(mut r: ReferredRecord) -> ReferredRecord {
+        r.revision = RevisionToken::from_wire_text("7");
+        r
+    }
+
     #[test]
-    fn the_set_shown_holds_the_record_and_everything_along() {
-        let r = ReferredRecord::saying(vec![], Some(&[("with", "fs-a, fs-b")]));
-        assert_eq!(
-            r.set(&id("fs-x")).unwrap(),
-            [id("fs-x"), id("fs-a"), id("fs-b")]
-        );
+    fn what_comes_along_leaves_the_record_itself_out() {
+        let r = seen(ReferredRecord::saying(
+            vec![],
+            Some(&[("with", "fs-x, fs-a, fs-b")]),
+        ));
+        assert_eq!(r.along(&id("fs-x")).unwrap(), [id("fs-a"), id("fs-b")]);
         let alone = ReferredRecord::saying(vec![], None);
-        assert_eq!(alone.set(&id("fs-x")).unwrap(), [id("fs-x")]);
+        assert_eq!(alone.along(&id("fs-x")).unwrap(), []);
+    }
+
+    #[test]
+    fn a_list_without_a_revision_is_never_shown_as_the_set() {
+        let r = ReferredRecord::saying(vec![], Some(&[("with", "fs-a")]));
+        assert_eq!(r.along(&id("fs-x")), Err(Unshowable::Unseen));
     }
 
     #[test]

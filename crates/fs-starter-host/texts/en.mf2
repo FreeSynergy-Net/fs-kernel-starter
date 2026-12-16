@@ -28,3 +28,4 @@ host-gpu-wants-unknown = a graphics system the window can use
 common.open = Open
 common.install = Install
 host-action-set-unreadable = This set cannot be shown, so nothing is installed
+host-action-set-unseen = What comes with it cannot be checked, so nothing is installed

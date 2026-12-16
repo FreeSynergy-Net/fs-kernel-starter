@@ -59,31 +59,23 @@ impl HostActions {
         Arc::new(one_line([("en", text.clone()), ("de", text)]))
     }
 
-    /// The command of the owner as a button: with a revision the press first shows the whole set.
+    /// The command of the owner as a button: the press first shows what comes along (nothing else is said too) and asks.
     fn command(&self, from: &Actions, record: &RecordId, action: &Action) -> ReferencedAction {
         let label = self.label(from, action);
-        let shown = from.found().revision().map(|_| from.found().set(record));
-        if matches!(shown, Some(None)) {
-            return ReferencedAction::disabled(label, Arc::new(host("host-action-set-unreadable")));
-        }
-        let set = shown.flatten();
-        let companions = set.map(|all| {
-            Companions::new(all.into_iter().map(|id| {
-                let name: Arc<dyn Readable> = Arc::new(same_everywhere(id.as_str()));
-                Companion::new(id, name)
-            }))
-        });
-        let (sources, from, chosen, needed) = (
-            self.sources.clone(),
-            from.clone(),
-            action.clone(),
-            companions.is_some().then(|| record.clone()),
-        );
+        let along = match from.found().along(record) {
+            Ok(along) => along,
+            Err(why) => {
+                return ReferencedAction::disabled(label, Arc::new(host(why.text_id())));
+            }
+        };
+        let companions = Companions::new(along.iter().map(|id| {
+            let name: Arc<dyn Readable> = Arc::new(same_everywhere(id.as_str()));
+            Companion::new(id.clone(), name)
+        }));
+        let (sources, from, chosen) = (self.sources.clone(), from.clone(), action.clone());
         let press = move |seen: &Companions| -> RequestAnswer {
-            // the set the person read holds the record itself, else nothing is sent
-            if let Some(record) = &needed
-                && !seen.all().iter().any(|c| c.record() == record)
-            {
+            // exactly the set the person read, else nothing is sent
+            if !seen.all().iter().map(Companion::record).eq(along.iter()) {
                 return refused("set-changed");
             }
             match sources.send(&from, &chosen, &[]) {
@@ -94,11 +86,7 @@ impl HostActions {
                 }
             }
         };
-        let button = ReferencedAction::enabled(label, Arc::new(press));
-        match companions {
-            Some(all) => button.bringing(all),
-            None => button,
-        }
+        ReferencedAction::enabled(label, Arc::new(press)).bringing(companions)
     }
 }
 
@@ -180,6 +168,7 @@ mod tests {
             "common.open",
             "common.install",
             "host-action-set-unreadable",
+            "host-action-set-unseen",
         ] {
             for tag in HOST_LANGUAGES {
                 let locale = Locale::parse(tag).unwrap();
