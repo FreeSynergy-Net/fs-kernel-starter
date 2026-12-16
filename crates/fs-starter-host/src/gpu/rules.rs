@@ -10,6 +10,8 @@ const DATA: &str = include_str!("../../data/graphics.toml");
 pub(super) struct Rules {
     needs: Vec<(String, Vec<String>)>,
     panics: Vec<String>,
+    try_when_unusable: bool,
+    force_env: String,
 }
 
 /// The rules of the shipped data.
@@ -45,7 +47,23 @@ impl Rules {
             .iter()
             .filter_map(|t| Some(t.get("pattern")?.as_str()?.to_owned()))
             .collect();
-        Self { needs, panics }
+        let window = table.get("window").and_then(toml::Value::as_table);
+        // a missing or broken entry means the safe default: do not open a window that cannot work
+        let try_when_unusable = window
+            .and_then(|w| w.get("try_when_unusable"))
+            .and_then(toml::Value::as_bool)
+            .unwrap_or(false);
+        let force_env = window
+            .and_then(|w| w.get("force_env"))
+            .and_then(toml::Value::as_str)
+            .unwrap_or_default()
+            .to_owned();
+        Self {
+            needs,
+            panics,
+            try_when_unusable,
+            force_env,
+        }
     }
 
     /// The backends the window can use on `os`; empty where the data says nothing.
@@ -54,6 +72,17 @@ impl Rules {
             .iter()
             .find(|(o, _)| o == os)
             .map_or(&[][..], |(_, b)| b)
+    }
+
+    /// Is the window opened although the preflight says `usable=no`? The data default, or `forced` (the environment variable named in the
+    /// data holds a non-empty value; the caller reads it, so a test needs no process environment).
+    pub(super) fn tries_unusable(&self, forced: bool) -> bool {
+        self.try_when_unusable || forced
+    }
+
+    /// The name of the environment variable that forces the try (empty when the data names none).
+    pub(super) fn force_env(&self) -> &str {
+        &self.force_env
     }
 
     /// Is `text` a graphics failure: does it contain all parts of one pattern, in order?
@@ -117,5 +146,20 @@ mod tests {
         assert_eq!(rules().backends_for("linux"), ["vulkan", "gl"]);
         assert_eq!(rules().backends_for("macos"), ["metal"]);
         assert_eq!(rules().backends_for("plan9"), [] as [String; 0]);
+    }
+
+    #[test]
+    fn an_unusable_system_is_not_tried_unless_forced() {
+        assert!(
+            !rules().tries_unusable(false),
+            "the shipped default is: do not try"
+        );
+        assert!(rules().tries_unusable(true));
+        assert_eq!(rules().force_env(), "FS_STARTER_TRY_WINDOW");
+        assert!(Rules::parse("[window]\ntry_when_unusable = true").tries_unusable(false));
+        assert!(
+            !Rules::parse("").tries_unusable(false),
+            "no entry: the safe default"
+        );
     }
 }

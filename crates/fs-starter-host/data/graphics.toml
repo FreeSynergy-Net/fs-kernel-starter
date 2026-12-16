@@ -15,6 +15,14 @@ backends = ["vulkan", "gl"]
 os = "macos"
 backends = ["metal"]
 
+# The window when the preflight says `usable=no` (software only, no backend of the needs, below the limits). Default: it is NOT opened
+# (a white window and then a lost-device panic helps nobody); the words and exit 4 come at once. Testers who must see the toolkit try
+# anyway set `try_when_unusable = true` here, or at run time the environment variable named in `force_env` (any non-empty value).
+# `usable=unknown` (no rule for this system, or the list failed) always opens the window.
+[window]
+try_when_unusable = false
+force_env = "FS_STARTER_TRY_WINDOW"
+
 # A panic whose text contains the parts, in this order (`*` between parts), is a graphics failure. `known` names the report it was seen in.
 [[panic]]
 pattern = "Parent device is lost"

@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value object - made once before the window, printed twice (at the start and again after a graphics failure).
 
-use super::adapter::{Adapter, Summary};
+use super::adapter::{Adapter, Summary, Usable};
 use super::rules::rules;
 use super::survey;
 
@@ -10,6 +10,7 @@ use super::survey;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Report {
     lines: Vec<String>,
+    usable: Usable,
 }
 
 impl Report {
@@ -41,13 +42,25 @@ impl Report {
         listed: bool,
     ) -> Self {
         let mut lines: Vec<String> = adapters.iter().map(Adapter::line).collect();
-        lines.push(Summary::of(rules, os, adapters, listed).line());
-        Self { lines }
+        let summary = Summary::of(rules, os, adapters, listed);
+        lines.push(summary.line());
+        Self {
+            lines,
+            usable: summary.usable,
+        }
     }
 
     /// A report that says nothing (no survey was asked for).
     pub(super) fn empty() -> Self {
-        Self { lines: Vec::new() }
+        Self {
+            lines: Vec::new(),
+            usable: Usable::Unknown,
+        }
+    }
+
+    /// The preflight says no window can work here (`usable=no`). An empty report (no survey) never says so.
+    pub(super) fn says_unusable(&self) -> bool {
+        self.usable == Usable::No
     }
 
     /// Nothing was surveyed.
@@ -86,6 +99,12 @@ mod tests {
         assert_eq!(r.lines().len(), 2);
         assert!(r.lines()[0].starts_with("gpu: adapter="));
         assert_eq!(r.lines()[1], "gpu-summary: usable=no reason=software-only");
+        assert!(r.says_unusable());
+        assert!(!Report::empty().says_unusable());
+        assert!(
+            !Report::of(rules(), "plan9", &[], true).says_unusable(),
+            "unknown still opens the window"
+        );
     }
 
     #[test]

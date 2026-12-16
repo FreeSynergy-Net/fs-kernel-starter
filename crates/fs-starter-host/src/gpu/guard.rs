@@ -37,13 +37,30 @@ fn seen() -> MutexGuard<'static, Option<Seen>> {
 }
 
 /// Runs `open` (the window; its exit code is returned). With `survey` the adapters are listed and printed first: a warning, never a refusal.
+///
+/// When the preflight says `usable=no` the window is NOT opened: the words and exit 4 come at once (no white window, no panic), unless
+/// the data or the forcing variable named in it says to try (`data/graphics.toml`, `[window]`).
 pub(crate) fn guarded(survey: bool, open: impl FnOnce() -> i32) -> i32 {
     let report = if survey {
         Report::survey()
     } else {
         Report::empty()
     };
+    let forced = {
+        let name = rules().force_env();
+        !name.is_empty() && std::env::var_os(name).is_some_and(|v| !v.is_empty())
+    };
+    guarded_after(report, forced, open)
+}
+
+/// [`guarded`] with the preflight report and the forcing already known (the seam of the tests: no adapter, no environment).
+fn guarded_after(report: Report, forced: bool, open: impl FnOnce() -> i32) -> i32 {
     report.print();
+    if report.says_unusable() && !rules().tries_unusable(forced) {
+        eprintln!("fs-starter: {}", super::words::graphics_failed());
+        eprintln!("fs-starter: {}", super::words::window_not_opened());
+        return i32::from(Exit::GRAPHICS.code());
+    }
     let me = thread::current().id();
     {
         let mut held = seen();
@@ -127,6 +144,34 @@ mod tests {
         // `say` never takes the shared state, so a caller that dropped the guard cannot deadlock on it (no try_lock assert: a parallel
         // test thread may hold the state, and the call returning is the proof)
         say(&Report::empty(), false);
+    }
+
+    #[test]
+    fn an_unusable_preflight_does_not_open_the_window_unless_forced_and_unknown_does() {
+        use super::super::adapter::{Adapter, Kind};
+        let soft = Adapter {
+            name: "Basic Render".into(),
+            backend: "dx12".into(),
+            kind: Kind::Software,
+            driver: "1".into(),
+            meets_limits: true,
+        };
+        let no = || Report::of(rules(), "windows", std::slice::from_ref(&soft), true);
+        let code = i32::from(Exit::GRAPHICS.code());
+        let opened = std::cell::Cell::new(0);
+        let open = || {
+            opened.set(opened.get() + 1);
+            0
+        };
+        assert_eq!(guarded_after(no(), false, open), code);
+        assert_eq!(opened.get(), 0, "usable=no: the window is never opened");
+        assert_eq!(guarded_after(no(), true, open), 0);
+        assert_eq!(opened.get(), 1, "forced: the window is tried");
+        let unknown = Report::of(rules(), "plan9", &[], true);
+        assert_eq!(guarded_after(unknown, false, open), 0);
+        assert_eq!(opened.get(), 2, "unknown: the window opens (warning only)");
+        assert_eq!(guarded_after(Report::empty(), false, open), 0);
+        assert_eq!(opened.get(), 3, "no survey (--picture): the window opens");
     }
 
     #[test]

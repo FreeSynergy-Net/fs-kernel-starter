@@ -11,3 +11,11 @@ pub(super) const GRAPHICS_FAILED: &str = "host-gpu-failed";
 pub(super) fn graphics_failed() -> String {
     said(GRAPHICS_FAILED, "", &fs_forms_run::session_locale())
 }
+
+/// The word id of the sentence said when the window was not opened (en and de in `texts/`).
+pub(super) const WINDOW_NOT_OPENED: &str = "host-gpu-not-opened";
+
+/// "The window was not opened ...", with the way to try anyway.
+pub(super) fn window_not_opened() -> String {
+    said(WINDOW_NOT_OPENED, "", &fs_forms_run::session_locale())
+}

@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Changed (behaviour): when the GPU preflight says `usable=no` (software only, none of the needed backends, below the limits) the window is no longer opened: the sentence `host-gpu-failed` and the new `host-gpu-not-opened` (en/de) are said and the start ends with exit 4 (`Exit::GRAPHICS`) at once, with no white window and no panic. `usable=unknown` and `--picture` still open the window. To try anyway (graphics experiments): `[window] try_when_unusable = true` in `crates/fs-starter-host/data/graphics.toml`, or at run time the environment variable named there (`FS_STARTER_TRY_WINDOW`, any non-empty value). Seen on Windows 10 with an Intel HD Graphics 4000 (only `backend=gl`). Written with AI help, Claude Sonnet 5.5.
+
 ## 0.9.0
 
 - Working version, only lightly tested, may change (pre-V1; the full security review is still to come).
