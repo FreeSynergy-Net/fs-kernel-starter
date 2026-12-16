@@ -2,7 +2,7 @@
 # Never finalizes, signs, tags or publishes (`contents: read` only). On a push of this branch and by hand.
 name: windows-smoke-probe
 on:
-  push: { branches: ["unreviewed/windows-smoke-start-test"] }
+  push: { branches: ["unreviewed/windows-smoke-start-test"], paths: [".github/workflows/windows-smoke-probe.yml"] }
   workflow_dispatch:
 permissions:
   contents: read

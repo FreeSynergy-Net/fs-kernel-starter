@@ -30,18 +30,15 @@ jobs:
           run() { # name, env assignments...
             local n=$1; shift; rm -f "v-$n.png"
             echo "=== variant $n: $*"
-            env "$@" RUST_LOG=${LOGLEVEL:-info,wgpu_core=warn,blinc_gpu=debug} timeout 120 "$exe" --description tests/data/fs-tasks --sample-data --picture "v-$n.png" </dev/null 2>&1 | tail -n 14
+            env "$@" RUST_LOG=${LOGLEVEL:-info,wgpu_core=warn,blinc_gpu=debug} timeout 120 "$exe" --description tests/data/${D:-fs-tasks} --sample-data --picture "v-$n.png" </dev/null 2>&1 | tail -n 14
             echo "--- $n rc=${PIPESTATUS[0]} png=$(stat -c %s "v-$n.png" 2>/dev/null || echo none)"
           }
-          run baseline A=1
-          run powerlow WGPU_POWER_PREF=low
-          run backend-vulkan WGPU_BACKEND=vulkan
-          run backend-gl WGPU_BACKEND=gl
-          run backend-dx12 WGPU_BACKEND=dx12
-          run adapter-warp WGPU_BACKEND=dx12 "WGPU_ADAPTER_NAME=Microsoft Basic Render Driver"
-          run novalidation WGPU_VALIDATION=0
-          run dx12-fxc-compiler WGPU_DX12_SHADER_COMPILER=fxc
-          run dx12-dxc-compiler WGPU_DX12_SHADER_COMPILER=dxc
+          for d in fs-forms-package two-frontends fs-tasks-sw7-52ff9246; do
+            D=$d run "desc-$d" A=1
+          done
+          run blinc-debug BLINC_DEBUG=1
+          run blinc-prewarm-off BLINC_PIPELINE_PREWARM=0
+          run blinc-membudget BLINC_GPU_MEMORY_BUDGET_MB=64
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
