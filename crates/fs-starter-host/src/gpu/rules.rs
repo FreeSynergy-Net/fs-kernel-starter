@@ -104,6 +104,7 @@ mod tests {
             "index out of bounds: the len is 3 but the index is 7",
             "called `Option::unwrap()` on a `None` value",
             "layer_texture create_view",
+            "Surface::present was called with a bad argument",
         ] {
             assert!(!rules().is_graphics_panic(text), "matched: {text}");
         }

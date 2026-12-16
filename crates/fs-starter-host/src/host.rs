@@ -49,7 +49,7 @@ pub fn version_line() -> String {
     format!("fs-starter {}", env!("CARGO_PKG_VERSION"))
 }
 
-/// Run the words after the program name and return the exit code (0 done, 1 failed, 2 wrong words, 3 contract).
+/// Run the words after the program name and return the exit code (0 done, 1 failed, 2 wrong words, 3 contract, 4 graphics).
 #[must_use = "the exit code is the result of the program"]
 pub fn run(registered: &Registered, args: &[String]) -> ExitCode {
     run_in(registered, &SystemPlaces::standard(), args)

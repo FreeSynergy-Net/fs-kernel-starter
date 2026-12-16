@@ -4,11 +4,13 @@
 //! is passed on unchanged (`resume_unwind`: the same output and exit as before).
 //!
 //! A panic on another thread than the one that runs the window cannot be caught here: the hook says the words and ends the process
-//! with the same exit code (the window would hang otherwise).
+//! with the same exit code (the window would hang otherwise). That exit is `process::exit(4)`: no destructors run on any thread.
+//!
+//! The panic hook is set for the length of one call and the previous hook is put back when the window run ends.
 
 use std::collections::HashSet;
 use std::panic::{self, AssertUnwindSafe};
-use std::sync::{Mutex, MutexGuard};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::{self, ThreadId};
 
 use fs_starter::Exit;
@@ -24,6 +26,8 @@ struct Seen {
     /// The text of the last panic (message and place), as the hook saw it.
     panic_text: Option<String>,
 }
+
+type PanicHook = dyn Fn(&panic::PanicHookInfo<'_>) + Sync + Send + 'static;
 
 static SEEN: Mutex<Option<Seen>> = Mutex::new(None);
 
@@ -51,7 +55,8 @@ pub(crate) fn guarded(survey: bool, open: impl FnOnce() -> i32) -> i32 {
         state.windows.insert(me);
         state.report = report;
     }
-    let before = panic::take_hook();
+    let before: Arc<PanicHook> = Arc::new(panic::take_hook());
+    let previous = Arc::clone(&before);
     panic::set_hook(Box::new(move |info| {
         before(info);
         let text = info.to_string();
@@ -66,6 +71,7 @@ pub(crate) fn guarded(survey: bool, open: impl FnOnce() -> i32) -> i32 {
         }
     }));
     let ended = panic::catch_unwind(AssertUnwindSafe(open));
+    panic::set_hook(Box::new(move |info| previous(info)));
     let mut held = seen();
     let state = held.as_mut().expect("set above");
     state.windows.remove(&me);
@@ -88,6 +94,10 @@ pub(crate) fn guarded(survey: bool, open: impl FnOnce() -> i32) -> i32 {
 fn say(report: &Report) {
     eprintln!("fs-starter: {}", super::words::graphics_failed());
     report.print();
+    if !report.is_empty() {
+        eprintln!("gpu: all backends of this build:");
+        Report::survey_all().print();
+    }
 }
 
 #[cfg(test)]

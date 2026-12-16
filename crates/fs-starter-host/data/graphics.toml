@@ -25,8 +25,8 @@ pattern = "device is lost"
 known = "any backend: a device that was removed"
 
 [[panic]]
-pattern = "Surface::present"
-known = "present failed"
+pattern = "Surface::present*lost"
+known = "present on a lost surface or device"
 
 [[panic]]
 pattern = "create_view*layer_texture"
