@@ -1,0 +1,51 @@
+# Diagnostic only: takes the Windows zip of an earlier probe run and starts it with env variants (wgpu), printing every result. Never fails on a variant; no secrets beyond the read token.
+name: windows-smoke-variants
+on:
+  push: { branches: ["unreviewed/windows-smoke-start-test"], paths: [".github/workflows/windows-smoke-variants.yml"] }
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  variants:
+    runs-on: windows-2022
+    env:
+      SOURCE_RUN: "49736802959"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-windows-x86_64
+          path: dist
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+      - shell: bash
+        run: |
+          set -u
+          7z x -y -oz dist/*.zip >/dev/null
+          exe=$(find z -iname fs-starter.exe | head -n1); echo "exe=$exe"
+          powershell -NoProfile -Command "Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion | Format-List | Out-String"
+          run() { # name, env assignments...
+            local n=$1; shift; rm -f "v-$n.png"
+            echo "=== variant $n: $*"
+            env "$@" RUST_LOG=${LOGLEVEL:-info,wgpu_core=warn,blinc_gpu=debug} timeout 120 "$exe" --description tests/data/fs-tasks --sample-data --picture "v-$n.png" </dev/null 2>&1 | tail -n 14
+            echo "--- $n rc=${PIPESTATUS[0]} png=$(stat -c %s "v-$n.png" 2>/dev/null || echo none)"
+          }
+          run baseline A=1
+          run powerlow WGPU_POWER_PREF=low
+          run backend-vulkan WGPU_BACKEND=vulkan
+          run backend-gl WGPU_BACKEND=gl
+          run backend-dx12 WGPU_BACKEND=dx12
+          run adapter-warp WGPU_BACKEND=dx12 "WGPU_ADAPTER_NAME=Microsoft Basic Render Driver"
+          run novalidation WGPU_VALIDATION=0
+          run dx12-fxc-compiler WGPU_DX12_SHADER_COMPILER=fxc
+          run dx12-dxc-compiler WGPU_DX12_SHADER_COMPILER=dxc
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: variant-pictures
+          path: v-*.png
+          if-no-files-found: warn
+          retention-days: 3
