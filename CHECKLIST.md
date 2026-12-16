@@ -25,7 +25,10 @@ These are the open items for this repo, moved here from the program checklist.
 ## Settings, themes and frontend choice
 
 - [ ] S-1: a settings-backed `Preference` replaces `NoPreference` (shell.rs): the starter reads the frontend choice from `fs.shell.frontend` and the look from `fs.look.*`. Acceptance: installed package, change the setting, the next start uses it, proven by a test.
-- [ ] The offer list of `fs.shell.frontend` is empty (an empty frontend list is passed to `catalog_with_look`): fill it from the installed frontends.
+- [x] 2026-12-16: The offer list of `fs.shell.frontend` is empty (an empty frontend list is passed to `catalog_with_look`): fill it from the installed frontends. (the settings the look is read from get the package's frontends; the frontend read already had them)
+- [ ] Card (16.12.): a `fs.shell.frontend` value in the PROGRAM layer is not followed at the start (only the value for all programs): the host's settings connection names no program, and the settings module lets such a connection read the general scope only. Needs the start to be attested to the module (security: identity of the peer), owner: starter with fs-module-setting.
+- [ ] Card (16.12.): the settings page offers the frontends of the installed manifests only (`frontends/<program>/<id>.metainfo.xml`, fs-module-setting `installed:frontend`), for all programs together, and by id. A program without manifests (fs-installer 0.0.1) offers none of its own. Owners: packaging (fs-blueprint) ships the manifests; fs-module-setting offers per program, names from the form titles (text objects).
+- [ ] Card (16.12.): the start line `package ... (opens: X)` names the standard frontend even when the stored choice opens another one.
 - [ ] The starter reads `fs.look.color-scheme`, but settings write `fs.look.scheme`: one key (owner: components, see its checklist); the window host needs `--color-scheme`.
 - [ ] Proof per style from the installed package: a test showing that choosing a style changes what the window draws (not only the log line).
 - [ ] Name which program reads the settings `fs.shell.week-start`, `fs.shell.refresh-ms` and the icon-set, font, motion and sound look settings; settings nobody reads are removed or wired.

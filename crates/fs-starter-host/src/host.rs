@@ -135,7 +135,8 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
             let settings = settings_of(&sources, registered, own);
             say_open_line(settings, acting);
             // the look: word, then the program's setting, then the global one, then admin; the name goes to `fs-forms-run` as `--style`
-            let looked = crate::look_apply::apply(settings, args, acting);
+            let offered = frontend_apply::installed(&c);
+            let looked = crate::look_apply::apply(settings, args, acting, &offered);
             let args = &looked;
             let layouts = layouts.as_ref();
             Layouts::say_no_frontend(layouts, &c);

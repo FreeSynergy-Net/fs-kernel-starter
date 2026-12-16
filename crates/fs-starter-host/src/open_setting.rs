@@ -25,7 +25,7 @@ use fs_settings_rpc::{
 use fs_starter::{StarterSettings, WHEN_OPEN, WhenOpen, scaffold_catalog};
 
 use crate::look::Wanted;
-use crate::look_read::wanted_for;
+use crate::look_read::wanted_among;
 use crate::look_registry::standard;
 use crate::open_setting_waiting::WaitingForOwner;
 use crate::registered::SettingsStart;
@@ -243,11 +243,23 @@ impl SettingsStart for SettingsService {
         program: &ProgramName,
         registry: &dyn ThemeRegistry,
     ) -> (Wanted, Option<String>) {
+        self.wanted_among(word, program, &[], registry)
+    }
+
+    fn wanted_among(
+        &self,
+        word: Option<String>,
+        program: &ProgramName,
+        installed: &[String],
+        registry: &dyn ThemeRegistry,
+    ) -> (Wanted, Option<String>) {
         match (
             fs_rpc::default_socket(SOCKET_PROGRAM),
             std::env::current_exe().ok(),
         ) {
-            (Some(socket), Some(running)) => wanted_for(word, program, &socket, &running, registry),
+            (Some(socket), Some(running)) => {
+                wanted_among(word, program, installed, &socket, &running, registry)
+            }
             _ => (
                 Wanted {
                     word,

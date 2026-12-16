@@ -111,7 +111,20 @@ pub fn wanted_for(
     running: &Path,
     registry: &dyn ThemeRegistry,
 ) -> (Wanted, Option<String>) {
-    let opened = catalog_with_look(registry).and_then(|c| {
+    wanted_among(word, program, &[], socket, running, registry)
+}
+
+/// [`wanted_for`] with the `frontends` of the program's package as the offer list of `fs.shell.frontend`.
+#[must_use]
+pub fn wanted_among(
+    word: Option<String>,
+    program: &ProgramName,
+    frontends: &[String],
+    socket: &Path,
+    running: &Path,
+    registry: &dyn ThemeRegistry,
+) -> (Wanted, Option<String>) {
+    let opened = catalog_with_frontends(registry, frontends).and_then(|c| {
         open_settings(
             program,
             c,

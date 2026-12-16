@@ -150,3 +150,18 @@ fn words_without_the_pair_stay_as_they_are() {
     let open_end = words(&["--frontend"]);
     assert_eq!(with_frontend(&open_end, "b"), open_end);
 }
+
+#[test]
+fn the_offer_list_is_the_frontends_of_the_package_the_window_opens() {
+    let dir = tempfile::tempdir().expect("folder");
+    let words = [
+        "--description".to_owned(),
+        dir.path().to_string_lossy().into_owned(),
+    ];
+    let Ok(Command::Window(c)) = fs_forms_run::parse(&words) else {
+        panic!("a window command");
+    };
+    assert_eq!(installed(&c), Vec::<String>::new(), "no package");
+    std::fs::write(dir.path().join("scaffold.toml"), SCAFFOLD).expect("written");
+    assert_eq!(installed(&c), ["calendar", "board", "calendar-week"]);
+}

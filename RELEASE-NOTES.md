@@ -14,6 +14,8 @@ No window on unusable graphics (Windows, software-only): the window is not opene
 
 Since v0.9.0 (not released yet): letters no longer vanish in open windows; the program sets BLINC_MOTION_PROMOTION=1 for itself unless you have set it. Written with AI help (Claude Sonnet 5.5).
 
+A stored frontend choice of the program is now also a valid value where the starter reads the look; the list the settings page shows still comes from the settings module. Written with AI help (Claude Sonnet 5.5).
+
 Honest note: session, help, MCP and the update source are still placeholders (`--check-system` reports them yellow). The host does not find or start a module service on Windows yet. A folder given with `--modules` or `--only-modules` is trusted like an installed one; the ownership check comes before V1. This is a pre-release, not for production use. Written with AI help (Claude Sonnet 5.5).
 
 Neu seit v0.8.0 (Details im CHANGELOG.md, Abschnitt 0.9.0): Kann das Fenster die Grafikkarte nicht nutzen (verlorenes Gerät, kein DirectX 12, kein Adapter), sagt das Programm das jetzt in einem klaren Satz und endet mit Exit-Code 4 statt mit einem Rust-Panic und 101. Vor dem Öffnen eines Fensters wird je nutzbarem Grafikadapter eine Zeile auf stderr ausgegeben (nur eine Warnung, nie eine Ablehnung). Geändertes Verhalten: Ein erster Fensterstart wartet bis zu 30 s auf den Modul-Dienst (vorher 5 s), sodass der erste Start nicht mehr `data unreachable` zeigt, während der zweite klappt. Intern: Tests legen ihre Laufzeitordner nicht mehr in /tmp an.
@@ -21,5 +23,7 @@ Neu seit v0.8.0 (Details im CHANGELOG.md, Abschnitt 0.9.0): Kann das Fenster die
 Kein Fenster bei unbrauchbarer Grafik (Windows, nur Software-Renderer): das Fenster wird nicht geöffnet und das Programm endet mit Exit-Code 4 und einem Satz, der sagt, was das Fenster braucht (zum Beispiel DirectX 12 oder höher) und was das System hat; Linux und macOS öffnen es weiter. Um das Fenster trotzdem zu erzwingen, setze die Umgebungsvariable FS_STARTER_TRY_WINDOW=1 oder den Datenschalter `try_when_unusable = true` in `graphics.toml`. Beim Start ohne Terminal (Doppelklick, Startmenü, Desktop-Eintrag) erscheint dieser Satz jetzt als Meldungsfenster (Windows, macOS) oder als Desktop-Benachrichtigung (Linux). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 Seit v0.9.0 (noch nicht veröffentlicht): In offenen Fenstern verschwinden keine Buchstaben mehr; das Programm setzt BLINC_MOTION_PROMOTION=1 für sich selbst, sofern du die Variable nicht gesetzt hast. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+
+Eine gespeicherte Frontend-Wahl des Programms ist jetzt auch dort ein gültiger Wert, wo der Starter das Aussehen liest; die Liste, die die Einstellungsseite zeigt, kommt weiterhin vom Settings-Module. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 Ehrlicher Hinweis: Sitzung, Hilfe, MCP und Update-Quelle sind noch Platzhalter (`--check-system` meldet sie gelb). Der Host findet und startet unter Windows noch keinen Modul-Dienst. Ein mit `--modules` oder `--only-modules` angegebener Ordner wird wie ein installierter behandelt; die Besitzer-Prüfung kommt vor V1. Vorabversion, nicht für den Produktivbetrieb. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).

@@ -126,6 +126,18 @@ pub trait SettingsStart: Send + Sync {
         registry: &dyn ThemeRegistry,
     ) -> (Wanted, Option<String>);
 
+    /// [`Self::wanted`] with `installed`, the frontend ids the program's package names (and its old ids), as the offer list of
+    /// `fs.shell.frontend` in the settings that are opened: a stored choice of one of them is then a value of the list.
+    fn wanted_among(
+        &self,
+        word: Option<String>,
+        program: &ProgramName,
+        _installed: &[String],
+        registry: &dyn ThemeRegistry,
+    ) -> (Wanted, Option<String>) {
+        self.wanted(word, program, registry)
+    }
+
     /// The frontend the person chose for `program` (`fs.shell.frontend`), as text; `installed` are the ids the value may hold (the
     /// frontends of the program, and its old ids). `None`: nobody chose, or there is no service to ask (the default holds: no choice).
     fn frontend(&self, _program: &ProgramName, _installed: &[String]) -> Option<String> {

@@ -56,6 +56,16 @@ pub(crate) fn apply(
     }
 }
 
+/// The frontend ids of the package the window opens, the standard one first, then the old ids of its aliases: the values the choice
+/// `fs.shell.frontend` may hold. Empty without a package.
+pub(crate) fn installed(c: &Config) -> Vec<String> {
+    c.description
+        .as_deref()
+        .and_then(|path| package::read(path).ok().flatten())
+        .map(|package| FrontendChoice::of(&package).readable())
+        .unwrap_or_default()
+}
+
 /// The words with the value of their (one) `--frontend` pair replaced by `id`; unchanged without such a pair.
 fn with_frontend(args: &[String], id: &str) -> Vec<String> {
     let mut out = args.to_vec();
