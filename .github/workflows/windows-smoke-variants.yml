@@ -30,7 +30,7 @@ jobs:
           run() { # name, env assignments...
             local n=$1; shift; rm -f "v-$n.png"
             echo "=== variant $n: $*"
-            env "$@" RUST_LOG=${LOGLEVEL:-info,wgpu_core=warn,blinc_gpu=debug} timeout 120 "$exe" --description tests/data/${D:-fs-tasks} --sample-data --picture "v-$n.png" </dev/null 2>&1 | grep -v '^fs-starter:' | tail -n 120
+            env "$@" RUST_LOG=${LOGLEVEL:-info,wgpu_core=warn,blinc_gpu=debug} timeout 120 "$exe" --description tests/data/${D:-fs-tasks} --sample-data --picture "v-$n.png" </dev/null 2>&1 | grep -v '^fs-starter:' | grep -v 'drop\|Destroy raw\|Drop ' | head -n 400
             echo "--- $n rc=${PIPESTATUS[0]} png=$(stat -c %s "v-$n.png" 2>/dev/null || echo none)"
           }
           run trace FS_GPU_LOG=trace
