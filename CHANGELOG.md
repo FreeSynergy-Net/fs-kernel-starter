@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Changed (behaviour): a field of a detail page that refers to a record of a `[[type]]` row (the installer's `package`) now shows the name the owning module gives it, and below the page the actions: the commands the owner's door allows (Install with the names that come along and a confirm step, sent with the revision of the same read as `expect`; Remove; a disabled Install with the module's reason when the set cannot be worked out) and "Open" for an installed program (`fs-<name>` in the system program folder, no arguments). Pins fs-kernel-forms v0.12.0. Command labels come from the `label` of `commands.json`. Known limit: a module that runs as a process gets no read link to the module catalog, so fs-module-packages cannot work out an install there (it says so beside a disabled button). Written with AI help, Claude Sonnet 5.5.
+
 ## 0.10.0
 
 - Working version, only lightly tested, may change (pre-V1; the full security review is still to come).

@@ -21,6 +21,9 @@ These are the open items for this repo, moved here from the program checklist.
 - [x] 2026-12-15: starter pinned onto forms v0.9.0 / components v0.8.1 (window host reads the 0.9.0 description words). Open: dev-graph holds a second fs-trusted-path 0.6.7 through fs-person-service v0.7.2 (asks ^0.6.0); needs person 0.7.3 on trusted-path 0.7; setting is now tag v0.9.0 (done 2026-12-15).
 - [ ] N4: at the fs-interfaces 0.7.0 pin, add a doc line: the `may` of the form wire is the per-row key list, not RightsRules::may (now `decide`).
 - [ ] No tag or publish of a starter that calls ReferencedActions before an end-to-end test against a real door (Package single-record) exists (IO-2).
+- [x] 2026-12-16: the forms port `ReferencedActions` on the host (install/uninstall with the shown set and `expect`, "Open" for an installed program, names of `[[type]]` records); picture proof in a throwaway container at 800x500 (confirm step with a stand-in packages module).
+- [ ] 16.12. A module run as a process gets no read link to the modules it needs (`requires` catalog): fs-module-packages answers "catalog unreachable", so no install can run over the process way. Owner: fs-kernel-service-shell / fs-module-packages, host side follows.
+- [ ] 16.12. The referred reads (`may`, single record) run on the drawing thread within the read budget; move them off it. The detail page is clipped at 800x500 until scrolled, and a long reason line is cut (fs-kernel-forms).
 
 ## Refused window (16.12.2026)
 
