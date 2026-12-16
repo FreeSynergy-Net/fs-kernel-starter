@@ -23,7 +23,7 @@ jobs:
           github-token: ${{ github.token }}
       - shell: bash
         run: |
-          set -u
+          set +e; set -u
           7z x -y -oz dist/*.zip >/dev/null
           exe=$(find z -iname fs-starter.exe | head -n1); echo "exe=$exe"
           powershell -NoProfile -Command "Get-CimInstance Win32_VideoController | Select-Object Name,DriverVersion | Format-List | Out-String"
