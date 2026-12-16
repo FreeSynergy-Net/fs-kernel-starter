@@ -8,8 +8,13 @@ use std::time::Duration;
 /// The borders for one connection.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Limits {
-    /// The whole call (start, handshake, all pages): 10 s.
+    /// The whole call (handshake, all pages): 10 s.
     pub time: Duration,
+    /// How long a service that is started now gets to listen and answer its first question (a cold first start: the module makes its
+    /// database, its folders; the first start of a session). The ready signal is the socket that answers the version question; it is
+    /// polled by fs-rpc until this bound, never a blind sleep. Past it the notice `host-notice-data-unreachable cause=start` stays.
+    /// Default 30 s; tests set it small (data, never a rerun until green).
+    pub start: Duration,
     /// Records per form: asked for as `limit`; more records than that in the answer refuse the answer.
     pub rows: u32,
     /// Bytes of one text value; a longer text is cut at a character border.
@@ -26,12 +31,21 @@ impl Default for Limits {
     fn default() -> Self {
         Self {
             time: Duration::from_secs(10),
+            start: Duration::from_secs(30),
             rows: 500,
             text: 1024,
             values: 16,
             bytes: 2 * 1024 * 1024,
             log_bytes: 1024 * 1024,
         }
+    }
+}
+
+impl Limits {
+    /// The longest the start of a module service may take altogether: the wait for its listening plus the budget of a call.
+    #[must_use]
+    pub fn up_ceiling(&self) -> Duration {
+        self.start.saturating_add(self.time)
     }
 }
 

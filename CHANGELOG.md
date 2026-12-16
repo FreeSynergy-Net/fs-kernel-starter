@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Changed (behaviour): a COLD first window start waits for the module service to listen: `Limits::start` (data, default 30 s; before a fixed 5 s inside fs-rpc, and the whole call 10 s) is the bound for a service that is started now; the ready signal is the answering socket (polled by fs-rpc, no blind sleep). A first start that took longer than 5 s showed `host-notice-data-unreachable cause=start` and the second start worked; past the bound the notice stays as before. Tests: `cold_start_ready` (a fake that listens after 6 s is reached), `cold_start_late` (small bound: the notice); the fake module has `FAKE_START_MS`. The same data lets the fake-module start in the flaky tests (`sources_problems`, `sources_hold` and others) take its time under load, instead of a rerun until green. NOT yet a setting key: the value is the shipped default of `Limits`; the settings key and the wait of the idle-end of leftover services are cards in CHECKLIST.md. Written with AI help, Claude Sonnet 5.5.
+
 ## 0.8.0
 
 - Working version, only lightly tested, may change (pre-V1; the full security review is still to come).

@@ -103,7 +103,7 @@ impl ProcessWay {
         let socket = socket_of(&known.name)?;
         let ours = Cell::new(false);
         let check = &me.registered.services;
-        let up = service::run(&me.limits, known, async {
+        let up = service::run_within(me.limits.up_ceiling(), known, async {
             service::up(known, &socket, &me.limits, &ours, check.as_ref())
                 .await
                 .map(drop)?;
