@@ -3007,12 +3007,14 @@ dependencies = [
 name = "fs-starter-host"
 version = "0.8.0"
 dependencies = [
+ "blinc_layout",
  "capnp",
  "capnp-rpc",
  "fs-components-commands",
  "fs-components-form",
  "fs-components-kanban",
  "fs-components-mf2",
+ "fs-components-render",
  "fs-components-styles",
  "fs-components-words",
  "fs-forms-bind",

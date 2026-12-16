@@ -94,6 +94,9 @@ path = "examples/test_host.rs"
 
 # Picture tests: the host binary draws the window without a window (`--picture`), the test reads the PNG back.
 [dev-dependencies]
+# DIAGNOSTIC (test branch only): tests/warp_cases.rs draws small pictures on the CI's software adapter.
+fs-components-render = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.8.1", version = "0.8.1" }
+blinc_layout = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5", version = "0.6.0" }
 # The suite `module_v1`, its fixture trait and the fake service of `tests/module_fake.rs` and `examples/fake_module.rs`.
 fs-module = { version = "0.7.2", registry = "freesynergy", features = ["fake"] }
 # The made-up persons of `tests/sources_linked.rs`.

@@ -1,0 +1,23 @@
+# Diagnostic only (test branch): which kind of picture loses the device on the software adapter (WARP) of a windows-2022 runner. Each case in its own process.
+name: windows-warp-cases
+on:
+  push: { branches: ["unreviewed/windows-smoke-diag-2"], paths: [".github/workflows/windows-warp-cases.yml", "crates/fs-starter-host/tests/warp_cases.rs"] }
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cases:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: FreeSynergy-Net/fs-tool-release/actions/setup-rust@5c7f8f74db1bdd53756de4c717a807d93c402158
+      - shell: bash
+        run: |
+          set +e
+          cargo test -p fs-starter-host --test warp_cases --no-run 2>&1 | tail -n 5
+          for c in c1_box c2_radius_border c3_shadow c4_text c5_many c6_opacity_layer c7_overflow_clip; do
+            echo "=== $c"
+            cargo test -p fs-starter-host --test warp_cases -- --exact $c --nocapture 2>&1 | grep -E "wgpu-|CASE|panicked|test result" | cut -c1-300
+          done
