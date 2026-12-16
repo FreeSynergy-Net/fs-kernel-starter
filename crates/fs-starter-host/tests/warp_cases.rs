@@ -1,5 +1,6 @@
 //! Diagnostic only (test branch): draws small pictures of growing kinds, one per test, to see which kind loses the device on WARP.
 use blinc_layout::div::div;
+use blinc_layout::svg::svg;
 use blinc_layout::text::text;
 use fs_components_render::{Canvas, RenderError, draw_to_png};
 
@@ -96,4 +97,21 @@ fn c11_window_styles() {
 #[test]
 fn c12_size_1000x760_box() {
     run_sized("c12_1000x760_box", 1000, 760, false, ".b{background:#336699;}", |w, h| div().w(w).h(h).class("b"));
+}
+
+const ICON: &str = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#000000\" stroke-width=\"2\"><path d=\"M4 4h16v16H4z\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/></svg>";
+
+#[test]
+fn c13_svg_one() {
+    run_sized("c13_svg_one", 200, 120, false, ".b{background:#ffffff;}", |w, h| div().w(w).h(h).class("b").child(svg(ICON).size(24.0, 24.0)));
+}
+#[test]
+fn c14_svg_many() {
+    run_sized("c14_svg_many", 400, 200, false, ".b{background:#ffffff;}", |w, h| {
+        let mut d = div().w(w).h(h).class("b").flex_row().flex_wrap();
+        for _ in 0..15 {
+            d = d.child(svg(ICON).size(24.0, 24.0));
+        }
+        d
+    });
 }

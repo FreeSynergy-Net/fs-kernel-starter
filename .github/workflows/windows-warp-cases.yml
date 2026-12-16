@@ -17,7 +17,7 @@ jobs:
         run: |
           set +e
           cargo test -p fs-starter-host --test warp_cases --no-run 2>&1 | tail -n 5
-          for c in c8_big_texts; do
+          for c in c13_svg_one c14_svg_many; do
             echo "=== $c"
-            FS_GPU_LOG=trace cargo test -p fs-starter-host --test warp_cases -- --exact $c --nocapture 2>&1 | grep -v "naga::\|Naga generated\|blinc_text\|blinc_layout\|Text '\|prepared" | sed -n '/before render_tree/,/render_tree done/p' | cut -c1-260
+            cargo test -p fs-starter-host --test warp_cases -- --exact $c --nocapture 2>&1 | grep -E "wgpu-|CASE|panicked|test result" | cut -c1-300
           done
