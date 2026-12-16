@@ -2,7 +2,8 @@
 //! `fs_rpc::bind_socket` decides, never a window. Every test has its own temp folder as the runtime folder ([TESTISOLATION]).
 //!
 //! Test list: a two claims side by side (`#2`, `#3`, the first window keeps its place); b a start without the flag hands over to
-//! `.window`; c `--new-instance` with `--picture` takes no place and hands nothing over.
+//! `.window`; c `--new-instance` with `--picture` takes no place and hands nothing over; d a start with a folder of modules
+//! (`--modules DIR`) that would go to the open window is refused (exit 2, `modules-dir-running-window`) and hands nothing over.
 #![cfg(unix)]
 
 use std::path::{Path, PathBuf};
@@ -77,6 +78,34 @@ fn b_a_start_without_the_flag_hands_over_to_the_first_window() {
     assert!(err.contains("instance-handed-over"), "{err}");
     assert!(first.starts.recv_timeout(Duration::from_secs(2)).is_ok());
     assert!(w2.starts.try_recv().is_err(), "window 2 got nothing");
+}
+
+#[test]
+fn d_a_start_with_a_folder_of_modules_is_not_handed_to_the_open_window() {
+    let runtime = tempfile::tempdir().unwrap();
+    let Ok(Claim::First(first)) =
+        claim_with(Some(&at(runtime.path(), "tasks.window")), &[], times(), any)
+    else {
+        panic!("first window")
+    };
+    let dir = std::env::temp_dir().join("fs-no-such-modules");
+    for flag in ["--modules", "--only-modules"] {
+        let out = host(
+            runtime.path(),
+            &[
+                &support::tasks(),
+                flag,
+                dir.to_str().unwrap(),
+                "--picture",
+                "/nonexistent/never.png",
+            ],
+        );
+        let err = support::text(&out.stderr);
+        assert_eq!(out.status.code(), Some(2), "{flag}: {err}");
+        assert!(err.contains("modules-dir-running-window"), "{err}");
+        assert!(!err.contains("instance-handed-over"), "{err}");
+    }
+    assert!(first.starts.try_recv().is_err(), "nothing was handed over");
 }
 
 #[test]

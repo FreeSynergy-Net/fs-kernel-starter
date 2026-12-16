@@ -66,6 +66,17 @@ pub(crate) fn unknown_program(word: &str, locale: &Locale) -> String {
         .collect()
 }
 
+/// The sentence `id` in `locale` that names a folder (`{$dir}`), as typed and without the invisible direction marks of `MessageFormat`.
+pub(crate) fn naming_dir(id: &str, dir: &str, locale: &Locale) -> String {
+    let args = Args::new().text("dir", dir);
+    Mf2Texts::new(TEXTS, locale)
+        .say(&TextId::new(id), &args)
+        .text()
+        .chars()
+        .filter(|c| !('\u{2066}'..='\u{2069}').contains(c))
+        .collect()
+}
+
 /// The words of the module of `records` (if it brings any) also say the sentence for a refused gesture.
 pub(super) fn tell(records: &mut FormRecords, program: &str) {
     records.module_words = records.module_words.take().map(|module| {
