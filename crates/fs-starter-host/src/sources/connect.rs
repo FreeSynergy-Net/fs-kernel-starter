@@ -18,6 +18,7 @@ use super::entries::{Wanted, select};
 use super::fetched::Fetched;
 use super::follow::{Wires, idle_at_start, reload_into};
 use super::held::{HeldRecords, attach_of};
+use super::installer_actions::HostActions;
 use super::known_versions::TOO_OLD;
 use super::level::{self, HISTORY_FROM};
 use super::links::Held;
@@ -183,6 +184,11 @@ impl Sources for StarterSources {
     /// How far a window of its own reaches (W-3 F1): the grant of this window (`settings.rs`), never the description.
     fn window_settings_reach(&self) -> SettingsReach {
         self.settings.window_reach()
+    }
+
+    /// The actions on a referred record (the catalog's `package`): the owner's commands on the person's seat, and "Open".
+    fn referenced_actions(&self) -> Arc<dyn fs_forms_run::ReferencedActions> {
+        Arc::new(HostActions::new(self.clone()))
     }
 
     /// Program > Settings: what `settings_port.rs` bound for this window (Adapter), else the line stays locked.

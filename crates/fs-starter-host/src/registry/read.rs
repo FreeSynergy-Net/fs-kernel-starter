@@ -73,7 +73,12 @@ pub fn parse(text_in: &str, folder: &str) -> Result<ModuleSet, Refusal> {
             de: text(t, "de", &Cause::CommandHelp)?.to_owned(),
         };
         items.push(Item {
-            command: Command::new(id.as_str(), help.topic.as_str()),
+            command: Command::new(
+                id.as_str(),
+                c.get("label")
+                    .and_then(Value::as_str)
+                    .unwrap_or(help.topic.as_str()),
+            ),
             key: key.to_owned(),
             access,
             help,

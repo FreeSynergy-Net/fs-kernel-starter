@@ -1,0 +1,167 @@
+//! The port `ReferencedActions` of forms on the host: the commands the owner of a referred record allows (with the set the person is
+//! shown and the revision of the SAME read as `expect`).
+//!
+//! Pattern: Adapter (the host's mediator [`super::referenced`] as the forms port) + Command (one object per press).
+//!
+//! SECURITY: rights stay in the owner's door; a press sends only what that door offered, with the revision the person saw. The set
+//! shown is checked to hold the record before anything is sent.
+
+use std::sync::Arc;
+
+use fs_components_words::{Locale, TextId};
+use fs_forms_run::{
+    Companion, Companions, Readable, ReferencedAction, ReferencedActions as PortActions,
+    RequestAnswer, accepted, refused, session_locale,
+};
+use fs_interfaces::module::{RecordId, TargetType};
+use fs_types::{BasicValue as _, Language, Line, Text};
+
+use super::outdated_words::told;
+use super::referenced::{Action, Actions, ReferencedActions, Refusal};
+use super::starter::{StarterSources, line};
+
+/// The languages the host's own words are in.
+const HOST_LANGUAGES: [&str; 2] = ["en", "de"];
+
+/// The host's actions on referred records.
+#[derive(Clone, Debug)]
+pub(super) struct HostActions {
+    sources: StarterSources,
+}
+
+impl HostActions {
+    pub(super) fn new(sources: StarterSources) -> Self {
+        Self { sources }
+    }
+
+    /// The words of the module's command in the language of the session; the key itself where the module says none.
+    fn label(&self, from: &Actions, action: &Action) -> Arc<dyn Readable> {
+        let key = action.label().as_str();
+        let locale = session_locale();
+        let module = from.module().as_str();
+        let words = self.sources.modules.find(module).and_then(|known| {
+            let dates = fs_forms_run::Sources::dates(&self.sources);
+            known.catalog().words(module, &dates)
+        });
+        let said = words.map(|w| {
+            w.in_locale(&locale)
+                .say(&TextId::new(key), &fs_components_words::Args::new())
+        });
+        let text = match said {
+            Some(s) if s.is_found() => s.text().to_owned(),
+            _ => key.to_owned(),
+        };
+        Arc::new(one_line([("en", text.clone()), ("de", text)]))
+    }
+
+    /// The command of the owner as a button: with a revision the press first shows the whole set.
+    fn command(&self, from: &Actions, record: &RecordId, action: &Action) -> ReferencedAction {
+        let label = self.label(from, action);
+        let shown = from.found().revision().map(|_| from.found().set(record));
+        if matches!(shown, Some(None)) {
+            return ReferencedAction::disabled(label, Arc::new(host("host-action-set-unreadable")));
+        }
+        let set = shown.flatten();
+        let companions = set.map(|all| {
+            Companions::new(all.into_iter().map(|id| {
+                let name: Arc<dyn Readable> = Arc::new(same_everywhere(id.as_str()));
+                Companion::new(id, name)
+            }))
+        });
+        let (sources, from, chosen, needed) = (
+            self.sources.clone(),
+            from.clone(),
+            action.clone(),
+            companions.is_some().then(|| record.clone()),
+        );
+        let press = move |seen: &Companions| -> RequestAnswer {
+            // the set the person read holds the record itself, else nothing is sent
+            if let Some(record) = &needed
+                && !seen.all().iter().any(|c| c.record() == record)
+            {
+                return refused("set-changed");
+            }
+            match sources.send(&from, &chosen, &[]) {
+                Ok(_) => accepted(),
+                Err(code) => {
+                    eprintln!("fs-starter: {}", line(&code));
+                    refused(&code.code)
+                }
+            }
+        };
+        let button = ReferencedAction::enabled(label, Arc::new(press));
+        match companions {
+            Some(all) => button.bringing(all),
+            None => button,
+        }
+    }
+}
+
+/// A sentence of the host, in every language it is written in.
+fn host(id: &str) -> Line {
+    one_line(HOST_LANGUAGES.map(|tag| {
+        let locale = Locale::parse(tag).unwrap_or_else(|_| Locale::english());
+        (tag, told(id, &fs_components_words::Args::new(), &locale))
+    }))
+}
+
+/// A text that is the same in every language (a package name, a module's finished sentence).
+fn same_everywhere(text: &str) -> Line {
+    one_line(HOST_LANGUAGES.map(|tag| (tag, text.to_owned())))
+}
+
+fn one_line<const N: usize>(all: [(&str, String); N]) -> Line {
+    let mut out = Line::default();
+    for (tag, text) in all {
+        if let (Ok(language), Ok(text)) = (Language::parse(tag), Text::parse(&text)) {
+            out.set(Some(language), text);
+        }
+    }
+    out
+}
+
+impl PortActions for HostActions {
+    fn actions(&self, of: &TargetType, record: &RecordId) -> Vec<ReferencedAction> {
+        let from = match self.sources.look(of, record) {
+            Ok(from) => from,
+            Err(refusal) => {
+                if let Refusal::Door(code) = &refusal {
+                    eprintln!("fs-starter: {}", line(code));
+                }
+                return Vec::new();
+            }
+        };
+        let mut all: Vec<ReferencedAction> = from
+            .offered()
+            .iter()
+            .map(|a| self.command(&from, record, a))
+            .collect();
+        if let Some(why) = from.found().blocked() {
+            all.push(ReferencedAction::disabled(
+                Arc::new(host("common.install")),
+                Arc::new(same_everywhere(why)),
+            ));
+        }
+        all
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_hosts_words_are_there_in_both_languages() {
+        for id in [
+            "common.open",
+            "common.install",
+            "host-action-set-unreadable",
+        ] {
+            for tag in HOST_LANGUAGES {
+                let locale = Locale::parse(tag).unwrap();
+                let said = told(id, &fs_components_words::Args::new(), &locale);
+                assert!(!said.is_empty() && said != id, "{tag} {id}: {said}");
+            }
+        }
+    }
+}
