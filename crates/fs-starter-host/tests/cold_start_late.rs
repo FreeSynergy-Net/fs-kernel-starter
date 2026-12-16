@@ -17,14 +17,14 @@ fn a_service_that_listens_after_the_bound_gives_the_notice_cause_start() {
         ..Limits::default()
     };
     let s = setup_cold(
-        "groups",
+        "coldlate",
         GOOD_FORMS,
-        &commands("groups", "0.1.0"),
+        &commands("coldlate", "0.1.0"),
         500,
         1500,
         limits,
     );
-    let Err(why) = s.sources.connect_saying("groups@>=0.1.0, <0.2.0", |_| {}) else {
+    let Err(why) = s.sources.connect_saying("coldlate@>=0.1.0, <0.2.0", |_| {}) else {
         panic!("the service was not ready within the bound: no records");
     };
     assert_eq!(why.code, "host-notice-data-unreachable", "{why:?}");
