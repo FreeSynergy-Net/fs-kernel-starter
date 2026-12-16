@@ -714,7 +714,6 @@ dependencies = [
 [[package]]
 name = "blinc_gpu"
 version = "0.6.0"
-source = "git+https://github.com/FreeSynergy-Net/Blinc?tag=fs-blinc-3.5#6dcf5a76ce15faa0a630f4677a3cbb1eaa6d7e3d"
 dependencies = [
  "blinc_core",
  "blinc_flow",

@@ -1,0 +1,113 @@
+# PROBE (never landed, never shipped): GL-backend probe. Builds ONLY the Windows zip of the starter with the reusable workflow of a tool branch and runs the REAL start (description, sample data, picture).
+# Never finalizes, signs, tags or publishes (`contents: read` only). On a push of this branch and by hand.
+name: probe-windows-zip
+on:
+  push: { branches: ["unreviewed/probe-gl-backend"] }
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: version
+        name: the Cargo version of this branch (workspace.package), so the probe never goes stale at a version bump
+        run: |
+          set -euo pipefail
+          v=$(awk '/^\[workspace\.package\]/{w=1;next} /^\[/{w=0} w && /^version[[:space:]]*=/{gsub(/[" ]/,"",$3); print $3; exit}' Cargo.toml)
+          [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::no workspace version in Cargo.toml (got '$v')"; exit 1; }
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - id: plan
+        uses: FreeSynergy-Net/fs-tool-release/actions/plan@75d96558f59120bd64f752a2d91952bf788032cd
+        with:
+          # the Cargo version of this branch as the tag name (no tag exists; tag-on-main does nothing on a branch); read from Cargo.toml by the step above.
+          tag: v${{ steps.version.outputs.version }}
+          binaries: fs-starter
+          cargo-package: fs-starter-host
+          name: fs-starter
+          kind: app
+          app-id: net.freesynergy.Starter
+          macos: "false"
+          windows-targets: x86_64
+          windows-formats: zip
+  windows:
+    needs: plan
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_release-windows.yml@526fcf4e49ff73eb9253f00ea1b6a9e9403c5225
+    with:
+      plan: ${{ needs.plan.outputs.plan }}
+      smoke: false
+  proof:
+    name: GL proof on the runner (Mesa llvmpipe beside the exe)
+    needs: windows
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist-windows-x86_64
+          path: dist
+      - name: unpack the zip, take fs-starter.exe out
+        shell: pwsh
+        run: |
+          Get-ChildItem dist -Recurse | Select-Object FullName,Length | Format-Table -AutoSize
+          Expand-Archive (Get-ChildItem dist -Filter *.zip | Select-Object -First 1).FullName -DestinationPath unz
+          $exe = Get-ChildItem unz -Recurse -Filter fs-starter.exe | Select-Object -First 1
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item $exe.FullName out/fs-starter.exe
+          (Get-FileHash out/fs-starter.exe -Algorithm SHA256).Hash | Out-File out/fs-starter.exe.sha256 -Encoding ascii
+          Get-Content out/fs-starter.exe.sha256
+          ./out/fs-starter.exe --version
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: probe-gl-fs-starter-exe
+          path: out/*
+      - name: baseline, no Mesa (expected to fail on WARP, not the question)
+        shell: pwsh
+        continue-on-error: true
+        env: { RUST_LOG: info }
+        run: |
+          ./out/fs-starter.exe --description tests/data/fs-tasks --sample-data --picture baseline.png 2>&1 | Tee-Object baseline.log
+          "exit=$LASTEXITCODE"
+          if (Test-Path baseline.png) { (Get-Item baseline.png).Length }
+      - name: Mesa llvmpipe (pal1000 mesa-dist-win 26.3.1, pinned by sha256)
+        shell: pwsh
+        run: |
+          curl.exe -fsSL -o mesa.7z https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z
+          if ((Get-FileHash mesa.7z -Algorithm SHA256).Hash.ToLower() -ne '64e84cf13d67dd354640bf443ed0445e6a83afd06a5729f0750b3744d633b3f1') { throw 'mesa sha256 mismatch' }
+          7z x mesa.7z -omesa -y | Select-Object -Last 3
+          Get-ChildItem mesa -Recurse -Filter *.dll | Select-Object FullName,Length | Format-Table -AutoSize
+      - name: GL only, Mesa beside the exe (PROOF: WGPU_BACKEND=gl; llvmpipe is a CPU GL adapter)
+        shell: pwsh
+        continue-on-error: true
+        env: { RUST_LOG: info, WGPU_BACKEND: gl, GALLIUM_DRIVER: llvmpipe }
+        run: |
+          New-Item -ItemType Directory -Force glrun | Out-Null
+          Copy-Item out/fs-starter.exe glrun/
+          Get-ChildItem mesa/x64 -Filter *.dll | Copy-Item -Destination glrun/
+          ./glrun/fs-starter.exe --description tests/data/fs-tasks --sample-data --picture gl.png 2>&1 | Tee-Object gl.log
+          "exit=$LASTEXITCODE"
+          if (Test-Path gl.png) { (Get-Item gl.png).Length }
+      - name: default order with Mesa beside the exe (no env)
+        shell: pwsh
+        continue-on-error: true
+        env: { RUST_LOG: info }
+        run: |
+          ./glrun/fs-starter.exe --description tests/data/fs-tasks --sample-data --picture default.png 2>&1 | Tee-Object default.log
+          "exit=$LASTEXITCODE"
+          if (Test-Path default.png) { (Get-Item default.png).Length }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: probe-gl-proof
+          path: |
+            *.png
+            *.log
+          if-no-files-found: warn

@@ -1,0 +1,52 @@
+# PROBE (throw-away branch, never landed): blinc_gpu of tag fs-blinc-3.5 (6dcf5a76) with workspace keys resolved, plus ONE change in src/renderer/adapter_choice.rs.
+[package]
+name = "blinc_gpu"
+description = "Blinc GPU renderer - SDF-based rendering via wgpu"
+version = "0.6.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/project-blinc/Blinc"
+rust-version = "1.89"
+autotests = false
+
+[lib]
+crate-type = ["lib"]
+
+[features]
+default = []
+vulkan = ["wgpu/vulkan"]
+metal = ["wgpu/metal"]
+dx12 = ["wgpu/dx12"]
+webgl = ["wgpu/webgl"]
+webgpu = ["wgpu/webgpu"]
+desktop = ["vulkan", "metal", "dx12", "winit"]
+android = ["vulkan"]
+ios = ["metal"]
+harmony = ["vulkan"]
+web = ["webgpu", "webgl"]
+bc-encode = []
+patched-wgpu-hal = []
+
+[dependencies]
+blinc_core = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5" }
+blinc_flow = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5" }
+blinc_paint = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5" }
+blinc_text = { git = "https://github.com/FreeSynergy-Net/Blinc", tag = "fs-blinc-3.5" }
+web-time = "1.1"
+wgpu = "=26.0.1"
+wgpu-hal = "=26.0.5"
+gpu-alloc = "=0.6.0"
+naga = "=26.0.0"
+bytemuck = { version = "1.14", features = ["derive"] }
+russl = "0.4.0"
+winit = { version = "0.30", optional = true }
+raw-window-handle = "0.6"
+smallvec = { version = "1.11", features = ["serde"] }
+lru = "0.12"
+tracing = "0.1"
+pollster = "0.4"
+lyon = "1.0"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+web-sys = { version = "0.3", features = ["HtmlCanvasElement", "OffscreenCanvas"] }
+wasm-bindgen = "0.2"
