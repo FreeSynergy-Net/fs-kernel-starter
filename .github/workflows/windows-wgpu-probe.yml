@@ -1,7 +1,7 @@
 # Diagnostic only: what the DX12 adapters of a windows-2022 runner accept for the layer textures of Blinc (wgpu 26.0.1, same as the starter). No secrets.
 name: windows-wgpu-probe
 on:
-  push: { branches: ["unreviewed/windows-smoke-start-test"], paths: [".github/workflows/windows-wgpu-probe.yml", ".github/probe/**"] }
+  push: { branches: ["unreviewed/windows-smoke-start-test", "unreviewed/windows-smoke-diag-2"], paths: [".github/workflows/windows-wgpu-probe.yml", ".github/probe/**"] }
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,4 +14,4 @@ jobs:
           persist-credentials: false
       - shell: bash
         working-directory: .github/probe/wgpu-probe
-        run: cargo run --release 2>&1 | tail -n 80
+        run: cargo run --release 2>&1 | tail -n 120
