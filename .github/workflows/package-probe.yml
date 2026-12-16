@@ -36,6 +36,20 @@ jobs:
           app-id: net.freesynergy.Starter
           macos: "false"
           windows-targets: x86_64
+  # Gate (T2): the test seam `testing` of fs-forms-run is OFF in the graph of the shipped binary (normal and build edges, default features).
+  testing-off:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: fs-forms-run is built without its feature `testing`
+        run: |
+          set -euo pipefail
+          graph=$(cargo tree --locked -p fs-starter-host -e normal,build,features -i fs-forms-run --target all)
+          printf '%s\n' "$graph"
+          grep -q '^fs-forms-run v' <<<"$graph" || { echo "::error::fs-forms-run is not in the shipped graph, the gate saw nothing"; exit 1; }
+          ! grep -q 'fs-forms-run feature "testing"' <<<"$graph" || { echo "::error::feature testing of fs-forms-run is ON in the shipped binary"; exit 1; }
   linux:
     needs: plan
     uses: FreeSynergy-Net/fs-tool-release/.github/workflows/_release-linux.yml@75d96558f59120bd64f752a2d91952bf788032cd
