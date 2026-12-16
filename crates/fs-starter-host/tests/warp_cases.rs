@@ -115,3 +115,28 @@ fn c14_svg_many() {
         d
     });
 }
+
+#[test]
+fn c15_linear_gradient() {
+    run("c15_linear_gradient", ".b{background:linear-gradient(90deg,#ff0000,#0000ff);}", |w, h| div().w(w).h(h).class("b"));
+}
+#[test]
+fn c16_radial_gradient() {
+    run("c16_radial_gradient", ".b{background:radial-gradient(circle,#ff0000,#0000ff);}", |w, h| div().w(w).h(h).class("b"));
+}
+#[test]
+fn c17_alternating_kinds() {
+    run("c17_alternating", ".p{background:#336699;} .r{background:#996633;border-radius:10px;} .s{background:#ffffff;border:2px solid #000000;border-radius:6px;}", |w, h| {
+        div().w(w).h(h).flex_row().child(div().w(30.0).h(30.0).class("p")).child(div().w(30.0).h(30.0).class("r")).child(div().w(30.0).h(30.0).class("p")).child(div().w(30.0).h(30.0).class("s")).child(div().w(30.0).h(30.0).class("r"))
+    });
+}
+#[test]
+fn c18_border_only() {
+    run("c18_border_only", ".s{border:2px solid #000000;}", |w, h| div().w(w).h(h).class("s"));
+}
+#[test]
+fn c19_border_radius_plain_mix_with_text() {
+    run("c19_mix_text", ".p{background:#eeeeee;} .r{background:#996633;border-radius:10px;}", |w, h| {
+        div().w(w).h(h).class("p").child(text("a")).child(div().w(40.0).h(20.0).class("r")).child(text("b")).child(div().w(40.0).h(20.0).class("p"))
+    });
+}
