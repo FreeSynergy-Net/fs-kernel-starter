@@ -72,18 +72,23 @@ pub(crate) fn apply_if_alone() {
     let threads = std::fs::read_dir("/proc/self/task")
         .ok()
         .map(Iterator::count);
-    if may_change_environment(cfg!(windows), threads) {
+    match may_change_environment(cfg!(windows), threads) {
         // SAFETY: the system's environment calls are thread-safe (Windows), or this is the only thread and so none can read meanwhile
-        unsafe { apply() };
-    } else {
-        eprintln!("fs-starter: yellow env-defaults-not-set cause=not-single-threaded");
+        Ok(()) => unsafe { apply() },
+        Err(cause) => eprintln!("fs-starter: yellow env-defaults-not-set cause={cause}"),
     }
 }
 
 #[cfg(any(feature = "linked", test))]
-/// Whether the environment may be changed now. `threads`: how many the process has, `None` when the system does not tell.
-fn may_change_environment(thread_safe_calls: bool, threads: Option<usize>) -> bool {
-    thread_safe_calls || threads == Some(1)
+/// Whether the environment may be changed now, else the cause word for the log. `threads`: how many the process has, `None` when the
+/// system does not tell (no `/proc`, e.g. macOS).
+fn may_change_environment(thread_safe_calls: bool, threads: Option<usize>) -> Result<(), &'static str> {
+    match threads {
+        _ if thread_safe_calls => Ok(()),
+        Some(1) => Ok(()),
+        Some(_) => Err("not-single-threaded"),
+        None => Err("threads-unknown"),
+    }
 }
 
 #[cfg(test)]
@@ -114,11 +119,11 @@ mod tests {
 
     #[test]
     fn the_environment_changes_only_alone_or_where_the_calls_are_thread_safe() {
-        assert!(may_change_environment(false, Some(1)));
-        assert!(may_change_environment(true, Some(7)));
-        assert!(may_change_environment(true, None));
-        assert!(!may_change_environment(false, Some(2)));
-        assert!(!may_change_environment(false, None));
+        assert_eq!(may_change_environment(false, Some(1)), Ok(()));
+        assert_eq!(may_change_environment(true, Some(7)), Ok(()));
+        assert_eq!(may_change_environment(true, None), Ok(()));
+        assert_eq!(may_change_environment(false, Some(2)), Err("not-single-threaded"));
+        assert_eq!(may_change_environment(false, None), Err("threads-unknown"));
     }
 
     #[test]
