@@ -22,6 +22,7 @@ mod check_program;
 mod check_report;
 mod check_sources;
 mod check_system;
+pub mod env_defaults;
 mod first_start;
 mod frontend_alias;
 mod frontend_apply;

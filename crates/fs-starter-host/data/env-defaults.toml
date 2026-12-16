@@ -1,0 +1,9 @@
+# Environment variables the starter sets for itself (and so for what it starts) before any thread starts, only when the person has not
+# set them (an empty value counts as set). Data: a row is one variable, its value and why. Remove a row when the reason is gone.
+
+# Letters vanish in live windows ("Neu  Person" for "Neue Person", never in --picture): Blinc's default path for motion-bound content
+# (blinc_app/src/app.rs, `BLINC_MOTION_PROMOTION`, off since upstream 4e366fe1) loses glyphs. With 1 the content is baked to textures,
+# as before that change: 0 of 40 frames broken (16.12.2026). CSS animations are not affected either way.
+[[variable]]
+name = "BLINC_MOTION_PROMOTION"
+value = "1"
