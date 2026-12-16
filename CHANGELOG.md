@@ -4,6 +4,9 @@ Version = tag.
 
 ## Unreleased
 
+- Changed (behaviour): every command of a referred record asks first. An install shows what comes along (without the record itself), also when that is nothing; a removal (`access = delete`) asks without a list; a list of names without a revision turns the button off with the reason. Written with AI help, Claude Sonnet 5.5.
+- Fix (changed behaviour): a command sent with the revision of the shown row never arrived (its connection was not opened), so no install with a revision could run; a set that changed is now said as such. Written with AI help, Claude Sonnet 5.5.
+- The names of referred records are read by one worker per module, in turn; a failed name is asked again (3 times, 500 ms apart, `Limits`). Written with AI help, Claude Sonnet 5.5.
 - Changed (behaviour): a field of a detail page that refers to a record of a `[[type]]` row (the installer's `package`) now shows the name the owning module gives it, and below the page the actions: the commands the owner's door allows (Install with the names that come along and a confirm step, sent with the revision of the same read as `expect`; Remove; a disabled Install with the module's reason when the set cannot be worked out) and "Open" for an installed program (`fs-<name>` in the system program folder, no arguments). Pins fs-kernel-forms v0.12.0. Command labels come from the `label` of `commands.json`. Known limit: a module that runs as a process gets no read link to the module catalog, so fs-module-packages cannot work out an install there (it says so beside a disabled button). Written with AI help, Claude Sonnet 5.5.
 
 ## 0.10.0

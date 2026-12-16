@@ -4,6 +4,8 @@
 
 - A program entry in the installer now has buttons: Install, Remove and Open (starts the installed program). Installing does not work yet with the packages module running on its own: it cannot reach the catalog and says so. Written with AI help (Claude Sonnet 5.5).
 - Ein Programm im Installer hat jetzt Knöpfe: Installieren, Entfernen und Öffnen (startet das installierte Programm). Das Installieren geht mit dem eigenständig laufenden Paket-Modul noch nicht: es erreicht den Katalog nicht und sagt das auch. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
+- Every button of a program entry now asks before it does anything: Install shows what comes along, Remove asks for a yes. Written with AI help (Claude Sonnet 5.5).
+- Jeder Knopf eines Programm-Eintrags fragt jetzt, bevor er etwas tut: Installieren zeigt, was mitkommt, Entfernen verlangt ein Ja. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5).
 
 # fs-starter v0.10.0
 
