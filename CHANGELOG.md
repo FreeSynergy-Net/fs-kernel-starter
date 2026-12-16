@@ -4,6 +4,14 @@ Version = tag.
 
 ## Unreleased
 
+## 0.10.0
+
+- Working version, only lightly tested, may change (pre-V1; the full security review is still to come).
+- Changed (behaviour): the window is drawn by fs-kernel-forms v0.11.0 with the components of fs-kernel-components v0.10.0 (see their changelogs). The first-start window now has the page that asks for your name (a required field, checked at the field; a refusal is shown and the form stays open). Written with AI help, Claude Sonnet 5.5.
+- Pins: interfaces/registry crates 0.7.8, fs-settings 0.10.0 and fs-settings-rpc 0.10.0 (fs-module-setting v0.10.0), theme names are checked values (`ThemeName`, `ThemeKind::from_word`), one copy of each fs crate in the shipped graph. Written with AI help, Claude Sonnet 5.5.
+- The log line of skipped environment defaults says `cause=threads-unknown` where the system does not tell the thread count (macOS). Written with AI help, Claude Sonnet 5.5.
+- Release gate: the CI checks that the test feature `testing` of fs-forms-run is off in the shipped graph. Written with AI help, Claude Sonnet 5.5.
+
 - Fix (changed behaviour): a value of `fs.shell.frontend` or `fs.look.*` set for ONE program is now followed at its start (word of the command line, then the program's value, then the value for all programs, then the default). The starter reads that layer over the `manage` road of the settings module, which every connection of the person already has (no new right), in one object (`own_keys.rs`): read only, only the program being started, only the keys of `data/host-keys.toml` (`fs.shell.`, `fs.look.`), typed values out, no store handed on. This is the host reading its own keys, not a proof of which program asks. If it cannot be read, the value for all programs holds and one line (`own-keys-unread`) says so. A program with linked modules reads no settings at start, as before. Written with AI help, Claude Sonnet 5.5.
 - Fix: `run_linked` sets the environment defaults only when the process has one thread (or on Windows, where the call is thread-safe); else it leaves them and says so (`env-defaults-not-set`). Where the system does not tell the thread count (macOS), linked programs do not set them. Written with AI help, Claude Sonnet 5.5.
 - The settings the look is read from are opened with the frontends of the program's package (and its old ids) as the offer list of `fs.shell.frontend`, not an empty one; new default method `SettingsStart::wanted_among` and `look_read::wanted_among` (additive). The list the settings page offers comes from the settings module (installed frontend manifests), not from the starter. Written with AI help, Claude Sonnet 5.5.
