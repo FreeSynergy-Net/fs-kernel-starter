@@ -61,6 +61,16 @@ impl Adapter {
         )
     }
 
+    /// What the person is told was found: `<name> (<backend>, <kind>)`.
+    pub(super) fn found(&self) -> String {
+        format!(
+            "{} ({}, {})",
+            one_line(&self.name),
+            self.backend,
+            self.kind.word()
+        )
+    }
+
     fn is_hardware(&self) -> bool {
         !matches!(self.kind, Kind::Software)
     }

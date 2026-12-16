@@ -38,7 +38,7 @@ fn seen() -> MutexGuard<'static, Option<Seen>> {
 
 /// Runs `open` (the window; its exit code is returned). With `survey` the adapters are listed and printed first: a warning, never a refusal.
 ///
-/// When the preflight says `usable=no` the window is NOT opened: the words and exit 4 come at once (no white window, no panic), unless
+/// When the preflight says `usable=no` for a reason the data of this system refuses (`refuse` in `data/graphics.toml`) the window is NOT opened: the words and exit 4 come at once (no white window, no panic), unless
 /// the data or the forcing variable named in it says to try (`data/graphics.toml`, `[window]`).
 pub(crate) fn guarded(survey: bool, open: impl FnOnce() -> i32) -> i32 {
     let report = if survey {
@@ -56,9 +56,8 @@ pub(crate) fn guarded(survey: bool, open: impl FnOnce() -> i32) -> i32 {
 /// [`guarded`] with the preflight report and the forcing already known (the seam of the tests: no adapter, no environment).
 fn guarded_after(report: Report, forced: bool, open: impl FnOnce() -> i32) -> i32 {
     report.print();
-    if report.says_unusable() && !rules().tries_unusable(forced) {
-        eprintln!("fs-starter: {}", super::words::graphics_failed());
-        eprintln!("fs-starter: {}", super::words::window_not_opened());
+    if report.refuses_window() && !rules().tries_unusable(forced) {
+        eprintln!("fs-starter: {}", super::words::window_not_opened(&report));
         return i32::from(Exit::GRAPHICS.code());
     }
     let me = thread::current().id();
@@ -118,7 +117,7 @@ fn guarded_after(report: Report, forced: bool, open: impl FnOnce() -> i32) -> i3
 ///
 /// `survey_all` starts every backend of the build: only on the window-thread path (hook restored, no lock held), never inside a hook.
 fn say(report: &Report, survey_all: bool) {
-    eprintln!("fs-starter: {}", super::words::graphics_failed());
+    eprintln!("fs-starter: {}", super::words::graphics_failed(report));
     report.print();
     if survey_all && !report.is_empty() {
         eprintln!("gpu: all backends of this build:");
@@ -164,7 +163,11 @@ mod tests {
             0
         };
         assert_eq!(guarded_after(no(), false, open), code);
-        assert_eq!(opened.get(), 0, "usable=no: the window is never opened");
+        assert_eq!(
+            opened.get(),
+            0,
+            "windows, software adapter: refused, usable=no: the window is never opened"
+        );
         assert_eq!(guarded_after(no(), true, open), 0);
         assert_eq!(opened.get(), 1, "forced: the window is tried");
         let unknown = Report::of(rules(), "plan9", &[], true);
@@ -172,10 +175,28 @@ mod tests {
         assert_eq!(opened.get(), 2, "unknown: the window opens (warning only)");
         assert_eq!(guarded_after(Report::empty(), false, open), 0);
         assert_eq!(opened.get(), 3, "no survey (--picture): the window opens");
+        let on_linux = Adapter {
+            backend: "vulkan".into(),
+            ..soft.clone()
+        };
+        let linux = Report::of(rules(), "linux", &[on_linux], true);
+        assert_eq!(guarded_after(linux, false, open), 0);
+        assert_eq!(
+            opened.get(),
+            4,
+            "linux, software adapter: the window opens (warning only)"
+        );
+        let macos = Report::of(rules(), "macos", &[], true);
+        assert_eq!(guarded_after(macos, false, open), 0);
+        assert_eq!(opened.get(), 5, "macos, no adapter: not refused by data");
     }
 
     #[test]
     fn the_sentence_names_what_to_report() {
-        assert!(super::super::words::graphics_failed().contains("gpu:"));
+        let r = Report::empty();
+        assert!(super::super::words::graphics_failed(&r).contains("gpu:"));
+        let no = super::super::words::window_not_opened(&r);
+        assert!(no.contains("FS_STARTER_TRY_WINDOW"), "{no}");
+        assert!(!no.contains('{'), "every placeholder is filled: {no}");
     }
 }

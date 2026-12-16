@@ -2,20 +2,30 @@
 # Read by `src/gpu/rules.rs`. The needs MIRROR what the window toolkit tries (Blinc `adapter_choice.rs`: Windows DX12 only, Linux Vulkan then
 # OpenGL, macOS Metal); a toolkit change is a change HERE, never in code.
 
-# The backends the window can use, per operating system (`std::env::consts::OS`).
+# The backends the window can use, per operating system (`std::env::consts::OS`), and `refuse`: the reasons of a `gpu-summary: usable=no
+# reason=<code>` line for which the window is NOT opened on that system (the words and exit 4 come at once). A reason not listed is a
+# warning only: the window is tried (a software renderer such as llvmpipe or lavapipe works, slowly, on Linux). Windows: a software
+# adapter (Basic Render) loses the device, so it refuses. `wants` is what the person is told the window needs, per language (the sentences
+# `host-gpu-not-opened` and `host-gpu-failed` show it as `{$wants}`). The reasons are `software-only`, `below-limits` and `no-<backend>`.
 [[needs]]
 os = "windows"
 backends = ["dx12"]
+refuse = ["software-only", "below-limits", "no-dx12"]
+wants = { en = "DirectX 12 or above", de = "DirectX 12 oder höher" }
 
 [[needs]]
 os = "linux"
 backends = ["vulkan", "gl"]
+refuse = []
+wants = { en = "Vulkan or OpenGL", de = "Vulkan oder OpenGL" }
 
 [[needs]]
 os = "macos"
 backends = ["metal"]
+refuse = []
+wants = { en = "Metal", de = "Metal" }
 
-# The window when the preflight says `usable=no` (software only, no backend of the needs, below the limits). Default: it is NOT opened
+# The window when the preflight says `usable=no` for a reason the system's `refuse` list names (above). Default: it is NOT opened
 # (a white window and then a lost-device panic helps nobody); the words and exit 4 come at once. Testers who must see the toolkit try
 # anyway set `try_when_unusable = true` here, or at run time the environment variable named in `force_env` (any non-empty value).
 # `usable=unknown` (no rule for this system, or the list failed) always opens the window.

@@ -43,6 +43,17 @@ pub(crate) fn said(id: &str, program: &str, locale: &Locale) -> String {
         .to_owned()
 }
 
+/// The sentence `id` in `locale` with the typed `args` (named values the sentence shows), without the invisible direction marks of
+/// `MessageFormat`: the person copies what is in it.
+pub(crate) fn told(id: &str, args: &Args, locale: &Locale) -> String {
+    Mf2Texts::new(TEXTS, locale)
+        .say(&TextId::new(id), args)
+        .text()
+        .chars()
+        .filter(|c| !('\u{2066}'..='\u{2069}').contains(c))
+        .collect()
+}
+
 /// The sentence "module too old" in `locale`, naming `module`, without the invisible direction marks of `MessageFormat`.
 pub(super) fn module_too_old(module: &str, locale: &Locale) -> String {
     let args = Args::new().text("module", module);

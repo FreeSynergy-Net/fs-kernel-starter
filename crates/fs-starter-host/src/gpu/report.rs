@@ -10,7 +10,11 @@ use super::survey;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) struct Report {
     lines: Vec<String>,
-    usable: Usable,
+    /// The data of this system names the reason of the summary as a reason to refuse the window.
+    refused: bool,
+    /// The system and the adapters the lines are about (the sentences tell what the window needs and what was found).
+    os: String,
+    adapters: Vec<Adapter>,
 }
 
 impl Report {
@@ -44,9 +48,12 @@ impl Report {
         let mut lines: Vec<String> = adapters.iter().map(Adapter::line).collect();
         let summary = Summary::of(rules, os, adapters, listed);
         lines.push(summary.line());
+        let refused = summary.usable == Usable::No && rules.refuses(os, &summary.reason);
         Self {
             lines,
-            usable: summary.usable,
+            refused,
+            os: os.to_owned(),
+            adapters: adapters.to_vec(),
         }
     }
 
@@ -54,13 +61,26 @@ impl Report {
     pub(super) fn empty() -> Self {
         Self {
             lines: Vec::new(),
-            usable: Usable::Unknown,
+            refused: false,
+            os: std::env::consts::OS.to_owned(),
+            adapters: Vec::new(),
         }
     }
 
-    /// The preflight says no window can work here (`usable=no`). An empty report (no survey) never says so.
-    pub(super) fn says_unusable(&self) -> bool {
-        self.usable == Usable::No
+    /// The preflight says no window can work here (`usable=no`) AND the data of this system refuses that reason. An empty report (no
+    /// survey) and `unknown` never refuse.
+    pub(super) fn refuses_window(&self) -> bool {
+        self.refused
+    }
+
+    /// The system the report is about (`std::env::consts::OS` values).
+    pub(super) fn os(&self) -> &str {
+        &self.os
+    }
+
+    /// The adapters found, as the sentences show them (`<name> (<backend>, <kind>)`); empty when none or nothing was surveyed.
+    pub(super) fn found(&self) -> Vec<String> {
+        self.adapters.iter().map(Adapter::found).collect()
     }
 
     /// Nothing was surveyed.
@@ -95,14 +115,24 @@ mod tests {
             driver: "1.0".into(),
             meets_limits: true,
         };
-        let r = Report::of(rules(), "windows", &[a], true);
+        let r = Report::of(rules(), "windows", std::slice::from_ref(&a), true);
         assert_eq!(r.lines().len(), 2);
         assert!(r.lines()[0].starts_with("gpu: adapter="));
         assert_eq!(r.lines()[1], "gpu-summary: usable=no reason=software-only");
-        assert!(r.says_unusable());
-        assert!(!Report::empty().says_unusable());
+        assert!(r.refuses_window(), "windows: software-only refuses");
+        let soft = Adapter {
+            backend: "vulkan".into(),
+            ..a
+        };
+        let linux = Report::of(rules(), "linux", &[soft], true);
+        assert_eq!(
+            linux.lines()[1],
+            "gpu-summary: usable=no reason=software-only"
+        );
+        assert!(!linux.refuses_window(), "linux: warning only");
+        assert!(!Report::empty().refuses_window());
         assert!(
-            !Report::of(rules(), "plan9", &[], true).says_unusable(),
+            !Report::of(rules(), "plan9", &[], true).refuses_window(),
             "unknown still opens the window"
         );
     }

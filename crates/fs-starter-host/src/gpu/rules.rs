@@ -8,10 +8,19 @@ const DATA: &str = include_str!("../../data/graphics.toml");
 
 /// What the file says, read once.
 pub(super) struct Rules {
-    needs: Vec<(String, Vec<String>)>,
+    needs: Vec<Need>,
     panics: Vec<String>,
     try_when_unusable: bool,
     force_env: String,
+}
+
+/// One operating system's row: the backends the window can use and the summary reasons that refuse the window.
+struct Need {
+    os: String,
+    backends: Vec<String>,
+    refuse: Vec<String>,
+    /// What the person is told the window needs, per language (`en`, `de`).
+    wants: Vec<(String, String)>,
 }
 
 /// The rules of the shipped data.
@@ -34,13 +43,33 @@ impl Rules {
             .iter()
             .filter_map(|t| {
                 let os = t.get("os")?.as_str()?.to_owned();
-                let backends = t
-                    .get("backends")?
-                    .as_array()?
-                    .iter()
-                    .filter_map(|b| b.as_str().map(str::to_owned))
-                    .collect();
-                Some((os, backends))
+                let strings = |key: &str| -> Option<Vec<String>> {
+                    Some(
+                        t.get(key)?
+                            .as_array()?
+                            .iter()
+                            .filter_map(|b| b.as_str().map(str::to_owned))
+                            .collect(),
+                    )
+                };
+                let backends = strings("backends")?;
+                // no `refuse` entry: nothing refuses, the window is tried (warning only)
+                let refuse = strings("refuse").unwrap_or_default();
+                let wants = t
+                    .get("wants")
+                    .and_then(toml::Value::as_table)
+                    .map(|w| {
+                        w.iter()
+                            .filter_map(|(l, v)| Some((l.clone(), v.as_str()?.to_owned())))
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                Some(Need {
+                    os,
+                    backends,
+                    refuse,
+                    wants,
+                })
             })
             .collect();
         let panics = list("panic")
@@ -70,8 +99,32 @@ impl Rules {
     pub(super) fn backends_for(&self, os: &str) -> &[String] {
         self.needs
             .iter()
-            .find(|(o, _)| o == os)
-            .map_or(&[][..], |(_, b)| b)
+            .find(|n| n.os == os)
+            .map_or(&[][..], |n| &n.backends)
+    }
+
+    /// What the window needs on `os` in words, in `language` (`en` when the data has none in it; the backends when it has no words).
+    pub(super) fn wants(&self, os: &str, language: &str) -> String {
+        let Some(need) = self.needs.iter().find(|n| n.os == os) else {
+            return String::new();
+        };
+        let pick = |l: &str| {
+            need.wants
+                .iter()
+                .find(|(k, _)| k == l)
+                .map(|(_, v)| v.clone())
+        };
+        pick(language)
+            .or_else(|| pick("en"))
+            .unwrap_or_else(|| need.backends.join(", "))
+    }
+
+    /// Does the data of `os` name `reason` (the code of a `gpu-summary` line) as a reason to refuse the window? No row, no entry: no.
+    pub(super) fn refuses(&self, os: &str, reason: &str) -> bool {
+        self.needs
+            .iter()
+            .find(|n| n.os == os)
+            .is_some_and(|n| n.refuse.iter().any(|r| r == reason))
     }
 
     /// Is the window opened although the preflight says `usable=no`? The data default, or `forced` (the environment variable named in the
@@ -146,6 +199,35 @@ mod tests {
         assert_eq!(rules().backends_for("linux"), ["vulkan", "gl"]);
         assert_eq!(rules().backends_for("macos"), ["metal"]);
         assert_eq!(rules().backends_for("plan9"), [] as [String; 0]);
+    }
+
+    #[test]
+    fn the_refusal_is_data_per_system() {
+        for reason in ["software-only", "below-limits", "no-dx12"] {
+            assert!(rules().refuses("windows", reason), "windows: {reason}");
+        }
+        for os in ["linux", "macos", "plan9"] {
+            for reason in ["software-only", "below-limits", "no-vulkan", "no-metal"] {
+                assert!(!rules().refuses(os, reason), "{os}: {reason}");
+            }
+        }
+        assert!(!rules().refuses("windows", "hardware"));
+        assert_eq!(rules().wants("windows", "en"), "DirectX 12 or above");
+        assert_eq!(rules().wants("windows", "de"), "DirectX 12 oder höher");
+        assert_eq!(
+            rules().wants("linux", "fr"),
+            "Vulkan or OpenGL",
+            "en fallback"
+        );
+        assert_eq!(rules().wants("plan9", "en"), "");
+        let own =
+            Rules::parse("[[needs]]\nos = \"x\"\nbackends = [\"b\"]\nrefuse = [\"software-only\"]");
+        assert!(own.refuses("x", "software-only"));
+        let none = Rules::parse("[[needs]]\nos = \"x\"\nbackends = [\"b\"]");
+        assert!(
+            !none.refuses("x", "software-only"),
+            "no entry: warning only"
+        );
     }
 
     #[test]
