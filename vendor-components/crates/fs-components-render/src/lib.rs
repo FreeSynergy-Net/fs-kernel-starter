@@ -21,7 +21,8 @@ mod style_follows;
 mod style_theme;
 
 pub use diag::{
-    PREFIX as UNCAPTURED_ERROR_PREFIX, report_uncaptured_errors, uncaptured_error_line,
+    LOST_PREFIX as DEVICE_LOST_PREFIX, PREFIX as UNCAPTURED_ERROR_PREFIX, device_lost_line,
+    report_uncaptured_errors, uncaptured_error_line,
 };
 pub use error::RenderError;
 pub use font::{

@@ -8,6 +8,19 @@
 /// The start of every line this module prints; stable, searched for in logs.
 pub const PREFIX: &str = "wgpu-uncaptured-error:";
 
+/// The start of the line a lost device prints; stable, searched for in logs.
+pub const LOST_PREFIX: &str = "wgpu-device-lost:";
+
+/// The one line for a lost device: [`LOST_PREFIX`], the reason, the message of the driver (line breaks as ` | `).
+pub fn device_lost_line(reason: wgpu::DeviceLostReason, message: &str) -> String {
+    let flat: Vec<&str> = message
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    format!("{LOST_PREFIX} reason={reason:?} {}", flat.join(" | "))
+}
+
 /// The one line for an error: [`PREFIX`], a space, the text of the error with line breaks turned into ` | `.
 pub fn uncaptured_error_line(error: &wgpu::Error) -> String {
     let text = error.to_string();
@@ -19,17 +32,27 @@ pub fn uncaptured_error_line(error: &wgpu::Error) -> String {
     format!("{PREFIX} {}", flat.join(" | "))
 }
 
-/// Makes `device` print every uncaptured error to stderr as `wgpu-uncaptured-error: <text>`.
-/// The error is only reported; what the caller sees (a panic of a later call, a failed frame) stays as it is.
+/// Makes `device` print every uncaptured error to stderr as `wgpu-uncaptured-error: <text>`, and a lost device as
+/// `wgpu-device-lost: reason=<..> <text>` (a lost device makes every later texture and buffer "invalid" or "destroyed").
+/// Both are only reported; what the caller sees (a panic of a later call, a failed frame) stays as it is.
 pub fn report_uncaptured_errors(device: &wgpu::Device) {
     device.on_uncaptured_error(Box::new(|error: wgpu::Error| {
         eprintln!("{}", uncaptured_error_line(&error));
     }));
+    device.set_device_lost_callback(|reason, message| {
+        eprintln!("{}", device_lost_line(reason, &message));
+    });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_lost_line_is_one_line_with_reason() {
+        let line = device_lost_line(wgpu::DeviceLostReason::Unknown, "a\n b");
+        assert_eq!(line, "wgpu-device-lost: reason=Unknown a | b");
+    }
 
     #[test]
     fn the_line_is_one_line_with_the_prefix() {
