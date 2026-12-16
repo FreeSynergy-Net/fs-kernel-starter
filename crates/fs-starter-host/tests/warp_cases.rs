@@ -4,8 +4,15 @@ use blinc_layout::text::text;
 use fs_components_render::{Canvas, RenderError, draw_to_png};
 
 fn run(name: &str, css: &str, build: impl FnOnce(f32, f32) -> blinc_layout::div::Div) {
+    run_sized(name, 200, 120, false, css, build);
+}
+
+fn run_sized(name: &str, w: u32, h: u32, window_styles: bool, css: &str, build: impl FnOnce(f32, f32) -> blinc_layout::div::Div) {
     let path = std::env::temp_dir().join(format!("warp-{name}.png"));
-    let canvas = Canvas::new(200, 120, css);
+    let mut canvas = Canvas::new(w, h, css);
+    if window_styles {
+        canvas = canvas.with_window_styles();
+    }
     let r = draw_to_png(&canvas, |w, h| build(w, h), || {}, &path);
     println!("CASE {name}: {r:?}");
     if let Err(RenderError::NoGraphics(why)) = &r {
@@ -54,4 +61,39 @@ fn c7_overflow_clip() {
     run("c7_clip", ".b{background:#ffffff;overflow:hidden;border-radius:10px;} .c{background:#336699;}", |w, h| {
         div().w(w).h(h).class("b").overflow_clip().child(div().w(400.0).h(300.0).class("c"))
     });
+}
+
+const WORDS: [&str; 15] = ["Tasks", "Program", "Task", "View", "Edit", "Help", "rerum", "3/86", "qui", "quaerat", "et sunt", "architecto quia d…", "voluptatem velit aut quae", "+ Add card", "Locked: detail; the rest works · Sample data (not your records)"];
+
+#[test]
+fn c8_big_texts() {
+    run_sized("c8_big_texts", 1000, 760, false, ".b{background:#ffffff;}", |w, h| {
+        let mut d = div().w(w).h(h).class("b");
+        for t in WORDS {
+            d = d.child(text(t));
+        }
+        d
+    });
+}
+#[test]
+fn c9_big_prims() {
+    run_sized("c9_big_prims", 1000, 760, false, ".b{background:#ffffff;} .c{background:#336699;border-radius:3px;}", |w, h| {
+        let mut d = div().w(w).h(h).class("b").flex_row().flex_wrap();
+        for _ in 0..350 {
+            d = d.child(div().w(40.0).h(20.0).m(1.0).class("c"));
+        }
+        d
+    });
+}
+#[test]
+fn c10_symbols() {
+    run_sized("c10_symbols", 400, 120, false, ".b{background:#ffffff;}", |w, h| div().w(w).h(h).class("b").child(text("\u{22EF} \u{00B7} \u{2026} \u{2713} \u{25B6}")));
+}
+#[test]
+fn c11_window_styles() {
+    run_sized("c11_window_styles", 400, 200, true, ".b{background:#ffffff;}", |w, h| div().w(w).h(h).class("b").child(text("Tasks")));
+}
+#[test]
+fn c12_size_1000x760_box() {
+    run_sized("c12_1000x760_box", 1000, 760, false, ".b{background:#336699;}", |w, h| div().w(w).h(h).class("b"));
 }

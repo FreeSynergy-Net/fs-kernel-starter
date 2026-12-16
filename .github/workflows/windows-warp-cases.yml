@@ -17,7 +17,7 @@ jobs:
         run: |
           set +e
           cargo test -p fs-starter-host --test warp_cases --no-run 2>&1 | tail -n 5
-          for c in c1_box c2_radius_border c3_shadow c4_text c5_many c6_opacity_layer c7_overflow_clip; do
+          for c in c8_big_texts c9_big_prims c10_symbols c11_window_styles c12_size_1000x760_box; do
             echo "=== $c"
             cargo test -p fs-starter-host --test warp_cases -- --exact $c --nocapture 2>&1 | grep -E "wgpu-|CASE|panicked|test result" | cut -c1-300
           done
