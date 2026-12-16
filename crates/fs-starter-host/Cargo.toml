@@ -31,7 +31,7 @@ path = "src/main.rs"
 [dependencies]
 # The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
 fs-module = { version = "0.7.2", registry = "freesynergy" }
-fs-starter = { path = "../fs-starter", version = "0.10.0" }
+fs-starter = { path = "../fs-starter", version = "0.11.0" }
 fs-types = { version = "0.1.0", registry = "freesynergy" }
 fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.13.0", version = "0.13.0" }
 fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.13.0", version = "0.13.0" }
@@ -50,7 +50,7 @@ fs-interfaces = { version = "0.7.2", registry = "freesynergy" }
 fs-kernel-registry = { version = "0.7.2", registry = "freesynergy" }
 fs-rpc = { version = "0.7.0", registry = "freesynergy" }
 # The client of the settings service (E3): `ensure_service` + `RpcSettingsStore`. Same repo and rev as fs-rpc (one source).
-fs-settings-rpc = { version = "0.10.0", registry = "freesynergy" }
+fs-settings-rpc = { version = "0.11.0", registry = "freesynergy" }
 # `Settings::open`, `Catalog`, `CatalogFile` (E1): the same rev as fs-starter.
 fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.11.0", version = "0.11.0" }
 # Same file as an open handle (Unix: device + inode, Windows: volume + file index); instead of an own `same_file`. Already in the lock.
@@ -110,7 +110,7 @@ fs-module = { version = "0.7.2", registry = "freesynergy", features = ["fake"] }
 # The made-up persons of `tests/sources_linked.rs`.
 fs-interfaces = { version = "0.7.2", registry = "freesynergy", features = ["fake"] }
 # The tests use `SystemPlaces::for_test` (the feature only here: a program never builds its own circle of trust).
-fs-starter = { path = "../fs-starter", version = "0.10.0", features = ["test-support"] }
+fs-starter = { path = "../fs-starter", version = "0.11.0", features = ["test-support"] }
 tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
@@ -126,8 +126,8 @@ registry = "freesynergy"
 [target.'cfg(unix)'.dev-dependencies.fs-setting-service]
 # The settings module as it reads the installed Scaffold files (`tests/scaffold_package.rs`).
 git = "https://github.com/FreeSynergy-Net/fs-module-setting"
-tag = "v0.10.0"
-version = "0.10.0"
+tag = "v0.11.0"
+version = "0.11.0"
 
 # The real planning service in this process (Unix only: its tests use a Unix socket); every library on the same tag as above (one source each).
 [target.'cfg(unix)'.dev-dependencies]

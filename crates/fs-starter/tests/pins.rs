@@ -44,7 +44,7 @@ const ROOT: &str = include_str!("../../../Cargo.toml");
 const REG: &str = "registry+https://github.com/FreeSynergy-Net/fs-crates@";
 const COMPONENTS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.11.0#6e505af46a858ee3c57da4b6a9d489b3aa59d6d1@0.11.0";
 const FORMS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.13.0#3754ee1db08d0021846c324afe9f0e17b7787b3b@0.13.0";
-const SETTING_GIT: &str = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.10.0#8e3735fe599f649e9bf02c0af95b5a61bc0fe810@0.10.0";
+const SETTING_GIT: &str = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.11.0#33a9e6218492f2ee07088f11574fce0ccce49582@0.11.0";
 
 /// Each lifted library is its registry version, or its tag at exactly the commit of that tag (forms and components: not served by the registry).
 /// The lock holds exactly the listed copies of each name, no other source.
@@ -54,7 +54,7 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
     let table: Vec<(&str, Vec<String>)> = vec![
         ("fs-types", vec![reg("0.1.17")]),
         ("fs-conformance", vec![reg("0.1.17")]),
-        ("fs-interfaces", vec![reg("0.7.8")]),
+        ("fs-interfaces", vec![reg("0.7.9")]),
         ("fs-module", vec![reg("0.7.8")]),
         ("fs-objects", vec![reg("0.2.1")]),
         ("fs-rpc", vec![reg("0.7.1")]),
@@ -66,13 +66,13 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         ("fs-tasks-core", vec![reg("0.7.2")]),
         ("fs-person", vec![reg("0.7.2")]),
         ("fs-person-service", vec![reg("0.7.2")]),
-        // `fs-setting-service` is not served (it reads catalog/ outside its crate): the dev-dependency of the scaffold test is the tag v0.10.0, and
+        // `fs-setting-service` is not served (it reads catalog/ outside its crate): the dev-dependency of the scaffold test is the tag v0.11.0, and
         // its sibling crates come with it from the same tag (a second copy of `fs-settings-rpc` next to the registry one, dev-only).
         ("fs-setting", vec![SETTING_GIT.to_owned()]),
         ("fs-setting-service", vec![SETTING_GIT.to_owned()]),
         (
             "fs-settings-rpc",
-            vec![reg("0.10.0"), SETTING_GIT.to_owned()],
+            vec![reg("0.11.0"), SETTING_GIT.to_owned()],
         ),
         ("fs-forms-run", vec![FORMS.to_owned()]),
         ("fs-forms-bind", vec![FORMS.to_owned()]),

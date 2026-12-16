@@ -280,7 +280,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "parking_lot",
  "percent-encoding",
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
  "x11rb",
 ]
 
@@ -1594,7 +1594,7 @@ dependencies = [
  "libc",
  "option-ext",
  "redox_users",
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -1775,7 +1775,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -2062,9 +2062,9 @@ dependencies = [
  "fs-components-replay",
  "fs-components-when",
  "fs-components-widgets",
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-kernel-decision",
- "fs-settings 0.11.0",
+ "fs-settings",
  "fs-types",
  "tracing",
 ]
@@ -2085,7 +2085,7 @@ dependencies = [
  "fs-components-styles",
  "fs-components-when",
  "fs-components-widgets",
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-kernel-registry",
  "fs-types",
 ]
@@ -2168,7 +2168,7 @@ dependencies = [
  "fs-components-form",
  "fs-components-mf2",
  "fs-components-styles",
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-kernel-components",
  "fs-kernel-decision",
  "fs-kernel-registry",
@@ -2195,7 +2195,7 @@ dependencies = [
  "fs-components-primitives",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-types",
 ]
 
@@ -2208,7 +2208,7 @@ dependencies = [
  "fs-components-contract",
  "fs-components-mf2",
  "fs-components-styles",
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-interfaces",
  "fs-kernel-decision",
  "fs-kernel-registry",
@@ -2232,7 +2232,7 @@ dependencies = [
  "fs-components-primitives",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words 0.11.0",
+ "fs-components-words",
 ]
 
 [[package]]
@@ -2251,7 +2251,7 @@ dependencies = [
  "fs-components-mf2",
  "fs-components-primitives",
  "fs-components-styles",
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-kernel-decision",
  "fs-kernel-registry",
  "fs-types",
@@ -2270,7 +2270,7 @@ dependencies = [
  "fs-components-core",
  "fs-components-mf2",
  "fs-components-styles",
- "fs-components-words 0.11.0",
+ "fs-components-words",
 ]
 
 [[package]]
@@ -2278,7 +2278,7 @@ name = "fs-components-mf2"
 version = "0.11.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.11.0#6e505af46a858ee3c57da4b6a9d489b3aa59d6d1"
 dependencies = [
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-types",
  "icu_calendar",
  "icu_datetime",
@@ -2302,7 +2302,7 @@ dependencies = [
  "fs-components-mf2",
  "fs-components-primitives",
  "fs-components-styles",
- "fs-components-words 0.11.0",
+ "fs-components-words",
 ]
 
 [[package]]
@@ -2331,7 +2331,7 @@ dependencies = [
  "blinc_theme",
  "fontdb",
  "fs-components-styles",
- "fs-settings 0.11.0",
+ "fs-settings",
  "image",
  "log",
  "toml 0.8.23",
@@ -2359,7 +2359,7 @@ dependencies = [
  "blinc_css",
  "csscolorparser",
  "dirs",
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-kernel-catalogs",
  "toml 0.8.23",
 ]
@@ -2379,7 +2379,7 @@ dependencies = [
  "fs-components-primitives",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-kernel-registry",
 ]
 
@@ -2395,7 +2395,7 @@ dependencies = [
  "fs-components-mf2",
  "fs-components-primitives",
  "fs-components-widgets",
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-kernel-registry",
  "fs-types",
 ]
@@ -2419,22 +2419,11 @@ dependencies = [
  "fs-components-overlays",
  "fs-components-primitives",
  "fs-components-styles",
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-kernel-registry",
  "fs-types",
  "image",
  "ttf-parser 0.24.1",
-]
-
-[[package]]
-name = "fs-components-words"
-version = "0.10.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "15f0d38f16bbb598eb264f305b4addcc13c84449453ece2133ae5b5b5a3501db"
-dependencies = [
- "fs-types",
- "serde",
- "serde_json",
 ]
 
 [[package]]
@@ -2466,7 +2455,7 @@ dependencies = [
  "fs-components-render",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words 0.11.0",
+ "fs-components-words",
 ]
 
 [[package]]
@@ -2546,7 +2535,7 @@ dependencies = [
  "fs-components-render",
  "fs-components-styles",
  "fs-components-widgets",
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-components-workbenches",
  "fs-forms-bind",
  "fs-forms-client",
@@ -2558,7 +2547,7 @@ dependencies = [
  "fs-notification",
  "fs-objects",
  "fs-rpc",
- "fs-settings 0.11.0",
+ "fs-settings",
  "fs-types",
  "percent-encoding",
  "tokio",
@@ -2589,9 +2578,9 @@ dependencies = [
 
 [[package]]
 name = "fs-interfaces"
-version = "0.7.8"
+version = "0.7.9"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "e1a0ba6e8d7aba7e8d8c8cd1e029c0bb255840f536aa7e1b62a7b8c22eee43f9"
+checksum = "2c9f5dc59fe23de56d4a22b1140ff3ca9742957b34c3073c3153567e65b0829a"
 dependencies = [
  "fs-kernel-interfaces",
 ]
@@ -2649,9 +2638,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-decision"
-version = "0.7.8"
+version = "0.7.9"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "6d619fccf36d1a94bc7f53121777cdf845f2b6f42561c44dc9e2f35c1be1c34f"
+checksum = "f6b34b2f5fe5fbd0bb6de34fc0ea37fb600c9e3820e65bbba4cf762c96304605"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -2685,9 +2674,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-formats"
-version = "0.7.8"
+version = "0.7.9"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "fd6200ab6ea7d780335efa4a2bcf92b7415b506deaac32eeef4489ead2be2e71"
+checksum = "3858c603f1bc0bc814817543bf62a66e85e2e44ac42eb28ac02aedf772197c31"
 dependencies = [
  "fs-kernel-registry",
  "fs-types",
@@ -2695,9 +2684,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-interfaces"
-version = "0.7.8"
+version = "0.7.9"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "1724d71858f67b747f0c55eae24bbbbfc44d422664062a0fb576ceb52c8b8fef"
+checksum = "fe71123037b610784a449021c2373de1e11033312aac0708725c6f97be2545e9"
 dependencies = [
  "async-trait",
  "capnp",
@@ -2744,9 +2733,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-registry"
-version = "0.7.8"
+version = "0.7.9"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "24f8e4cacdd79d9f888625e70a0e8dc78e7d748846319b75a5db8610a8135622"
+checksum = "f998b4fc97b689bd2e0fd1c947473a18f649387be39dcaa6248ef54df8d04fd7"
 
 [[package]]
 name = "fs-kernel-rights"
@@ -2925,8 +2914,8 @@ version = "0.11.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.11.0#6e505af46a858ee3c57da4b6a9d489b3aa59d6d1"
 dependencies = [
  "fs-components-commands",
- "fs-components-words 0.11.0",
- "fs-settings 0.11.0",
+ "fs-components-words",
+ "fs-settings",
  "fs-types",
 ]
 
@@ -3066,12 +3055,12 @@ dependencies = [
 
 [[package]]
 name = "fs-setting"
-version = "0.10.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.10.0#8e3735fe599f649e9bf02c0af95b5a61bc0fe810"
+version = "0.11.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.11.0#33a9e6218492f2ee07088f11574fce0ccce49582"
 dependencies = [
  "fs-interfaces",
  "fs-objects",
- "fs-settings 0.10.0",
+ "fs-settings",
  "fs-types",
  "rustix 1.1.6",
  "tokio",
@@ -3080,8 +3069,8 @@ dependencies = [
 
 [[package]]
 name = "fs-setting-service"
-version = "0.10.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.10.0#8e3735fe599f649e9bf02c0af95b5a61bc0fe810"
+version = "0.11.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.11.0#33a9e6218492f2ee07088f11574fce0ccce49582"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -3095,8 +3084,8 @@ dependencies = [
  "fs-person-service",
  "fs-rpc",
  "fs-setting",
- "fs-settings 0.10.0",
- "fs-settings-rpc 0.10.0 (git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.10.0)",
+ "fs-settings",
+ "fs-settings-rpc 0.11.0 (git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.11.0)",
  "fs-trusted-path 0.7.1",
  "fs-types",
  "rustix 1.1.6",
@@ -3107,26 +3096,10 @@ dependencies = [
 
 [[package]]
 name = "fs-settings"
-version = "0.10.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "a59d6c1ee7951349ffed6a6d2054f05a2e5cca4e6210ad2ef2d7388462bcc745"
-dependencies = [
- "fs-components-words 0.10.0",
- "fs-interfaces",
- "fs-kernel-decision",
- "fs-kernel-registry",
- "fs-types",
- "serde",
- "serde_json",
- "toml 0.8.23",
-]
-
-[[package]]
-name = "fs-settings"
 version = "0.11.0"
 source = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.11.0#6e505af46a858ee3c57da4b6a9d489b3aa59d6d1"
 dependencies = [
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-interfaces",
  "fs-kernel-decision",
  "fs-kernel-registry",
@@ -3138,9 +3111,9 @@ dependencies = [
 
 [[package]]
 name = "fs-settings-rpc"
-version = "0.10.0"
+version = "0.11.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "6edba35c95a91f984eebfa92fe59c010a3df35e7065201a68ea174587b1264ba"
+checksum = "a63b7cbf06ce53f66bc5cbe9a5c3327bb7fd8bf1c9733847e3e7bf693fe92392"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -3148,7 +3121,7 @@ dependencies = [
  "fs-kernel-decision",
  "fs-module",
  "fs-rpc",
- "fs-settings 0.10.0",
+ "fs-settings",
  "fs-types",
  "futures",
  "rustix 1.1.6",
@@ -3157,8 +3130,8 @@ dependencies = [
 
 [[package]]
 name = "fs-settings-rpc"
-version = "0.10.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.10.0#8e3735fe599f649e9bf02c0af95b5a61bc0fe810"
+version = "0.11.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.11.0#33a9e6218492f2ee07088f11574fce0ccce49582"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -3166,7 +3139,7 @@ dependencies = [
  "fs-kernel-decision",
  "fs-module",
  "fs-rpc",
- "fs-settings 0.10.0",
+ "fs-settings",
  "fs-types",
  "futures",
  "rustix 1.1.6",
@@ -3175,13 +3148,13 @@ dependencies = [
 
 [[package]]
 name = "fs-starter"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "async-trait",
  "capnp",
  "fs-conformance",
  "fs-rpc",
- "fs-settings 0.11.0",
+ "fs-settings",
  "fs-starter",
  "fs-trusted-path 0.7.1",
  "fs-types",
@@ -3195,7 +3168,7 @@ dependencies = [
 
 [[package]]
 name = "fs-starter-host"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -3204,7 +3177,7 @@ dependencies = [
  "fs-components-kanban",
  "fs-components-mf2",
  "fs-components-styles",
- "fs-components-words 0.11.0",
+ "fs-components-words",
  "fs-forms-bind",
  "fs-forms-exchange",
  "fs-forms-layout",
@@ -3218,8 +3191,8 @@ dependencies = [
  "fs-person-service",
  "fs-rpc",
  "fs-setting-service",
- "fs-settings 0.11.0",
- "fs-settings-rpc 0.10.0 (registry+https://github.com/FreeSynergy-Net/fs-crates)",
+ "fs-settings",
+ "fs-settings-rpc 0.11.0 (registry+https://github.com/FreeSynergy-Net/fs-crates)",
  "fs-starter",
  "fs-tasks-core",
  "fs-trusted-path 0.7.1",
@@ -5172,7 +5145,7 @@ version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -6498,7 +6471,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.4.15",
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -6511,7 +6484,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -7059,7 +7032,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -8228,7 +8201,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
