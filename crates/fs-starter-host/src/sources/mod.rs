@@ -32,6 +32,7 @@ mod lines;
 #[cfg(feature = "linked")]
 mod linked;
 mod links;
+mod name_queue;
 mod once;
 mod opening;
 pub mod order;

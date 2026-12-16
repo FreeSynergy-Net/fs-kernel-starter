@@ -25,6 +25,10 @@ pub struct Limits {
     pub bytes: usize,
     /// Bytes of the log file of a module service at which the next start rotates it to `<module>.log.1`: 1 MiB.
     pub log_bytes: u64,
+    /// How often the name of a referred record is asked before it counts as unreachable: 3.
+    pub name_tries: u32,
+    /// The wait before a failed name is asked again: 500 ms.
+    pub name_pause: Duration,
 }
 
 impl Default for Limits {
@@ -37,6 +41,8 @@ impl Default for Limits {
             values: 16,
             bytes: 2 * 1024 * 1024,
             log_bytes: 1024 * 1024,
+            name_tries: 3,
+            name_pause: Duration::from_millis(500),
         }
     }
 }
