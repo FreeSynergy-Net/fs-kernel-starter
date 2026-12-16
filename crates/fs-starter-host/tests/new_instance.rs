@@ -61,7 +61,7 @@ fn a_two_new_windows_live_next_to_the_first() {
 
 #[test]
 fn b_a_start_without_the_flag_hands_over_to_the_first_window() {
-    let runtime = tempfile::tempdir().unwrap();
+    let runtime = support::runtime::Runtime::new();
     let Ok(Claim::First(first)) =
         claim_with(Some(&at(runtime.path(), "tasks.window")), &[], times(), any)
     else {
@@ -82,7 +82,7 @@ fn b_a_start_without_the_flag_hands_over_to_the_first_window() {
 
 #[test]
 fn d_a_start_with_a_folder_of_modules_is_not_handed_to_the_open_window() {
-    let runtime = tempfile::tempdir().unwrap();
+    let runtime = support::runtime::Runtime::new();
     let Ok(Claim::First(first)) =
         claim_with(Some(&at(runtime.path(), "tasks.window")), &[], times(), any)
     else {
@@ -110,7 +110,7 @@ fn d_a_start_with_a_folder_of_modules_is_not_handed_to_the_open_window() {
 
 #[test]
 fn c_new_instance_with_a_picture_takes_no_place() {
-    let runtime = tempfile::tempdir().unwrap();
+    let runtime = support::runtime::Runtime::new();
     let Ok(Claim::First(first)) =
         claim_with(Some(&at(runtime.path(), "tasks.window")), &[], times(), any)
     else {

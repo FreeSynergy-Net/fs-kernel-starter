@@ -72,7 +72,7 @@ pub fn is_up(socket: &Path) -> bool {
 /// The file in which the fake module notes every read (`form scope`, one line each); one per test binary.
 pub fn read_log() -> PathBuf {
     RUNTIME
-        .get_or_init(|| tempfile::Builder::new().prefix("hr").tempdir().unwrap())
+        .get_or_init(super::runtime::socket_tempdir)
         .path()
         .join("reads.log")
 }
@@ -118,7 +118,7 @@ pub fn setup_cold(
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let runtime = RUNTIME
-        .get_or_init(|| tempfile::Builder::new().prefix("hr").tempdir().unwrap())
+        .get_or_init(super::runtime::socket_tempdir)
         .path()
         .to_owned();
     same_idle(idle_ms);
@@ -166,7 +166,7 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);
     let runtime = RUNTIME
-        .get_or_init(|| tempfile::Builder::new().prefix("hr").tempdir().unwrap())
+        .get_or_init(super::runtime::socket_tempdir)
         .path()
         .to_owned();
     same_idle(idle_ms);

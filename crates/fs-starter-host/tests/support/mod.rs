@@ -11,6 +11,7 @@ pub mod module;
 #[cfg(unix)]
 pub mod planning;
 pub mod requires;
+pub mod runtime; // a runtime folder inside CARGO_TARGET_TMPDIR that ends what runs in it
 pub mod sets;
 pub mod waiting; // a module that waits for its owner (the fake in mode `late` / `never` / `empty`)
 
@@ -46,7 +47,7 @@ pub fn host(args: &[&str], scheme: &str) -> Output {
 
 /// Like `host`, with `BLINC_MOTION_PROMOTION` removed from the environment (a person who never set it) or set to `motion`.
 pub fn host_with(args: &[&str], scheme: &str, motion: Option<&str>) -> Output {
-    let home = tempfile::tempdir().unwrap();
+    let home = runtime::Runtime::new();
     let mut cmd = Command::new(install::test_host());
     cmd.env_remove("BLINC_MOTION_PROMOTION");
     if let Some(v) = motion {

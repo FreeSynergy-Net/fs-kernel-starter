@@ -94,7 +94,7 @@ impl Door {
 /// The control: the same start WITHOUT the flag against the held place is handed over (so the setup sees a hand-over when there is one).
 #[test]
 fn control_a_normal_start_is_handed_over_to_the_held_place() {
-    let runtime = tempfile::tempdir().unwrap();
+    let runtime = support::runtime::Runtime::new();
     let guard = held(runtime.path());
     let (err, code) = run(runtime.path(), &[&support::tasks()]);
     assert!(err.contains("instance-handed-over"), "{err}");
@@ -106,7 +106,7 @@ fn control_a_normal_start_is_handed_over_to_the_held_place() {
 /// from the update hook, so a mark is also the proof of the hook) and asks the settings service of the person.
 #[test]
 fn control_a_normal_start_writes_the_mark_and_asks_the_settings() {
-    let runtime = tempfile::tempdir().unwrap();
+    let runtime = support::runtime::Runtime::new();
     let (err, _) = run(runtime.path(), &[&support::tasks()]);
     let marks = marks(runtime.path());
     assert!(
@@ -126,7 +126,7 @@ fn control_a_normal_start_writes_the_mark_and_asks_the_settings() {
 /// whatever the file is called), and the settings service of the person is not asked.
 #[test]
 fn a_sample_data_window_takes_no_place_asks_no_service_and_writes_no_mark() {
-    let runtime = tempfile::tempdir().unwrap();
+    let runtime = support::runtime::Runtime::new();
     let guard = held(runtime.path());
     let settings = door(runtime.path());
     let (err, _) = run(runtime.path(), &[&support::tasks(), "--sample-data"]);
