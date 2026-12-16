@@ -6,6 +6,9 @@ use std::sync::OnceLock;
 
 const DATA: &str = include_str!("../../data/graphics.toml");
 
+/// The text id told for what the window needs when the data has nothing for the system (en and de in `texts/`).
+pub(super) const WANTS_UNKNOWN: &str = "host-gpu-wants-unknown";
+
 /// What the file says, read once.
 pub(super) struct Rules {
     needs: Vec<Need>,
@@ -19,8 +22,8 @@ struct Need {
     os: String,
     backends: Vec<String>,
     refuse: Vec<String>,
-    /// What the person is told the window needs, per language (`en`, `de`).
-    wants: Vec<(String, String)>,
+    /// The text id of what the person is told the window needs (empty: none named, the fallback text is told).
+    wants: String,
 }
 
 /// The rules of the shipped data.
@@ -57,13 +60,9 @@ impl Rules {
                 let refuse = strings("refuse").unwrap_or_default();
                 let wants = t
                     .get("wants")
-                    .and_then(toml::Value::as_table)
-                    .map(|w| {
-                        w.iter()
-                            .filter_map(|(l, v)| Some((l.clone(), v.as_str()?.to_owned())))
-                            .collect()
-                    })
-                    .unwrap_or_default();
+                    .and_then(toml::Value::as_str)
+                    .unwrap_or_default()
+                    .to_owned();
                 Some(Need {
                     os,
                     backends,
@@ -103,20 +102,14 @@ impl Rules {
             .map_or(&[][..], |n| &n.backends)
     }
 
-    /// What the window needs on `os` in words, in `language` (`en` when the data has none in it; the backends when it has no words).
-    pub(super) fn wants(&self, os: &str, language: &str) -> String {
-        let Some(need) = self.needs.iter().find(|n| n.os == os) else {
-            return String::new();
-        };
-        let pick = |l: &str| {
-            need.wants
-                .iter()
-                .find(|(k, _)| k == l)
-                .map(|(_, v)| v.clone())
-        };
-        pick(language)
-            .or_else(|| pick("en"))
-            .unwrap_or_else(|| need.backends.join(", "))
+    /// The text id of what the window needs on `os`; [`WANTS_UNKNOWN`] where the data has no row or names no id.
+    pub(super) fn wants_id(&self, os: &str) -> &str {
+        self.needs
+            .iter()
+            .find(|n| n.os == os)
+            .map(|n| n.wants.as_str())
+            .filter(|w| !w.is_empty())
+            .unwrap_or(WANTS_UNKNOWN)
     }
 
     /// Does the data of `os` name `reason` (the code of a `gpu-summary` line) as a reason to refuse the window? No row, no entry: no.
@@ -212,14 +205,10 @@ mod tests {
             }
         }
         assert!(!rules().refuses("windows", "hardware"));
-        assert_eq!(rules().wants("windows", "en"), "DirectX 12 or above");
-        assert_eq!(rules().wants("windows", "de"), "DirectX 12 oder höher");
-        assert_eq!(
-            rules().wants("linux", "fr"),
-            "Vulkan or OpenGL",
-            "en fallback"
-        );
-        assert_eq!(rules().wants("plan9", "en"), "");
+        assert_eq!(rules().wants_id("windows"), "host-gpu-wants-windows");
+        assert_eq!(rules().wants_id("linux"), "host-gpu-wants-linux");
+        assert_eq!(rules().wants_id("macos"), "host-gpu-wants-macos");
+        assert_eq!(rules().wants_id("plan9"), WANTS_UNKNOWN);
         let own =
             Rules::parse("[[needs]]\nos = \"x\"\nbackends = [\"b\"]\nrefuse = [\"software-only\"]");
         assert!(own.refuses("x", "software-only"));
@@ -243,5 +232,26 @@ mod tests {
             !Rules::parse("").tries_unusable(false),
             "no entry: the safe default"
         );
+    }
+
+    #[test]
+    fn a_row_without_a_text_id_tells_the_fallback() {
+        let none = Rules::parse("[[needs]]\nos = \"x\"\nbackends = [\"b\"]");
+        assert_eq!(none.wants_id("x"), WANTS_UNKNOWN);
+    }
+
+    #[test]
+    fn no_language_table_is_left_in_the_data() {
+        let text = DATA
+            .lines()
+            .filter(|l| !l.trim_start().starts_with('#'))
+            .collect::<String>();
+        assert!(!text.contains("en ="), "an en = table in graphics.toml");
+        assert!(!text.contains("de ="), "a de = table in graphics.toml");
+        let table: toml::Table = DATA.parse().unwrap_or_default();
+        let needs = table["needs"].as_array().unwrap();
+        for row in needs {
+            assert!(row["wants"].is_str(), "wants must be a text id: {row}");
+        }
     }
 }

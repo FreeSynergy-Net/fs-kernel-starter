@@ -17,3 +17,7 @@ host-first-start-not-set-up = Die Person dieser Installation ist noch nicht ange
 host-gpu-failed = Das Fenster konnte die Grafik dieses Systems nicht nutzen. Es braucht {$wants}; dieses System hat: {$found}. Bitte melde die Zeilen, die mit gpu: beginnen, unten
 host-gpu-found-nothing = keinen Grafikadapter gefunden
 host-gpu-not-opened = Das Fenster wurde nicht geöffnet. Es braucht {$wants}; dieses System hat: {$found} (die gpu:-Zeilen stehen oben). Um das Fenster trotzdem zu versuchen, setze die Umgebungsvariable {$env}=1
+host-gpu-wants-windows = DirectX 12 oder höher
+host-gpu-wants-linux = Vulkan oder OpenGL
+host-gpu-wants-macos = Metal
+host-gpu-wants-unknown = ein Grafiksystem, das das Fenster nutzen kann

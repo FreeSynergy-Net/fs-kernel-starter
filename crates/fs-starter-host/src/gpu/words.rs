@@ -6,7 +6,7 @@
 use fs_components_words::{Args, Locale};
 
 use super::report::Report;
-use super::rules::rules;
+use super::rules::{WANTS_UNKNOWN, rules};
 use crate::sources::outdated_words::{said, told};
 
 /// The word id of the sentence after a graphics failure of the window (en and de in `texts/`).
@@ -35,10 +35,72 @@ fn sentence(id: &str, report: &Report, locale: &Locale) -> String {
     } else {
         found.join(", ")
     };
-    let wants = rules().wants(report.os(), locale.primary());
+    let wants = wants_text(rules().wants_id(report.os()), locale);
     let args = Args::new()
         .text("wants", wants)
         .text("found", found)
         .text("env", rules().force_env());
     told(id, &args, locale)
+}
+
+/// What the window needs, as the text object `id` says it; a text that is missing says the fallback text object, never raw words.
+fn wants_text(id: &str, locale: &Locale) -> String {
+    let text = said(id, "", locale);
+    if text.is_empty() || text == id {
+        said(WANTS_UNKNOWN, "", locale)
+    } else {
+        text
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const LANGUAGES: [&str; 2] = ["en", "de"];
+
+    fn locale(language: &str) -> Locale {
+        Locale::parse(language).unwrap()
+    }
+
+    #[test]
+    fn every_needs_row_names_a_text_that_exists_in_en_and_de() {
+        for os in ["windows", "linux", "macos", "plan9"] {
+            let id = rules().wants_id(os);
+            for language in LANGUAGES {
+                let text = said(id, "", &locale(language));
+                assert!(!text.is_empty() && text != id, "{os}/{language}: {id}");
+            }
+        }
+        for language in LANGUAGES {
+            let text = said(WANTS_UNKNOWN, "", &locale(language));
+            assert!(!text.is_empty() && text != WANTS_UNKNOWN, "{language}");
+        }
+    }
+
+    #[test]
+    fn an_os_without_a_row_tells_the_fallback_text() {
+        let en = wants_text(rules().wants_id("plan9"), &locale("en"));
+        assert_eq!(en, said(WANTS_UNKNOWN, "", &locale("en")));
+        assert!(!en.contains(';') || !en.ends_with(';'));
+        assert_ne!(en, "");
+    }
+
+    #[test]
+    fn a_missing_id_tells_the_fallback_text() {
+        let en = wants_text("host-gpu-wants-nowhere", &locale("en"));
+        assert_eq!(en, said(WANTS_UNKNOWN, "", &locale("en")));
+    }
+
+    #[test]
+    fn the_wants_are_the_sentences_of_the_texts() {
+        assert_eq!(
+            wants_text("host-gpu-wants-windows", &locale("en")),
+            "DirectX 12 or above"
+        );
+        assert_eq!(
+            wants_text("host-gpu-wants-windows", &locale("de")),
+            "DirectX 12 oder höher"
+        );
+    }
 }
