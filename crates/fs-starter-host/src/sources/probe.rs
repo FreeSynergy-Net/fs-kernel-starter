@@ -19,6 +19,10 @@ pub const SINGLE_RECORD: &str = "single-record";
 /// The code of the yellow finding for a form the probe did not read.
 pub const NOT_PROBED: &str = "single-record-not-probed";
 
+/// The code of the yellow finding for a scoped form the module answered with `unknown-scope` (404) in the one read without a scope and
+/// that no scope its `commands.json` declares answers: the module is alive, the form is declared, the probe has no scope to read it in.
+pub const SKIPPED: &str = "check-skipped";
+
 /// The code of the yellow finding for a form whose service answered `not-ready`: the module is up and holds nothing yet.
 pub const EMPTY: &str = "module-empty";
 
@@ -31,6 +35,8 @@ pub struct Probed {
     pub not_probed: Vec<String>,
     /// The reads the service answered with `not-ready` (nothing read yet): empty, not a fault, said yellow (`empty_lines`).
     pub empty: Vec<Coded>,
+    /// The scoped forms (`name@major.minor`) the module refused for want of a scope: the answer is the module's correct one, not a fault.
+    pub scoped_skipped: Vec<String>,
 }
 
 impl Probed {
@@ -40,6 +46,17 @@ impl Probed {
         self.not_probed
             .iter()
             .map(|f| format!("{NOT_PROBED} module={module} form={f}"))
+            .collect()
+    }
+}
+
+impl Probed {
+    /// The yellow findings `check-skipped scoped form module=M form=F`, one per scoped form the probe had no scope for (never red).
+    #[must_use]
+    pub fn skipped_lines(&self, module: &str) -> Vec<String> {
+        self.scoped_skipped
+            .iter()
+            .map(|f| format!("{SKIPPED} scoped form module={module} form={f}"))
             .collect()
     }
 }
@@ -86,17 +103,23 @@ pub fn split(chosen: Selection) -> (Vec<Wire>, Vec<String>) {
         .wires
         .into_iter()
         .partition(|w| w.form.form.name == SINGLE_RECORD);
-    let mut left: Vec<String> = Vec::new();
-    for w in &single {
+    (plain, keys(&single))
+}
+
+/// The keys (`name@major.minor`) of the forms of `wires`, each once.
+#[must_use]
+pub fn keys(wires: &[Wire]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for w in wires {
         let key = format!(
             "{}@{}.{}",
             w.form.form.name, w.form.form.major, w.form.form.minor
         );
-        if !left.contains(&key) {
-            left.push(key);
+        if !out.contains(&key) {
+            out.push(key);
         }
     }
-    (plain, left)
+    out
 }
 
 /// The scope words a module declares in its `commands.json`.

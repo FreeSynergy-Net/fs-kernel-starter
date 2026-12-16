@@ -51,17 +51,19 @@ fn the_check_reads_a_scoped_form_in_the_scope_the_module_declares() {
 }
 
 #[test]
-fn a_scope_the_module_does_not_declare_stays_red() {
+fn a_scope_the_module_does_not_declare_is_skipped_yellow_not_red() {
     let i = Install::new();
     i.module("groups", "0.1.0", FORMS, &Service::Fake);
     declare(&i, "elsewhere-gone");
     // the fake refuses every other scope of `rows`
     let (rc, said) = check(&i);
-    assert_ne!(rc, Some(0), "{said}");
+    // the module answered (its 404 is the correct word): alive, the form is named and left out
+    assert_eq!(rc, Some(0), "{said}");
     assert!(
-        said.contains("red module-down module=groups form-source-unknown-scope"),
+        said.contains("yellow check-skipped scoped form module=groups form=rows@1.0"),
         "{said}"
     );
+    assert!(!said.contains("red "), "{said}");
 }
 
 #[test]

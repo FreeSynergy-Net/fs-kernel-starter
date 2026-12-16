@@ -48,7 +48,11 @@ impl Keeper for KeptServices {
 impl StarterSources {
     /// Read the forms of `known` for a probe, over a handle of its own. A one-time run keeps the service it started (ended by
     /// [`Self::end_kept`]), so the modules started after it can find it.
-    pub(super) fn read_probe(&self, known: &Known, wires: &[Wire]) -> Result<FormRecords, Coded> {
+    pub(super) fn read_probe(
+        &self,
+        known: &Known,
+        wires: &[Wire],
+    ) -> Result<(FormRecords, Vec<Wire>), Coded> {
         let opening = Arc::new(Opening::default());
         let ways = self.ways_for(&known.name, &opening);
         let opened = open_part(&self.link, &known.name, &ways, &opening);
@@ -74,14 +78,19 @@ impl StarterSources {
             })
         };
         match read(wires) {
-            // a form served only in a scope of its own: take the word the module declares, then read again
+            // a form served only in a scope of its own: take the word the module declares, then read again; a form no declared
+            // scope answers is left out (the module ANSWERED, so it is alive: the 404 is its correct word) and named by the caller
             Err(code) if UnknownScope::is(&code) => {
                 let declared = commands_in(known.catalog().as_ref()).unwrap_or_default();
                 let refused =
                     |w: &Wire| read(std::slice::from_ref(w)).is_err_and(|c| UnknownScope::is(&c));
-                read(&DeclaredScopes(declared).place(wires, refused))
+                let (left, readable): (Vec<Wire>, Vec<Wire>) = DeclaredScopes(declared)
+                    .place(wires, refused)
+                    .into_iter()
+                    .partition(refused);
+                read(&readable).map(|records| (records, left))
             }
-            other => other,
+            other => other.map(|records| (records, Vec::new())),
         }
     }
 

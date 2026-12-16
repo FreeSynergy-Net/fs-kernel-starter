@@ -43,7 +43,7 @@ impl StarterSources {
         if wires.is_empty() {
             return Err(contract("form-not-declared"));
         }
-        let records = self.read_probe(known, &wires)?;
+        let (records, _) = self.read_probe(known, &wires)?;
         records
             .forms
             .iter()
