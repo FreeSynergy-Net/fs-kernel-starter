@@ -10,7 +10,7 @@ license = "MIT OR Apache-2.0"
 rust-version = "1.95"
 repository = "https://github.com/FreeSynergy-Net/fs-starter"
 
-# WHAT IS PATCHED AND WHY: forms (fs-kernel-forms v0.12.0) and components (fs-kernel-components v0.10.0) are git-by-tag dependencies, because
+# WHAT IS PATCHED AND WHY: forms (fs-kernel-forms v0.13.0) and components (fs-kernel-components v0.11.0) are git-by-tag dependencies, because
 # their Blinc-based crates are not in the registry (forms: not served at all; components: only words, mf2, commands, fs-settings, ... are, not kanban, form, styles).
 # The git crates of forms and components ask for fs-settings, fs-components-words, fs-components-mf2 and fs-components-commands by path, and the
 # SERVED crates (fs-setting, fs-settings-rpc, ...) ask for the same names from the registry: without this block the graph holds two copies of each
@@ -18,7 +18,7 @@ repository = "https://github.com/FreeSynergy-Net/fs-starter"
 # Everything else (interfaces, rpc, person, planning, setting 0.10.0) is served and is taken by registry version; it is NOT patched.
 # ENDS when forms and the Blinc crates of components are served by the registry: then all pins go by version and this block is deleted.
 [patch."https://github.com/FreeSynergy-Net/fs-crates"]
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.10.0" }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.10.0" }
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.10.0" }
-fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.10.0" }
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.11.0" }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.11.0" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.11.0" }
+fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.11.0" }
