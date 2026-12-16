@@ -22,6 +22,15 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] N4: at the fs-interfaces 0.7.0 pin, add a doc line: the `may` of the form wire is the per-row key list, not RightsRules::may (now `decide`).
 - [ ] No tag or publish of a starter that calls ReferencedActions before an end-to-end test against a real door (Package single-record) exists (IO-2).
 
+## Refused window (16.12.2026)
+
+- [x] 16.12. K2: a refused window is shown on the screen when there is no terminal (message box / desktop notification).
+- [ ] Card: `host-gpu-failed` without a terminal is also invisible; tell it through the same `Teller`.
+- [ ] Card: move the system ways into the A2 system adapter of `fs-notification` (needs a way to show parameters that are not private), so every program has them.
+- [ ] Card: try on a real Windows machine: double click and Start menu show the box; a start from a shell does not.
+- [ ] N7: the Windows message box waits for OK with no limit, so a session without a person (service, scheduled task) would hang: ask first whether the session is interactive.
+- [ ] N8: a Linux desktop may read the notification body as markup: escape the values (the adapter names come from the driver).
+
 ## Settings, themes and frontend choice
 
 - [ ] S-1: a settings-backed `Preference` replaces `NoPreference` (shell.rs): the starter reads the frontend choice from `fs.shell.frontend` and the look from `fs.look.*`. Acceptance: installed package, change the setting, the next start uses it, proven by a test.
