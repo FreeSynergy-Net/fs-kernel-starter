@@ -91,6 +91,7 @@ where
     register_fonts();
     #[allow(clippy::cast_precision_loss)] // picture sizes are far below 2^23
     let (w, h) = (width as f32, height as f32);
+    crate::diag::report_gpu_log();
     let mut app = BlincApp::with_config(BlincConfig {
         sample_count: 1,
         // the picture has the motion promotion on unless the canvas says not (a window runs with Blinc's default, off)

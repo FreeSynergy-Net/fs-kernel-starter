@@ -25,4 +25,8 @@ fontdb = "0.22"
 # The advance of `i` and `M` of a face (the monospace check of `installed_mono_face`); same version as the one `fontdb` reads with.
 ttf-parser = "0.24"
 wgpu = "26"
+# The logger of the picture path (what wgpu and blinc say about a lost device); the same `log` that wgpu uses.
+log = "0.4"
+# Turns the `tracing` events of blinc (no subscriber in a picture) into `log` records, so the logger above prints them: the same `tracing` the graph has, only the feature.
+tracing = { version = "0.1", default-features = false, features = ["log", "std"] }
 image = { version = "0.25", default-features = false, features = ["png"] }

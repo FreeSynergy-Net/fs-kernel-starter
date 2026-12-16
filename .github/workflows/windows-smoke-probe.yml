@@ -44,3 +44,4 @@ jobs:
       smoke-start-args: --description tests/data/fs-tasks --sample-data --picture {picture}
 # diag-2: components from the vendored branch unreviewed/render-uncaptured-error-v081 (prints wgpu-uncaptured-error lines)
 # diag-2b: device lost line
+# diag-2c: wgpu-log lines

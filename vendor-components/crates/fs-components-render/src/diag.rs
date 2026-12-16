@@ -32,6 +32,57 @@ pub fn uncaptured_error_line(error: &wgpu::Error) -> String {
     format!("{PREFIX} {}", flat.join(" | "))
 }
 
+/// The start of every log line this module prints; stable, searched for in logs.
+pub const LOG_PREFIX: &str = "wgpu-log:";
+
+/// Whether a log record of `level` from `target` is wanted: warnings and errors of wgpu, naga and blinc (the driver's reason for a
+/// lost device is logged there), and the information lines of blinc (the adapter it chose).
+pub fn log_wanted(target: &str, level: log::Level) -> bool {
+    let ours = ["wgpu", "naga", "blinc"]
+        .iter()
+        .any(|p| target.starts_with(p));
+    ours && (level <= log::Level::Warn
+        || (level == log::Level::Info && target.starts_with("blinc")))
+}
+
+/// The one line for a log record: [`LOG_PREFIX`], level, target, message (line breaks as ` | `).
+pub fn log_line(level: log::Level, target: &str, message: &str) -> String {
+    let flat: Vec<&str> = message
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
+    format!("{LOG_PREFIX} {level} {target}: {}", flat.join(" | "))
+}
+
+struct StderrLog;
+
+impl log::Log for StderrLog {
+    fn enabled(&self, metadata: &log::Metadata) -> bool {
+        log_wanted(metadata.target(), metadata.level())
+    }
+
+    fn log(&self, record: &log::Record) {
+        if self.enabled(record.metadata()) {
+            eprintln!(
+                "{}",
+                log_line(record.level(), record.target(), &record.args().to_string())
+            );
+        }
+    }
+
+    fn flush(&self) {}
+}
+
+/// Prints the warnings and errors of wgpu, naga and blinc to stderr as `wgpu-log: <level> <target>: <text>` (and blinc's information
+/// lines), unless the process already has a logger, which then keeps its job.
+pub fn report_gpu_log() {
+    static LOGGER: StderrLog = StderrLog;
+    if log::set_logger(&LOGGER).is_ok() {
+        log::set_max_level(log::LevelFilter::Info);
+    }
+}
+
 /// Makes `device` print every uncaptured error to stderr as `wgpu-uncaptured-error: <text>`, and a lost device as
 /// `wgpu-device-lost: reason=<..> <text>` (a lost device makes every later texture and buffer "invalid" or "destroyed").
 /// Both are only reported; what the caller sees (a panic of a later call, a failed frame) stays as it is.
@@ -52,6 +103,18 @@ mod tests {
     fn the_lost_line_is_one_line_with_reason() {
         let line = device_lost_line(wgpu::DeviceLostReason::Unknown, "a\n b");
         assert_eq!(line, "wgpu-device-lost: reason=Unknown a | b");
+    }
+
+    #[test]
+    fn only_the_gpu_crates_are_wanted() {
+        assert!(log_wanted("wgpu_hal::dx12", log::Level::Error));
+        assert!(log_wanted("blinc_gpu::renderer", log::Level::Info));
+        assert!(!log_wanted("wgpu_core", log::Level::Info));
+        assert!(!log_wanted("hyper", log::Level::Error));
+        assert_eq!(
+            log_line(log::Level::Warn, "wgpu_hal", "a\n b"),
+            "wgpu-log: WARN wgpu_hal: a | b"
+        );
     }
 
     #[test]
