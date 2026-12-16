@@ -36,13 +36,32 @@ pub fn uncaptured_error_line(error: &wgpu::Error) -> String {
 pub const LOG_PREFIX: &str = "wgpu-log:";
 
 /// Whether a log record of `level` from `target` is wanted: warnings and errors of wgpu, naga and blinc (the driver's reason for a
-/// lost device is logged there), and the information lines of blinc (the adapter it chose).
-pub fn log_wanted(target: &str, level: log::Level) -> bool {
+/// lost device is logged there), and the information lines of blinc (the adapter it chose). With `verbose` every level of those
+/// three families (`FS_GPU_LOG=trace`: to find which step lost the device).
+pub fn log_wanted(target: &str, level: log::Level, verbose: bool) -> bool {
     let ours = ["wgpu", "naga", "blinc"]
         .iter()
         .any(|p| target.starts_with(p));
-    ours && (level <= log::Level::Warn
+    ours && (verbose
+        || level <= log::Level::Warn
         || (level == log::Level::Info && target.starts_with("blinc")))
+}
+
+/// The environment variable that asks for every level: `FS_GPU_LOG=debug` or `trace`.
+pub const LOG_ENV: &str = "FS_GPU_LOG";
+
+/// The level `FS_GPU_LOG` asks for, if it says one of `debug` and `trace` (any case).
+pub fn verbose_level(value: Option<&str>) -> Option<log::LevelFilter> {
+    match value.map(|v| v.trim().to_ascii_lowercase()).as_deref() {
+        Some("debug") => Some(log::LevelFilter::Debug),
+        Some("trace") => Some(log::LevelFilter::Trace),
+        _ => None,
+    }
+}
+
+/// Prints a step of the picture path as `wgpu-stage: <name>`, so the line before a lost device says where it was.
+pub fn stage(name: &str) {
+    eprintln!("wgpu-stage: {name}");
 }
 
 /// The one line for a log record: [`LOG_PREFIX`], level, target, message (line breaks as ` | `).
@@ -55,11 +74,13 @@ pub fn log_line(level: log::Level, target: &str, message: &str) -> String {
     format!("{LOG_PREFIX} {level} {target}: {}", flat.join(" | "))
 }
 
-struct StderrLog;
+struct StderrLog {
+    verbose: bool,
+}
 
 impl log::Log for StderrLog {
     fn enabled(&self, metadata: &log::Metadata) -> bool {
-        log_wanted(metadata.target(), metadata.level())
+        log_wanted(metadata.target(), metadata.level(), self.verbose)
     }
 
     fn log(&self, record: &log::Record) {
@@ -77,9 +98,12 @@ impl log::Log for StderrLog {
 /// Prints the warnings and errors of wgpu, naga and blinc to stderr as `wgpu-log: <level> <target>: <text>` (and blinc's information
 /// lines), unless the process already has a logger, which then keeps its job.
 pub fn report_gpu_log() {
-    static LOGGER: StderrLog = StderrLog;
-    if log::set_logger(&LOGGER).is_ok() {
-        log::set_max_level(log::LevelFilter::Info);
+    let asked = verbose_level(std::env::var(LOG_ENV).ok().as_deref());
+    let logger = Box::leak(Box::new(StderrLog {
+        verbose: asked.is_some(),
+    }));
+    if log::set_logger(logger).is_ok() {
+        log::set_max_level(asked.unwrap_or(log::LevelFilter::Info));
     }
 }
 
@@ -107,10 +131,16 @@ mod tests {
 
     #[test]
     fn only_the_gpu_crates_are_wanted() {
-        assert!(log_wanted("wgpu_hal::dx12", log::Level::Error));
-        assert!(log_wanted("blinc_gpu::renderer", log::Level::Info));
-        assert!(!log_wanted("wgpu_core", log::Level::Info));
-        assert!(!log_wanted("hyper", log::Level::Error));
+        assert!(log_wanted("wgpu_hal::dx12", log::Level::Error, false));
+        assert!(log_wanted("blinc_gpu::renderer", log::Level::Info, false));
+        assert!(!log_wanted("wgpu_core", log::Level::Info, false));
+        assert!(log_wanted("wgpu_core", log::Level::Trace, true));
+        assert!(!log_wanted("hyper", log::Level::Error, true));
+        assert_eq!(
+            verbose_level(Some(" Trace ")),
+            Some(log::LevelFilter::Trace)
+        );
+        assert_eq!(verbose_level(Some("info")), None);
         assert_eq!(
             log_line(log::Level::Warn, "wgpu_hal", "a\n b"),
             "wgpu-log: WARN wgpu_hal: a | b"

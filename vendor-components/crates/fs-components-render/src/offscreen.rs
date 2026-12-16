@@ -101,6 +101,7 @@ where
     .map_err(|e| RenderError::NoGraphics(e.to_string()))?;
     // the first wgpu error (a failed texture creation) is printed instead of the panic of the later one
     crate::diag::report_uncaptured_errors(app.device());
+    crate::diag::stage("after BlincApp::with_config");
     blinc_layout::init_text_measurer();
     let ui = build(w, h);
     let mut tree = RenderTree::from_element(&ui);
@@ -133,10 +134,13 @@ where
         tree.compute_layout(w, h);
     }
     after_layout();
+    crate::diag::stage("layout done");
     let texture = offscreen_texture(&app, width, height);
     let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+    crate::diag::stage("before render_tree");
     app.render_tree(&tree, &view, width, height)
         .map_err(|e| RenderError::Draw(e.to_string()))?;
+    crate::diag::stage("render_tree done, before read back");
     let rgba = app
         .read_texture_to_rgba8(&texture, width, height)
         .map_err(|e| RenderError::Draw(e.to_string()))?;

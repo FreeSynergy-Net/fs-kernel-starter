@@ -45,3 +45,4 @@ jobs:
 # diag-2: components from the vendored branch unreviewed/render-uncaptured-error-v081 (prints wgpu-uncaptured-error lines)
 # diag-2b: device lost line
 # diag-2c: wgpu-log lines
+# diag-2d: FS_GPU_LOG + stages

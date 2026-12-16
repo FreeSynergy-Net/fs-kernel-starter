@@ -22,7 +22,7 @@ mod style_theme;
 
 pub use diag::{
     LOST_PREFIX as DEVICE_LOST_PREFIX, PREFIX as UNCAPTURED_ERROR_PREFIX, device_lost_line,
-    report_gpu_log, report_uncaptured_errors, uncaptured_error_line,
+    report_gpu_log, report_uncaptured_errors, stage as gpu_stage, uncaptured_error_line,
 };
 pub use error::RenderError;
 pub use font::{
