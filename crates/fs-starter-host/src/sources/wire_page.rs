@@ -51,7 +51,7 @@ async fn read(
     let list = answer
         .get()
         .and_then(form_source::page_results::Reader::get_page)
-        .and_then(|page| page.get_records())
+        .and_then(fs_interfaces::formsource_capnp::record_page::Reader::get_records)
         .map_err(|_| bad())?;
     if list.len() > limits.rows {
         return Err(cause(ANSWER, module, "limit"));

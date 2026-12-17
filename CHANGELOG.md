@@ -4,6 +4,11 @@ Version = tag.
 
 ## Unreleased
 
+## 0.13.0
+
+- Working version, not tried, may change.
+- Pins fs-kernel-forms v0.15.0: "New row" asks one input per column of the kind (`Writer::wire_page`).
+
 ## 0.12.0
 
 - Working version, only lightly tested, may change (pre-V1; the full security review is still to come).
