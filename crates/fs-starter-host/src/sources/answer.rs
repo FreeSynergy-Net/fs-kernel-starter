@@ -47,7 +47,7 @@ impl Default for Limits {
             log_bytes: 1024 * 1024,
             name_tries: 3,
             name_pause: Duration::from_millis(500),
-            job_time: Duration::from_secs(30 * 60),
+            job_time: Duration::from_mins(30),
             job_poll: Duration::from_secs(1),
         }
     }
