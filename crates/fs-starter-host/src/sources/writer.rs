@@ -6,7 +6,7 @@
 
 use super::follow::Wires;
 use super::lines::reload_problem;
-use fs_forms_run::{Coded, FormData, FormRow, Invocation, SourceId, Writer};
+use fs_forms_run::{Coded, FormData, FormRow, Invocation, SourceId, WireRow, Writer};
 
 use std::sync::Arc;
 
@@ -102,6 +102,12 @@ impl Writer for ModuleWriter {
         }
         self.forms.enter(n, scope);
         Ok(())
+    }
+
+    fn wire_page(&self, form: &str, scope: &str) -> Result<Option<Vec<WireRow>>, Coded> {
+        self.sources
+            .read_wire(&self.part, &self.module, form, scope)
+            .map(Some)
     }
 
     fn page(&self, form: &str, scope: &str) -> Result<Option<Vec<FormRow>>, Coded> {

@@ -73,6 +73,7 @@ mod watch_resume_fake;
 mod watch_seen;
 mod watch_sink;
 mod ways;
+mod wire_page;
 pub mod words;
 mod writer;
 
