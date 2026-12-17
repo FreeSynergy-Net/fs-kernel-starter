@@ -4,6 +4,11 @@ Version = tag.
 
 ## Unreleased
 
+## 0.12.0
+
+- Working version, only lightly tested, may change (pre-V1; the full security review is still to come).
+- Changed (behaviour): Install, Remove and Update return only when the job of the package module has ended (at most 30 minutes), no longer when it was accepted; a failed, stopped or unfinished job is said as such. Pins fs-kernel-forms v0.14.0, which runs the action beside the window and shows the outcome. Not tried with a real install. Written with AI help, Claude Sonnet 5.5.
+
 ## 0.11.0
 
 - Working version, only lightly tested, may change (pre-V1; the full security review is still to come).

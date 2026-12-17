@@ -2478,8 +2478,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-bind"
-version = "0.13.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.13.0#3754ee1db08d0021846c324afe9f0e17b7787b3b"
+version = "0.14.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.14.0#73d49ba88a562c95043c805726e1f315c17f9b09"
 dependencies = [
  "fs-components-commands",
  "sha2 0.10.9",
@@ -2487,8 +2487,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-client"
-version = "0.13.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.13.0#3754ee1db08d0021846c324afe9f0e17b7787b3b"
+version = "0.14.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.14.0#73d49ba88a562c95043c805726e1f315c17f9b09"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2500,8 +2500,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-exchange"
-version = "0.13.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.13.0#3754ee1db08d0021846c324afe9f0e17b7787b3b"
+version = "0.14.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.14.0#73d49ba88a562c95043c805726e1f315c17f9b09"
 dependencies = [
  "fs-forms-layout",
  "toml_edit 0.22.27",
@@ -2509,8 +2509,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-layout"
-version = "0.13.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.13.0#3754ee1db08d0021846c324afe9f0e17b7787b3b"
+version = "0.14.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.14.0#73d49ba88a562c95043c805726e1f315c17f9b09"
 dependencies = [
  "fs-interfaces",
  "fs-module",
@@ -2520,8 +2520,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-run"
-version = "0.13.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.13.0#3754ee1db08d0021846c324afe9f0e17b7787b3b"
+version = "0.14.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.14.0#73d49ba88a562c95043c805726e1f315c17f9b09"
 dependencies = [
  "chrono",
  "fs-components",
@@ -2555,8 +2555,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-testdata"
-version = "0.13.0"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.13.0#3754ee1db08d0021846c324afe9f0e17b7787b3b"
+version = "0.14.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.14.0#73d49ba88a562c95043c805726e1f315c17f9b09"
 dependencies = [
  "chrono",
  "fake",
@@ -3148,7 +3148,7 @@ dependencies = [
 
 [[package]]
 name = "fs-starter"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "async-trait",
  "capnp",
@@ -3168,7 +3168,7 @@ dependencies = [
 
 [[package]]
 name = "fs-starter-host"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "capnp",
  "capnp-rpc",
