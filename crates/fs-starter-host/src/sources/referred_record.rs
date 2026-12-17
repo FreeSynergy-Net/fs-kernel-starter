@@ -74,7 +74,7 @@ impl ReferredRecord {
         self.revision.as_ref()
     }
 
-    fn value(&self, path: &str) -> Option<&str> {
+    pub(super) fn value(&self, path: &str) -> Option<&str> {
         self.values
             .get(path)
             .map(String::as_str)

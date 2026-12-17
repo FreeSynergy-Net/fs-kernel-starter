@@ -24,6 +24,7 @@ mod installer_actions;
 mod invoke;
 mod invoke_if;
 mod invoke_once;
+mod job_follow;
 mod kept;
 mod known;
 mod known_versions;

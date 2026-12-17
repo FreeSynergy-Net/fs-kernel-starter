@@ -74,7 +74,7 @@ impl Writer for ModuleWriter {
                 &self.sources.limits,
             ),
         };
-        written.map(|_| ())
+        self.sources.ended(&self.module, written).map(|_| ())
     }
 
     fn reload(&self) -> Result<Vec<FormData>, Coded> {

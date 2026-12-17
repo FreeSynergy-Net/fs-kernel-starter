@@ -29,6 +29,10 @@ pub struct Limits {
     pub name_tries: u32,
     /// The wait before a failed name is asked again: 500 ms.
     pub name_pause: Duration,
+    /// How long a job of a module (install, remove) is followed, and how often it is asked.
+    pub job_time: Duration,
+    /// The pause between two reads of a job.
+    pub job_poll: Duration,
 }
 
 impl Default for Limits {
@@ -43,6 +47,8 @@ impl Default for Limits {
             log_bytes: 1024 * 1024,
             name_tries: 3,
             name_pause: Duration::from_millis(500),
+            job_time: Duration::from_secs(30 * 60),
+            job_poll: Duration::from_secs(1),
         }
     }
 }

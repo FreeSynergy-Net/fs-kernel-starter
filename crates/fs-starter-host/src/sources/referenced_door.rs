@@ -99,7 +99,8 @@ impl RecordDoor for StarterSources {
         // the precondition of the read that showed the set: `invokeIf`, never a plain call without it
         let key = self.own_key(module, command.as_str())?;
         let part = self.part_later(module);
-        invoke_once::call(&part, module, &key, record, args, expect, &self.limits)
+        let sent = invoke_once::call(&part, module, &key, record, args, expect, &self.limits);
+        self.ended(module, sent)
     }
 }
 
@@ -127,7 +128,11 @@ impl ReferencedActions for StarterSources {
 }
 
 /// The forms of one read of `wire` (the rows with their revisions).
-fn forms_job(module: String, wire: Wire, limits: Limits) -> Job<Result<Vec<FormData>, Coded>> {
+pub(super) fn forms_job(
+    module: String,
+    wire: Wire,
+    limits: Limits,
+) -> Job<Result<Vec<FormData>, Coded>> {
     Box::new(move |client| {
         Box::pin(async move {
             let client: form_source::Client = capnp::capability::FromClientHook::new(client.hook);

@@ -287,7 +287,8 @@ impl StarterSources {
         }
         let key = self.own_key(module, command)?;
         let part = self.part_later(module);
-        invoke::call(&part, module, &key, record, args, &self.limits)
+        let sent = invoke::call(&part, module, &key, record, args, &self.limits);
+        self.ended(module, sent)
     }
 }
 

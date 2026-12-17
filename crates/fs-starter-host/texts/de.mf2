@@ -29,3 +29,6 @@ common.open = Öffnen
 common.install = Installieren
 host-action-set-unreadable = Was mitkommt, lässt sich nicht anzeigen, darum wird nichts installiert
 host-action-set-unseen = Was mitkommt, lässt sich nicht prüfen, darum wird nichts installiert
+host-job-failed = Es hat nicht geklappt, nichts oder nur ein Teil wurde geändert
+host-job-cancelled = Es wurde abgebrochen
+host-job-unfinished = Wie es ausgegangen ist, steht noch nicht fest. Später noch einmal nachsehen

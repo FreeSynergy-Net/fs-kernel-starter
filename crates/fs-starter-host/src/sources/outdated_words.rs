@@ -108,12 +108,19 @@ struct Telling {
 struct Told {
     module: Arc<dyn Words>,
     sentence: String,
+    locale: Locale,
 }
 
 impl Words for Told {
     fn say(&self, id: &TextId, args: &Args) -> Said {
         if id.as_str().strip_prefix("kanban.refused.") == Some(OUTDATED) {
             return Said::found(id, self.sentence.clone());
+        }
+        // a job that did not end well: the host's own sentence
+        if let Some((_, code)) = id.as_str().split_once(".refused.")
+            && code.starts_with("host-job-")
+        {
+            return Said::found(id, told(code, args, &self.locale));
         }
         self.module.say(id, args)
     }
@@ -124,6 +131,7 @@ impl ModuleWords for Telling {
         Arc::new(Told {
             module: self.module.in_locale(locale),
             sentence: sentence(&self.program, locale),
+            locale: locale.clone(),
         })
     }
 }

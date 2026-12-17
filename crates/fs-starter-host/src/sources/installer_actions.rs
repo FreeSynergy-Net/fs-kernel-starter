@@ -17,6 +17,7 @@ use fs_interfaces::module::{RecordId, TargetType};
 use fs_types::{BasicValue as _, Language, Line, Text};
 
 use super::installed_program::{InstalledProgram, InstalledPrograms};
+use super::job_follow::FAILED;
 use super::outdated_words::told;
 use super::referenced::{Action, Actions, ReferencedActions, Refusal};
 use super::starter::{StarterSources, line};
@@ -96,7 +97,7 @@ impl HostActions {
 /// The word of the door's refusal forms has a sentence for: `set-changed` comes as the detail of a rejected command. Only this
 /// one known word is taken from the door's text; anything else stays the code.
 fn door_word(code: &Coded) -> &str {
-    let changed = code.code == "form-source-rejected"
+    let changed = ["form-source-rejected", FAILED].contains(&code.code.as_str())
         && code
             .params
             .iter()
