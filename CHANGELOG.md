@@ -4,6 +4,11 @@ Version = tag.
 
 ## Unreleased
 
+## 0.14.0
+
+- Working version, not tried, may change.
+- Pins fs-kernel-forms v0.16.0: a change-row dialog asks one input per column with the current values.
+
 ## 0.13.0
 
 - Working version, not tried, may change.
