@@ -693,3 +693,11 @@ Open items for 0.7.0 stay `[ ]` until the 0.7.0 branch has landed.
 - [x] 21.12.2026 COLD-START setting key: decided NO (advisors): the bound stays shipped data only (`crates/fs-starter-host/data/cold-start.toml`), no setting key.
 - [x] 21.12.2026 SMOKE-WIN, part 1: the word `--check-shipped` (`crates/fs-starter-host/src/check_shipped.rs`) runs the `--check` of the description the package installs, headless, no path; tests in `tests/check_shipped.rs`.
 - [x] 21.12.2026 SMOKE-WIN, part 2: `smoke-args: --check-shipped` in `.github/workflows/release.yml` (the shared workflow input exists). To be seen on the next tag: the Windows smoke job must start it green.
+
+## MCP bridge wiring (order M1b, 21.12.2026; branch `unreviewed/c1-mcp-wire`)
+
+- [ ] 21.12. DEV-ONLY: release fs-connection-mcp and take the registry version before landing (workspace `Cargo.toml` block `DEV-ONLY BLOCK`, git by rev e5007699 today; delete the block then).
+- [x] 21.12. M1b part 1: cargo feature `mcp` of fs-starter-host (off by default; `tests/mcp_not_in_window.rs` proves no rmcp/schemars in the window tree); adapters Switch (`fs.mcp.enabled`, fail closed), Catalog (registry of `--list-commands` + contract reader), Ledger (0600 append-only file), Door over a `SeatLink` port.
+- [ ] 21.12. M1b blocker (other repos): the real seat link. `fs-kernel-interfaces` has no `Actor::Ai` (only Person/Bot) and `fs_rpc::Attested` has no AI kind, so a client cannot be seated as an AI actor (the door seats by peer credentials); `invokeIf` is record-bound and answers a write result (no fields), so a READ command (`group.list`) has no wire call a headless client can use. Until then the production link is `NoSeatLink` (every call refused `no-seat`).
+- [ ] 21.12. M1b: the allow list `seat.ai.reader` and the deny list come only from the shipped data of fs-connection-mcp (empty allow list: nothing offered); a human-only settings key that carries the site's list text (`HostProvided`) does not exist yet.
+- [ ] 21.12. M1b: no basic type `secret` exists in `fs_forms_bind::Basic` / `Art` yet; the catalog marks a command parameter of the type word `secret` (read as `ParamKind::Other("secret")`) and the door marks the answer field of the same name `Field::secret`. A `forms.json` field type `secret` is refused by the form reader today.

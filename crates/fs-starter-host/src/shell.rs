@@ -13,9 +13,8 @@ use std::process::ExitCode;
 use std::time::Instant;
 
 use fs_starter::{
-    Ended, Exit, Failure, FrontendId, HookOutcome, McpOff, NoPreference, Parts, ProcessLauncher,
-    Program, ProgramName, ResumeToken, ServerGate, StartCx, StartHook, StderrTell, Up,
-    XdgManifests,
+    Ended, Exit, Failure, FrontendId, HookOutcome, NoPreference, Parts, ProcessLauncher, Program,
+    ProgramName, ResumeToken, ServerGate, StartCx, StartHook, StderrTell, Up, XdgManifests,
 };
 use fs_starter::{InterfaceVersion, StarterCode, keys};
 use fs_types::coded::Coded;
@@ -87,6 +86,48 @@ impl StartHook for NoopHook {
     }
 }
 
+/// What the host hands to `Parts` for MCP: nothing in the window build (MCP off, no entry); with the feature `mcp` the adapters of the bridge.
+#[cfg(feature = "mcp")]
+mod wiring {
+    use fs_starter::{McpEntry, McpOff, McpSwitch};
+
+    use crate::mcp_adapters::{McpWiring, ServiceFlag};
+
+    pub(super) struct Wiring(Option<McpWiring<ServiceFlag>>);
+
+    pub(super) fn standard() -> Wiring {
+        Wiring(McpWiring::standard())
+    }
+
+    pub(super) fn entry(w: &Wiring) -> Option<&dyn McpEntry> {
+        w.0.as_ref().map(|w| w.entry() as &dyn McpEntry)
+    }
+
+    pub(super) fn switch(w: &Wiring) -> &dyn McpSwitch {
+        w.0.as_ref()
+            .map_or(&McpOff as &dyn McpSwitch, |w| w.switch() as &dyn McpSwitch)
+    }
+}
+
+#[cfg(not(feature = "mcp"))]
+mod wiring {
+    use fs_starter::{McpEntry, McpOff, McpSwitch};
+
+    pub(super) struct Wiring;
+
+    pub(super) fn standard() -> Wiring {
+        Wiring
+    }
+
+    pub(super) fn entry(_: &Wiring) -> Option<&dyn McpEntry> {
+        None
+    }
+
+    pub(super) fn switch(_: &Wiring) -> &dyn McpSwitch {
+        &McpOff
+    }
+}
+
 /// Builds the `Parts` of the host (MCP off, the no-op hook) and hands them to `f`.
 fn with_parts<R>(f: impl FnOnce(&Parts<'_>) -> R) -> R {
     with_hooks(&[&NoopHook], f)
@@ -100,6 +141,7 @@ fn with_hooks<R>(hooks: &[&dyn StartHook], f: impl FnOnce(&Parts<'_>) -> R) -> R
         XdgManifests::from_env(),
         ProcessLauncher::standard(),
     );
+    let wiring = wiring::standard();
     let parts = Parts {
         program: &program,
         gate: &gate,
@@ -108,8 +150,8 @@ fn with_hooks<R>(hooks: &[&dyn StartHook], f: impl FnOnce(&Parts<'_>) -> R) -> R
         launcher: &launcher,
         tell: &StderrTell,
         hooks,
-        mcp: None,
-        mcp_switch: &McpOff,
+        mcp: wiring::entry(&wiring),
+        mcp_switch: wiring::switch(&wiring),
         default_socket: None,
     };
     f(&parts)
