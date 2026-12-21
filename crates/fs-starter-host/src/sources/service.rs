@@ -28,6 +28,16 @@ pub(super) const UNREACHABLE: &str = "host-notice-data-unreachable";
 const CONTRACT: &str = "host-notice-data-contract";
 pub(super) const ANSWER: &str = "host-notice-data-answer";
 
+/// The refusal of a module that listens but does not answer its first question yet: the one answer a cold first start may still turn
+/// into records. Every other refusal is final.
+pub(super) fn is_not_ready_yet(code: &Coded) -> bool {
+    code.code == UNREACHABLE
+        && code
+            .params
+            .iter()
+            .any(|(k, v)| k == "cause" && v == "hello")
+}
+
 pub(super) fn cause(code: &str, module: &str, why: &str) -> Coded {
     Coded::new(code).with("module", module).with("cause", why)
 }

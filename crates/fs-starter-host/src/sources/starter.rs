@@ -217,9 +217,39 @@ impl StarterSources {
         wires: &[Wire],
     ) -> Result<Fetched, Coded> {
         let catalog = known.catalog();
-        let mut read = service::fetch(part, known, catalog.as_ref(), wires, &self.limits)?;
+        let mut read = self.fetch_when_ready(part, known, catalog.as_ref(), wires)?;
         self.decorate(known, &mut read.records)?;
         Ok(read)
+    }
+
+    /// [`service::fetch`], asked again while the module is still making itself ready (a cold first start: it listens, but `hello` is not
+    /// answered yet). The wait is the object of `cold_wait.rs` over the data; any other refusal is passed on at once.
+    fn fetch_when_ready(
+        &self,
+        part: &Part,
+        known: &Known,
+        catalog: &dyn super::catalog::ModuleCatalog,
+        wires: &[Wire],
+    ) -> Result<Fetched, Coded> {
+        let mut cold = super::cold_wait::ColdStart::shipped();
+        cold.answer = self.limits.answer;
+        use super::cold_wait::Waiting;
+        let wait = super::cold_wait::Growing::of(&cold, super::cold_wait::RealClock::default());
+        let mut last = None;
+        let mut done = None;
+        wait.until(
+            &mut || match service::fetch(part, known, catalog, wires, &self.limits) {
+                Err(code) if service::is_not_ready_yet(&code) => {
+                    last = Some(code);
+                    false
+                }
+                other => {
+                    done = Some(other);
+                    true
+                }
+            },
+        );
+        done.unwrap_or_else(|| Err(last.unwrap_or_else(|| Coded::new(service::UNREACHABLE))))
     }
 
     /// What every read of a module gets besides its rows: the command keys, the description of the data type of each form
