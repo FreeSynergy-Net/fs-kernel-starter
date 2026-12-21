@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Changed (behaviour): the cold-start wait is data. `crates/fs-starter-host/data/cold-start.toml` names how long a new service gets to listen (`listen_secs`), how long a service that listens but does not yet answer its first question is asked again (`answer_secs`, new `Limits::answer`), and the pauses; `Limits::default()` reads it. The window no longer opens blank when the first `hello` of a just-started module is refused: it asks again with growing pauses (`sources/cold_wait.rs`, trait `Waiting`, clock as a port) until the bound. Any other refusal is passed on at once. Not yet a setting key (card in CHECKLIST.md).
+
 ## 0.14.0
 
 - Working version, not tried, may change.

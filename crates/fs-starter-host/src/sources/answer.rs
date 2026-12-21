@@ -13,8 +13,11 @@ pub struct Limits {
     /// How long a service that is started now gets to listen and answer its first question (a cold first start: the module makes its
     /// database, its folders; the first start of a session). The ready signal is the socket that answers the version question; it is
     /// polled by fs-rpc until this bound, never a blind sleep. Past it the notice `host-notice-data-unreachable cause=start` stays.
-    /// Default 30 s; tests set it small (data, never a rerun until green).
+    /// Default from the shipped data `data/cold-start.toml` (30 s); tests set it small (data, never a rerun until green).
     pub start: Duration,
+    /// How long a service that listens but does not yet answer its first question (`hello`) is asked again ([`super::cold_wait`]),
+    /// with the pauses of the same data. Default from `data/cold-start.toml` (30 s).
+    pub answer: Duration,
     /// Records per form: asked for as `limit`; more records than that in the answer refuse the answer.
     pub rows: u32,
     /// Bytes of one text value; a longer text is cut at a character border.
@@ -37,9 +40,11 @@ pub struct Limits {
 
 impl Default for Limits {
     fn default() -> Self {
+        let cold = super::cold_wait::ColdStart::shipped();
         Self {
             time: Duration::from_secs(10),
-            start: Duration::from_secs(30),
+            start: cold.listen,
+            answer: cold.answer,
             rows: 500,
             text: 1024,
             values: 16,
