@@ -4,6 +4,10 @@ Version = tag.
 
 ## Unreleased
 
+## 0.15.1
+
+- Fixed (release): the Windows zip is a bare binary and was smoked with `--check-shipped`, which needs the description that only the deb, rpm and msi install, so the 0.15.0 release run was red at `windows / smoke`. The CI callers are pinned to fs-tool-release 1654b0b1 where the zip takes `smoke-args-zip` (default `--version`). No program code change. Written with AI help, Claude Sonnet 5.5.
+
 - Fixed (gates): clippy pedantic is clean with and without the `linked` feature: `env_defaults::apply_if_alone` exists only with `linked` (its one caller), `Registered::tell_window` allows the two lints in builds without linked modules. Written with AI help, Claude Sonnet 5.5.
 
 ## 0.15.0
