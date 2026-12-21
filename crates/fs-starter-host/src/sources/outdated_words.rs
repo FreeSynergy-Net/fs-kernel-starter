@@ -113,7 +113,7 @@ struct Told {
 
 impl Words for Told {
     fn say(&self, id: &TextId, args: &Args) -> Said {
-        if id.as_str().strip_prefix("kanban.refused.") == Some(OUTDATED) {
+        if id.as_str().strip_prefix("host.refused.") == Some(OUTDATED) {
             return Said::found(id, self.sentence.clone());
         }
         // a job that did not end well: the host's own sentence

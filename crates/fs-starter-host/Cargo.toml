@@ -60,7 +60,6 @@ petgraph = { version = "0.8", default-features = false }
 # The words a module brings (`catalog/texts/`, packed: `Mf2Texts::from_packed`) and the `Words` they answer as; the same rev as fs-settings (one source). `compile` only for the host's own sentences in `fs-starter/texts/*.mf2` (`layouts.rs`) and `fs-starter-host/texts/*.mf2` (`sources/outdated_words.rs`) (fs-forms-run switches it on already, nothing new in the graph); the words of a module stay the runtime way.
 fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.11.0", version = "0.11.0", default-features = false, features = ["compile"] }
 fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.11.0", version = "0.11.0" }
-fs-components-kanban = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.11.0", version = "0.11.0" }
 # The choice of the page (`PageScope`, `MemoryScope`, `NoScope`): what `Want::scoped` of fs-forms-run takes; neutral part, no toolkit. Same rev (one source).
 fs-components-form = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.11.0", version = "0.11.0" }
 # The names of the themes and the other resource kinds (`ThemeRegistry`, `ThemeKind`, `default_registry`, `MemoryRegistry`): the same repo and rev as the other fs-components crates (one source).
