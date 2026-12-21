@@ -7,6 +7,7 @@ mod anchor;
 pub mod answer;
 mod catalog;
 mod choices;
+mod cold_read;
 pub mod cold_wait;
 mod connect;
 pub mod dates;

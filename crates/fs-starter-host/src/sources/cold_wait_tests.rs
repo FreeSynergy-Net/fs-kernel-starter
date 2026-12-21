@@ -1,3 +1,7 @@
+//! Tests of the cold-start wait ([`super`]): a fake stopwatch only counts, nothing sleeps.
+//!
+//! Pattern: Fake (Test Double) - the `Stopwatch` port with a counter instead of time.
+
 use std::cell::Cell;
 
 use super::*;
