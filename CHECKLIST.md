@@ -127,3 +127,561 @@ Open items for 0.7.0 stay `[ ]` until the 0.7.0 branch has landed.
 
 - [x] 17.12. Builds only once fs-module-setting is released for fs-kernel-components 0.11.0; then `cargo update` the settings crates, move the `fs-setting-service` tag and the lock expectations in `crates/fs-starter/tests/pins.rs`.
 - [ ] Entering a folder by double click: the starter side (`Writer::open_scope`) is done and fs-module-files 0.2.0 offers `files.list`; only `trigger = "open"` in fs-files is missing.
+- [ ] 21.12. "Open" action for an installed package · A host action; needs the row to carry program name and installed state; carded until after the first-start pin
+- [ ] 21.12. A description folder opened by path that carries an installed program's name is treated as that program until 0.0.16 · open only trusted folders; decide whether to close this (decision needed)
+- [ ] 21.12. A module is not one Guarded (planning and person have Guarded plus door); the maker returns a per-connection thing and open/migrate code sits in serve closures
+- [ ] 21.12. Acceptance script runs window tests without a container · The acceptance script runs the two window tests, which fail without the container; give it a skip option and keep the window tests in the caller script
+- [ ] 21.12. Access type duplicated beside the contract's access type · use the contract's type, keep the refusal of unknown words
+- [ ] 21.12. Adopt typed Problem family and reason fields · API break: Problem.family and Problem.reason become typed; the starter must set run::Coded.slot_role once a bridge exists
+- [ ] 21.12. After the old window closes, place 1 is free, so a further start opens a second window instead of place 2
+- [ ] 21.12. Always-admitted settings contract hidden in match order · The rule that the settings contract is always admitted sits in the order of a match arm, not in the admission object; state it in one object
+- [ ] 21.12. Bare word not an existing path but a program name (fs-starter tasks) · take as --program or refuse with "did you mean --program tasks"
+- [ ] 21.12. Basic field words are a copy of the contract words · The basic field type list is a copy of the contract words; a card exists in the forms repo
+- [ ] 21.12. Blinc pin if forms brings Blinc 3.4 · If the new forms revision brings Blinc 3.4, the starter pins must move to the release-tool commit c71ee4f1 or newer, or the check gate goes red
+- [ ] 21.12. Board choice read on the interface thread would block per key press · the choices call runs on the interface thread; a direct socket read blocks; the starter must read in the background with a cache, else it answers none
+- [ ] 21.12. Board drag does nothing and board cut off · in the container, moving a card reports 'No action is bound to this gesture here' and the board is cut off on the right (Closed column); recheck after the pin-18 rebuild
+- [ ] 21.12. Bundled-module add function made crate-private · The function that adds a bundled module set takes data unchecked and is public; make it crate-private and keep the test route through a checked loader
+- [ ] 21.12. Cargo.toml dev dependency without version · Cargo.toml:67 fs-objects has no version; fs-module and fs-modules-planning are in pins.rs
+- [ ] 21.12. Carried revision on the starter side · Starter forwards the expected revision on save and fills form rows with the record revision, so a stale save gets 409 instead of overwriting; starter 0.0.25
+- [ ] 21.12. Catalog 503 not-ready reason missing · The catalog service logs refusals only on stderr, and the not-ready 503 shows no reason in the log
+- [ ] 21.12. Chain of build steps for the single-process build · order LS-0, LS-2, LS-3, then the starter, person and planning steps, then bundle, then acceptance
+- [ ] 21.12. Channel download of github.io is slow, the first dnf run needs a repeat (timeouts)
+- [ ] 21.12. Check the real form me of the person module · Compare with a real service and the in_person stamp; only fakes are tested so far
+- [ ] 21.12. Check-system findings have no texts · Check-system findings are plain codes without text entries
+- [ ] 21.12. Checks for the first start · A test that the window path and console path reach the same handler; a test that a non-human actor is refused; a headless picture of the first-start window after the build
+- [ ] 21.12. Command fs-tasks missing from the installed package · the command that starts tasks is missing (packages 5 to 7 of the frontend plan, and the link /usr/bin/fs-name, are not built)
+- [ ] 21.12. Command list shows doubled prefix event.event.create · The list-commands output repeats the module prefix.
+- [ ] 21.12. Commands run as chains through modules · A command runs as a chain through the modules it needs; only the module changes its own data
+- [ ] 21.12. Console path uses the same command · The console first start stays for scripts and displayless servers and goes through the same command and the same human-only door; default by display, as a starter setting (D2)
+- [ ] 21.12. Console-only first start notice · Today the first start on the console needs a terminal; a window start before the person is set up shows only a notice
+- [ ] 21.12. Consumer lock must hold exactly one settings crate · A consumer must end with exactly one fs-settings entry in its lock; check that at the starter landing
+- [ ] 21.12. Container proof stays green while layout is broken (grep prints from scaffold.toml, not from a file read) · proof must check the file was read from frontends/
+- [ ] 21.12. Context packet for help requests · Before sending, a preview image with send and new-image buttons is shown; nothing leaves without sending
+- [ ] 21.12. Contract-version review verdict pending · Not yet a YES; needs the fix commit for the required-neighbour case with its test and green CI, then a look at that commit
+- [ ] 21.12. Copied sample file tests/data/people-single-sample.toml is not checked against fs-forms · Re-check the copy at the next fs-forms pin.
+- [ ] 21.12. Data-only program end-to-end start not proven · Starter opening a data-only program package from start to finish is not tested; the Windows MSI path for data packages is also unchecked
+- [ ] 21.12. Data-type scaffolder · Data types are described in the scaffolder, bound to existing or new standards (new ones can be submitted), and modules build the data from them; the scaffolder is built first
+- [ ] 21.12. Decide whether ForeignUser and Stranger holders should refuse instead of being handed over as today (decision needed)
+- [ ] 21.12. Decision: is a terminal "yes" an acceptable consent for creating the one person · any script that gets a terminal can answer yes; the honest documentation says the service must enforce who may create "me" (decision needed)
+- [ ] 21.12. Declared command kind always the default · The production reader passes the default command kind for every declared command, so the kind is never set from the module's file
+- [ ] 21.12. Declared commands: error path has no test (broken commands.json should report cause "commands"; a mutant survives) · Add the test for the error path.
+- [ ] 21.12. Declared key with a reader and test: how to order it · Order: icon set first, font second, scale third, motion fourth, sound last; each key declared in the same commit as its reader
+- [ ] 21.12. Declared module name derived in two places · Admission and connection each derive the module name with their own copy of one expression; use one function
+- [ ] 21.12. Declared modules per window · the starter connects one part per declared module; one failing module becomes the problem of its sources; a source of an undeclared module is refused, in the check and at run time
+- [ ] 21.12. Declared-module rows: allow-list instead of deny-list · The kind check is a deny-list of the component kind, so a toolkit row or a misspelt kind is admitted; use an allow-list, and decide how bundle parts are admitted (decision needed)
+- [ ] 21.12. Delete the starter's own copy of fs.look.font · The starter catalog's own copy of fs.look.font is to be deleted, since this repo declares it now with its reader (card LR-2; the source names the repo fs-starter).
+- [ ] 21.12. Demo-only branch must be deleted · the demo-only starter branch is never landed or tagged and is deleted after the served forms 0.10.0 release
+- [ ] 21.12. Dependency version of trusted path differs · The starter pins the trusted-path crate at 0.7.0 while the head is 0.7.1; the duplicate removal needs the new tag first
+- [ ] 21.12. Dev-only git pin of person in the lock · The starter lock gains person 0.6.0 by git revision as a dev dependency beside registry copies; replace with the registry version after tag
+- [ ] 21.12. Digest check of installed module binaries before start · a changed binary is refused start with a typed reason and offers repair
+- [ ] 21.12. Doc guard: linked holder must never reach AI front, MCP or a run · A doc guard is needed in other composition roots; a later AI front, MCP or run connection needs a link of its own
+- [ ] 21.12. Doubled log prefix and settings log noise on first start · the log prints settings store-unreachable lines before the person exists, a remember-unavailable line at start, and a doubled prefix "fs-starter: fs-starter: hold"
+- [ ] 21.12. Duplicate shell style and scheme keys · The shell style and shell scheme keys duplicate the look keys; do not declare them; fix the text of the decision record that names the shell key
+- [ ] 21.12. Each module part answers names through the wire read door · the starter's module parts answer the name port over the wire; the wire does not yet carry the read door, so this starts with checking that stock step
+- [ ] 21.12. Embedded frontend uses its own program's connection and scopes, not the host's · Check against the starter before building (decision needed)
+- [ ] 21.12. Empty-state and dialog proof cards (planning task.edit and delete) · the dialog proof found defects K-1 to K-5 recorded as cards; K-1 corrected (build fault in the proof); overlay see-through not reproducible
+- [ ] 21.12. Enum match candidates to objects · 8 kind-A, 1 kind-C; served level, dependency check findings, resource kinds, command words
+- [ ] 21.12. Fake module helper process ends · The helper that holds a runtime folder for tests keeps one empty folder per test binary, never dropped; cards exist
+- [ ] 21.12. Fake module start timeout as data · Start timeout for fake modules becomes data, to stop the seven load flakes
+- [ ] 21.12. Files over 200 lines and open host cards · host.rs and picture.rs exceed the 200-line limit and need splitting; the Windows working-folder search card is open too
+- [ ] 21.12. Fill the offer list of fs.shell.frontend · The list is empty; fill it from installed frontends
+- [ ] 21.12. First doc line of declared.rs names only forms.json · Update the doc line to mention commands too.
+- [ ] 21.12. First start opens a window · When a window start finds no person yet, the host opens the person module's form in a normal window instead of a console notice; after Confirmed the waiting windows start, after Cancelled the next start asks again (D1)
+- [ ] 21.12. First start through the channel packages (fresh account) · first start on a fresh account, proven from the channel packages, reported a module-form-edit refusal and repeated attach and detach of the catalog module; a new user sees no offers
+- [ ] 21.12. First start with the mouse not tested · the headless seat had no pointer, so mouse clicks on the first-start window were not tested; only keyboard input was
+- [ ] 21.12. First start: name from the profile after me.create · Name comes as person.profile.create describes=me; not built here
+- [ ] 21.12. First window has no menu or keys · In the first window Tab, Ctrl+T and F10 do nothing, there is no menu, and the theme cannot be swapped; raw title id shown
+- [ ] 21.12. First-act and module-form wiring in the starter · The starter must implement the provider lookup (Modules::provider card), wire the first-act step, and pass through the name step
+- [ ] 21.12. First-act path proven only with a fake person module · the real person module creates "me" itself through the held connection, so a real window with an empty store is not proven; a process-level test with a fake person module is a card
+- [ ] 21.12. First-start "me" page drawn by forms; starter 0.10.0 · In work (started)
+- [ ] 21.12. First-start object (one step list) · the first start becomes one object with ordered steps from a data list; the console variant goes through the same human-only command; modules are attached after confirmation; the design cut is in the ideas folder
+- [ ] 21.12. First-start reading of sources asked to the person · a user decision: the first start asks whether to read sources now and how often to read them automatically (number and unit), stored as a changeable setting shown on the settings page
+- [ ] 21.12. First-start step "send a module command" · one more first-start step kind sends a module command with its values from data, after the create-person and first-module steps; not offered when the module is missing; a failed read never fails the first start; a command the confirmation did not show is never sent
+- [ ] 21.12. First-start window cards · Yes and no words as text objects per locale; release note saying WindowPending stays until the window path; waiting modules from requires; typed started-module; crash and owner-not-set-up start failures folded into one line; waiting start on the UI thread; person records connected before the window opens
+- [ ] 21.12. First-start window for a module-owned form · The forms host cannot open the form me (This is you) without a program description; needs a way in fs-forms-run
+- [ ] 21.12. Fix tautology in the person version need · The need person@=<installed version> is always true; take the accepted range from the build as data and refuse an out-of-range person with a named notice
+- [ ] 21.12. Fixed generator replaces scaffold-ai · A fixed generator (not an AI) builds the program skeleton (decision needed)
+- [ ] 21.12. Folgekarte --picture leaves services running · a picture run does not stop the services it started
+- [ ] 21.12. Forms 0.9.0 pins for the starter · The starter pins forms to a tag, components to a tag, interfaces, remote procedure library, planning and person modules to tags; the development graph has two versions of trusted path (0.6.7 and 0.7.0) until the person module 0.7.3 lands
+- [ ] 21.12. Forms pin for the sample road probe · The pushed head keeps the forms pin at v0.10.0; the probe used a newer forms revision; a pin decision is open (decision needed)
+- [ ] 21.12. Forms pins are git revisions again · No starter tag may be made before a forms tag carries the settings-description revision
+- [ ] 21.12. forms.json reader is not tolerant · an unknown word refuses the whole file; a newer host refuses old number and bool; an older host refuses new integer and flag; the migration must cover forms.json too
+- [ ] 21.12. Forwarding test must be extended by hand for new methods · A method added to the held-records trait must also be added to the forwarding test by hand; the test cannot detect a missing one
+- [ ] 21.12. freesynergy-filesystem package not yet in the channel · the starter's next tag needs the filesystem package published, and publishing is a user action (decision needed)
+- [ ] 21.12. Fresh-install check that settings follow the owner without a restart · not run
+- [ ] 21.12. Frontend choice not stored or read (NoPreference); the View menu lines say still coming
+- [ ] 21.12. Frontend packages inherit the write reach of the settings window · Frontend packages in the settings folder are drawn in the settings window and so inherit its write reach; the catalog rule must say who may ship a frontend for a writer program (decision needed)
+- [ ] 21.12. Frontend switch at run time not covered (only startup choice)
+- [ ] 21.12. Frontend switch blocks the caller for the grace time · the window-open trait is synchronous, so the wait must run off the UI thread and needs an asynchronous answer in the contract
+- [ ] 21.12. Frontend switch with OpenWith · Open the frontend switch through the OpenWith request, refuse bot callers, reap the old child process, write the choice with the writable save, read the grace time as data; branch s-1b-r4 waits for the pin round (started)
+- [ ] 21.12. Frontend-choice test case with two complete frontends · Merged frontend by default plus a second complete one (offers as tiles); the switch is proven on released 0.0.1
+- [ ] 21.12. Frontend-only release gate (window first start and replay driver) · no starter release may ship the window first start before the replay driver's steps flag refuses every human-only gesture, or the code is compiled out of release builds
+- [ ] 21.12. FS-1: yes and no words as text objects per locale
+- [ ] 21.12. FS-2: release note says first-start path is unproven · Until the launch-loop proof is done, the release note must say so
+- [ ] 21.12. FS-3: waiting modules come from requires data · Not from a list in code
+- [ ] 21.12. FS-4: Reply::of visible to its module only
+- [ ] 21.12. FS-5: tell a crash from owner-no-me · Both give the same log line today; use the module's own owner-no-me exit code
+- [ ] 21.12. fs-starter tasks --description x silently ignores the word tasks · old behaviour kept; should warn or refuse
+- [ ] 21.12. FW-1 and FW-2: off the UI thread; connect person records first · waiting.start runs on the UI thread and must move off; person records must connect before the window opens (say so in the CHANGELOG)
+- [ ] 21.12. Gate: no 0.7.0 pin without P3 · Pins of starter and hosts to 0.7.0 must not move without the consumer wave (P3) in the same step
+- [ ] 21.12. Git read and write, backups, workflows and MCP switch in scaffold · Scaffold includes git read and write, backups, text and image workflows, and a switch that turns MCP (machine control protocol) off per program
+- [ ] 21.12. GL backend fallback for old GPUs · a probe shows that Mesa OpenGL renders the picture, but the DirectX 12 device request fails hard before OpenGL is reached, so reordering alone does not recover; a real fallback or an explicit backend choice is needed
+- [ ] 21.12. Graphics data must follow the Blinc backend order · the needs line of the graphics data file must change in the same pin round as the Blinc backend order pin; a stale needs list must not refuse a working adapter
+- [ ] 21.12. Graphics failure after the window was tried is still stderr only · a failure after a window attempt (and after a forced try) is shown only on stderr and not through the same notice path
+- [ ] 21.12. Group membership check channel run 7 · Group start log line and installed fs-groups on-selected behaviour to check in run 7
+- [ ] 21.12. Hand the settings contract to the settings module · The host answers the settings contract itself, so an installed settings module is never asked; drop the host adapter
+- [ ] 21.12. Handover of a new start to the old window: now tested in a container on 08.12 and a card could be saved; the "please close the old window" sentence is on the terminal only (started)
+- [ ] 21.12. Hard-coded system places per operating system (risk R3) · The starter's system paths are per-platform constants; the places part must replace them with one checked object
+- [ ] 21.12. Header pid is written after the spawn · a very fast service line can come before its header
+- [ ] 21.12. Held reconnect enums non_exhaustive later · Reconnected, ReconnectTimes and ReconnectEnd become non_exhaustive with the next wanted fs-rpc break (held.rs:71 builds ReconnectTimes directly)
+- [ ] 21.12. Help as a wiki in the texts area · Help is a wiki stored in the texts program (name now fs-writers)
+- [ ] 21.12. Help request in every program · A program can ask a question outward; a human, an AI or both answer; each program has its own folder or channel, readable in messages; help texts never appear in broadcast
+- [ ] 21.12. Honest failure of a refused step · A refused step shows its coded reason in the window through the refusal text lookup; nothing is half done; a closed window counts as cancelled (D7)
+- [ ] 21.12. Honest limit in first-start text · a same-user program that fakes input is the same class of risk as on a terminal; the text must claim nothing stronger
+- [ ] 21.12. Host adapter for bars-in-time to GridSource · The host adapter maps bars-in-time to GridSource and takes the view zone from settings as a scope variable (replaces first version items 4 and 5)
+- [ ] 21.12. Host before V1 · Sample data for settings; texts per form-source kind with a fallback text; a limit on the number of arguments
+- [ ] 21.12. Host bridge exchangeable · The host (starter) is the bridge to the engine so that the drawing part can be swapped; check whether the host is bound to Blinc
+- [ ] 21.12. Host can show several programs in one process and window · not checked; today one host process per program window
+- [ ] 21.12. Host log drops the refusal detail and the form name · the log line says only the kind and status, not the form or the reason text
+- [ ] 21.12. Host minimum level check before the pin · FORM_SOURCE_MIN_LEVEL host-level check before or with the pin on fs-interfaces v0.2.0
+- [ ] 21.12. Host reads the link plan and opens every part · the starter reads the link key and opens each module by the plan, through a linked way or a process way; a refusal stops the start, no second way tried; five named tests
+- [ ] 21.12. Host resolves a reference field to the owning module's actions · host asks that module's door whether an action is allowed on the person's own seat; tests: bot seat gets nothing, undeclared type refused, seat never changes; full security review
+- [ ] 21.12. Host shows empty state with title only · the empty state shows the title but not its text; cause not examined
+- [ ] 21.12. Host starts modules through one way object per part · the spawn and heartbeat code becomes the process way; the host keeps one handle per part and reads, invokes and checks requirements as jobs on it
+- [ ] 21.12. Host starts the event module before person and gives up after about 5 s, leaving an orphan process · The event module waits up to 30 s for person; either add a start order rule or make the wait non-blocking.
+- [ ] 21.12. Host test with a real module dialog (the fake module with a dialog command would do) · Covers the dialog path end to end.
+- [ ] 21.12. Host write path untested · tests/support/module.rs:262-287 holds its own copy of invoke; swapping path and text in invoke.rs:68-69 would stay green; add a test with three cases against a fake process before or with WP6
+- [ ] 21.12. Host-write and problem tests race under plain cargo test · Tests in the host-write and problems test files fail sporadically when run in parallel in one process; CI with nextest is not affected
+- [ ] 21.12. Host: command with input from a form's actions and open-to-detail · create and delete from a window; open a row shows the detail form
+- [ ] 21.12. Host: search-result scope opened for contacts, calendars and groups together · one work package
+- [ ] 21.12. Host: Windows does not start module services · blocks a Windows start with real data
+- [ ] 21.12. Human confirmation gesture stays in the door · The confirm is a gesture in the host window; no program, AI run, pre-filled field or flag may supply it; tests: a pre-set confirm is refused and the human-only refusal code applies to non-human actors
+- [ ] 21.12. Human editor for the manifest · A graphical editor writes the manifest file; the file is the standard
+- [ ] 21.12. Identity tests run on Unix only · Identity and settings tests for the window place are Unix only; add a Windows case for the path comparison
+- [ ] 21.12. Import at first start in every program · On its very first start (empty state) every program offers an import as a minimum function; it becomes useful with import packages
+- [ ] 21.12. Install window cards for run 4 · Cards from the run-4 proof (me form bare, Tab, Ctrl+T, F10 and menus do nothing, theme switch impossible in the first window)
+- [ ] 21.12. Install window feedback · The window should follow the install job, say how it ended (installed, denied or failed), refresh its row, show a missing-frontend sentence, and show a sentence on cancel and success
+- [ ] 21.12. Installer check-pin release hold for the chain · the starter release waits for the settings module release and the components pin; see the chain file
+- [ ] 21.12. Installer door test runs on Unix only · the installer door test is Unix only; each test needs its own module name, so it can run on Windows later
+- [ ] 21.12. Installer gate: record listing and head text · the record is no longer listed among what comes along; the head text lives in forms and was not changed; the module's reason is English in both languages
+- [ ] 21.12. Installer live install and cancel test not done · live install in a throwaway account (yes, polkit, rpm installed, cancel and refusal as sentences, window not frozen) is still open
+- [ ] 21.12. Interfaces 0.7.9 not in the registry · the lock stays on interfaces 0.7.8 until interfaces 0.7.9 is in the registry
+- [ ] 21.12. Kanban component dropped from the starter · the kanban component (records and answer types) is replaced by the request answer type; the refusal code prefix changes in four places
+- [ ] 21.12. Keep the Windows smoke green with a known-red picture probe · CI should stay green on version and description read, while the real picture step is a known-red probe on WARP, or runs on a runner with a real GPU; the choice is open (decision needed)
+- [ ] 21.12. Known service check uses the standard places · the known-service lookup asks the standard system places instead of the places the modules were loaded from; hand the places in
+- [ ] 21.12. known.rs file split uses path attributes · The file split leaves known.rs and known_one.rs using path attributes; make the module a directory module on the next touch; the same for a test fake
+- [ ] 21.12. L5 and security C-1: attested seat in link mode · Hand the attested seat per maker and for the window link; convert program names once at the edge; waits for the rpc door (P2)
+- [ ] 21.12. Labels of framework settings come from their declarer
+- [ ] 21.12. Land the starter 0.7.0 release branch · Starter 0.7.0 is on a release branch and not landed; its binary links forms and components by git tag through a patch block (started)
+- [ ] 21.12. Launcher shim per program for Windows · a fs-<name>.exe per program that starts the starter with the program name
+- [ ] 21.12. Layout places review cards carried over · Cards from the layout-places review; LS-1 first: check the folder of the file that is really read
+- [ ] 21.12. Limit: if the old program file is still held by a read-only image layer, a new start is still handed to the old window
+- [ ] 21.12. Link-plan gate checks only the first source · The gate asks only about the first source of a window; a second source whose plan has no way still opens the window
+- [ ] 21.12. Linked bundle lands only with the 0.6.0 chain · The bundle lands only with the bundled 0.6.0 chain and green CI at exactly that head; three pin tests stay red until release
+- [ ] 21.12. Linked bundle: survivors must be asserted in tests · In the linked tests, collect surviving processes and sockets before killing them and assert none; a double-forked process is otherwise not seen
+- [ ] 21.12. Linked module list spread across code and dependencies · Must be one data list read by one function; card only if it is spread
+- [ ] 21.12. Linked one-process bundle (LS-8) · fs:link in fs-tasks, the test that there is no child and no second socket, the picture comparison against a separate build, settings not linked, German column titles
+- [ ] 21.12. Linked programs on macOS keep vanishing letters · linked programs on macOS cannot set the environment default; the program's own main must call the apply step
+- [ ] 21.12. Linked way for modules handed in and known modules from their makers · the way names no module, the host learns modules from the makers, an unreachable optional part counts as not installed
+- [ ] 21.12. Linked-mode test cleanups · A test changes the working folder inside a parallel test binary; a refusal records an empty module name; a relative root is not tested in the command line
+- [ ] 21.12. Linked-mode tests must compile against the published 0.6.0 contract · Starter tests still build value and form structs by literal and import a removed type; the host crate must name the fake feature of fs-module; the components pin must move to the commit that holds the packed bytes
+- [ ] 21.12. LinkedModules reopen · Add LinkedModules::reopen() after the first me.create, linked mode only, not the default
+- [ ] 21.12. Linux CI must run the picture tests with a software graphics adapter (lavapipe or mesa-vulkan) and FS_REQUIRE_PICTURE=1, otherwise they skip silently · Today the picture test only skips, so CI does not prove the fix.
+- [ ] 21.12. Live check of the first start against the person 0.6.4 service on a clean install · not run yet
+- [ ] 21.12. Live repaint after look change · LookFollow applies off the UI thread without asking for redraw; prove end to end in an installed package
+- [ ] 21.12. Load other programs' forms and modules · A program can load another program's form or module when installed, and unloads on close; a circle returns to the already open program instead of opening a new one
+- [ ] 21.12. Look keys declared without readers (bug) · The starter catalog declares font, motion, icon-set and sound keys with no reader; the rule is to declare a key only together with its reader and test
+- [ ] 21.12. LS-4 is more than the hold: read, invoke, requires, kept, outdated and the update hook call the socket directly
+- [ ] 21.12. LS-8 F1: gsettings child probably in blinc_theme platform/linux.rs:30 (foreign; wrapper or upstream issue); 5 ms polling can miss short children
+- [ ] 21.12. LS-8 F2: a refused link plan still opens a window; --picture exits 0 while help says 3
+- [ ] 21.12. LS-8 F4: starter tests 420 ok and 6 failed (module fake fixture, sample-data undo, settings port without patch, load flakes); not run: c2_delete_stale, module_planning, watch tests
+- [ ] 21.12. LS-8 F6: split --picture run leaves person and planning services running
+- [ ] 21.12. LS-8 linked acceptance: no child process is green headless but the real window is red (gsettings child of thread fs-tasks)
+- [ ] 21.12. Machine check for development patch lines on main · Refuse development patch lines on main with a machine check; today only the review keeps them out
+- [ ] 21.12. Mandatory parts offered to frontends · Scaffold offers its mandatory parts (StandardMenus) to frontends; the frontend decides whether to hide them, for example with a swipe
+- [ ] 21.12. Map tile source from settings · Installed regions first, then allowed remote; never the public OSM tile server
+- [ ] 21.12. Missing frontend package sentence not in the window · when a program's frontend package is missing, the window must show the sentence itself, not only the code; today the sentence goes to stderr only
+- [ ] 21.12. Module choices stay free text in the starter · The starter's module writer and sample writer do not implement the page function, so a parameter with a module source gets no choices and stays free text
+- [ ] 21.12. Module held plain has no undo history · A module held at the plain level has no history, so its writes are not in the window undo; to be said once per window (decision needed)
+- [ ] 21.12. Module service that refuses to start shows no reason · the window shows only that the module data is unreachable; the service's own reason on its error output is not shown; the host needs a way to show it
+- [ ] 21.12. Module writer drops the answer · ModuleWriter is bound to one module and discards the written record and text of each answer
+- [ ] 21.12. Module-empty cards · Filter probed-empty by NotReady, fix the CHANGELOG refusal path, and stop a not-ready module from staying yellow forever
+- [ ] 21.12. Modules directory name rule and trust option · the name rule moves to the person module and the trust option for modules must come before V1
+- [ ] 21.12. Modules without types.bin (capture, decision, survey, vault, setting, packages, catalog, access, comment) vs with it (person, event, planning, board, group) · check whether module packages install types.bin root-owned; Windows not checked
+- [ ] 21.12. module_planning.rs runs the planning suite twice · Switch to the host path against planning
+- [ ] 21.12. Motion-promotion test should use a WebDriver element origin instead of a fixed coordinate, so it also runs on Windows · Replace the fixed click coordinate.
+- [ ] 21.12. Mutant survives: replaced service must be ended before a job on a standing connection · add a test that a replaced service is ended before a job on a connection that stays open
+- [ ] 21.12. N2 and N3: refuse me as program name; typed module name · Refuse the name me; Started.module becomes a typed name
+- [ ] 21.12. N2: one source for type-to-module mapping · Program description rows and module kinds both hold the mapping; derive one from the other or check they agree
+- [ ] 21.12. N3: Refusal implements the Why trait · Touch when the Refusal of ReferencedActions is next changed
+- [ ] 21.12. N4: doc line for the may key of the form wire · At the fs-interfaces 0.7.0 pin the may field is a per-row key list, not RightsRules::may
+- [ ] 21.12. Named-pipe door on Windows, per-person pipe names with owner-only access and single-instance mutex · the door must check the caller identity by pipe client token; no fallback to anyone who can open the socket; Windows CI evidence still needed
+- [ ] 21.12. Names-read honest install text · When names read ships, the install text, PRIVACY.md and RELEASE-NOTES must say that any local program of the OS user may read person references, display names and the human or AI mark
+- [ ] 21.12. Names-read kind card · Names-read kind is a card that must be honest before V1 and re-gated by the per-module OS user (decision needed)
+- [ ] 21.12. New data fields only with a standard · New fields in the data model builder are allowed only with a standard (RFC, vocabulary or new open standard) and produce a contract, typed storage and a skeleton
+- [ ] 21.12. New refusal codes have no texts · ref-module-not-admitted, ref-record-unserved, ref-nothing-allowed and ref-action-not-offered need texts
+- [ ] 21.12. Next starter release and release notes wording · the starter 0.9.0 release notes say usable; reword under the no-legacy rule
+- [ ] 21.12. Next starter release pins the interfaces capability keys · cargo update of the interfaces crate to the release with the schedule capability keys; otherwise the window cannot offer automatic reading
+- [ ] 21.12. No tag before an end-to-end test against a real door · Required before tagging a starter that calls ReferencedActions (task IO-2, package single-record)
+- [ ] 21.12. No-window refusal line sentence and env name in several places · the environment variable name sits in the data and in the sentences; it must sit in one place once the text object takes arguments
+- [ ] 21.12. No-window refusal shows its reason in the text · the not-opened and failed texts say what the window needs and what was found, using arguments; a list of backends with versions needs an extension of the text argument types
+- [ ] 21.12. Objective and subjective workflow steps · Objective steps repeat until a checkable done-condition holds; subjective steps finish once performed; a field on each step, mapped to loops and conditions
+- [ ] 21.12. Objects-first head has no test run or rotation profile run · No test run or rotation profile run for the head; not proven
+- [ ] 21.12. Objects-first refactor: changelog line for the breaking enum change · Refusal Unreadable now carries the cause type; the next tag needs a changelog line that says so
+- [ ] 21.12. Objects-first refusal cause · the CHANGELOG line for Refusal::Unreadable must carry registry::Cause before the next starter tag; the cause word is computed twice (sources/declared.rs, types.rs)
+- [ ] 21.12. Old desktop entry Exec=fs-starter tasks (0.0.12) would work again with the start-words change; user machine not checked
+- [ ] 21.12. Old settings selection function still beside the provider match · The old settings selection function still exists beside the provider match and is not removed by this head
+- [ ] 21.12. Old unreviewed branch on the held-records code · branch touching the held records must be classified before the multi-module step; both repos carry many old unreviewed branches to clean up
+- [ ] 21.12. Once-module list keeps every part of every clone · The list keeps all parts of every clone, so it grows for a long window; weak references would fix it
+- [ ] 21.12. One first-start window at a time · if two windows open before the person exists, only one first-start window opens and the others wait for confirmed or cancelled; to be covered by a lock and a test
+- [ ] 21.12. One key for the colour scheme · Starter reads fs.look.color-scheme but settings write fs.look.scheme; the window host needs the colour-scheme flag
+- [ ] 21.12. One language context per window · The host builds one context per window from the language setting, rebuilds it and redraws on change, shows a translation-marks flag from a profile, and keeps a list of missing translations
+- [ ] 21.12. One method for file-read word mapping · The symlink, too-large and read-failed words are mapped twice in two source files; move the mapping onto one method of the cause type
+- [ ] 21.12. One missing source shows a notice, the rest keeps working · a source whose module is not installed shows "not installed" with a catalog offer and never fails the window
+- [ ] 21.12. One patch block as the single statement of which states the binary uses · until the tags exist the bundle workspace carries one patch block to local heads
+- [ ] 21.12. One Records per declared module · connect_wanted must group sources by module and connect each declared module separately; a failing module shows problems only for its own sources
+- [ ] 21.12. One standard question dialog with Yes, No, Later and a "remember" box · Every question a program asks the person (update, permission, fallback without encryption) uses one shared question form with Yes, No, Later and a "remember" box; remembered answers must be changeable again in settings. Only security questions that must be asked every time get no "remember" box.
+- [ ] 21.12. One unknown field type rejects the whole form file · a module's whole forms file is rejected by one unknown field type word (catalog 0.10.0 "datetime"), so the installer shows nothing; refuse only that form, name the word and show the rest; raw host notice ids still visible
+- [ ] 21.12. Only a replaced starter is seen; upgrade of noarch description or frontend packages is not seen (watch the description files too)
+- [ ] 21.12. Open old window cannot be repaired from outside; it should say so or restart itself; needs a calm signal and a notice port from fs-forms-run, then NoSignal is swapped
+- [ ] 21.12. Open-dialog keys without any reader (bug) · The open-dialog keys (title, recent, language, ask again) are said to be used in code, but no literal was found; check or declare with the reader
+- [ ] 21.12. Operating-system places from one object · the starter hard-codes unix paths, modules read environment variables, and cfg(unix) is true on iOS and Android; a card from 02.12 is not fixed
+- [ ] 21.12. Optional display-name step as a workflow · Drawn by the people frontend and opened by the starter; no code here
+- [ ] 21.12. Optional first-act workflow for a display name in the people frontend · card only, no code
+- [ ] 21.12. Optional tracing subscriber in the host (today no subscriber is set, so per-frame traces are not visible) · A trace patch was measured but never committed; decide whether the host sets it up.
+- [ ] 21.12. Outdated CHANGELOG sentences in the starter · Correct them in the next release bundle.
+- [ ] 21.12. Outdated service: entry points must all pass the check · A package upgrade cannot restart user services, so the check must run before every first use; add a sentence in the service doc naming the entry points
+- [ ] 21.12. Outdated service: refusal can be swallowed by the caller · The judgement returns a plain value and the caller maps refusals in one arm; make the judgement return a Result so a refusal cannot be dropped
+- [ ] 21.12. Outdated service: wait limit and messages · The end wait stays inside the time limit; the two messages carry only the module name; keep it so and check what the saved token prints
+- [ ] 21.12. Outdated service: Windows does nothing · The outdated-service check does nothing on Windows; stated in the report, still open
+- [ ] 21.12. Ownership card for the modules folder option · The ownership question (Q4) for the folder option stays open (decision needed)
+- [ ] 21.12. Package probe must check the testing feature is off · the package probe must confirm with the dependency feature tree that the testing feature of the forms runner is off in the shipped binary
+- [ ] 21.12. Package upgrade cannot restart user services (no units, no scriptlets); two flaky tests on base (sources_host_write, sources_problems)
+- [ ] 21.12. Packaged frontends not found on Windows · Packaged system frontends are found only through the Unix data-dirs variable, which Windows does not set, so an installed program finds no frontend; blocker for Windows release
+- [ ] 21.12. People as description package · People must be a pure description package for a real-persons window
+- [ ] 21.12. People view P-F3 shows raw field names "emails" and "phones" only on the sample-data path · The sample builds records without type description or module words; switch it to the same functions the real path uses, add a test with packed texts and a mutant; look at the real host first.
+- [ ] 21.12. Per-person module service on Windows, not a system service · started by the host per person, never as a system account
+- [ ] 21.12. Person "me" anchor missing at first start · First start did not create the owner's me record, which blocked catalog, event, planning, packages, group and tasks; decided option A: a real window start opens the person's me form once (started)
+- [ ] 21.12. Person form proof: title missing · the forms proof for the people form shows no title
+- [ ] 21.12. Person name rule · The Q3 name rule belongs in the person module (decision needed)
+- [ ] 21.12. Pin mismatch between starter, forms and components · Starter pins older forms and components than forms main; a fixed component reaches users only through a starter release
+- [ ] 21.12. Planning test prefix check not tied to declaration · The planning module test accepts some command families by prefix only, without asserting what planning declares
+- [ ] 21.12. Platform constants of the starter become the Linux places backend · card, stage one only passes places to person, planning and board
+- [ ] 21.12. Prefill contract test compares nothing, so dropping the forwarding still passes · Make the test compare the real values; a reviewer's mutant with a local patch turned it red.
+- [ ] 21.12. Preflight never seen on real hardware · the preflight and its panic guard were tested only with fake data and CI; on a real HD 4000 GPU they are unseen, and the guard only catches panics that match the pattern table
+- [ ] 21.12. Process display for project management · Clarify workflow versus BPMN, Gantt or network plan and CMMN; check what exists and show processes in a way project management can use
+- [ ] 21.12. Process-level test of the first act · A fake person module as a separate process proves first_act end to end; today the test uses a fake door
+- [ ] 21.12. Program bundle with its own scaffold and forms · A program is a bundle with its own scaffold and forms, each exactly once; scaffold is a module and the starter at once; forms is a frontend that can load other frontends
+- [ ] 21.12. Program identity accepts the fs- alias · The identity check looks up the raw folder name, so a description named fs-tasks is not refused at that step; parse the name first and refuse a value that is not a program name
+- [ ] 21.12. Program layer not tested with a real refusal · the program-layer reader was tested only with an unreachable socket, not with a real refusal by the settings service
+- [ ] 21.12. Program manifest arranges functions, objects and attributes · A program publishes its functions, objects and attributes; a config file arranges them into menus, groups and context menus; precedents KDE KXMLGUI, GMenuModel, DBusMenu, ADR 0066
+- [ ] 21.12. Program name type switch to the interfaces type · Switch the program name type to the interfaces one in the first starter release that pins interfaces 0.6.4 or newer
+- [ ] 21.12. Program plan may switch off the settings start · a program's link plan can name the settings part without a linked way, which switches off the settings start; decide whether the settings part may be named by a plan at all (decision needed)
+- [ ] 21.12. Program settings page shows empty list without a settings program · a program with no settings of its own shows an empty page; it must show a text saying so
+- [ ] 21.12. Programme > Settings greyed "(coming soon)" (OFFERED = false), and no read-only settings panel exists
+- [ ] 21.12. Programs run without compiling where possible · Programs are assembled from kits; compile only where unavoidable
+- [ ] 21.12. Program_dir calls a bad name NotAbsolute and programs_dir None gives empty path · misleading words
+- [ ] 21.12. Prove each style changes what the window draws · Test from the installed package, not only a log line
+- [ ] 21.12. Prove the first-start window in a real launch loop · Form drawn, repaint, menus and keys, theme swap, cancel, closing the window ends the run
+- [ ] 21.12. Prove the log file and window refresh in a real run · Version 0.0.29 says both work, but CI tests only
+- [ ] 21.12. Public API changes missing from CHANGELOG · Changed public functions (system_bin, standard_with_bundled, around_window and others) need one CHANGELOG line
+- [ ] 21.12. Public invoke bypasses admission · The sources' invoke function is public and asks no admission; make it crate-private or route it through the same admission object
+- [ ] 21.12. Published starter 0.0.10 does not provide the capability freesynergy-form-source = 2, so packages fail to install with "nothing provides" · A new starter tag from the pin-21 branch must declare the capability before any package can install.
+- [ ] 21.12. Raw error codes shown in dialogs · dialogs show form-source-bad-arguments and form-source-rejected instead of text
+- [ ] 21.12. Re-pin to forms 0.10.0 · the starter must be re-pinned to forms 0.10.0
+- [ ] 21.12. Re-run the three linked-start starter tests · after the linked start with owner None, the starter's three linked tests must run again
+- [ ] 21.12. Re-take the people picture of the head commit f3b1a5c7 if it is demanded · The earlier picture may not match the current code.
+- [ ] 21.12. Read-log: no test catches removal of the read call · a removal in the read path is not caught because no test runs against a live module; gap noted
+- [ ] 21.12. Reads for action list run on the drawing thread · the action reads and the press run on the drawing thread, bounded by the read budget; the answer waits for the module
+- [ ] 21.12. Ready grace time should be a declared setting default · the 1.5 second constant should become a shell setting read as data
+- [ ] 21.12. Ready-refresh branch is not proven in a real window · the expectation (six rows without reopening) was never run; the watch path does not wake the repaint, and each retry prints about thirty read lines per minute
+- [ ] 21.12. Real MSI install smoke test · The real install proof (install the three MSIs, starter check finds frontend, module and program) is the later smoke test
+- [ ] 21.12. Real Windows test of the refusal box and notification · double click and Start menu must show the box and a shell start must not; never run on a real machine
+- [ ] 21.12. Referenced name stays unreachable after three tries · after three failed tries a referenced name stays unreachable until the window is opened again
+- [ ] 21.12. Referenced-actions port in the starter · the starter implements the forms port for referenced actions: a list of labelled enabled or disabled actions, the module's install and uninstall plus Open when installed (started)
+- [ ] 21.12. Refresh of forms when one part reconnects · Forms refresh per module: a change in one module refreshes only the forms it feeds (question open on mount slots)
+- [ ] 21.12. Refresh the copied capture command catalog · the starter keeps a copy of fs-capture-catalog/commands.json that must be aligned at the next pin
+- [ ] 21.12. Refusal rule per operating system · linux and macOS refuse no reason today, so no-driver and below-limits cases still open a window and then fail; the refusal data is per operating system, one owned entry per row (decision needed)
+- [ ] 21.12. Refusal Unreadable carries a Cause now: changelog line owed · A public enum variant changed type; the next tag needs a CHANGELOG line that says so
+- [ ] 21.12. Registry prefix rule K8 · the registry key is the module name plus "." plus the capability, only when the capability does not already start with that prefix; test for planning and event (decision needed)
+- [ ] 21.12. Release caller raised to a signed fs-tool-release commit · with the next pin-only release the release caller must use a tool commit that includes the signing-purpose change, so releases are signed with a purpose; a tag gate for the next starter release
+- [ ] 21.12. Release notes say one line per usable adapter · the release notes say usable adapters, but the preflight prints every adapter of the needed backends; the changelog text is right
+- [ ] 21.12. Release RPM of starter 0.0.22 is not rpm-signed (only detached .asc); dnf install of the release file needs --nogpgcheck
+- [ ] 21.12. RELEASE-NOTES.md not read by the release workflow · The release workflow does not read RELEASE-NOTES.md; the text must be put on the GitHub release by hand if wanted
+- [ ] 21.12. Reload-rest step has a time-of-check gap and a duplicate rule · a parallel retarget could be lost (needs a comment or a scope check); the rest-gone check repeats the follower part of the wire rule and should be one predicate
+- [ ] 21.12. Removal drops the module's extra list and says nothing else is brought · a removal drops the module's extra list and the window says "brings nothing else"; the full removal set must be shown before removal is switched on
+- [ ] 21.12. Remove duplicate fs-person-service dev-dependency · Versions 0.5.0 and 0.6.1 both listed
+- [ ] 21.12. Remove git-tag links to forms and components when Blinc is published · Card "Blinc boundary: remove the git-tag links" should be in this repo's checklist; host crate is registry only
+- [ ] 21.12. Rename fs-starter to fs-kernel-starter · Rename the starter and starter-host crates to the kernel prefix
+- [ ] 21.12. Replaced service admitted on reconnect · the admit check lets a replaced service through on a reconnect; refuse replaced services there too
+- [ ] 21.12. Required neighbour without contract_version reported as missing · A required module whose catalog lacks the contract version is said to be missing instead of too old; the planning step must consult the refusal and say too old, with a test
+- [ ] 21.12. Required-field message stays while typing · the "This field is required." text stays visible while the name is typed
+- [ ] 21.12. Resolver for opening files · A registry of installed format declarations, the lookup and the three answers (opens, loadable, nobody); commands for ask and raw (F-5)
+- [ ] 21.12. Resource kind words copied from a table · the look registry keeps its own table; the theme kind parser should be called instead
+- [ ] 21.12. Review cards from declared-from-module and sample-scope · cards K-E, K-R, K-N, K-D and K1 to K5 remain open
+- [ ] 21.12. Rewrite README to the real state · README describes the target instead of the current state (its status line says 0.0.11 while Cargo says 0.0.29)
+- [ ] 21.12. Root cause of the commit reload failure: source on a deleted board · the starter fails silently when a source board is deleted; separate fix in the starter
+- [ ] 21.12. Root cause of the WARP device loss on Windows · the smallest trigger is one box with a one-sided bottom border, drawn by Blinc's "SDF Core Simple" pipeline, which removes the WARP device on submit; the fix or avoidance is not made yet (started)
+- [ ] 21.12. S-1: settings-backed frontend preference · Replace NoPreference so the starter reads fs.shell.frontend and fs.look.*; acceptance: a changed setting is used at the next start, proven by a test
+- [ ] 21.12. S-1b: settings write path and related cleanups · Write through Surface::writable, test that ThisProgram is accepted and bot refused, reap the child process, make the switch grace time (1.5 s) data, no switch for picture, steps or sample-data runs, typed frontend name, no alias yet for fs-calendars calendar-week
+- [ ] 21.12. Sample binds channels to declaration keys · sample/bind.rs binds channels to the declaration key (move to card.move, remove to task.delete or person.delete)
+- [ ] 21.12. Sample offers create, move, remove instead of task.create, card.move, task.delete; remove is never in the allowed list; the sample has no commands.json, so row menu, dialog and delete question are locked under sample-data · Fix the sample binding so the real commands show.
+- [ ] 21.12. Sample reads commands.json the real way · The starter sample reads commands.json with the same reader as the real path (sources/declared.rs); one source of truth, no copy in fs-forms
+- [ ] 21.12. Sample wiring: wires_of without a matching wanted entry takes the old path (all forms, empty scope), and the 404 is silent · Always go through select; a mismatched source name must not fail silently.
+- [ ] 21.12. Sample-data path loses selection problems, which only reach stderr · Carry the problems through the records problem path.
+- [ ] 21.12. Say why a refused module stays refused · A module answering not-ready (503) must write the reason to the log; today the catalog gives none
+- [ ] 21.12. Scaffold brings themes, fonts, frontends and help · Help is built from our docs in the texts module, each program has its own help book in the "Programs" shelf
+- [ ] 21.12. Scaffold delivers shared parts once · Copy, paste, undo, save, settings, help and update are built once in the scaffold; missing scaffold parts (help system, settings, MCP really used, translations) are added first
+- [ ] 21.12. Scaffold delivers standard functions as closed crates · Copy, paste, undo, save, settings, help, update each as one closed, working crate that runs alone and together; every new program takes them over
+- [ ] 21.12. SCIM and OAuth client and REST API in scaffold · The scaffold includes a SCIM and OAuth client and a REST API
+- [ ] 21.12. Scope retry in the check probe may try another form's context words · The scope retry in the check probe may try a context word of another form; the probe still reads only what the module serves; a card exists in the interfaces repo
+- [ ] 21.12. Second access type beside the contract's · the starter's read, write and delete type duplicates the contract's; use the contract's
+- [ ] 21.12. Second source range not checked against the contract · A group connects with its first source's range; a second source with a non-fitting range is never checked against the contract version
+- [ ] 21.12. Second start with --scope does not open the id in the running window · card
+- [ ] 21.12. Second writer is a second connection in one process · The concurrent second writer in the end-to-end test is a second connection of the same host, not a second process
+- [ ] 21.12. Security item Q4 · Ownership check or dev switch for the --modules and --only-modules options, now also for windows with real persons; full review before V1
+- [ ] 21.12. Self-update for programs and modules · Self-update works for programs and for modules
+- [ ] 21.12. Sentences for handed over, old window still open, and refused are on stderr only; nobody sees them after a desktop start (no notice port)
+- [ ] 21.12. service.rs leaves FormRecords::declared empty, so there are no dialogs or confirmation questions from commands.json in real operation · Fill it from the module's commands.
+- [ ] 21.12. Setting for where the first start asks · A starter setting `first-start.ask-in` with the values auto, window and console; default auto as data
+- [ ] 21.12. Settings answered by the host blocks mixed windows · a window with settings and a module is not possible while the host answers settings itself
+- [ ] 21.12. Settings catalog and first-start pins · Settings catalog cards from the acceptance run (look format profile, undo grace seconds, pane sizes) and the cold-wait setting
+- [ ] 21.12. Settings change dialog and raw values · After the run-4 channel proof the owner shows "not known yet", the change dialog does not open, and raw scheme values show
+- [ ] 21.12. Settings description is a copy of a forms file · The shipped settings window description is a copy of a file in the forms repo; keep them equal by a test or a gate against the pinned revision
+- [ ] 21.12. Settings early return for a second source (RF-4) · decided: goes with MW-3
+- [ ] 21.12. Settings host removal · see the settings line above for the host's answering code going away
+- [ ] 21.12. Settings kind words lack Zone · the settings kind word function has no Zone, so a time zone is sent as "other" and drawn as a plain text field; drift from the non_exhaustive settings Kind enum
+- [ ] 21.12. Settings line locked on msi, zip, tar.gz and Arch · These packages do not ship the settings description, so the line stays locked there; the CHANGELOG says so
+- [ ] 21.12. Settings module service not covered by tests · The module service lookup returns none in one test target; the functional path is tested only when the module package installs the settings service
+- [ ] 21.12. Settings port for programs without their own settings window · the program registers its settings port without its own settings code; acceptance picture in the task program
+- [ ] 21.12. Settings port for the window · The starter must offer a settings port that returns the caller's name, the installed description and a settings ask object, or returns none or an error; until then the settings line stays locked
+- [ ] 21.12. Settings program package must require the settings module · The settings program package must require the settings module; the host only recommends it today
+- [ ] 21.12. Settings rows in a window with a module have no writer · In a window with a module the settings rows have no writer, words or change counter, so settings writes there are refused; say it in the acceptance or fix in a follow-up
+- [ ] 21.12. Settings window binds only when the start description names settings · the window must also bind when settings opens later from a program; minimal, read only; review by a2
+- [ ] 21.12. Settings window cannot combine with a module · When the first source is settings, the whole window is handed to settings, so settings plus a module cannot share a window
+- [ ] 21.12. Settings window opened later gets no binding · The starter binds the settings window only when the start description names settings, so a window opened later is never bound
+- [ ] 21.12. Settings window port: starter settings_port.rs is not at fault; Blinc upstream HEAD not checked
+- [ ] 21.12. Settings window: style descriptors in the package · The release package must show the style descriptors where the module reads them; check the package listing before the tag of release 7
+- [ ] 21.12. Settings write grant: rules for the last pin commit · The last development-patch removal commit may change only the two patch lines, the lock lines of the three settings crates and the pins test; anything else needs a new level-3 review
+- [ ] 21.12. Settings, help place and admin window generated from the blueprint and forms (not per program)
+- [ ] 21.12. Settings-name filter in the early plan gate · The early plan gate skips the settings module by its name; let the provider answer instead
+- [ ] 21.12. Seven known non-hermetic test failures in the host crate · cargo test of the starter host has seven red tests (check_system 2, check_system_order 2, list_commands 2, planning prefix 1) that depend on the machine
+- [ ] 21.12. Several modules per window: branch CI red at the head · The branch CI at the head is red because the 0.6.0 crates are not published, and the rules gate has three files over 300 lines; landing waits for green CI
+- [ ] 21.12. Shared command set: ctrl+n and delete belong to the shared command set, not to a program description
+- [ ] 21.12. Show missing storage, data source or permission at start · A program that starts without its storage, data source or permission must show a visible message with the way out, never silently grey out its content. Why: a program started without a data source showed everything greyed out with no message.
+- [ ] 21.12. Show setting labels, not raw keys · Setting names show as raw keys; the words exist in starter texts but the rows do not read them
+- [ ] 21.12. Silent cancel and stale Install button · cancel or failure shows nothing, and the Install button can be stale in the starter gate
+- [ ] 21.12. Single-instance check: picture mode never joins a running window (decided 21.11.); follow-ups: a test needs its own time limit, a test for a full queue and an early end of the server thread, and the Windows named pipe per user has not been run
+- [ ] 21.12. Single-instance name is not taken from the package's program name alone (host code), and the starter host reads the scaffold file without a size limit or symlink check; the resume token is passed on the command line, which is not safe
+- [ ] 21.12. Single-record sample sets an empty scope, so the people single-record view shows a 404 error · The sample source ignores the scope the view asks for; pass scope from the wanted list, read only the forms, add a test and a mutant check.
+- [ ] 21.12. Software-adapter path without a GPU (card) · Blinc on Windows accepts only DirectX 12; WARP is chosen when it is the only adapter; a GL route needs a Blinc change, after which the graphics data file gets a GL entry; the no-GPU path is not decided
+- [ ] 21.12. Sources pane shows raw true values and cut headers · the state and reference columns show raw true values with cut headers; to be fixed with the row table once components 0.10 is in
+- [ ] 21.12. Stale documentation on Windows · A stale doc line about the Windows setup must be corrected
+- [ ] 21.12. Start bound as a settings key · The start bound is a code default, not yet a settings key read through the settings road
+- [ ] 21.12. Start line names the standard frontend after a switch · the start line "(opens: installer-catalog)" stays wrong after a switch
+- [ ] 21.12. Starter 0.0.13 package-probe tag card · the package-probe names tag v0.0.13 before the tag exists; check at the tag request
+- [ ] 21.12. Starter 0.0.16 cards from window and host tests · window-requires H1 and H4
+- [ ] 21.12. Starter 0.0.16 changelog heading lost its blank line · The 0.0.16 changelog heading lost its blank line; cosmetic
+- [ ] 21.12. Starter 0.0.16 release · the local build f4da4bff waits for planning 0.4.0 in the registry (fs-crates PR 32, user script); then pins, gates, push, CI, security check, click check, tag
+- [ ] 21.12. Starter 0.0.17 pin commit must match the review rules · The pin commit must drop both development patch blocks, keep only the transition lines on the tag, and pin the reviewed tags; windows and package-probe must end green at that exact head
+- [ ] 21.12. Starter 0.0.19 and settings channel check · channel check after the publish runs; result not in the file (started)
+- [ ] 21.12. Starter 0.0.19 release, then fs-settings starter_min set to 0.0.19 (regenerate; CHANGELOG still says 0.0.18)
+- [ ] 21.12. Starter 0.0.20 acceptance: settings page shows 6 rows, theme switch works, status bar fixed ("Ready"); still open: raw scheme label, reset button text, week-start not read by any program, Stand column empty, letter-by-letter wrap
+- [ ] 21.12. Starter 0.0.20 cards (refactor when touched): legacy primitives command &str and key Option<&str> in app_settings.rs:110-124 need objects; doc at :120 points to old answer; OwnerAsk::ask has no runtime consumer and the settings window must still offer edits with fs-forms 0.6.0; app_settings test file at 300-line limit
+- [ ] 21.12. Starter 0.0.20 review: land YES on green CI at c968dcaa incl. Windows, tag v0.0.20 after that (started)
+- [ ] 21.12. Starter 0.0.20: ScopedView is not PartialEq (tests use groups().is_empty())
+- [ ] 21.12. Starter 0.0.22 acceptance: point 3 passed with findings · the third point passed but with findings ("Stand" shows empty); the findings are not written down in this log
+- [ ] 21.12. Starter 0.0.22 without Windows build · Tag v0.0.22 exists, but its Windows release job failed on the missing unzip tool, so no MSI or zip was produced; the team must decide whether this version is published at all (decision needed)
+- [ ] 21.12. Starter 0.0.24 release and acceptance · Starter 0.0.24 tag and release run went through; the acceptance from release assets (State column) is still to do (started)
+- [ ] 21.12. Starter 0.0.25 CI red · the Windows job and a stale pin test were red; a package probe was red between tags 0.0.24 and 0.0.25
+- [ ] 21.12. Starter 0.0.29 log lines and retry · Retry prints about thirty read lines per sixty seconds; watch path wake repaint
+- [ ] 21.12. Starter 0.0.29 round · Bounded retry with ChangeCounter bump, interfaces 0.6.18 pin, range data for first-start needs; tag not recorded (started)
+- [ ] 21.12. Starter 0.10.0 first-start test found the name field unfocused · on a fresh start the name field has no focus, so Tab is needed before typing
+- [ ] 21.12. Starter 0.10.0 gate: two pin tests fail with the local patch · the lock-source test in the pins tests is expected to fail while the local path is present; not yet green without it
+- [ ] 21.12. Starter 0.10.0 re-pin waits for the registry · the re-pin commit (forms 0.11.0, components 0.10.0, settings-rpc 0.10.0) is open until the settings-rpc 0.10.0 release is served; the local path block must be deleted first, then the full gate run with the lock flag (started)
+- [ ] 21.12. Starter 0.11.0 capture re-check · After the starter 0.11.0 release, re-check the capture flow
+- [ ] 21.12. Starter 0.11.0 released, served and listed · Starter 0.11.0 (head 9efef132) must be released, served and listed in the catalog before the catalog requires lists can land (started)
+- [ ] 21.12. Starter 0.13.0 forms pin does not build · the branch fails in CI because the served settings-rpc 0.10 asks for settings 0.10 while components 0.11.0 brings 0.11.0, giving two copies; needs a pin-only settings release onto components 0.11.0 and a cargo update
+- [ ] 21.12. Starter 0.7.0 line · Patch by tag as a working version; waits for planning 0.7.2 and the kanban and styles swap; the tag comes last (started)
+- [ ] 21.12. Starter 0.7.0 release notes out of date · The release notes still say version 0.0.26; the pin-only commit must update them, or the tag step does
+- [ ] 21.12. Starter and bundle build only with uncommitted forms edits · The starter and bundle build only with uncommitted edits in the forms workspace: version lines changed to 0.2.2 and a hard-coded path to a local contract folder in the forms build script; that hack must never land, and a committed way is needed
+- [ ] 21.12. Starter attests module seats · The command person.facts fails closed (refuses every call) until the starter can attest module seats; this step is open
+- [ ] 21.12. Starter blinc round trial · Blinc bump round for starter after the trial report
+- [ ] 21.12. Starter branches not read before pin fix · Starter branches for the pin fix were not read; they may already change the pins
+- [ ] 21.12. Starter cannot take the capture capability until pinned · The host refuses the capture module until the starter pins fs-interfaces 0.5.4 or a transition patch line is allowed; the pin step was stopped
+- [ ] 21.12. Starter card batch · Starter checklist cards (first start, window, repaint, frontend switch, module-empty, pins) to write into CHECKLIST.md in one batch; batch branch 931392dc waits to land (started)
+- [ ] 21.12. Starter copy of checked read · the starter keeps its own copy of the checked read until it pins the released trusted-path crate, then the copy goes
+- [ ] 21.12. Starter delete plan after RF-7 (system.rs, known_folder.rs, layout.rs, service_with body, names word) · starter pin then deletion, after tag fs-tasks v0.0.16 as planned
+- [ ] 21.12. Starter deletes copy of font key · The starter catalog's copy of the font key must be deleted
+- [ ] 21.12. Starter deletes dropped look keys · The starter catalog must delete the look keys theme and color-scheme, which have no consumer
+- [ ] 21.12. Starter does not call refresh_menus when the change watcher reports growth · The forms library offers the call; the starter changelog honestly says the starter is unchanged.
+- [ ] 21.12. Starter does not read fs.shell.frontend; starter's own keys undeclared · the keys fs.open.*, mcp, color scheme and icon set are declared nowhere
+- [ ] 21.12. Starter does not wait for module service on first start (COLD-START) · Add retry or wait with a timeout as data
+- [ ] 21.12. Starter first-start dialog lists the install set · Step 1 is a later card; the starter 0.11.0 dialog already lists the set
+- [ ] 21.12. Starter floor (starter_min, today 0.0.13) must rise to the N3 version so old starters fail cleanly
+- [ ] 21.12. Starter half of the provider table · Follows the rpc release; the command starter stays unchanged
+- [ ] 21.12. Starter has no standard component list (R3) · Add the standard components to the starter and drop the kanban dependency in its four places
+- [ ] 21.12. Starter host write test red under plain test threads · the host write test binary shares one socket and runtime folder; red under plain cargo test at base too; fix by one folder per test or serial config
+- [ ] 21.12. Starter implements the open-scope writer and folder listing · Entering a folder needs the starter's writer to read the source with the new scope, and the files list call must take the folder from its record; the current list call reads only the folder argument, so a click on a row lists the root.
+- [ ] 21.12. Starter installs the scaffold settings file to the shared scaffold folder · Waits behind the board chain.
+- [ ] 21.12. Starter judges the pipe holder by identity · A pipe held by another identity is refused by the rpc answer; a same-user squatter is a known class to be stated, not claimed away
+- [ ] 21.12. Starter labels and look registry · the look registry becomes a theme kind lookup from the key
+- [ ] 21.12. starter layout-places-r2 not landed for 0.0.17 · Branch 4bdefd69 is held; a2 is asked whether a git pin on fs-forms adf542bc is enough instead of the registry version (decision needed)
+- [ ] 21.12. Starter link /usr/bin/fs-name and obsoletes · the argv0 part landed in the starter; the link creation and the obsoletes entry for package 5 are open (started)
+- [ ] 21.12. Starter link waits for the doors gate and contract comparison · the starter main has a red doors gate with four unresolved settings doors and must be fixed before any pin lift; the starter must also compare contract versions before the channel
+- [ ] 21.12. Starter links the place module · Route and link the place module; wire the reference name source
+- [ ] 21.12. Starter manifest lacks the Requires line for freesynergy-filesystem · the starter bundle must declare this dependency
+- [ ] 21.12. Starter manifest reader moves to the appstream library (step P4) and a gate against a duplicate metainfo reader (step P5); each a separate request, ADR 0077 name note · open: planned
+- [ ] 21.12. Starter minimum version for multi-module descriptions · open whether the minimum starter version must rise; recommendation is that the check sets the lower bound and install refuses nothing (decision needed)
+- [ ] 21.12. Starter must adapt to the re-export · The starter must adapt to ThemeName and the fallible ThemeRef::parse once the components re-export lands
+- [ ] 21.12. Starter must compare the contract_version before the calendar channel opens; starter 0.0.14 landed; pins for starter v0.2.1 to follow · open
+- [ ] 21.12. Starter must implement the page read of the form source · until then the column stays free text; nothing breaks
+- [ ] 21.12. Starter must not switch to service(name) until the module selection bug is fixed
+- [ ] 21.12. Starter must take declared values for held.rs · starter held.rs and declared values must come from commands.json after the pin
+- [ ] 21.12. Starter on the 0.7.0 line cannot yet use the settings and person crates from the registry · the probe's dependency picture shows two interface versions in the graph; the move starts from the bottom repos
+- [ ] 21.12. Starter pin cascade rule · before each wave, the rpc and interfaces revisions must match in all neighbours; no double state behind an exception
+- [ ] 21.12. Starter pins test for 0.0.3 and comparison of the caller inputs of the release tool v0.0.16 against v0.0.15 are still open
+- [ ] 21.12. Starter publish bundled after signing · starter and tasks release runs wait for the signing setup and a bundled publish (decision needed)
+- [ ] 21.12. Starter rebuild for names and AI keys · the starter must be rebuilt with the names and AI capability keys before the installed group works
+- [ ] 21.12. Starter release 0.0.17 with corrected pins · Closes the pin gap
+- [ ] 21.12. Starter release gate: window first start and replay driver · the starter release gate for the window first start is open (same item as the release gate above, repeated for the 0.10.0 tag row)
+- [ ] 21.12. Starter release on Windows run 5 · Windows release job for the 0.0.26 run and the smoke test still need to be seen in run 5
+- [ ] 21.12. Starter run entry for linked programs · Host function takes the list of makers and runs them; the persons source constant moves into the host
+- [ ] 21.12. Starter rust-rules gate red on file length · The gate fails because held/contract_tests.rs has 335 lines (limit 300); the fix commit 50855895 exists only locally and is not pushed
+- [ ] 21.12. Starter sample road scope check for the probe · A sample-scope probe is not done: the forms file names no scope kind and the contract needs a field; a card is added
+- [ ] 21.12. Starter stores its own trusted-place rules · the trusted-places rule moves from the starter into a shared crate; build waits for the release tag, and a decision by the architect is recorded (started)
+- [ ] 21.12. Starter takes the answer type and a text-id prefix from the kanban component · Answer type from the decision kernel crate; own text id for the outdated-word override; drop the kanban dependency
+- [ ] 21.12. Starter test flakiness on Linux: two tests of host sources fail with cargo test threads; they pass with nextest and one thread (CI uses nextest)
+- [ ] 21.12. Starter user-facing rights checks for form reads · the starter's new form source check was reviewed YES with the card to restrict reads to declared sources
+- [ ] 21.12. Starter window never shows a panel · the starter's window gets no panels from the layout, so a panel cannot appear there
+- [ ] 21.12. Starter window refresh and watch · window refresh failed because an empty door at level 1 has no watch; the starter fix is in 0.0.29; the window change counter must wake the window
+- [ ] 21.12. Starter window-modules notice · the in-window notice is shown only on stderr; a card asks for an in-window notice
+- [ ] 21.12. Starter windows test flaky · the starter Windows test "a service that does not answer" is flaky and takes 25 seconds
+- [ ] 21.12. Starter workflow run budget and runner · the run budget for the workflow runner, which waits for a parked workflow piece
+- [ ] 21.12. Starter's own keys (fs.open.*, mcp, colour scheme, icon set) to be declared where the module reads them; not examined
+- [ ] 21.12. Starter's own system places, refusal enum and folder constants · half-done move of the system places into the trusted-path crate; refusal shapes differ
+- [ ] 21.12. Starter's settings window code removed · the starter's settings window and its port code go after the settings program is on the module
+- [ ] 21.12. Starter: call package_dir and with_package so sample data comes from the program package; switch frontend for a scaffold folder; support vault types · The vault view shows only its first view and the single-file views are not reachable.
+- [ ] 21.12. Starter: module_service(name) so the starter starts any service through the general module path, without the special settings case · Part of the settings-server plan, owned by the starter lead.
+- [ ] 21.12. Starter: the program fs-draw opens as its own command, with the starter running fs-forms-run on its blueprint
+- [ ] 21.12. Starter: the responder for app.settings is missing (registry.rs:81), so no settings can be shown · Add the responder that gives the collected catalog and defaults as data.
+- [ ] 21.12. Starter: the side list is too narrow for a grid; give the side pane a minimum width, or a list block that draws the AI mark (today locked as mark-not-drawn)
+- [ ] 21.12. Status line text while cold start waits · A card for a status line that says starting module while a cold start waits
+- [ ] 21.12. Superseded starter branch settings-choices 7790a3f8 (wrong commit identity) to delete at landing
+- [ ] 21.12. Tag-based patch block kept for 0.9.0 · the tag-based patch block for the crate index stays in Cargo.toml for one copy of the graph; a reviewer must decide whether it is acceptable at the tag (decision needed)
+- [ ] 21.12. Temporary CI pin in the check workflow must be dropped · the real pin follows once the row is on the tool's main branch
+- [ ] 21.12. Test-fix for the starter (version 0.0.16) on branch starter-0.0.16-fix is not landed; the branch CI must test all platforms (started)
+- [ ] 21.12. Tests leak services into /tmp (TMP-LEAK) · The starter leaves detached services behind and tests leak them into the temp folder; find the writer, fix and add a test cleanup step; running (started)
+- [ ] 21.12. Tests still use /tmp for runtime folders · Unit tests and tests that only claim a place still use the temp-folder helper under /tmp; the runtime folder helper with per-test cleanup covers the service tests only
+- [ ] 21.12. Texts for first start · first-start texts use the shared text naming and the catalog is checked first
+- [ ] 21.12. The six canvas toolbar tools show the same placeholder file icon · Tool icons come from the icon set by freedesktop name; a missing icon is a card for the icon set.
+- [ ] 21.12. The starter's --version still prints 0.0.10 with the newer binary (sha256 465c9b63af097e42) · Make the version output match the built binary.
+- [ ] 21.12. Theme contract and kanban design break · a kanban inside the starter is a design break; the theme contract moves to a kind in fs-kernel-catalogs and the answer and reason objects go to a RequestAnswer in fs-kernel-decision; the B' patch shrinks later (decision needed)
+- [ ] 21.12. Theme, font, frontend, sounds and animation switchable everywhere · Every program can switch theme, font, frontend, sounds and animation
+- [ ] 21.12. Themes glob mapping in the package layout · The theme style folders depend on the packaging glob mapping keeping the folder name; the scaffold test copies the folder itself and does not prove the package layout
+- [ ] 21.12. Too-old notice on the window not tested · No test drives the too-old notice to the window sentence
+- [ ] 21.12. Tutorials with workflows and texts · Every program offers several tutorials that show step by step what to do, with click hints; first ones: create a person, and tasks
+- [ ] 21.12. Two modules naming one kind is not detected across modules (only inside one TypeRegistry)
+- [ ] 21.12. Two readers of commands.json in the starter (own parser in registry/read.rs beside the module reader) · Keep one reader.
+- [ ] 21.12. Two sources in one window (list plus editor, tree plus page) · convenient, not required; two windows work
+- [ ] 21.12. Two-module acceptance picture · one window reads two sample services, writes to each, undo in order, and keeps working when one is stopped
+- [ ] 21.12. TypeDescription.program is not the provider key everywhere (bare board and planning differ); the table should take the folder name
+- [ ] 21.12. types.bin is not verified like commands.json (verify_file only for commands.json)
+- [ ] 21.12. Update objects registered by the composition root · keep, outdated check, update hook and settings start become registered objects instead of host code
+- [ ] 21.12. V1: each module service under its own operating-system user · Systemd user or DynamicUser, sysusers.d, a service account on Windows; a kit row proves one module cannot read another's data folder; until then person.facts is refused in socket mode
+- [ ] 21.12. Variants kind named Look clashes with starter theme · Rename the media-set kind (Depiction or MediaSet), decided in the variants cut's first package (decision needed)
+- [ ] 21.12. Version source-checked mismatch · The host reports source-checked version=0.0.3 while planning 0.0.5 is installed; clarify where the version comes from
+- [ ] 21.12. Waiting modules list taken from each module's declared requirements instead of all modules · optional improvement
+- [ ] 21.12. Wanted-graphics text still held in data · the needs rows keep the wanted-graphics sentence as data pairs per language; the rule is that the data names a text id, with a fallback text for a missing row or operating system
+- [ ] 21.12. Watch tests fail to compile against the 0.7 planning crate · the planning crate is still on the 0.6 contract, so its trait bound is not met
+- [ ] 21.12. Window connects only to the first source's module · the window connects to the module of the first source only, and other modules become a notice; a bug blocking the board migration
+- [ ] 21.12. Window hand-over under hidepid · Under hidepid the process facts cannot be read, so the place counts as held and only the connect check refuses; add a test with missing facts
+- [ ] 21.12. Window hand-over: noarch-only upgrade and second start · Upgrade of a noarch-only package is not seen; after the old window closes, a further start takes place 1
+- [ ] 21.12. Window hand-over: real window must treat a probe connection as nothing · Checking a place connects to the window socket and closes; a real window must treat that as nothing; the stand-in process does, the real proof is the open-click acceptance
+- [ ] 21.12. Window hand-over: the three sentences go only to stderr · The three hand-over sentences go only to stderr, so after a desktop start nobody sees them
+- [ ] 21.12. Window part of the first-start step is stopped · the window host cannot open a form that a module owns, so a real window start prints "first-start-pending" until a forms change lands; later the window branch was reworked to call the first act from the host
+- [ ] 21.12. Window placement for the settings window: open it, release its line, pass the owner and title; every window gets the settings line · Needs the program-side settings package first.
+- [ ] 21.12. Window start delayed per hanging module · Groups connect one after another, so one hanging module delays the window by its time limit per module; parallel connection or a window budget later
+- [ ] 21.12. Window title stale after confirm · after confirm the window title still says "Set up this installation" in the content and second start shows "Installer: offered"
+- [ ] 21.12. Window wiring for the settings panel · the starter's window injects the panel place, toggles it, and fixes the caller name from the loaded description
+- [ ] 21.12. Windows GPU preflight · Stable gpu stderr lines, a panic classifier as data, and a new graphics exit code instead of 101 (a behaviour change); stops if the forms code must change (started)
+- [ ] 21.12. Windows host does not start a service · the WIN-HOST blocker: under Windows the host starts no service, so tasks cannot be installed and started there yet; the goal is to show Windows early
+- [ ] 21.12. Windows job of the starter 0.0.22 release failed (known, not re-checked)
+- [ ] 21.12. Windows picture start crashes on the CI runner · the real picture start panics in the wgpu render path on the software DirectX 12 adapter (WARP) of the windows-2022 runner, so no Windows picture or artifact exists yet
+- [ ] 21.12. Windows pipe names security · Production pipe per user SID with owner-only access, first-instance flag, and client checks the server identity; security item, full review before V1
+- [ ] 21.12. Windows places object · one Known Folders object for packaged programs, frontends and data; Unix keeps XDG as its kind of the same object; unix-only tests are un-gated as the places land (started)
+- [ ] 21.12. Windows smoke test diagnostics · Round 4 smoke diagnostics on the Windows runner (started)
+- [ ] 21.12. Windows smoke test only runs version (SMOKE-WIN) · A second smoke step must start a real description on Windows (started)
+- [ ] 21.12. Windows smoke test with fake module service · On a Windows runner, start the packaged host with a fake module service and run one real read round trip (spawn, pipe, identity check, heartbeat, answer, clean end); nothing has run end to end on Windows yet
+- [ ] 21.12. Windows takeover fails closed for now · until peer identity is wired, the vault refuses every Windows peer and takeover does nothing; the release notes must say so
+- [ ] 21.12. Windows temp directory fallback · Windows temp_dir() fallback in the run-directory code must go; card on branch cards-win-run-dir
+- [ ] 21.12. Windows user frontend level · A Windows user level for frontends (per-user app data folder, never trusted) is wanted or not; a card is in the starter checklist (decision needed)
+- [ ] 21.12. Windows weaker gone() and held() checks · gone() is weaker under Windows (inproc.rs:59, requires.rs:30); held() under Windows is now loud, not a silent stub
+- [ ] 21.12. Windows: held() treats PermissionDenied as free; decide whether package locks ever run on Windows · This is a design decision for the lock check. (decision needed)
+- [ ] 21.12. Windows: host and module services built once; a program release is a blueprint package
+- [ ] 21.12. Windows: lock check should also detect the msiserver service and winget or Store installs; run the mutex check once against a real msiexec install; fix the WH5 changelog line with the proof run · Three small Windows follow-ups from the review.
+- [ ] 21.12. Windows: starter changelog entry 0.0.10 still says "Unix only" · Append "superseded by the socket-file port" at the release bundle.
+- [ ] 21.12. Windows: starter MSI should install to the bin folder of fs-starter, not to an anchor path · Fix the installer path in the Windows package.
+- [ ] 21.12. Wire or remove unread settings · Settings fs.shell.week-start, fs.shell.refresh-ms and the icon, font, motion and sound look settings are read by no program
+- [ ] 21.12. Workflow levels: control flow, data, resources · Workflows use three levels; standards to read and use are the workflow patterns, Serverless Workflow 1.0 and ValueFlows (ADR 0076)
+- [ ] 21.12. Writer bound to one module drops the answer · the writer is bound to one module and drops the answer of a write
+- [ ] 21.12. Writer gate not driven through a public path · The write gate is crate-private; the end-to-end test drives the pin steps by hand; the gate is proven only over the fake module; making it public is not cheap
+- [ ] 21.12. Yellow "store unreachable" line for the open-when setting at first start · printed while the settings service is still not up; suppressed in branch 0.0.29 while the cause is not-set-up-yet, but the first start in run 7 and 8 still printed it (started)
+- [ ] 21.12. Yellow checks in check-system: no-type-catalog for module settings, form-no-component form=me (people cards)
+- [ ] 21.12. After the rpc release, remove the own copies in fs-starter (registry read and verify, sources/types.rs, RF-7 list) and use the shared crate check instead
+- [ ] 21.12. Ask the program fs-starter for a single package name fs-starter for deb too (today deb is fs-starter-host): replaces, conflicts and provides lines, an upgrade probe in a container, and an honest CHANGELOG (dnf name fs-starter, apt name fs-starter-host once)
+- [ ] 21.12. Ask-remember-setting pattern once in the scaffold · A pattern where a setting can be set to ask; the first time a question appears with a remember box and a hint where to change it later, built once as scaffold data, not per program; first user is the open-file decision.
+- [ ] 21.12. Build the scaffold-only runtime host, fs-scaffold, as a host that runs simple blueprints without building them (after V1) · proposed repo: fs-scaffold (not in the repo list)
+- [ ] 21.12. Bundle run_linked(makers) built · Branch ls8-fixes (701305de) in the starter and bundle main (9060eb86), local only; headless acceptance 3 of 3, the 2 window tests not run; review and landing open · proposed repo: fs-kernel-starter, fs-bundle (started)
+- [ ] 21.12. Channel keys and words in the window code · Every widget must deliver its own words through the port (FormView words), and the host collects them, instead of fixed channel keys in the window
+- [ ] 21.12. Choices only for the column channel · Choosing options depends on the channel name "column"; it must come from the channel type in the contract
+- [ ] 21.12. Clean shutdown and server health check · A program must save work on a clean exit and offer a health query for its server parts (AI list item 2).
+- [ ] 21.12. Doctor command · A doctor command runs a self-test and diagnosis for people (AI list item 18).
+- [ ] 21.12. Empty-state special case in the page code · Block kind must be in the catalog and the host reads it instead of a fixed block name list
+- [ ] 21.12. Export all own data in open formats · A person can take all their own data out in open formats (AI list item 10, export part).
+- [ ] 21.12. Failure window shows the next step when the frontend is missing · Today it only prints to stderr
+- [ ] 21.12. Form of a block taken from the first block · The drawing code takes the form of the first block in the catalog, else an empty string; take it from the block's feed
+- [ ] 21.12. FormRecords command_params filled from module parameters · fs-starter fills FormRecords.command_params from the declared parameters of the module (Records prefill from fs-forms B1), else no field dialog on create or edit (after pin-18, depends on fs-forms dialog-b1); also select text for excluded types (host notice wording "has no entry in forms.json" wrong then); fs-release pin chain 087d89af to follow (pin-refs.sh rc 4); folder tests/data/planning-main-7db66a33 to rename
+- [ ] 21.12. fs-starter --check must call action_report (SW-5); fs-starter must fill Writer, FormData may, commands and columns (SW-5)
+- [ ] 21.12. fs-starter changelog 0.0.10: planning and tasks-core pin statement inaccurate · fs-forms does not pin planning; should say unchanged
+- [ ] 21.12. Gap list items L1 and L4 for the starter host · L1 (the check command lists forms and components) is done as of 24 Nov (checked with a probe); L4 (a picture option for the opened main or context menu) is started: the screen option is accepted and the sidebar draws. (started)
+- [ ] 21.12. HeldRecords review (171f75db) · K1 reread reads via writer.reload() (done 30.11., commit 93c657bb); K2 comment in held.rs and CHANGELOG promise more than the test does; K3 contract test stronger (compare stale, problems, invoke; clock assert_eq); K4 at pin of fs-forms dialog-b1: forward command_params and prefill, or use delegate_gestures
+- [ ] 21.12. Host builds the layout blocks (SB-29, SB-30, SB-31): today host-error-block-not-built, so no layout picture is possible; fix via fs-components in the host build or a build list in the description; check --picture --screen, groups --picture exit code 3, and the forms/ versus description layout path
+- [ ] 21.12. Host imports the kanban component directly · The lanes, history and form data code import the kanban component; move the answer type into components core and the lane build into the kanban front end
+- [ ] 21.12. Host logs which frontend file it loads · The host log lacks a line naming the frontend and its file.
+- [ ] 21.12. Host starts service.exe instead of the checked service (K5) · The host starts service.exe directly instead of the service it checked.
+- [ ] 21.12. Host v0.0.7 draws only a few blocks · Probe of 121 blocks: only table, board, tree, skeleton, partial notice and empty state draw; app window, workbench, section, sidebar content, menu bar, toolbar, search box, tab, tab list, status, feed, meter and person picker report host-error-block-not-built.
+- [ ] 21.12. Known::service() must be checked with .exe on Windows · Confirm first whether this is why the host finds no service on Windows.
+- [ ] 21.12. Lane alignment guesses by label · The lane alignment matches headers by label instead of the row identifier; the contract says rows carry identifiers, so guessing must go and a violation must be a coded error (host and contract owners)
+- [ ] 21.12. Logic-in-object starter work pushed for review · Branch objects-first (665967d9): verdict, finding reports and refusal cause are objects; open: review, CI including Windows, landing · proposed repo: fs-kernel-starter (started)
+- [ ] 21.12. Logs and tracing stay local · Technical logging and tracing exist for the program, local only, never sent out silently (AI list item 3).
+- [ ] 21.12. MUST before the next fs-starter tag: tag the fs-forms semver change first, then remove the host bridge that accepts both range spellings (space and comma), with a red test that the space spelling is rejected; the bridge is never tagged
+- [ ] 21.12. Observability switch in the scaffold · The program can be checked for whether and how it works, using an OpenTelemetry-style interface (traces, metrics, logs, OTLP export); off by default, switchable or installable as a package, local only, visible when on; first a short inventory of existing tracing use and the crates, then a design cut.
+- [ ] 21.12. Program announces its abilities · A program states what it can do (functions and objects for menus and other programs) (AI list item 11).
+- [ ] 21.12. Program-picture command must return the right code · The picture step needs its return code fixed for a broken layout file only, not for a block not built.
+- [ ] 21.12. Provider kind as an enum in the contract · The check for the provider name "fake" must become a provider kind in the contract; the sample provider constant comes from the module side and the wire keeps the text "fake"
+- [ ] 21.12. Range check counts only two version parts · scaffold.toml [contract] must be checked against starter sources/range.rs; the range code counts two parts while 0.0.x needs three. Report it, do not bend the range code.
+- [ ] 21.12. Recovery after crash or power loss · After a crash the program restores its work by the same path as after a self-update (AI list item 5).
+- [ ] 21.12. Release notes of fs-starter (lines 13 and 17) must match the real state, after the Windows picture acceptance (installers on Windows, fs-starter.exe --program tasks --picture)
+- [ ] 21.12. Restart the old planning service after an upgrade · After a dnf upgrade the new window talks to the still-running old planning service, so no board can be created and task.create is refused; the starter must check the running service version and restart it when it is old.
+- [ ] 21.12. Runtime style switch with hot reload · The style can be changed while the program runs, with the setting wired to it.
+- [ ] 21.12. Scope words in the feed as empty strings · The feed host text uses scope words all and selected-list as an empty string; make it an enum or option at the source
+- [ ] 21.12. Security: catalog/types.bin is not checked by Verifier::verify_file like commands.json (starter sources/types.rs lines 42 to 57)
+- [ ] 21.12. Self-update restores the exact work · Each program must detect an update, install it, restart, and restore the work exactly, including window size and position.
+- [ ] 21.12. Sidebar special case in the drawing code · The sidebar block is handled before the catalog; make the sidebar a normal composition in the catalog
+- [ ] 21.12. Source problems in the starter (form data) · Choosing the command and channel uses only the form name, which is wrong when two rows exist (task plus lane); a missing text for two source problem messages is missing; the other parts are built in the kernel forms branch
+- [ ] 21.12. Starter changelog reason and doc comment at next pin · Update the reason for the interfaces pin in the changelog and the fork-versus-reclaim doc comment at the next pin
+- [ ] 21.12. Starter command `fs-starter call <module> <capability>` · General command line for every module command from catalog/commands.json, with exit codes as in codes.rs; model is the fs-tasks CLI.
+- [ ] 21.12. Starter fixture API still used after the fixture removal · The starter still uses the removed forms API in an example and a test; switch them; also the wrong acceptance check, the missing image of a no-data form, the build dependency of the picture test, the Windows run only checked in CI, and the wish file names still containing the old word "parity"
+- [ ] 21.12. Starter host reports unreadable forms file as too large · sources/declared.rs reports a read failure of forms.json or catalog text as too-large; behaviour kept for now, to fix · proposed repo: fs-starter-host
+- [ ] 21.12. Starter host: check layout directory layout · The host expects forms in one directory but the layout description uses another path; people lacks its list file, and groups lacks its scaffold file.
+- [ ] 21.12. Starter host: help text licence gate · The starter host help path and pin need a fix, with a licence gate for the starter using the webdriver and recorder crates.
+- [ ] 21.12. Starter review item K1: contract test does not reset module_words to default · Review of pin-20 (fs-starter 93c657bb): the contract test does not reset module_words from its default (contract_tests.rs lines 70-79); proposed repo: fs-starter (crate not in the sorting list)
+- [ ] 21.12. Starter review item K2: reread returns Ok when reload fails · held.rs lines 126-130: reread returns Ok after a failed reload, but the trait requires host-notice-data-reload; proposed repo: fs-starter
+- [ ] 21.12. Starter review item K3: outdated CHANGELOG entry "Fix (tasks board)" · An older changelog entry is outdated; proposed repo: fs-starter
+- [ ] 21.12. Starter settings_for (RF-4) · Moves the settings lookup into one place; goes with MW-3.
+- [ ] 21.12. Starter tests read the really installed system modules and fail on machines with fs-packages · Tests check_system, check_system_order, registry_cli, registry_load and registry_planning read real system modules
+- [ ] 21.12. Startup check of all dependencies · At start every dependency is checked; a missing source is shown visibly and never silently greyed out (AI list item 16).
+- [ ] 21.12. Test expectations hard-coded in starter suite · The suite expects a fixed tree name and fixed block names; derive them from the catalog and fixture
+- [ ] 21.12. The source-checked line shows module=planning version=0.0.3 although 0.0.8 is installed: find where the version shown comes from
+- [ ] 21.12. Windows installer shows a warning that the EULA is missing: add the license file as RTF (MIT OR Apache-2.0) via package license-file and metadata wix license, never by switching eula off (then all program templates in fs-blueprint)
