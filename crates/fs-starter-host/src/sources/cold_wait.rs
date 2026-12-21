@@ -4,7 +4,7 @@
 //! trait, so a test uses a fake and never sleeps.
 //!
 //! Pattern: Strategy (`Waiting`: the way a window waits for a thing to be ready) over Value Object (`ColdStart`, data) with the clock
-//! as a Port (`Clock`); Tell, don't ask: the caller hands the probe over and gets "ready" or "gave up".
+//! as a Port (`Stopwatch`); Tell, don't ask: the caller hands the probe over and gets "ready" or "gave up".
 
 use std::time::Duration;
 
@@ -72,14 +72,14 @@ impl ColdStart {
 }
 
 /// Time as the wait sees it: the only two things it needs.
-pub trait Clock {
+pub trait Stopwatch {
     /// How long the wait has gone on.
     fn elapsed(&self) -> Duration;
     /// Let `pause` pass.
     fn pause(&self, pause: Duration);
 }
 
-impl<T: Clock + ?Sized> Clock for &T {
+impl<T: Stopwatch + ?Sized> Stopwatch for &T {
     fn elapsed(&self) -> Duration {
         (**self).elapsed()
     }
@@ -88,17 +88,17 @@ impl<T: Clock + ?Sized> Clock for &T {
     }
 }
 
-/// The real clock: sleeps.
+/// The real stopwatch: sleeps.
 #[derive(Debug)]
-pub struct RealClock(std::time::Instant);
+pub struct RealStopwatch(std::time::Instant);
 
-impl Default for RealClock {
+impl Default for RealStopwatch {
     fn default() -> Self {
         Self(std::time::Instant::now())
     }
 }
 
-impl Clock for RealClock {
+impl Stopwatch for RealStopwatch {
     fn elapsed(&self) -> Duration {
         self.0.elapsed()
     }
@@ -114,25 +114,25 @@ pub trait Waiting {
 }
 
 /// Waits with growing pauses until the bound of the data.
-pub struct Growing<C: Clock> {
+pub struct Growing<C: Stopwatch> {
     pauses: Vec<Duration>,
     bound: Duration,
-    clock: C,
+    watch: C,
 }
 
-impl<C: Clock> Growing<C> {
-    /// A wait over the data `start` and the clock `clock`.
-    pub fn of(start: &ColdStart, clock: C) -> Self {
+impl<C: Stopwatch> Growing<C> {
+    /// A wait over the data `start` and the stopwatch `watch`.
+    pub fn of(start: &ColdStart, watch: C) -> Self {
         let patience = start.pauses();
         Self {
             pauses: patience.steps(),
             bound: patience.deadline,
-            clock,
+            watch,
         }
     }
 }
 
-impl<C: Clock> Waiting for Growing<C> {
+impl<C: Stopwatch> Waiting for Growing<C> {
     fn until(&self, ready: &mut dyn FnMut() -> bool) -> bool {
         let last = self
             .pauses
@@ -144,12 +144,12 @@ impl<C: Clock> Waiting for Growing<C> {
             if ready() {
                 return true;
             }
-            let left = self.bound.saturating_sub(self.clock.elapsed());
+            let left = self.bound.saturating_sub(self.watch.elapsed());
             if left.is_zero() {
                 return false;
             }
             let pause = pauses.next().unwrap_or(left);
-            self.clock.pause(pause.min(left));
+            self.watch.pause(pause.min(left));
         }
     }
 }
