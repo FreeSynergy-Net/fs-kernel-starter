@@ -28,7 +28,7 @@ fn block_of<'a>(nodes: &'a [Node], place: &str) -> Option<&'a str> {
 #[test]
 fn the_blueprint_of_a_program_gives_the_board_page_with_a_side_list_and_a_board() {
     let view = FileLink::new(tasks(), "en").resolve("", "board").unwrap(); // the host hands over the first `[[frontend]]`
-    let comp = compose(&view, &Blocks);
+    let comp = compose(&view, &Blocks::standard());
     let board: Vec<_> = comp.screens.iter().filter(|s| s.page == "board").collect();
     assert_eq!(board.len(), 1, "one page `board`: {:?}", comp.screens);
     assert_eq!(board[0].frame, "workbench");

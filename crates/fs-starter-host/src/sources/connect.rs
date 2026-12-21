@@ -176,6 +176,11 @@ impl StarterSources {
 }
 
 impl Sources for StarterSources {
+    /// The components the windows draw with: the registry this composition root holds (`components.rs`), never a global.
+    fn components(&self) -> fs_forms_run::Components {
+        self.components.clone()
+    }
+
     /// The calendar names: the packages below `SHARE_DIR` (`dates.rs`), the language of the session; neutral and ONE line when missing.
     fn dates(&self) -> Arc<dyn DateData> {
         self.dates_for(&session_locale(), |line| eprintln!("{line}"))

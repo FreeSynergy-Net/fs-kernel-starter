@@ -115,7 +115,7 @@ fn in_a_wide_window_the_third_column_is_whole_and_the_gaps_between_columns_are_e
         return;
     };
     assert_eq!((p.w, p.h), (1300, 760));
-    // fs-components 465134bb (kanban grid + card, framed columns and tinted head by `Page::styles`): each column has its own frame and head (step 324, frames from x 244); its heading text starts at x 262, 586, 910, its cards at x 262, 586, 910. Each heading is drawn, and the
+    // fs-components 465134bb (board grid + card, framed columns and tinted head by `Page::styles`): each column has its own frame and head (step 324, frames from x 244); its heading text starts at x 262, 586, 910, its cards at x 262, 586, 910. Each heading is drawn, and the
     // first card of the THIRD column is whole (not cut at the right edge, not shifted).
     for x0 in [256, 580, 904] {
         assert!(
