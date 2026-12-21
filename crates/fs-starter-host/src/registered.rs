@@ -233,6 +233,10 @@ impl Registered {
 
     /// Tell the linked modules (when there are any) what the starter attests about the window: the one connection of the window to
     /// each module carries it (`Composition::with_window_attested`). Nothing is told in a build or start without linked modules.
+    #[cfg_attr(
+        not(feature = "linked"),
+        allow(clippy::unused_self, clippy::needless_pass_by_value)
+    )] // without linked modules there is nobody to tell; the signature stays the same for both builds
     pub(crate) fn tell_window(&self, attested: fs_rpc::Attested) {
         #[cfg(feature = "linked")]
         if let Some(linked) = &self.linked {

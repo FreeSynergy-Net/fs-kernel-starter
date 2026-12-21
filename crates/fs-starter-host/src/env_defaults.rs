@@ -66,7 +66,7 @@ pub unsafe fn apply() {
     }
 }
 
-#[cfg(any(feature = "linked", test))]
+#[cfg(feature = "linked")]
 /// [`apply`] where the process can see that it is safe, else nothing: for a public way whose caller may already run threads.
 pub(crate) fn apply_if_alone() {
     let threads = std::fs::read_dir("/proc/self/task")

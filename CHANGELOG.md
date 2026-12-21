@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Fixed (gates): clippy pedantic is clean with and without the `linked` feature: `env_defaults::apply_if_alone` exists only with `linked` (its one caller), `Registered::tell_window` allows the two lints in builds without linked modules. Written with AI help, Claude Sonnet 5.5.
+
 ## 0.15.0
 
 - Changed (behaviour): the detail page shows the record's actions in a pinned row (forms 0.18.0): the body scrolls and the actions (install, open, update, uninstall) stay visible. Written with AI help, Claude Sonnet 5.5.
