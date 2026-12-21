@@ -117,16 +117,11 @@ impl SettingsPort for InstalledSettings {
     }
 }
 
-/// LOCKED: the one switch for Program > Settings. `false` until the panel ships with its own starter release (P4 + SN-13).
-/// Re-enable by setting `true` (and turn `the_host_offers_no_settings_port` in `tests/settings_port.rs` around).
-const OFFERED: bool = false;
-
-/// `sources` with the line `app.settings` answered for the window of `program`, which uses `modules`; without a program name, or
-/// while not [`OFFERED`], the line stays locked.
+/// `sources` with the line `app.settings` answered for the window of `program`, which uses `modules`; without a program name the line stays locked.
+/// Inside a program the page is READ ONLY (`SettingsReach::program`): only the installed settings program may change (ST-2).
 #[must_use]
 pub fn bind(sources: StarterSources, program: Option<&str>, modules: Vec<Owner>) -> StarterSources {
     let port = program
-        .filter(|_| OFFERED)
         .and_then(|p| port_of(&sources, p, modules));
     match port {
         Some(port) => sources.with_settings_port(port),

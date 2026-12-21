@@ -78,13 +78,13 @@ fn a_description_that_does_not_pass_is_refused() {
     }
 }
 
-/// What the host binds for a window, with or without a program name, offers no settings port: the line stays locked.
+/// A window with a program name gets the settings port (Program > Settings is on); without a name the line stays locked.
 #[test]
-fn the_host_offers_no_settings_port() {
-    for program in [None, Some("tasks")] {
-        let sources = bind(no_system_sources(), program, Vec::new());
-        assert!(sources.settings_port().is_none(), "{program:?}");
-    }
+fn the_host_offers_the_settings_port_to_a_program() {
+    let none = bind(no_system_sources(), None, Vec::new());
+    assert!(none.settings_port().is_none());
+    let some = bind(no_system_sources(), Some("tasks"), Vec::new());
+    assert!(some.settings_port().is_some());
 }
 
 /// The port itself still plugs into the sources and points below the shared system folder.
