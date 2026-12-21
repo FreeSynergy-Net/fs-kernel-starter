@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- Test (ST-3): the frontend choice of the installer needs no key of its own: `fs.shell.frontend` of the program `installer` is read by `frontend_read::stored` and opens `installer-simple` when chosen. Written with AI help (Claude Sonnet 5.5).
 - Program > Settings is ON in every program (ST-2): the switch `OFFERED` is gone, `bind` answers the settings port for a window with a program name. Inside a program the page is READ ONLY (`SettingsReach::program`); only the installed settings program changes values. Changing inside a program waits for the calling program in the stamp (L5/L8). Written with AI help (Claude Sonnet 5.5).
 
 ## 0.14.0
