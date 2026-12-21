@@ -280,7 +280,7 @@ dependencies = [
  "objc2-foundation 0.3.2",
  "parking_lot",
  "percent-encoding",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
  "x11rb",
 ]
 
@@ -1775,7 +1775,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776"
 dependencies = [
  "libc",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2483,8 +2483,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-bind"
-version = "0.17.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.17.1#24ca4ed5223f23be1ddf1246e5ff3d9b6bf353d2"
+version = "0.18.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.18.0#3e6bd8894af059dbfed59394305c8a801c7ba564"
 dependencies = [
  "fs-components-commands",
  "sha2 0.10.9",
@@ -2492,8 +2492,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-client"
-version = "0.17.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.17.1#24ca4ed5223f23be1ddf1246e5ff3d9b6bf353d2"
+version = "0.18.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.18.0#3e6bd8894af059dbfed59394305c8a801c7ba564"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -2505,8 +2505,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-exchange"
-version = "0.17.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.17.1#24ca4ed5223f23be1ddf1246e5ff3d9b6bf353d2"
+version = "0.18.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.18.0#3e6bd8894af059dbfed59394305c8a801c7ba564"
 dependencies = [
  "fs-forms-layout",
  "toml_edit 0.22.27",
@@ -2514,8 +2514,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-layout"
-version = "0.17.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.17.1#24ca4ed5223f23be1ddf1246e5ff3d9b6bf353d2"
+version = "0.18.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.18.0#3e6bd8894af059dbfed59394305c8a801c7ba564"
 dependencies = [
  "fs-interfaces",
  "fs-module",
@@ -2525,8 +2525,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-run"
-version = "0.17.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.17.1#24ca4ed5223f23be1ddf1246e5ff3d9b6bf353d2"
+version = "0.18.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.18.0#3e6bd8894af059dbfed59394305c8a801c7ba564"
 dependencies = [
  "chrono",
  "fs-components",
@@ -2559,8 +2559,8 @@ dependencies = [
 
 [[package]]
 name = "fs-forms-testdata"
-version = "0.17.1"
-source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.17.1#24ca4ed5223f23be1ddf1246e5ff3d9b6bf353d2"
+version = "0.18.0"
+source = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.18.0#3e6bd8894af059dbfed59394305c8a801c7ba564"
 dependencies = [
  "chrono",
  "fake",
@@ -3804,7 +3804,7 @@ dependencies = [
  "js-sys",
  "log",
  "wasm-bindgen",
- "windows-core 0.58.0",
+ "windows-core 0.62.2",
 ]
 
 [[package]]
@@ -6474,7 +6474,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.4.15",
- "windows-sys 0.52.0",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]
@@ -6487,7 +6487,7 @@ dependencies = [
  "errno",
  "libc",
  "linux-raw-sys 0.12.1",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -7035,7 +7035,7 @@ dependencies = [
  "getrandom 0.4.3",
  "once_cell",
  "rustix 1.1.6",
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -8204,7 +8204,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.52.0",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

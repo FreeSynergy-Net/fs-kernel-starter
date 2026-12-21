@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- Changed (pins): forms v0.18.0 (detail page: pinned action row, buttons for the record's actions). Written with AI help, Claude Sonnet 5.5.
 - Test (ST-3): the frontend choice of the installer needs no key of its own: `fs.shell.frontend` of the program `installer` is read by `frontend_read::stored` and opens `installer-simple` when chosen. Written with AI help (Claude Sonnet 5.5).
 - Changed (pins): forms v0.17.1, components v0.12.1, fs-module-setting v0.11.1 (registry `fs-settings-rpc` 0.11.1, one `fs-settings` 0.12.1). Written with AI help, Claude Sonnet 5.5.
 - Changed: follows forms 0.17.0 / components 0.12.0 (pins, `[patch]`, `tests/pins.rs`); `StarterSources` hands the components registry to fs-forms-run once (`Sources::components()`); no component crate is named any more except the neutral command, word and style models. Written with AI help, Claude Sonnet 5.5.
