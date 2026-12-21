@@ -9,6 +9,7 @@ mod catalog;
 mod choices;
 mod cold_read;
 pub mod cold_wait;
+mod components;
 mod connect;
 pub mod dates;
 pub mod declared;

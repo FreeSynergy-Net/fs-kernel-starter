@@ -60,6 +60,8 @@ pub struct StarterSources {
     pub(super) patience: super::patience::Patience,
     /// The live tasks that ask again, one per module (`ready_refresh.rs`); shared by the clones of the sources.
     pub(super) waiters: super::ready_refresh::Waiters,
+    /// The components the windows draw with: handed to fs-forms-run once, here (`components.rs`).
+    pub(super) components: fs_forms_run::Components,
 }
 
 impl StarterSources {
@@ -88,6 +90,7 @@ impl StarterSources {
             settings_port: None,
             patience: super::patience::Patience::default(),
             waiters: super::ready_refresh::Waiters::default(),
+            components: fs_forms_run::Components::standard(),
         }
     }
 

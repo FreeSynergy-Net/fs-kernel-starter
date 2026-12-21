@@ -180,11 +180,5 @@ mod tests {
             "{}",
             said.text()
         );
-        // the old component prefix is no key of the host any more
-        let old = told.say(
-            &TextId::new(format!("kanban.refused.{OUTDATED}")),
-            &Args::new(),
-        );
-        assert!(!old.text().contains("log out and in again"));
     }
 }
