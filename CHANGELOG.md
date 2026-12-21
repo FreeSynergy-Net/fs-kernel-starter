@@ -4,6 +4,10 @@ Version = tag.
 
 ## Unreleased
 
+## 0.15.2
+
+- Fixed (release; AI-written, Claude Sonnet 5.5, c6): the Windows run also prepares the Scaffold data (`packaging/prepare.sh` calls `prepare-scaffold.sh`, with cygpath for the cargo paths), and the Windows MSI now carries the shipped description files (`S-F1-liste.toml`, scaffold, themes, licence) at their anchor paths, so the installed `fs-starter --check-shipped` finds them; the fix is in fs-tool-release (CI pin `499f30bf`), the starter code is unchanged.
+
 ## 0.15.1
 
 - Fixed (release): the Windows zip is a bare binary and was smoked with `--check-shipped`, which needs the description that only the deb, rpm and msi install, so the 0.15.0 release run was red at `windows / smoke`. The CI callers are pinned to fs-tool-release 1654b0b1 where the zip takes `smoke-args-zip` (default `--version`). No program code change. Written with AI help, Claude Sonnet 5.5.
