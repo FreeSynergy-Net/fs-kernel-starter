@@ -42,9 +42,9 @@ fn sources_of(name: &str) -> Vec<String> {
 
 const ROOT: &str = include_str!("../../../Cargo.toml");
 const REG: &str = "registry+https://github.com/FreeSynergy-Net/fs-crates@";
-const COMPONENTS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.12.0#c09641e952cac14e0ab3c5c16ac559d7eb2a5c9e@0.12.0";
-const FORMS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.17.0#13db9a480bcb0b0f38233db14a661f2d675a401d@0.17.0";
-const SETTING_GIT: &str = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.11.0#33a9e6218492f2ee07088f11574fce0ccce49582@0.11.0";
+const COMPONENTS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.12.1#1651a4efd644ed460b8255d0864f8f9c4d9d0a7e@0.12.1";
+const FORMS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.17.1#24ca4ed5223f23be1ddf1246e5ff3d9b6bf353d2@0.17.1";
+const SETTING_GIT: &str = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.11.1#84edbcfd82635ddc1cfe9922a60915d694690b69@0.11.1";
 
 /// Each lifted library is its registry version, or its tag at exactly the commit of that tag (forms and components: not served by the registry).
 /// The lock holds exactly the listed copies of each name, no other source.
@@ -66,13 +66,13 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         ("fs-tasks-core", vec![reg("0.7.2")]),
         ("fs-person", vec![reg("0.7.2")]),
         ("fs-person-service", vec![reg("0.7.2")]),
-        // `fs-setting-service` is not served (it reads catalog/ outside its crate): the dev-dependency of the scaffold test is the tag v0.11.0, and
+        // `fs-setting-service` is not served (it reads catalog/ outside its crate): the dev-dependency of the scaffold test is the tag v0.11.1, and
         // its sibling crates come with it from the same tag (a second copy of `fs-settings-rpc` next to the registry one, dev-only).
         ("fs-setting", vec![SETTING_GIT.to_owned()]),
         ("fs-setting-service", vec![SETTING_GIT.to_owned()]),
         (
             "fs-settings-rpc",
-            vec![reg("0.11.0"), SETTING_GIT.to_owned()],
+            vec![reg("0.11.1"), SETTING_GIT.to_owned()],
         ),
         ("fs-forms-run", vec![FORMS.to_owned()]),
         ("fs-forms-bind", vec![FORMS.to_owned()]),
@@ -101,7 +101,7 @@ fn the_conformance_and_the_types_come_from_the_registry() {
     assert!(source_of("fs-types").starts_with(REG));
 }
 
-/// The `[patch]` of the workspace: ONE section (our registry source), exactly the four component names, each on the components tag v0.12.0
+/// The `[patch]` of the workspace: ONE section (our registry source), exactly the four component names, each on the components tag v0.12.1
 /// (the git crates of forms and components ask for them by path; without the block the graph holds two copies with unequal types).
 #[test]
 fn the_only_patch_is_the_four_component_names_on_the_components_tag() {
@@ -128,7 +128,7 @@ fn the_only_patch_is_the_four_component_names_on_the_components_tag() {
         "fs-components-commands",
     ]
     .map(|name| {
-        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-kernel-components\", tag = \"v0.12.0\" }}")
+        format!("{name} = {{ git = \"https://github.com/FreeSynergy-Net/fs-kernel-components\", tag = \"v0.12.1\" }}")
     });
     assert_eq!(lines, want);
 }
