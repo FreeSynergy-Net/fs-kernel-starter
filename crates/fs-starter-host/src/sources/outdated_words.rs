@@ -164,4 +164,27 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn the_outdated_sentence_answers_under_the_host_owned_refusal_id() {
+        let locale = Locale::english();
+        let told = Told {
+            module: Arc::new(Mf2Texts::new(TEXTS, &locale)),
+            sentence: sentence("tasks", &locale),
+            locale: locale.clone(),
+        };
+        let id = TextId::new(format!("host.refused.{OUTDATED}"));
+        let said = told.say(&id, &Args::new());
+        assert!(
+            said.text().contains("log out and in again"),
+            "{}",
+            said.text()
+        );
+        // the old component prefix is no key of the host any more
+        let old = told.say(
+            &TextId::new(format!("kanban.refused.{OUTDATED}")),
+            &Args::new(),
+        );
+        assert!(!old.text().contains("log out and in again"));
+    }
 }
