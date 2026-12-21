@@ -7,6 +7,8 @@ meta=$(cargo metadata --format-version 1 --locked)
 crate_dir() {
   local manifest
   manifest=$(jq -er --arg n "$1" '[.packages[] | select(.name == $n) | .manifest_path] | if length == 1 then .[0] else error("not exactly one \($n)") end' <<<"$meta")
+  # Git-bash on Windows: cargo prints `D:\a\...`; turn it into a path bash understands (no-op where cygpath does not exist).
+  if command -v cygpath >/dev/null; then manifest=$(cygpath -u "$manifest"); fi
   dirname "$manifest"
 }
 settings=$(crate_dir fs-settings)

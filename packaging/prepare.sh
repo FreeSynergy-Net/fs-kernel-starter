@@ -9,7 +9,8 @@ ICON=net.freesynergy.Starter.svg
 curl -fsSL -o "$ICON" "https://raw.githubusercontent.com/FreeSynergy-Net/fs-icons/$REV/sets/freesynergy-theme/scalable/apps/$ICON"
 echo "$SHA  $ICON" | sha256sum -c -
 # The calendar names are for the Linux packages only (the Windows installer does not take them): no packer install on the Windows runner.
+# The Scaffold data (settings declarations, styles) is in every package, the msi included (the starter reads it at start).
 case "$(uname -s)" in
-  MINGW*|MSYS*|CYGWIN*) echo "prepare: Windows, calendar names skipped (not in the msi)" ;;
+  MINGW*|MSYS*|CYGWIN*) echo "prepare: Windows, calendar names skipped (not in the msi)"; ./prepare-scaffold.sh ;;
   *) ./prepare-dates.sh && ./prepare-scaffold.sh ;;
 esac
