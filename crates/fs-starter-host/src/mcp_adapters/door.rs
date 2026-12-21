@@ -2,8 +2,7 @@
 //! This adapter adds no right. It turns the answer's fields into [`Field`]s and marks every field the module declared `secret` with
 //! [`Field::secret`], so the gate drops it. The link itself is the port [`SeatLink`].
 //!
-//! The production link is [`NoSeatLink`] (fail closed: every call is refused `no-seat`) until the contract can seat an AI actor (see the report of
-//! order M1b: there is no `Actor::Ai` in `fs-kernel-interfaces` and `Attested` has no AI kind; `invokeIf` is record-bound and answers a write result, not fields).
+//! The production link is `SocketSeatLink` (narrows to the AI over the module's socket); [`NoSeatLink`] (every call refused `no-seat`) stays as the Null Object for tests.
 //!
 //! Pattern: Adapter + Facade (the door of the module stays the wall), Null Object for the missing link.
 

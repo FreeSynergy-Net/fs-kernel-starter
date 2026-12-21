@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- MCP bridge (feature `mcp`, order M1b part 2): the production seat link is now `SocketSeatLink` (narrows the connection to the AI with `narrowToAi`, fs-rpc 0.10.0 as the renamed dependency `fs-rpc-seat`, and reads the read command through the narrowed client; refused narrowing = refused call, never a person seat). `NoSeatLink` stays for tests. fs-interfaces >= 0.7.15. Written with AI help, Claude Sonnet 5.5.
+
 ## 0.15.5
 
 - Fixed (release; AI-written, Claude Sonnet 5.5, c6): the callers pin fs-tool-release 84848342 through the tool's own `pin-refs.sh` (check-pin-chain green: every step of the release chain names code that holds decision B, zip + MSI for an app, and the MSI/zip shipped files). Code unchanged.

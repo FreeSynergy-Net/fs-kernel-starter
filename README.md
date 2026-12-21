@@ -14,6 +14,10 @@ Test data (`--sample-data`, `crates/fs-starter-host/src/sources/sample/`): only 
 
 **Known gap:** Windows: der Host findet und startet noch keinen Dienst; Programme mit Modulen laufen unter Windows noch nicht. Sockets/Herzschlag-Grenzen 4, 5-e2e, 7 ungeprüft.
 
+## MCP bridge: honest limit
+
+`fs-starter mcp --as <actor>` (cargo feature `mcp`) reads through a seat that is narrowed to the AI (a bot of the person, read-only, cleared only by the read words of `seat.ai.reader`). A process of the same operating-system user can skip the narrowing and connect to the module's socket as the person: the narrowing is attribution, not a boundary. The boundary is one operating-system user per process (V1 gate).
+
 ## Code signing policy
 
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org). The application is still pending: Windows packages are to be signed through the SignPath Foundation once it is approved; until then the current packages are unsigned.

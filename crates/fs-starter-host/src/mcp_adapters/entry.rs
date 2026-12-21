@@ -16,9 +16,11 @@ use fs_starter::{
 use fs_types::coded::Coded;
 
 use super::catalog::DeclaredCatalog;
-use super::door::{NoSeatLink, SeatDoor, SeatLink};
+use super::door::{SeatDoor, SeatLink};
 use super::ledger::FileLedger;
+use super::routes::Routes;
 use super::secrets::SecretNames;
+use super::socket_link::SocketSeatLink;
 use super::switch::{McpFlag, ServiceFlag, SettingsSwitch};
 
 /// The entry of the starter: the bridge, asked with the actor of `--as`.
@@ -107,17 +109,18 @@ fn voucher_of_process() -> Option<Voucher> {
 }
 
 impl McpWiring<ServiceFlag> {
-    /// The wiring of the installed system: settings service, installed modules, the seat link that exists today ([`NoSeatLink`]: fail closed), the ledger
+    /// The wiring of the installed system: settings service, installed modules, the seat link over the module sockets ([`SocketSeatLink`]: narrows to the AI, fail closed), the ledger
     /// in the state folder. `None` without a state folder or a person name (the entry is then missing: `mcp-missing`).
     #[must_use]
     pub fn standard() -> Option<Self> {
         let secrets = SecretNames::new();
+        let routes = Routes::new();
         let places = SystemPlaces::standard();
         Self::with(
             &ServiceFlag,
-            DeclaredCatalog::standard(&places, secrets.clone()),
+            DeclaredCatalog::standard(&places, secrets.clone()).with_routes(routes.clone()),
             secrets,
-            Arc::new(NoSeatLink),
+            Arc::new(SocketSeatLink::standard(routes)),
             FileLedger::standard()?,
             voucher_of_process()?,
         )

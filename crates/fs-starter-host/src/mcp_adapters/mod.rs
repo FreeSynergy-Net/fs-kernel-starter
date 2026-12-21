@@ -13,12 +13,16 @@ mod catalog;
 mod door;
 mod entry;
 mod ledger;
+mod routes;
 mod secrets;
+mod socket_link;
 mod switch;
 
 pub use catalog::DeclaredCatalog;
 pub use door::{LinkAnswer, LinkFault, NoSeatLink, SeatDoor, SeatLink};
 pub use entry::{McpWiring, StarterEntry};
 pub use ledger::FileLedger;
+pub use routes::{Route, Routes};
 pub use secrets::SecretNames;
+pub use socket_link::{SocketSeatLink, Sockets};
 pub use switch::{McpFlag, ServiceFlag, SettingsSwitch, flag_in};

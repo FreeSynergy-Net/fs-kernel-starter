@@ -17,10 +17,12 @@ use fs_interfaces::forms::Art;
 use fs_module::{Access, DeclaredCommand, ParamKind as Declared};
 use fs_starter::SystemPlaces;
 use fs_types::CheckedName as _;
+use semver::Version;
 
+use super::routes::{Route, Routes};
 use super::secrets::SecretNames;
 use crate::registry::{Registry, SystemPackaged};
-use crate::sources::declared::read_commands;
+use crate::sources::declared::{read_commands, read_entries};
 
 /// The word of a parameter type that marks a secret field (the basic type `secret`).
 const SECRET: &str = "secret";
@@ -31,6 +33,7 @@ pub struct DeclaredCatalog {
     system: Option<PathBuf>,
     places: SystemPlaces,
     secrets: SecretNames,
+    routes: Routes,
 }
 
 impl DeclaredCatalog {
@@ -59,7 +62,15 @@ impl DeclaredCatalog {
             system,
             places,
             secrets,
+            routes: Routes::new(),
         }
+    }
+
+    /// The same catalog that also fills `routes` (the module and form of each read command, for the seat link).
+    #[must_use]
+    pub fn with_routes(mut self, routes: Routes) -> Self {
+        self.routes = routes;
+        self
     }
 
     fn registry(&self) -> Registry {
@@ -83,6 +94,30 @@ impl DeclaredCatalog {
             .unwrap_or_default()
     }
 
+    /// The read command is answered from the form whose `type` is the kind the command is for (`object`); no such form, no route (fail closed).
+    fn route(&self, module: &str, key: &CommandKey, declared: &DeclaredCommand) {
+        let Some(object) = declared.object.as_deref() else {
+            return;
+        };
+        let found = [self.bundled.as_deref(), self.system.as_deref()]
+            .into_iter()
+            .flatten()
+            .map(|root| root.join(module))
+            .find_map(|folder| read_entries(&folder).ok().filter(|e| !e.is_empty()));
+        let form = found.iter().flatten().find(|e| e.data_type == object);
+        if let Some(e) = form {
+            let f = &e.form.form;
+            let version = Version::new(u64::from(f.major), u64::from(f.minor), 0);
+            self.routes.declare(
+                key,
+                Route {
+                    module: module.to_owned(),
+                    form: fs_interfaces::forms::key(&f.name, &version),
+                },
+            );
+        }
+    }
+
     fn spec_of(&self, module: &str, declared: &DeclaredCommand) -> Option<CommandSpec> {
         let key = CommandKey::parse(declared.key.as_str()).ok()?;
         let kind = kind_of(module, key.as_str())?;
@@ -101,6 +136,9 @@ impl DeclaredCatalog {
         } else {
             Audience::Everyone
         };
+        if effect == Effect::Read && audience == Audience::Everyone {
+            self.route(module, &key, declared);
+        }
         let mut spec = CommandSpec::new(key.clone(), kind, effect, audience, help);
         for p in &declared.params {
             let Ok(name) = ParamName::parse(&p.name) else {

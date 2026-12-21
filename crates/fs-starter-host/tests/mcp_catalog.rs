@@ -13,7 +13,7 @@ use fs_connection_mcp::{
 };
 use fs_starter::SystemPlaces;
 use fs_starter_host::mcp_adapters::{
-    DeclaredCatalog, FileLedger, LinkAnswer, LinkFault, SeatDoor, SeatLink, SecretNames,
+    DeclaredCatalog, FileLedger, LinkAnswer, LinkFault, Routes, SeatDoor, SeatLink, SecretNames,
 };
 use serde_json::{Value, json};
 
@@ -263,4 +263,32 @@ fn without_a_seat_link_every_call_is_refused_no_seat() {
         .call_tool(&actor(), &key("group.list"), &Arguments::empty())
         .expect_err("no link");
     assert_eq!(refused.code().as_str(), "no-seat");
+}
+
+#[test]
+fn a_read_command_is_routed_to_the_form_of_its_kind_and_a_write_is_not() {
+    let dir = modules(false);
+    let forms = dir.path().join("group/catalog/forms.json");
+    fs::write(
+        &forms,
+        r#"[ { "name": "groups", "version": "1.2", "type": "Group", "map": { "title": "name" }, "fields": { "name": "text" } } ]"#,
+    )
+    .expect("forms");
+    let routes = Routes::new();
+    let _all = catalog(dir.path(), &SecretNames::new())
+        .with_routes(routes.clone())
+        .commands();
+    let route = routes.of(&key("group.list")).expect("routed");
+    assert_eq!(
+        (route.module.as_str(), route.form.as_str()),
+        ("group", "groups@1.2.0")
+    );
+    assert!(
+        routes.of(&key("group.create")).is_none(),
+        "a write has no route"
+    );
+    assert!(
+        routes.of(&key("vault.lease")).is_none(),
+        "no form of its kind: no route"
+    );
 }
