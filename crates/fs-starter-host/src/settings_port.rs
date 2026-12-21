@@ -121,8 +121,7 @@ impl SettingsPort for InstalledSettings {
 /// Inside a program the page is READ ONLY (`SettingsReach::program`): only the installed settings program may change (ST-2).
 #[must_use]
 pub fn bind(sources: StarterSources, program: Option<&str>, modules: Vec<Owner>) -> StarterSources {
-    let port = program
-        .and_then(|p| port_of(&sources, p, modules));
+    let port = program.and_then(|p| port_of(&sources, p, modules));
     match port {
         Some(port) => sources.with_settings_port(port),
         None => sources,
