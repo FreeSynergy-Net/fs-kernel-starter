@@ -37,7 +37,7 @@ impl SocketSeatLink {
     /// The link of the installed system: the socket is `default_socket(<module>)`.
     #[must_use]
     pub fn standard(routes: Routes) -> Self {
-        Self::over(routes, Arc::new(|m: &str| fs_rpc_seat::default_socket(m)))
+        Self::over(routes, Arc::new(fs_rpc_seat::default_socket))
     }
 
     /// A link over named sockets (tests).
@@ -85,7 +85,7 @@ async fn read(socket: PathBuf, form: String, name: String) -> Result<LinkAnswer,
     let reply = req.send().promise.await.map_err(|e| fault_of(&e))?;
     let page = reply
         .get()
-        .and_then(|r| r.get_page())
+        .and_then(form_source::page_results::Reader::get_page)
         .map_err(|_| LinkFault("no-seat"))?;
     let mut records = Vec::new();
     for r in page.get_records().map_err(|_| LinkFault("no-seat"))? {
