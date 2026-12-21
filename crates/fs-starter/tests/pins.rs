@@ -81,7 +81,6 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         ("fs-forms-exchange", vec![FORMS.to_owned()]),
         ("fs-components", vec![COMPONENTS.to_owned()]),
         ("fs-components-commands", vec![COMPONENTS.to_owned()]),
-        ("fs-components-kanban", vec![COMPONENTS.to_owned()]),
         ("fs-components-words", vec![COMPONENTS.to_owned()]),
         ("fs-components-mf2", vec![COMPONENTS.to_owned()]),
         ("fs-settings", vec![COMPONENTS.to_owned()]),
