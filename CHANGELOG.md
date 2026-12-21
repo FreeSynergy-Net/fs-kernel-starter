@@ -2,7 +2,9 @@
 
 Version = tag.
 
-## Unreleased
+## 0.15.0
+
+- Changed (behaviour): the detail page shows the record's actions in a pinned row (forms 0.18.0): the body scrolls and the actions (install, open, update, uninstall) stay visible. Written with AI help, Claude Sonnet 5.5.
 
 - Changed (pins): forms v0.18.0 (detail page: pinned action row, buttons for the record's actions). Written with AI help, Claude Sonnet 5.5.
 - Test (ST-3): the frontend choice of the installer needs no key of its own: `fs.shell.frontend` of the program `installer` is read by `frontend_read::stored` and opens `installer-simple` when chosen. Written with AI help (Claude Sonnet 5.5).
