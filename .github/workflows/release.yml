@@ -20,6 +20,8 @@ jobs:
       app-id: net.freesynergy.Starter
       macos: false
       windows-targets: x86_64
+      # the start test is not only `--version`: the starter checks the description its own package installs (headless, no path), exit 0 only when it matches
+      smoke-args: --check-shipped
     secrets:
       GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
       GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}

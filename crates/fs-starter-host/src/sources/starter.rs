@@ -234,7 +234,7 @@ impl StarterSources {
         let mut cold = super::cold_wait::ColdStart::shipped();
         cold.answer = self.limits.answer;
         use super::cold_wait::Waiting;
-        let wait = super::cold_wait::Growing::of(&cold, super::cold_wait::RealClock::default());
+        let wait = super::cold_wait::Growing::of(&cold, super::cold_wait::RealStopwatch::default());
         let mut last = None;
         let mut done = None;
         wait.until(

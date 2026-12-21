@@ -4,7 +4,8 @@ Version = tag.
 
 ## Unreleased
 
-- Changed (behaviour): the cold-start wait is data. `crates/fs-starter-host/data/cold-start.toml` names how long a new service gets to listen (`listen_secs`), how long a service that listens but does not yet answer its first question is asked again (`answer_secs`, new `Limits::answer`), and the pauses; `Limits::default()` reads it. The window no longer opens blank when the first `hello` of a just-started module is refused: it asks again with growing pauses (`sources/cold_wait.rs`, trait `Waiting`, clock as a port) until the bound. Any other refusal is passed on at once. Not yet a setting key (card in CHECKLIST.md).
+- Changed (behaviour): the cold-start wait is data. `crates/fs-starter-host/data/cold-start.toml` names how long a new service gets to listen (`listen_secs`), how long a service that listens but does not yet answer its first question is asked again (`answer_secs`, new `Limits::answer`), and the pauses; `Limits::default()` reads it. The window no longer opens blank when the first `hello` of a just-started module is refused: it asks again with growing pauses (`sources/cold_wait.rs`, trait `Waiting`, clock as a port) until the bound. Any other refusal is passed on at once. No setting key (decided).
+- Added: `fs-starter --check-shipped` checks the description the package installs (headless, no path word, exit 0 or the refusal on stderr); the release smoke test now runs it instead of only `--version`.
 
 ## 0.14.0
 

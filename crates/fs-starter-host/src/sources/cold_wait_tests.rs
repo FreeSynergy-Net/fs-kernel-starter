@@ -1,13 +1,13 @@
 use std::cell::Cell;
 
 use super::*;
-use super::{Clock, Waiting};
+use super::{Stopwatch, Waiting};
 
 /// A clock that only counts: `pause` moves the time, nothing sleeps.
 #[derive(Default)]
 struct Fake(Cell<Duration>);
 
-impl Clock for Fake {
+impl Stopwatch for Fake {
     fn elapsed(&self) -> Duration {
         self.0.get()
     }
