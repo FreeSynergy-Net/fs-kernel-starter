@@ -36,6 +36,8 @@ fs-starter me [--modules DIR | --only-modules DIR] [--name NAME]\n\
 fs-starter --list-commands [--modules DIR | --only-modules DIR]\n\
     Lists the commands the host knows: the shared app.* and those of the bundled modules (id, module, version).\n\
     --modules DIR reads DIR as the bundled modules and the system modules folder as well; --only-modules DIR reads DIR INSTEAD of the system modules folder (no system module is read at all). The same two words work for --check-system and me.\n\
+fs-starter --check-shipped\n\
+    Checks the starter itself: matches the description this package installs (no path, no window). Exit 0 when it matches; the refusal is said on stderr.\n\
 fs-starter (window start words above) [--modules DIR | --only-modules DIR]\n\
     The same two words on a window start (not with --sample-data, not with --check): the window host attaches the modules of DIR (with --only-modules, no system module), the forms, data and command labels come from them. A start with a folder says where the modules come from. A second start with a folder that would go to a window already open is refused (modules-dir-running-window, exit 2): that window keeps its modules; use --new-instance for one more window with the folder.\n\
 fs-starter --check-system [--modules DIR | --only-modules DIR] [--program NAME]... [--description PATH]...\n\
@@ -185,6 +187,9 @@ fn host_command(
     if args.first().map(String::as_str) == Some("--check-system") {
         return Some(crate::check_system::run(registered, places, args));
     }
+    if args.first().map(String::as_str) == Some(crate::check_shipped::WORD) {
+        return Some(crate::check_shipped::run(registered, places, args));
+    }
     if args.first().map(String::as_str) == Some("--list-commands") {
         return Some(crate::list_commands::run(places, args));
     }
@@ -192,7 +197,7 @@ fn host_command(
 }
 
 /// `--check`: say what the description is and which parts are pending, then match it against the places.
-fn check_only(registered: &Registered, places: &SystemPlaces, c: &Config) -> ExitCode {
+pub(crate) fn check_only(registered: &Registered, places: &SystemPlaces, c: &Config) -> ExitCode {
     if let Err(code) = announce(c, registered, places) {
         return code;
     }

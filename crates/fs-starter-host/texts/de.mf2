@@ -32,3 +32,5 @@ host-action-set-unseen = Was mitkommt, lässt sich nicht prüfen, darum wird nic
 host-job-failed = Es hat nicht geklappt, nichts oder nur ein Teil wurde geändert
 host-job-cancelled = Es wurde abgebrochen
 host-job-unfinished = Wie es ausgegangen ist, steht noch nicht fest. Später noch einmal nachsehen
+host-check-shipped-missing = Die Beschreibung, die dieses Paket installiert ({$file}), fehlt: die Installation ist unvollständig
+host-check-shipped-no-words = --check-shipped nimmt kein weiteres Wort, auch nicht {$word}
