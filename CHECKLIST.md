@@ -693,3 +693,8 @@ Open items for 0.7.0 stay `[ ]` until the 0.7.0 branch has landed.
 - [x] 21.12.2026 COLD-START setting key: decided NO (advisors): the bound stays shipped data only (`crates/fs-starter-host/data/cold-start.toml`), no setting key.
 - [x] 21.12.2026 SMOKE-WIN, part 1: the word `--check-shipped` (`crates/fs-starter-host/src/check_shipped.rs`) runs the `--check` of the description the package installs, headless, no path; tests in `tests/check_shipped.rs`.
 - [x] 21.12.2026 SMOKE-WIN, part 2: `smoke-args: --check-shipped` in `.github/workflows/release.yml` (the shared workflow input exists). To be seen on the next tag: the Windows smoke job must start it green.
+
+## Launcher for object hosts (22.12.2026, advisor decision B, Strategy order)
+- [ ] The Launcher starts `fs-object-host --module <name>` once per installed module sheet (the name is the sheet's own `module` field), restarts with back-off, stops when the sheet is gone. Sheets are read ONLY from the trusted system catalog place (fs-trusted-path rule), never from a user folder.
+- [ ] Fail closed (Advisor 2's must): the SIGNED catalog entry of the package grants the module name(s) it may serve (`module`, `served-by = "fs-object-host"`, `requires = "fs-object-host >= 0.2"`); the sheet names its module too; a host starts only when the two are EQUAL. A mismatch, a name claimed by two packages, or a RESERVED name (native modules: vault, account, person, every module with its own binary; the list is catalog DATA, not code) means no start, with a visible starter problem and its reason (text object).
+- [ ] Kit rows: host version too old, name mismatch, reserved name, two packages with one name. Plan after interfaces 0.8.0 and the S4 push. Owner: c6 (words: manifest c7, catalog c3).
