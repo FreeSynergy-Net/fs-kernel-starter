@@ -1,0 +1,55 @@
+//! The window build holds no MCP library: `cargo tree` of this crate with the DEFAULT features names neither `rmcp` nor `schemars`
+//! (order M1b, packaging option C). With the feature `mcp` the bridge is there (so the check cannot pass by looking at nothing).
+//!
+//! Pattern: Gate test (the dependency tree is read by the same cargo that runs the tests).
+
+use std::process::Command;
+
+fn tree(extra: &[&str]) -> String {
+    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let out = Command::new(cargo)
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args([
+            "tree",
+            "-p",
+            "fs-starter-host",
+            "--offline",
+            "-e",
+            "normal,build",
+            "--prefix",
+            "none",
+        ])
+        .args(extra)
+        .output()
+        .expect("cargo runs");
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    String::from_utf8(out.stdout).expect("utf-8")
+}
+
+fn names(tree: &str) -> Vec<&str> {
+    tree.lines()
+        .filter_map(|l| l.split_whitespace().next())
+        .collect()
+}
+
+#[test]
+fn the_default_window_tree_has_no_rmcp_and_no_schemars() {
+    let t = tree(&[]);
+    let all = names(&t);
+    for banned in ["rmcp", "schemars", "fs-connection-mcp"] {
+        assert!(!all.contains(&banned), "{banned} is in the window build");
+    }
+}
+
+#[test]
+fn the_feature_mcp_brings_the_bridge_and_its_sdk() {
+    let t = tree(&["--features", "mcp"]);
+    let all = names(&t);
+    for wanted in ["rmcp", "fs-connection-mcp"] {
+        assert!(all.contains(&wanted), "{wanted} missing with the feature");
+    }
+}

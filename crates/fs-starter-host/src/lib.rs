@@ -43,6 +43,8 @@ pub mod look;
 mod look_apply;
 pub mod look_read;
 pub mod look_registry;
+#[cfg(feature = "mcp")]
+pub mod mcp_adapters;
 mod modules_dir;
 mod notice;
 pub mod open_setting;
