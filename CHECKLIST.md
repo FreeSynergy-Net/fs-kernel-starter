@@ -55,7 +55,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] Card (16.12.): the start line `package ... (opens: X)` names the standard frontend even when the stored choice opens another one.
 - [x] 2026-12-16: The starter reads `fs.look.color-scheme`, but settings write `fs.look.scheme`: one key (owner: components, see its checklist); the window host needs `--color-scheme`.
 - [ ] Proof per style from the installed package: a test showing that choosing a style changes what the window draws (not only the log line).
-- [ ] (21.12.: `fs.shell.week-start` is read by fs-forms-run `week_read.rs` on branch c5/st3-settings; the rest is open) Name which program reads the settings `fs.shell.refresh-ms` and the icon-set, font, motion and sound look settings; settings nobody reads are removed or wired.
+- [ ] (21.12.: `fs.shell.week-start` is read by fs-forms-run `week_read.rs` (fs-kernel-forms); the rest is open) Name which program reads the settings `fs.shell.refresh-ms` and the icon-set, font, motion and sound look settings; settings nobody reads are removed or wired.
 - [ ] First start of the person in a window: the forms host cannot open a form a module owns (`me`, "This is you") without a program description; needs a way in fs-forms-run, then `WindowPending` becomes a real question (card for the forms repo).
 - [ ] First start: after `me.create`, the name comes as `person.profile.create describes=me` (optional chain of the profile-name form); not built here.
 - [ ] `fs-starter me --only-modules DIR --name NAME`: a process-level test with a fake `person` module (the real `person.me.create` with its `name` argument over the socket); today only fakes of the door are tested.
