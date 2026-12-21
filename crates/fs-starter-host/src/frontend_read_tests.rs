@@ -54,6 +54,29 @@ fn the_choice_of_the_program_is_read() {
     assert_eq!(got.as_deref(), Some("board"));
 }
 
+/// The installer has no key of its own: `fs.shell.frontend` of the program `installer` is its choice (frontends `installer` and
+/// `installer-simple`), the reader is `stored` over the program's settings, and `StoredPreference` turns it into the frontend that opens.
+#[test]
+fn the_installer_choice_is_read_and_opens_the_simple_frontend() {
+    let store = MemoryStore::default();
+    let installed = ["installer", "installer-simple"];
+    assert_eq!(stored(&open(&store, "installer", &installed)), None);
+    put(
+        &store,
+        &Scope::Program(ProgramName::new("installer").expect("program")),
+        "installer-simple",
+    );
+    let got = stored(&open(&store, "installer", &installed));
+    assert_eq!(got.as_deref(), Some("installer-simple"));
+    let program = fs_starter::ProgramName::parse("installer").expect("program");
+    let fixed = Fixed(Some("installer-simple"));
+    let id = StoredPreference::new(&fixed, Vec::new()).frontend(&program);
+    assert_eq!(
+        id.as_ref().map(FrontendId::as_str),
+        Some("installer-simple")
+    );
+}
+
 #[test]
 fn the_choice_of_one_program_is_not_the_choice_of_another() {
     let store = MemoryStore::default();
