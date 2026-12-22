@@ -46,7 +46,7 @@ impl Seat {
     fn host(&self, says: &str, code: i32) -> PathBuf {
         let file = self.root.path().join("bin").join("fs-object-host");
         let script = format!(
-            "#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then echo \"{says}\"; exit {code}; fi\necho \"$@\" > {}\n",
+            "#!/bin/sh\nif [ \"$1\" = \"--version\" ]; then if [ -n \"$CARGO_MANIFEST_DIR\" ] || [ \"$PATH\" != \"/usr/bin:/bin\" ]; then echo \"fs-object-host 0.0.1\"; else echo \"{says}\"; fi; exit {code}; fi\necho \"$@\" > {}\n",
             self.out().display()
         );
         std::fs::write(&file, script).unwrap();
@@ -162,7 +162,10 @@ fn a_host_outside_the_system_places_is_refused() {
     let me = std::fs::metadata(other.path()).unwrap().uid();
     // the places know only `other`: the folder of the host is outside them
     s.seat.places = SystemPlaces::for_test(vec![other.path().to_path_buf()], me);
-    let known = s.known(&s.module(&host_key(">= 0.1"), false));
+    let folder = s.module(&host_key(">= 0.1"), false);
+    let v = Version::new(0, 1, 0);
+    // bundled: only the host file is asked for a system place here
+    let known = Known::in_folder_seen("task", v.clone(), v, &folder, false, &s.seat).unwrap();
     assert_eq!(known.service(), Err("not-system"));
     assert!(!s.out().exists());
 }
@@ -205,4 +208,35 @@ fn a_module_with_the_key_and_a_service_file_is_refused_as_ambiguous() {
     let known = s.known(&s.module(&host_key(">= 0.1"), true));
     assert_eq!(known.service(), Err("host-and-service"));
     assert!(!s.out().exists());
+}
+
+#[test]
+fn the_version_question_does_not_see_the_environment_of_the_starter() {
+    // cargo sets CARGO_MANIFEST_DIR in this process; the fake says 0.0.1 when it sees it or another PATH than the fixed one
+    let s = Seat::new();
+    s.host("fs-object-host 0.9.0", 0);
+    let known = s.known(&s.module(&host_key(">= 0.4"), false));
+    assert!(known.service().is_ok());
+}
+
+#[test]
+fn a_packaged_module_folder_outside_the_system_places_is_refused_and_nothing_is_started() {
+    let s = Seat::new();
+    s.host("fs-object-host 0.9.0", 0);
+    let other = Seat::new();
+    let folder = other.module(&host_key(">= 0.1"), false);
+    let known = s.known(&folder); // `s` knows only its own root
+    assert_eq!(known.service(), Err("folder-not-system"));
+    assert!(parts(&known, &Limits::default()).is_err());
+    assert!(!s.out().exists());
+}
+
+#[test]
+fn a_symlinked_module_folder_is_refused() {
+    let s = Seat::new();
+    s.host("fs-object-host 0.9.0", 0);
+    let real = s.module(&host_key(">= 0.1"), false);
+    let link = s.root.path().join("modules").join("linked");
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    assert_eq!(s.known(&link).service(), Err("symlink"));
 }

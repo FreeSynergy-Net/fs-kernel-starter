@@ -20,7 +20,7 @@ fn cause(text: &str) -> String {
 #[test]
 fn the_real_task_file_is_read_and_known_as_task() {
     let set = parse(TASK, "task").expect("a kinds-only sheet module is a module");
-    assert!(set.items.is_empty());
+    assert_eq!(set.items.len(), 0);
     assert_eq!(set.module, "task");
     // the same file, from a folder, as the host reads the modules
     let mut registry = Registry::new();
@@ -43,7 +43,7 @@ fn the_real_task_file_is_read_and_known_as_task() {
 
 #[test]
 fn a_malformed_kinds_is_refused_with_its_own_cause() {
-    for bad in [r#""x""#, "7", r#"[1]"#, "{}", "null"] {
+    for bad in [r#""x""#, "7", "[1]", "{}", "null"] {
         let text = format!(
             r#"{{"module":"task","version":"0.1.0","contract":"task","contract_version":"0.1.0","scope":"own-contract","commands":[],"kinds":{bad}}}"#
         );

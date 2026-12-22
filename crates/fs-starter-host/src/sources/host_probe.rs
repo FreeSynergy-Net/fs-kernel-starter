@@ -14,7 +14,13 @@ use super::host_package::HostPackage;
 /// # Errors
 /// `host-unreadable`: it did not start, did not end in time (it is ended), ended with a code other than 0, or printed no text.
 pub(super) fn ask_version(file: &Path, package: &HostPackage) -> Result<String, &'static str> {
-    let mut child = Command::new(file)
+    let (within, cap) = package.limits();
+    let mut command = Command::new(file);
+    // the starter's environment is not handed on (a variable of the person must not change what the host says); Windows needs its own
+    // variables to start a program at all
+    #[cfg(unix)]
+    command.env_clear().env("PATH", package.probe_path);
+    let mut child = command
         .arg(package.version_arg)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -22,13 +28,12 @@ pub(super) fn ask_version(file: &Path, package: &HostPackage) -> Result<String, 
         .spawn()
         .map_err(|_| "host-unreadable")?;
     let out = child.stdout.take().ok_or("host-unreadable")?;
-    let cap = package.version_bytes;
     let reader = std::thread::spawn(move || {
         let mut buf = Vec::new();
         let _ = out.take(cap as u64).read_to_end(&mut buf);
         buf
     });
-    let limit = Instant::now() + Duration::from_millis(package.version_ms);
+    let limit = Instant::now() + within;
     let status = loop {
         match child.try_wait() {
             Ok(Some(s)) => break s,

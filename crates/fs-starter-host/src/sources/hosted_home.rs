@@ -122,6 +122,10 @@ impl ModuleHome for HostedHome {
         if std::fs::symlink_metadata(&self.folder).is_ok_and(|m| m.file_type().is_symlink()) {
             return Err("symlink");
         }
+        // the folder is handed to the host as `--modules`: a packaged module's folder passes the same system check as a service file
+        if self.packaged && self.seat.places.check(&self.folder).is_err() {
+            return Err("folder-not-system");
+        }
         if self.has_service_file(suffix) {
             return Err("host-and-service");
         }

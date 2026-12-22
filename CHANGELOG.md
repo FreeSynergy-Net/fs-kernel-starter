@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Changed (behaviour; AI-written, Claude Sonnet 5.5, c13): the reader of `catalog/commands.json` refuses a `kinds` that is not a list of objects (cause `kinds`; an empty list stays valid, as for `commands`); the registry lists every module it took in, also one without a command (`Registry::modules()`, `ModuleRow`); the starter serves a sheet module through the host program (`HostedHome`, catalog key `host`); `--list-refusals` prints the refused module folders with their causes; the host probe runs without the starter's environment.
+
 ## 0.15.6
 
 - Changed (behaviour; AI-written, Claude Sonnet 5.5, c1): the reader of `catalog/commands.json` takes `version` and `scope` as optional (absent is accepted and the contract version is shown as the version; present they are checked as before), and accepts an EMPTY `commands` list as a sheet-only module (valid, zero commands; a `commands` that is not a list is still refused). A help `text` that is neither a text-object name nor an inline `{en, de}` map (or a map without both languages) is refused as `command-help`, never guessed. The old inline map is one separate TEMPORARY branch (`registry/read_inline_help.rs`), to be deleted in the pin-wave bundle in which the ten old-shape modules (person, settings, catalog, capture, event, files, group, packages, planning, recipe) regenerate their `commands.json` (card in CHECKLIST.md; `tests/old_shape_modules.rs` guards it). The modules `workflow` and `task` are read.

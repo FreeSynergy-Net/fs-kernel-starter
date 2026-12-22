@@ -701,6 +701,8 @@ Open items for 0.7.0 stay `[ ]` until the 0.7.0 branch has landed.
 - [ ] Fail closed (Advisor 2's must): the SIGNED catalog entry of the package grants the module name(s) it may serve (`module`, `served-by = "fs-object-host"`, `requires = "fs-object-host >= 0.2"`); the sheet names its module too; a host starts only when the two are EQUAL. A mismatch, a name claimed by two packages, or a RESERVED name (native modules: vault, account, person, every module with its own binary; the list is catalog DATA, not code) means no start, with a visible starter problem and its reason (text object).
 - [ ] Kit rows: host version too old, name mismatch, reserved name, two packages with one name. Plan after interfaces 0.8.0 and the S4 push. Owner: c6 (words: manifest c7, catalog c3).
 
+- [ ] 22.12.2026 The version of the host (`fs-object-host --version`) is asked once per starter run and cached in `HostedHome`: a host updated while the starter runs stays at the old answer until the next start. Decide whether the update watch (`update/hook.rs`) should drop it.
+
 ## MCP bridge wiring (order M1b, 21.12.2026; branch `unreviewed/c1-mcp-wire`)
 
 - [ ] 21.12. DEV-ONLY: release fs-connection-mcp and take the registry version before landing (workspace `Cargo.toml` block `DEV-ONLY BLOCK`, git by rev 3a92015f today; delete the block then).
