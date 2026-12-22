@@ -89,7 +89,7 @@ fn declared_commands_carry_kind_effect_audience_and_params() {
 #[test]
 fn a_folder_that_is_not_there_offers_nothing() {
     let none = catalog(Path::new("/nonexistent-mcp-folder"), &SecretNames::new()).commands();
-    assert!(none.is_empty());
+    assert_eq!(none.len(), 0, "nothing is offered");
 }
 
 struct Counting {

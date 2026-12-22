@@ -19,6 +19,8 @@ use fs_starter::{
 use fs_starter::{InterfaceVersion, StarterCode, keys};
 use fs_types::coded::Coded;
 
+use crate::mcp_wiring as wiring;
+
 /// The host as a "program" for the library: it has a name and a version, no server and no frontends of its own.
 struct HostProgram {
     name: ProgramName,
@@ -83,48 +85,6 @@ impl StartHook for NoopHook {
     fn after_end(&self, _cx: &StartCx<'_>, _ended: &Ended) {}
     fn resume_token(&self, _cx: &StartCx<'_>) -> Option<ResumeToken> {
         None
-    }
-}
-
-/// What the host hands to `Parts` for MCP: nothing in the window build (MCP off, no entry); with the feature `mcp` the adapters of the bridge.
-#[cfg(feature = "mcp")]
-mod wiring {
-    use fs_starter::{McpEntry, McpOff, McpSwitch};
-
-    use crate::mcp_adapters::{McpWiring, ServiceFlag};
-
-    pub(super) struct Wiring(Option<McpWiring<ServiceFlag>>);
-
-    pub(super) fn standard() -> Wiring {
-        Wiring(McpWiring::standard())
-    }
-
-    pub(super) fn entry(w: &Wiring) -> Option<&dyn McpEntry> {
-        w.0.as_ref().map(|w| w.entry() as &dyn McpEntry)
-    }
-
-    pub(super) fn switch(w: &Wiring) -> &dyn McpSwitch {
-        w.0.as_ref()
-            .map_or(&McpOff as &dyn McpSwitch, |w| w.switch() as &dyn McpSwitch)
-    }
-}
-
-#[cfg(not(feature = "mcp"))]
-mod wiring {
-    use fs_starter::{McpEntry, McpOff, McpSwitch};
-
-    pub(super) struct Wiring;
-
-    pub(super) fn standard() -> Wiring {
-        Wiring
-    }
-
-    pub(super) fn entry(_: &Wiring) -> Option<&dyn McpEntry> {
-        None
-    }
-
-    pub(super) fn switch(_: &Wiring) -> &dyn McpSwitch {
-        &McpOff
     }
 }
 
