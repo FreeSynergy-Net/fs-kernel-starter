@@ -2012,16 +2012,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "fracindex"
-version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c99752c09ac7ea07d49db61bfe85e35ff5415c679b38bc6aeef8d5252ad0954c"
-dependencies = [
- "rand 0.10.4",
- "smallvec",
-]
-
-[[package]]
 name = "freedesktop_entry_parser"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2977,65 +2967,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "fs-lib-rank"
-version = "0.1.0"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "3fe88a8b246ab30a4190cb6717268cf9f10b69a06e9fec5a2fc9fba002cb6b6c"
-dependencies = [
- "fracindex",
- "thiserror 2.0.21",
-]
-
-[[package]]
 name = "fs-module"
 version = "0.7.8"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
 checksum = "35cefb1037a2bad0522872b140a967253627bb90b9dd15a56621ec6c8c35818e"
 dependencies = [
  "fs-kernel-module",
-]
-
-[[package]]
-name = "fs-modules-planning"
-version = "0.7.2"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "889a7f2f74685e9c859f6224c7e7449f62e9a120bf1b991c805952b913570300"
-dependencies = [
- "async-trait",
- "capnp",
- "capnp-rpc",
- "fs-interfaces",
- "fs-kernel-decision 0.7.18",
- "fs-kernel-service-kit",
- "fs-kernel-service-shell",
- "fs-module",
- "fs-modules-planning-client",
- "fs-objects 0.2.1",
- "fs-person-service",
- "fs-rpc 0.7.1",
- "fs-tasks-core",
- "fs-tasks-sample",
- "fs-types 0.1.21",
- "jiff 0.2.46",
- "serde_json",
- "tokio",
- "uuid",
-]
-
-[[package]]
-name = "fs-modules-planning-client"
-version = "0.7.2"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "a962660d3c5f19fd55e55320e5ab79dbee9a18a24c49f551a1529c41a113006a"
-dependencies = [
- "capnp",
- "capnp-rpc",
- "fs-interfaces",
- "fs-jscalendar",
- "fs-rpc 0.7.1",
- "fs-types 0.1.21",
- "serde_json",
- "tokio",
 ]
 
 [[package]]
@@ -3402,8 +3339,6 @@ dependencies = [
  "fs-kernel-interfaces 0.7.18",
  "fs-kernel-registry 0.7.18",
  "fs-module",
- "fs-modules-planning",
- "fs-objects 0.2.1",
  "fs-person-service",
  "fs-rpc 0.10.0",
  "fs-rpc 0.7.1",
@@ -3411,7 +3346,6 @@ dependencies = [
  "fs-settings",
  "fs-settings-rpc 0.11.1 (registry+https://github.com/FreeSynergy-Net/fs-crates)",
  "fs-starter",
- "fs-tasks-core",
  "fs-trusted-path 0.7.1",
  "fs-types 0.1.21",
  "futures",
@@ -3428,39 +3362,6 @@ dependencies = [
  "toml 0.8.23",
  "wgpu",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "fs-tasks-core"
-version = "0.7.2"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "5e3c0c061b75c6b5724b8036ce859cb9e48db4116977badf23c76f87086ae80f"
-dependencies = [
- "async-trait",
- "chrono",
- "fs-interfaces",
- "fs-jscalendar",
- "fs-lib-rank",
- "fs-objects 0.2.1",
- "fs-types 0.1.21",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "tokio",
- "toml 0.8.23",
- "uuid",
-]
-
-[[package]]
-name = "fs-tasks-sample"
-version = "0.7.2"
-source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "acfc01e88bc566079523dc14c85b9f2e5ffd6926b5d4adf260e3030f31b153a9"
-dependencies = [
- "chrono",
- "fs-person-directory",
- "fs-tasks-core",
- "fs-types 0.1.21",
 ]
 
 [[package]]

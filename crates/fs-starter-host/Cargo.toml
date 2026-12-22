@@ -137,12 +137,9 @@ git = "https://github.com/FreeSynergy-Net/fs-module-setting"
 tag = "v0.11.1"
 version = "0.11.1"
 
-# The real planning service in this process (Unix only: its tests use a Unix socket); every library on the same tag as above (one source each).
+# Test support (Unix only).
 [target.'cfg(unix)'.dev-dependencies]
 fs-trusted-path = { version = "0.7.0", registry = "freesynergy", features = ["test-support"] }
-fs-modules-planning = { version = "0.7.2", registry = "freesynergy" }
-fs-tasks-core = { version = "0.7.2", registry = "freesynergy" }
-fs-objects = { version = "0.2.1", registry = "freesynergy", features = ["testing"] }
 
 # RPM (cargo-generate-rpm, built by the release CI only). The package is called `fs-starter` (the host crate keeps its name) and replaces the
 # earlier `fs-starter-host` package; nothing requires the old name (checked: fs-tasks 0.0.10 and fs-blueprint require only `fs-starter`).

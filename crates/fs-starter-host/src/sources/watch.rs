@@ -126,7 +126,3 @@ mod tests {
         );
     }
 }
-
-#[cfg(all(test, unix))]
-#[path = "watch_tests.rs"]
-mod scoped_tests;

@@ -62,8 +62,6 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         // so the lock also holds the registry copy 0.6.7, reached ONLY through the person service (a dev-dependency of the host tests).
         ("fs-trusted-path", vec![reg("0.6.7"), reg("0.7.1")]),
         ("fs-kernel-service-kit", vec![reg("0.7.1")]),
-        ("fs-modules-planning", vec![reg("0.7.2")]),
-        ("fs-tasks-core", vec![reg("0.7.2")]),
         ("fs-person", vec![reg("0.7.2")]),
         ("fs-person-service", vec![reg("0.7.2")]),
         // `fs-setting-service` is not served (it reads catalog/ outside its crate): the dev-dependency of the scaffold test is the tag v0.11.1, and
