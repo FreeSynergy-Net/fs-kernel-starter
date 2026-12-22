@@ -10,7 +10,7 @@ permissions:
   packages: write
 jobs:
   release:
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@1784dac791d64527ac885ef7167a63de67a3558a
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@deddd40e29cc41aa6cffa1a57aa3fcb2d1212740
     with:
       # `fs-starter` is the host binary of the package `fs-starter-host` (the library `fs-starter` has none).
       binaries: fs-starter

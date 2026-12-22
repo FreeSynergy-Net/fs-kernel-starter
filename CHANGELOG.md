@@ -4,6 +4,10 @@ Version = tag.
 
 ## Unreleased
 
+## 0.15.4
+
+- Fixed (release; AI-written, Claude Sonnet 5.5, c6): for kind app the Windows release builds the zip (now with the shipped files) and the MSI, no NSIS setup.exe (decision B: it installed only the binary into a folder of its own and could not pass `--check-shipped`). The callers pin fs-tool-release deddd40e. Code unchanged.
+
 ## 0.15.3
 
 - Fixed (release; AI-written, Claude Sonnet 5.5, c6): 0.15.2 shipped a Windows MSI built by an action that still lacked the shipped description files, because the pins of the called workflow files were one round old. The callers now pin fs-tool-release 1784dac7 (pin round 5: every step of the chain holds the MSI fix). Code unchanged; 0.15.2 stays as a tag with a red release run.
