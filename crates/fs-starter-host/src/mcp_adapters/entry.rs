@@ -7,8 +7,9 @@
 use std::sync::Arc;
 
 use fs_connection_mcp::{
-    ActorName, Allowed, DenyKinds, Entry, Failure as BridgeFailure, McpEntryGate, McpGate,
-    RefusalCode, Voucher,
+    ActorName, Allowed, DenyKinds, Entry, Failure as BridgeFailure, HostProvided, ListFault,
+    McpEntryGate, McpGate, RefusalCode, RouteTable, SeatDoor, SeatLink, SecretNames,
+    SocketSeatLink, Voucher,
 };
 use fs_starter::{
     ActorName as StarterActor, Exit, Failure, McpEntry, StarterCode, SystemPlaces, keys,
@@ -16,12 +17,19 @@ use fs_starter::{
 use fs_types::coded::Coded;
 
 use super::catalog::DeclaredCatalog;
-use super::door::{SeatDoor, SeatLink};
 use super::ledger::FileLedger;
-use super::routes::Routes;
-use super::secrets::SecretNames;
-use super::socket_link::SocketSeatLink;
 use super::switch::{McpFlag, ServiceFlag, SettingsSwitch};
+
+/// The allow list of the profile `seat.ai.reader` as the starter ships it (`data/mcp-allow-list.toml`, built in, never a path): `workflow.list`
+/// and never `form.read` (the door never clears it for an AI seat). The bridge crate's own shipped list is empty; this is the site's list.
+///
+/// # Errors
+/// [`ListFault`] only when the shipped file is damaged (the entry is then missing: fail closed).
+pub fn shipped_allow_list() -> Result<Allowed, ListFault> {
+    Allowed::from_host(&HostProvided::new(include_str!(
+        "../../data/mcp-allow-list.toml"
+    )))
+}
 
 /// The entry of the starter: the bridge, asked with the actor of `--as`.
 pub struct StarterEntry(McpEntryGate);
@@ -77,7 +85,7 @@ impl<F: McpFlag + Clone + Send + Sync + 'static> McpWiring<F> {
             Arc::new(catalog),
             Arc::new(SeatDoor::new(link, secrets)),
             Arc::new(SettingsSwitch::over(flag.clone())),
-            Arc::new(Allowed::shipped().ok()?),
+            Arc::new(shipped_allow_list().ok()?),
             Arc::new(DenyKinds::shipped().ok()?),
             Arc::new(ledger),
         );
@@ -114,13 +122,13 @@ impl McpWiring<ServiceFlag> {
     #[must_use]
     pub fn standard() -> Option<Self> {
         let secrets = SecretNames::new();
-        let routes = Routes::new();
+        let routes = RouteTable::new();
         let places = SystemPlaces::standard();
         Self::with(
             &ServiceFlag,
             DeclaredCatalog::standard(&places, secrets.clone()).with_routes(routes.clone()),
             secrets,
-            Arc::new(SocketSeatLink::standard(routes)),
+            Arc::new(SocketSeatLink::standard(Arc::new(routes))),
             FileLedger::standard()?,
             voucher_of_process()?,
         )

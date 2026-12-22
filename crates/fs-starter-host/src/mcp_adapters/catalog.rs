@@ -19,10 +19,10 @@ use fs_starter::SystemPlaces;
 use fs_types::CheckedName as _;
 use semver::Version;
 
-use super::routes::{Route, Routes};
-use super::secrets::SecretNames;
 use crate::registry::{Registry, SystemPackaged};
 use crate::sources::declared::{read_commands, read_entries};
+use fs_connection_mcp::SecretNames;
+use fs_connection_mcp::{Route, RouteTable};
 
 /// The word of a parameter type that marks a secret field (the basic type `secret`).
 const SECRET: &str = "secret";
@@ -33,7 +33,7 @@ pub struct DeclaredCatalog {
     system: Option<PathBuf>,
     places: SystemPlaces,
     secrets: SecretNames,
-    routes: Routes,
+    routes: RouteTable,
 }
 
 impl DeclaredCatalog {
@@ -62,13 +62,13 @@ impl DeclaredCatalog {
             system,
             places,
             secrets,
-            routes: Routes::new(),
+            routes: RouteTable::new(),
         }
     }
 
     /// The same catalog that also fills `routes` (the module and form of each read command, for the seat link).
     #[must_use]
-    pub fn with_routes(mut self, routes: Routes) -> Self {
+    pub fn with_routes(mut self, routes: RouteTable) -> Self {
         self.routes = routes;
         self
     }

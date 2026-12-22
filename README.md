@@ -16,7 +16,7 @@ Test data (`--sample-data`, `crates/fs-starter-host/src/sources/sample/`): only 
 
 ## MCP bridge: honest limit
 
-`fs-starter mcp --as <actor>` (cargo feature `mcp`) reads through a seat that is narrowed to the AI (a bot of the person, read-only, cleared only by the read words of `seat.ai.reader`). A process of the same operating-system user can skip the narrowing and connect to the module's socket as the person: the narrowing is attribution, not a boundary. The boundary is one operating-system user per process (V1 gate).
+`fs-starter mcp --as <actor>` (cargo feature `mcp`) reads through a seat that is narrowed to the AI (a bot of the person, read-only, cleared only by the read words of `seat.ai.reader`; the shipped list names `workflow.list`, never `form.read`, and no write word). A narrowing that is refused ends the call: the bridge never reads with the person's own client. A process of the same operating-system user can skip the narrowing and connect to the module's socket as the person: the narrowing is attribution, not a boundary. The boundary is one operating-system user per process (V1 gate). Until then this is attribution, a bounded card (BOUND), and the bridge writes nothing (MCP-2 later).
 
 ## Code signing policy
 

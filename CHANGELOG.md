@@ -4,7 +4,7 @@ Version = tag.
 
 ## Unreleased
 
-- MCP bridge (feature `mcp`, order M1b part 2): the production seat link is now `SocketSeatLink` (narrows the connection to the AI with `narrowToAi`, fs-rpc 0.10.0 as the renamed dependency `fs-rpc-seat`, and reads the read command through the narrowed client; refused narrowing = refused call, never a person seat). `NoSeatLink` stays for tests. fs-interfaces >= 0.7.15. Written with AI help, Claude Sonnet 5.5.
+- MCP bridge (feature `mcp`, order M1b part 2): the seat link is the bridge crate's `SocketSeatLink` (fs-connection-mcp rev 3a92015f; it narrows the connection to the AI with `narrowToAi` and reads through the narrowed client only; a refused narrowing is a refused call, never a person seat). The starter's own copies of the seat link, routes, secret names and door adapter are removed. The allow list of `seat.ai.reader` is shipped data (`data/mcp-allow-list.toml`: `workflow.list`, never `form.read`). Written with AI help, Claude Sonnet 5.5.
 
 ## 0.15.5
 

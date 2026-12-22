@@ -9,12 +9,11 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use fs_connection_mcp::{
     ActorName, AiActor, Allowed, Arguments, Audience, Catalog, CommandKey, DenyKinds, Effect,
-    FieldName, McpGate, ParamName, RefusalCode, Switch, Voucher,
+    FieldName, LinkAnswer, LinkFault, McpGate, NoSeatLink, ParamName, RefusalCode, RouteTable,
+    Routes, SeatDoor, SeatLink, SecretNames, Switch, Voucher,
 };
 use fs_starter::SystemPlaces;
-use fs_starter_host::mcp_adapters::{
-    DeclaredCatalog, FileLedger, LinkAnswer, LinkFault, Routes, SeatDoor, SeatLink, SecretNames,
-};
+use fs_starter_host::mcp_adapters::{DeclaredCatalog, FileLedger};
 use serde_json::{Value, json};
 
 const GROUP: &str = include_str!("data/group-v0.2.1/catalog/commands.json");
@@ -248,7 +247,6 @@ fn a_ledger_that_cannot_be_written_refuses_the_call_and_the_door_is_not_reached(
 
 #[test]
 fn without_a_seat_link_every_call_is_refused_no_seat() {
-    use fs_starter_host::mcp_adapters::NoSeatLink;
     let dir = modules(false);
     let secrets = SecretNames::new();
     let gate = McpGate::new(
@@ -274,7 +272,7 @@ fn a_read_command_is_routed_to_the_form_of_its_kind_and_a_write_is_not() {
         r#"[ { "name": "groups", "version": "1.2", "type": "Group", "map": { "title": "name" }, "fields": { "name": "text" } } ]"#,
     )
     .expect("forms");
-    let routes = Routes::new();
+    let routes = RouteTable::new();
     let _all = catalog(dir.path(), &SecretNames::new())
         .with_routes(routes.clone())
         .commands();

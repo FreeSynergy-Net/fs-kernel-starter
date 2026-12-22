@@ -18,7 +18,7 @@ process = []
 linked = []
 # The MCP bridge (CUT-mcp-bridge, order M1b): the adapters of `src/mcp_adapters/` and the server crate `fs-connection-mcp` (rmcp, schemars). OFF by default:
 # the window build must not hold rmcp or schemars (`tests/mcp_not_in_window.rs` checks `cargo tree`). `fs-starter mcp --as <actor>` is always its own process.
-mcp = ["dep:fs-connection-mcp", "dep:fs-rpc-seat"]
+mcp = ["dep:fs-connection-mcp"]
 # TESTS ONLY, NEVER FOR RELEASE (security): the window can be attested as an installed program BY NAME (`Registered::window_attested_as`). Only
 # [dev-dependencies] and this entry may name it; never `default`, never a [dependencies] edge, never the binary. Gate: `crates/fs-starter/tests/test_support_gate.rs`
 # (K1, red on any such place); the release job also checks the shipped graph (CHECKLIST.md).
@@ -41,9 +41,6 @@ fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", ta
 # The test data of `--sample-data` (a `SampleModule` made from the description, held in this process; ADR: sample data are a module). Same repo and tag as fs-forms-run (one source).
 fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.18.0", version = "0.18.0" }
 toml = "0.8"
-# The seat link of the MCP bridge (`narrowToAi`, fs-rpc 0.10.0) is the ONLY user of fs-rpc 0.10.0: fs-forms-run (git tag v0.17.1 and v0.18.0) asks for fs-rpc ^0.7.0, so the
-# window stays on 0.7 and this one is a renamed second copy (cargo allows both; no type of it crosses into the window code). ENDS when forms ask for fs-rpc 0.10: then rename back (CHECKLIST.md).
-fs-rpc-seat = { package = "fs-rpc", version = "0.10.0", registry = "freesynergy", optional = true }
 # The MCP bridge crate (optional, feature `mcp`); its source is the DEV-ONLY block of the workspace `Cargo.toml`.
 fs-connection-mcp = { workspace = true, optional = true }
 # The one reader of module versions (`Version`), already in the lock; ranges are `fs_types::interface::InterfaceReq`.
@@ -119,7 +116,9 @@ fs-interfaces = { version = "0.7.15", registry = "freesynergy", features = ["fak
 # The tests use `SystemPlaces::for_test` (the feature only here: a program never builds its own circle of trust).
 fs-starter = { path = "../fs-starter", version = "0.15.5", features = ["test-support"] }
 tempfile = "3"
-# The real door of a module (`Guarded`, in fs-rpc 0.10.0 = the renamed `fs-rpc-seat`) and the traits of a module it wraps, for `tests/mcp_seat_link.rs`.
+# The real door of a module (`Guarded`, fs-rpc 0.10.0, the version the bridge crate speaks; the window stays on 0.7, so this is a renamed second copy, TESTS ONLY). ENDS when the bridge crate and the window move to one fs-rpc.
+fs-rpc-seat = { package = "fs-rpc", version = "0.10.0", registry = "freesynergy" }
+# The real door of a module (`Guarded`) and the traits of a module it wraps, for `tests/mcp_seat_link.rs`.
 fs-kernel-interfaces = { version = "0.7.15", registry = "freesynergy" }
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }

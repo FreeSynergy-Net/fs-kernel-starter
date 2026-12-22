@@ -1,0 +1,5 @@
+# Permit profile `seat.ai.reader`, the starter's shipped allow list: the READ command keys an AI actor may see and call over the MCP bridge.
+# Shipped data, built in; never read from a path (an AI of the same operating system user could edit any user-writable file).
+# `workflow.list` is the first word (proof of MCP-1). Never list `form.read`: it opens EVERY form of a module, so the door never clears it for an AI seat.
+profile = "seat.ai.reader"
+commands = ["workflow.list"]
