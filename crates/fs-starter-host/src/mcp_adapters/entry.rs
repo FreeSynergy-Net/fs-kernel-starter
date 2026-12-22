@@ -7,9 +7,8 @@
 use std::sync::Arc;
 
 use fs_connection_mcp::{
-    ActorName, Allowed, DenyKinds, Entry, Failure as BridgeFailure, HostProvided, ListFault,
-    McpEntryGate, McpGate, RefusalCode, RouteTable, SeatDoor, SeatLink, SecretNames,
-    SocketSeatLink, Voucher,
+    ActorName, Allowed, DenyKinds, Entry, Failure as BridgeFailure, ListFault, McpEntryGate,
+    McpGate, RefusalCode, RouteTable, SeatDoor, SeatLink, SecretNames, SocketSeatLink, Voucher,
 };
 use fs_starter::{
     ActorName as StarterActor, Exit, Failure, McpEntry, StarterCode, SystemPlaces, keys,
@@ -20,15 +19,13 @@ use super::catalog::DeclaredCatalog;
 use super::ledger::FileLedger;
 use super::switch::{McpFlag, ServiceFlag, SettingsSwitch};
 
-/// The allow list of the profile `seat.ai.reader` as the starter ships it (`data/mcp-allow-list.toml`, built in, never a path): `workflow.list`
-/// and never `form.read` (the door never clears it for an AI seat). The bridge crate's own shipped list is empty; this is the site's list.
+/// The allow list of the profile `seat.ai.reader` as `fs-connection-mcp` ships it (`data/allow-list.toml`, built in, never a path): `workflow.list`
+/// and never `form.read` (the door never clears it for an AI seat).
 ///
 /// # Errors
 /// [`ListFault`] only when the shipped file is damaged (the entry is then missing: fail closed).
 pub fn shipped_allow_list() -> Result<Allowed, ListFault> {
-    Allowed::from_host(&HostProvided::new(include_str!(
-        "../../data/mcp-allow-list.toml"
-    )))
+    Allowed::shipped()
 }
 
 /// The entry of the starter: the bridge, asked with the actor of `--as`.

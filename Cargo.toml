@@ -10,12 +10,8 @@ license = "MIT OR Apache-2.0"
 rust-version = "1.95"
 repository = "https://github.com/FreeSynergy-Net/fs-starter"
 
-# ===== DEV-ONLY BLOCK (begin) =====
-# `fs-connection-mcp` (the MCP bridge, order M1b) is not on the registry yet: git by rev (main 3a92015f). It is used ONLY by the cargo feature `mcp` of
-# fs-starter-host (off by default). BEFORE LANDING: release fs-connection-mcp, take the registry version here, delete this block (CHECKLIST.md).
 [workspace.dependencies]
-fs-connection-mcp = { git = "https://github.com/FreeSynergy-Net/fs-connection-mcp", rev = "3a92015f41a2992ea236a5b6593a9dfdcdc947bd", version = "0.0.1" }
-# ===== DEV-ONLY BLOCK (end) =====
+fs-connection-mcp = { version = "0.0.1", registry = "freesynergy" }
 
 # WHAT IS PATCHED AND WHY: forms (fs-kernel-forms v0.18.0) and components (fs-kernel-components v0.12.1) are git-by-tag dependencies, because
 # their Blinc-based crates are not in the registry (forms: not served at all; components: only words, mf2, commands, fs-settings, ... are, not the form and styles crates).

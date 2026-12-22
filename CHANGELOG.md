@@ -4,7 +4,7 @@ Version = tag.
 
 ## Unreleased
 
-- MCP bridge (feature `mcp`, order M1b part 2): the seat link is the bridge crate's `SocketSeatLink` (fs-connection-mcp rev 3a92015f; it narrows the connection to the AI with `narrowToAi` and reads through the narrowed client only; a refused narrowing is a refused call, never a person seat). The starter's own copies of the seat link, routes, secret names and door adapter are removed. The allow list of `seat.ai.reader` is shipped data (`data/mcp-allow-list.toml`: `workflow.list`, never `form.read`). Written with AI help, Claude Sonnet 5.5.
+- MCP bridge (feature `mcp`, order M1b part 2): the seat link is the bridge crate's `SocketSeatLink` (fs-connection-mcp rev 3a92015f; it narrows the connection to the AI with `narrowToAi` and reads through the narrowed client only; a refused narrowing is a refused call, never a person seat). The starter's own copies of the seat link, routes, secret names and door adapter are removed. The allow list of `seat.ai.reader` is shipped data (the bridge crate's shipped `data/allow-list.toml`: `workflow.list`, never `form.read`). Written with AI help, Claude Sonnet 5.5.
 
 ## 0.15.5
 
