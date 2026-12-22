@@ -5,7 +5,7 @@
 //! Pattern: Adapter (the wire text of a record in, the `RevisionToken` object out) - parse, don't validate: the check sits here, once.
 
 use fs_forms_run::RevisionToken;
-use fs_interfaces::formsource_capnp::record_view;
+use fs_kernel_interfaces::formsource_capnp::record_view;
 
 use super::answer::Limits;
 
@@ -52,7 +52,7 @@ pub(super) fn revisions(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use fs_interfaces::formsource_capnp::record_page;
+    use fs_kernel_interfaces::formsource_capnp::record_page;
 
     fn page(revisions: &[&str]) -> capnp::message::Builder<capnp::message::HeapAllocator> {
         let mut msg = capnp::message::Builder::new_default();

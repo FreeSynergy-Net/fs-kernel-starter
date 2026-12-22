@@ -3,7 +3,7 @@
 
 mod support;
 
-use fs_interfaces::object::LinkPlan;
+use fs_kernel_interfaces::object::LinkPlan;
 use support::inproc::is_up;
 use support::requires::{all, gone, module, need, window_with};
 

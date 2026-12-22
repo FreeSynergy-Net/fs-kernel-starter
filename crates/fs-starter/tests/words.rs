@@ -7,7 +7,7 @@ use fs_starter::{
     ActorName, FrontendId, InterfaceReq, InterfaceVersion, ProgramName, ResumeToken, StartWords,
     StarterCode, Version, Words, parse, parse_version,
 };
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 use support::{fid, os, text};
 
 fn usage_word(words: &[&str]) -> String {

@@ -4,7 +4,7 @@
 //! Pattern: Builder (the call written once, from one value) - the precondition is the opaque `RevisionToken` text, empty = none.
 
 use fs_forms_run::RevisionToken;
-use fs_interfaces::formsource_capnp::form_source::invoke_if_params;
+use fs_kernel_interfaces::formsource_capnp::form_source::invoke_if_params;
 
 /// What one `invokeIf` call carries (borrowed from the gesture).
 pub(super) struct IfCall<'a> {

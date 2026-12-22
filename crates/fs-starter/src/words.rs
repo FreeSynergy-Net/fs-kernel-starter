@@ -7,7 +7,7 @@
 use std::ffi::OsString;
 use std::path::PathBuf;
 
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 use crate::codes::{StarterCode, keys};
 use crate::names::{ActorName, FrontendId, ProgramName, ResumeToken};

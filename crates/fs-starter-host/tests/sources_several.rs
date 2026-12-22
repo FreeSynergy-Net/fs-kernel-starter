@@ -175,7 +175,7 @@ fn a_module_the_description_does_not_declare_is_never_started() {
 #[test]
 fn a_second_module_without_a_way_ends_the_start_before_anything_is_opened() {
     let s = installed(&["al5", "be5"]);
-    let plan = fs_interfaces::object::LinkPlan::read("be5=linked").unwrap();
+    let plan = fs_kernel_interfaces::object::LinkPlan::read("be5=linked").unwrap();
     let sources = declaring(&s, &["al5", "be5"]).linked_by(plan);
     let no = open(&sources, &[want(1, "al5"), want(2, "be5")])
         .err()

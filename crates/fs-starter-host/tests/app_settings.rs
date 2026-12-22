@@ -180,7 +180,7 @@ fn a_program_root_joins_and_a_linked_or_unreadable_file_is_listed() {
             format!(
                 "{l}:{}",
                 match c.clone().erase().param("cause") {
-                    Some(fs_types::coded::Param::Text(t)) => t.as_str(),
+                    Some(fs_kernel_types::coded::Param::Text(t)) => t.as_str(),
                     _ => "",
                 }
             )

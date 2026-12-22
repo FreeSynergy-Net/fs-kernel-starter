@@ -4,8 +4,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use fs_interfaces::module::Refusal;
-use fs_interfaces::object::{Keyed, LINKED, LinkPlan, PROCESS, Registry, Reply, Way};
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::object::{Keyed, LINKED, LinkPlan, PROCESS, Registry, Reply, Way};
 
 use super::{every_part_has_a_way, open_part};
 use crate::sources::opening::Opening;
@@ -97,7 +97,7 @@ fn the_second_way_is_not_tried_after_the_first_failed() {
 #[cfg(feature = "linked")]
 #[test]
 fn a_part_without_a_maker_is_absent_in_a_linked_build() {
-    use fs_interfaces::object::Registry as Makers;
+    use fs_kernel_interfaces::object::Registry as Makers;
     use fs_rpc::{CatalogFile, Made, Maker, Start};
 
     struct Only;

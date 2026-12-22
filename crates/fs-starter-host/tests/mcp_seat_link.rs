@@ -1,5 +1,5 @@
 #![cfg(all(feature = "mcp", unix))]
-//! The AI seat over a REAL door (MCP-1, order M1b part 2): a `Guarded` (fs-rpc 0.10.0, the dev-dependency `fs-rpc-seat`) around a tiny read-only
+//! The AI seat over a REAL door (MCP-1, order M1b part 2): a `Guarded` (fs-rpc 0.14.4, the same copy as the bridge crate) around a tiny read-only
 //! module is served on a socket in the target folder of the build (never `/tmp`). The whole bridge gate (`DeclaredCatalog` over a stock `workflow`
 //! module folder, the starter's shipped allow list, `SeatDoor`, `SocketSeatLink`) is the client. Rows: `workflow.list` over the bridge answers rows
 //! and strikes the secret field (the proof); narrowing is mandatory (a refused narrowing ends the call before any page); the narrowed client cannot

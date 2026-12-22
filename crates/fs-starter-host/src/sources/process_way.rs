@@ -14,8 +14,8 @@ use std::sync::Arc;
 
 use capnp::capability::Client;
 use fs_forms_run::Coded;
-use fs_interfaces::module::Refusal;
-use fs_interfaces::object::{Keyed, PROCESS, Reply, Way};
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::object::{Keyed, PROCESS, Reply, Way};
 use fs_rpc::{Hold, OnAttach, hold_calling};
 use futures::future::LocalBoxFuture;
 

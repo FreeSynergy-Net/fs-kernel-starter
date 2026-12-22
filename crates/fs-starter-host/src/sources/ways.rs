@@ -10,8 +10,8 @@
 use std::sync::Arc;
 
 use fs_forms_run::Coded;
-use fs_interfaces::module::Refusal;
-use fs_interfaces::object::{LinkPlan, Registry, Way};
+use fs_kernel_interfaces::module::Refusal;
+use fs_kernel_interfaces::object::{LinkPlan, Registry, Way};
 use fs_kernel_registry::Keyed as _;
 use fs_rpc::Hold;
 

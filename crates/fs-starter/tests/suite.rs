@@ -4,7 +4,7 @@ mod support;
 
 use std::collections::HashSet;
 
-use fs_conformance::{ErrorCode, Options, RuleId, Suite, message_key, prove, run};
+use fs_kernel_types_conformance::{ErrorCode, Options, RuleId, Suite, message_key, prove, run};
 use fs_starter::suite::{Bench, Outcome, StarterFixture, StarterSuite, SuiteCode, bench_mutants};
 use support::Demo;
 

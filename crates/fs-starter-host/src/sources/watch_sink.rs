@@ -5,7 +5,7 @@
 
 use std::rc::{Rc, Weak};
 
-use fs_interfaces::formsource_capnp::change_sink;
+use fs_kernel_interfaces::formsource_capnp::change_sink;
 
 use super::reply::change_of;
 use super::watch_resume::{ENDED, Watch};
@@ -38,7 +38,7 @@ impl change_sink::Server for Sink {
             .and_then(change_sink::ended_params::Reader::get_problem)
             .map_or(
                 ENDED,
-                fs_interfaces::common_capnp::problem::Reader::get_status,
+                fs_kernel_interfaces::common_capnp::problem::Reader::get_status,
             );
         if let Some(watch) = self.watch.upgrade() {
             watch.ended(self.generation, status);

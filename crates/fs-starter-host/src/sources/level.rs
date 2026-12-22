@@ -1,10 +1,10 @@
-//! The level gate of the host (`FormSource`, `fs_interfaces::forms`): levels are CUMULATIVE. A service that says a level `>=
+//! The level gate of the host (`FormSource`, `fs_kernel_interfaces::forms`): levels are CUMULATIVE. A service that says a level `>=
 //! FORM_SOURCE_MIN_LEVEL` is taken, the host works with `min(level, FORM_SOURCE_LEVEL)` (a newer service still works, only what the host
 //! knows is used); a service below the minimum is refused with the reason. Level 2 is what adds `invokeIf`, `revert`, `introduce` and `watch`.
 //!
 //! Pattern: Guard (a pure check before anything is used) + Strategy by level (the caller picks the way of level 1 or level 2).
 
-use fs_interfaces::forms::{FORM_SOURCE_LEVEL, FORM_SOURCE_MIN_LEVEL};
+use fs_kernel_interfaces::forms::{FORM_SOURCE_LEVEL, FORM_SOURCE_MIN_LEVEL};
 
 /// The level a service said and the one the host works with.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -30,7 +30,7 @@ pub(super) fn line(module: &str, service: u32, used: u32) -> String {
 
 /// Whether the service behind `client` says a level with history. A `hello` that fails says no here; the read says why.
 pub(super) async fn with_history(client: capnp::capability::Client) -> bool {
-    let source: fs_interfaces::formsource_capnp::form_source::Client =
+    let source: fs_kernel_interfaces::formsource_capnp::form_source::Client =
         capnp::capability::FromClientHook::new(client.hook);
     let Ok(answer) = source.hello_request().send().promise.await else {
         return false;

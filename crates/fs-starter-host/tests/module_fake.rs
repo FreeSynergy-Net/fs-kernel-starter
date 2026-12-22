@@ -1,10 +1,10 @@
 //! The contract `module_v1` against the fake module as a PROCESS (Huelle around `FakeSource`), over the real RPC connection of the host:
-//! the suite `fs_module::conformance` (13 rules of level 1), the decoding of a refusal as a problem `form-source-<kind>` (`WP4a`), and the
+//! the suite `fs_kernel_module::conformance` (13 rules of level 1), the decoding of a refusal as a problem `form-source-<kind>` (`WP4a`), and the
 //! border modes of the process, which must keep their meaning next to the strict contract. Every system (socket or pipe through `fs_rpc::default_socket`).
 
 mod support;
-use fs_module::FakeSource;
-use fs_module::conformance::run_conformance;
+use fs_kernel_module::FakeSource;
+use fs_kernel_module::conformance::run_conformance;
 use fs_rpc::Problem;
 use support::module::{FakeFixture, assert_skips_by_design, connect, invoke, start_fake};
 use tokio::task::LocalSet;
@@ -33,6 +33,8 @@ async fn the_suite_passes_on_the_fake_process_over_the_rpc_connection() {
                 "L2-9 gone",
                 "W1-W10 ",
                 "TC1-TC6 ",
+                // fs-module 0.8: narrowToAi is an opt-in of the service, this one does not declare it
+                "NA1-NA5 ",
                 "23 function sets",
                 // fs-module 0.6.3: the type of a source is an opt-in of the service, this one does not claim it
                 "T3 source type",

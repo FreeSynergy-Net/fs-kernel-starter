@@ -2,7 +2,7 @@
 //!
 //! Pattern: Abstract factory (`StarterSuite` makes the rules) + generic rules `impl<F: StarterFixture + ?Sized> Rule<F>`.
 
-use fs_conformance::{Rule, Suite, SuiteId};
+use fs_kernel_types_conformance::{Rule, Suite, SuiteId};
 
 use super::fixture::StarterFixture;
 use super::{rules_open, rules_words};

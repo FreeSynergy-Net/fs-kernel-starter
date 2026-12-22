@@ -13,7 +13,7 @@ use fs_connection_mcp::{
 use fs_starter::{
     ActorName as StarterActor, Exit, Failure, McpEntry, StarterCode, SystemPlaces, keys,
 };
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 use super::catalog::DeclaredCatalog;
 use super::ledger::FileLedger;

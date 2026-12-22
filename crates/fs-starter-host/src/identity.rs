@@ -8,7 +8,7 @@
 
 use std::path::Path;
 
-use fs_interfaces::module::ProgramName as AttestedProgram;
+use fs_kernel_interfaces::module::ProgramName as AttestedProgram;
 use fs_rpc::Attested;
 use fs_settings::ProgramName;
 use fs_starter::SystemPlaces;

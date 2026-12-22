@@ -6,7 +6,7 @@
 
 use std::collections::HashMap;
 
-use fs_interfaces::module::TargetType;
+use fs_kernel_interfaces::module::TargetType;
 
 use super::admission::{DeclaredModules, ModuleName};
 

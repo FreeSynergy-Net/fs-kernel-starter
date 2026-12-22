@@ -6,7 +6,7 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use fs_interfaces::formsource_capnp::{change_sink, form_source};
+use fs_kernel_interfaces::formsource_capnp::{change_sink, form_source};
 use fs_rpc::Problem;
 
 use super::watch_resume_fake::{Item, Sub, tell};

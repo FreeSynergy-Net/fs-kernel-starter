@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Changed (pins; AI-written, Claude Sonnet 5.5, c1): the kernel family pins move to the renamed crates (`fs-kernel-interfaces`/`-module`/`-types-conformance` 0.8.6/0.2.5, rpc and service-kit 0.14.4, person 0.8.0), forms v0.20.1, components and fs-settings v0.15.1, fs-module-setting v0.11.2. No behaviour change found (no status or refusal changed; the host tests and the pin tests follow the new lock). Test only: the module conformance run lists the new rows NA1-NA5 (narrowToAi, not declared by the fake) as skipped by design.
+
 - MCP bridge (feature `mcp`, order M1b part 2): the seat link is the bridge crate's `SocketSeatLink` (fs-connection-mcp rev 3a92015f; it narrows the connection to the AI with `narrowToAi` and reads through the narrowed client only; a refused narrowing is a refused call, never a person seat). The starter's own copies of the seat link, routes, secret names and door adapter are removed. The allow list of `seat.ai.reader` is shipped data (the bridge crate's shipped `data/allow-list.toml`: `workflow.list`, never `form.read`). Written with AI help, Claude Sonnet 5.5.
 
 ## 0.15.5

@@ -10,7 +10,7 @@ use fs_forms_run::{
     CatalogBlockForms, Clock, Coded, Described, FixedClock, FormRecords, Want, name_of,
 };
 use fs_forms_testdata::{SAMPLE_PROVIDER, SampleSpec};
-use fs_types::coded::{ErrorCode, Param, message_key};
+use fs_kernel_types::coded::{ErrorCode, Param, message_key};
 
 use super::unit::{Unit, wires_of};
 use super::writer::SampleWriter;
@@ -25,7 +25,7 @@ use crate::sources::starter::{StarterSources, read_lines};
 pub(super) const NAME: &str = "sample";
 
 /// A failure of the test data as a code of the host: `host-notice-sample-<what>` with the code of the builder and its parameters.
-pub(super) fn failed<C: ErrorCode>(what: &str, e: &fs_types::coded::Coded<C>) -> Coded {
+pub(super) fn failed<C: ErrorCode>(what: &str, e: &fs_kernel_types::coded::Coded<C>) -> Coded {
     let mut c =
         Coded::new(format!("host-notice-sample-{what}")).with("cause", message_key(e.code()));
     for (k, v) in e.params() {

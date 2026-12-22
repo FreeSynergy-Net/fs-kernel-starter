@@ -4,7 +4,7 @@
 //! Pattern: Table of cases (each border one test, a mutant that removes it must turn one red).
 
 use fs_forms_bind::{Basic, FormRef, ModuleForm};
-use fs_interfaces::formsource_capnp::record_page;
+use fs_kernel_interfaces::formsource_capnp::record_page;
 
 use super::super::answer::Limits;
 use super::rows;

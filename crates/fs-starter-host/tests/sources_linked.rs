@@ -15,8 +15,8 @@ use std::sync::atomic::Ordering;
 
 use fs_components_words::{Args, Locale, TextId};
 use fs_forms_run::{Invocation, Records, RevisionToken, SourceId};
-use fs_interfaces::object::LinkPlan;
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::object::LinkPlan;
+use fs_kernel_interfaces::owner::fake::person;
 use fs_starter::SystemPlaces;
 use fs_starter_host::Registered;
 use fs_starter_host::sources::{Limits, LinkedModules, ModuleSource, StarterSources};

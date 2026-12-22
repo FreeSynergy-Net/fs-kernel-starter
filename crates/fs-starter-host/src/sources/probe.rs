@@ -137,7 +137,7 @@ impl DeclaredScopes {
         let named = params()
             .filter_map(|p| p.source.as_ref())
             .filter(|s| {
-                fs_interfaces::forms::parse_key(&s.form)
+                fs_kernel_interfaces::forms::parse_key(&s.form)
                     .is_some_and(|(name, v)| name == form.name && v.major == u64::from(form.major))
                     && s.vars().is_empty()
             })

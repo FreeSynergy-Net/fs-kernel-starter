@@ -29,13 +29,13 @@ rule!(
         gate(&o, 1)?;
         // The standard frontend is never asked with `--check` (it opens anyway and shows a contract that does not fit itself).
         if !o.checked.is_empty() {
-            return Err(fs_conformance::Coded::new(SuiteCode::Launched)
+            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::Launched)
                 .with_text(keys::WHAT, "check")
                 .into());
         }
         let words = opened(&o, &exe, standard.as_str())?;
         if words.len() < 2 || words[0] != "--socket" || words[1].is_empty() {
-            return Err(fs_conformance::Coded::new(SuiteCode::WordMissing)
+            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::WordMissing)
                 .with_text(keys::WORD, "--socket")
                 .into());
         }
@@ -55,7 +55,7 @@ rule!(
         let (exe_other, exe_standard) = (f.exe_of(&other), f.exe_of(&standard));
         let o = f.start(&["--frontend", "other"]);
         if o.checked != [exe_other] {
-            return Err(fs_conformance::Coded::new(SuiteCode::NotLaunched)
+            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::NotLaunched)
                 .with_text(keys::FRONTEND, "other")
                 .into());
         }
@@ -124,7 +124,7 @@ rule!(
         let o = f.start(&["--resumed", TOKEN]);
         words_have(opened(&o, &exe, standard.as_str())?, &["--resumed", TOKEN])?;
         let leak = |place: &str| {
-            fs_conformance::Coded::new(SuiteCode::Leaked).with_text(keys::PLACE, place)
+            fs_kernel_types_conformance::Coded::new(SuiteCode::Leaked).with_text(keys::PLACE, place)
         };
         if o.stdout.contains(TOKEN) {
             return Err(leak("stdout").into());
@@ -147,7 +147,7 @@ rule!(
         let words = opened(&o, &exe, standard.as_str())?;
         words_have(words, &["--fresh"])?;
         if words.iter().any(|w| w == "--resumed") {
-            return Err(fs_conformance::Coded::new(SuiteCode::WordMissing)
+            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::WordMissing)
                 .with_text(keys::WORD, "--fresh")
                 .into());
         }
@@ -166,7 +166,7 @@ rule!(
         let exe_other = f.exe_of(&other);
         let o = f.start(&[]);
         if o.checked != [exe_other.clone()] {
-            return Err(fs_conformance::Coded::new(SuiteCode::NotLaunched)
+            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::NotLaunched)
                 .with_text(keys::FRONTEND, "other")
                 .into());
         }

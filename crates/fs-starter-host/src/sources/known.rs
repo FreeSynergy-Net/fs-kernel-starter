@@ -15,7 +15,7 @@ use super::home::{FolderHome, ModuleHome};
 use super::range::{Version, version};
 use super::{order, types, words};
 use crate::registry::{Cause, Entry, Refusal, Registry, SystemPackaged};
-use fs_types::describe::TypeRegistry;
+use fs_kernel_types::describe::TypeRegistry;
 
 /// A module the registry knows.
 #[derive(Clone, Debug)]

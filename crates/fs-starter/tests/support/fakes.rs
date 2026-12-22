@@ -11,7 +11,7 @@ use fs_starter::{
     McpEntry, Note, Preference, ProgramName, ResumeToken, ServerGate, StartCx, StartHook,
     StarterCode, Tell, Up,
 };
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 pub struct FakeGate {
     pub answer: Result<Up, Coded<StarterCode>>,

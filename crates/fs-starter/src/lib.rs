@@ -54,7 +54,7 @@ pub mod suite;
 pub use codes::{StarterCode, keys};
 pub use decide::{Chosen, Next, decide, pick, precheck};
 pub use frontend::{Found, FrontendManifest, Listing, ManifestSource, Place, Trust};
-pub use fs_types::interface::{InterfaceReq, InterfaceVersion};
+pub use fs_kernel_types::interface::{InterfaceReq, InterfaceVersion};
 pub use gate::{ServerGate, SingleGate, TakenOverNote, Up, server_code};
 pub use hook::{Ended, HookOutcome, PROBATION, StartCx, StartHook};
 pub use launch::{CHECK_LIMIT, Launcher, ProcessLauncher};

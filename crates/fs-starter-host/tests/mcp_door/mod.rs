@@ -15,10 +15,10 @@ use fs_kernel_interfaces::module::{
 };
 use fs_kernel_interfaces::object::Stamped;
 use fs_kernel_interfaces::owner::fake::person;
-use fs_rpc_seat::handled::ReadForms;
-use fs_rpc_seat::{AiReaderProfile, Caller, Guarded, NoPermits, Ports, Shipped};
-use fs_types::Utc;
-use fs_types::{CheckedName as _, KindName};
+use fs_rpc::handled::ReadForms;
+use fs_rpc::{AiReaderProfile, Caller, Guarded, NoPermits, Ports, Shipped};
+use fs_kernel_types::Utc;
+use fs_kernel_types::{CheckedName as _, KindName};
 
 pub const WORKFLOWS: &str = "workflows@1.0.0";
 pub const NOTES: &str = "notes@1.0.0";
@@ -121,7 +121,7 @@ pub fn serve(
                 // without secret marks a door gives an AI seat NO values at all (fs-rpc A10); `secret` is the one struck field
                 .with_secret_marks(|_: &str, path: &str| path == "secret")
                 .with_stop_ki(|| false);
-            let key = |k: &str| fs_types::CommandKey::parse(k).expect("key");
+            let key = |k: &str| fs_kernel_types::CommandKey::parse(k).expect("key");
             let kind = |k: &str| KindName::parse(k).expect("kind");
             let declared = Declaration::of(vec![
                 CommandFacts::new(key("workflow.list"), kind("Workflow"), "View").reading("list"),
@@ -131,9 +131,9 @@ pub fn serve(
             let g = Guarded::new(Shelf(declared, pages), ports)
                 .readable("Workflow", &ReadForms::new(WORKFLOWS, WORKFLOWS))
                 .readable("Note", &ReadForms::new(NOTES, NOTES));
-            let bound = fs_rpc_seat::bind_socket(&socket).await.expect("bind");
+            let bound = fs_rpc::bind_socket(&socket).await.expect("bind");
             ready.send(()).expect("ready");
-            let _ = fs_rpc_seat::serve_callers(bound, g, async move {
+            let _ = fs_rpc::serve_callers(bound, g, async move {
                 while stopped.try_recv().is_err() {
                     tokio::time::sleep(std::time::Duration::from_millis(20)).await;
                 }

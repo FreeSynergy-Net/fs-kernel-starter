@@ -9,7 +9,7 @@ use std::sync::Arc;
 use fs_components_mf2::DateData;
 use fs_forms_run::ModuleWords;
 use fs_starter::SystemPlaces;
-use fs_types::describe::TypeRegistry;
+use fs_kernel_types::describe::TypeRegistry;
 
 use super::known::Modules;
 use super::{declared, types, words};

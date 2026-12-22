@@ -69,7 +69,7 @@ fn no_method_of_the_port_falls_back_to_its_default() {
             Some("host-notice-data-reload".to_owned());
         let mut create = fs_forms_run::declared(CREATE, vec![fs_forms_run::param("title", true)]);
         create.revert = Some(
-            <fs_interfaces::object::CommandKey as fs_types::CheckedName>::parse("task.restore")
+            <fs_kernel_interfaces::object::CommandKey as fs_kernel_types::CheckedName>::parse("task.restore")
                 .expect("a command key"),
         );
         inner.declared.push(create);

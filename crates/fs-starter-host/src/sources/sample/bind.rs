@@ -6,7 +6,7 @@
 //! Pattern: none - one function that completes a declaration in place (it wraps no trait, so no Decorator). Card for C2: the set should declare it itself.
 
 use fs_forms_testdata::SampleSet;
-use fs_interfaces::forms::{Art, Channel, catalog};
+use fs_kernel_interfaces::forms::{Art, Channel, catalog};
 
 /// For every form of `set`: each records and each command channel of its declaration is bound (see the module).
 pub(super) fn commands(set: &mut SampleSet) {

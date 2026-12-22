@@ -8,7 +8,7 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::Duration;
 
 use fs_forms_run::{Coded, Referred};
-use fs_interfaces::module::{Named, RecordId, TargetType};
+use fs_kernel_interfaces::module::{Named, RecordId, TargetType};
 
 use super::answer::Limits;
 use super::starter::line;

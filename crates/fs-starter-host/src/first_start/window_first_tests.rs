@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use fs_forms_run::Config;
-use fs_interfaces::object::LinkPlan;
+use fs_kernel_interfaces::object::LinkPlan;
 use fs_starter::SystemPlaces;
 
 use super::fakes::FakeDoor;
@@ -26,7 +26,7 @@ use crate::sources::{Limits, LinkedModules, ModuleSource, StarterSources};
 fn host(data: &std::path::Path) -> Arc<StarterSources> {
     let (data, none) = (data.to_path_buf(), data.join("no-system"));
     let linked = LinkedModules::new(PERSON_MODULE, move |key| data.join(key), {
-        let mut all = fs_interfaces::object::Registry::new();
+        let mut all = fs_kernel_interfaces::object::Registry::new();
         all.register(fs_person_service::maker()).unwrap();
         all
     })

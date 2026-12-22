@@ -116,7 +116,7 @@ impl fmt::Debug for ResumeToken {
 }
 
 /// A version as the crate `semver` reads it: `major.minor.patch`, numbers only (no `v`, no pre-release, no build part), the one reader
-/// of the version of a program and of `<requires><id version>` (ADR 0064 no. 4, as `fs_types::interface`).
+/// of the version of a program and of `<requires><id version>` (ADR 0064 no. 4, as `fs_kernel_types::interface`).
 #[must_use]
 pub fn parse_version(s: &str) -> Option<Version> {
     let v = Version::parse(s).ok()?;

@@ -7,16 +7,16 @@ use std::io;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use fs_interfaces::decision::{Decide, Ruling};
-use fs_interfaces::module::{
+use fs_kernel_interfaces::decision::{Decide, Ruling};
+use fs_kernel_interfaces::module::{
     Allowed, Applied, Ask, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, CommandFacts,
     Context, Declaration, Denied, HiddenReason, ModuleCore, ModuleRead, Page, PageQuery,
     RecordView, Refusal, RevisionToken, RightsRules, StepRef, Value,
 };
-use fs_interfaces::object::{CommandKey, Keyed, Registry, Stamped};
-use fs_interfaces::owner::fake::person;
+use fs_kernel_interfaces::object::{CommandKey, Keyed, Registry, Stamped};
+use fs_kernel_interfaces::owner::fake::person;
 use fs_rpc::{CatalogFile, FixedPerson, Guarded, Made, Maker, Start};
-use fs_types::{CheckedName, KindName, PersonRef, Utc};
+use fs_kernel_types::{CheckedName, KindName, PersonRef, Utc};
 use futures::future::LocalBoxFuture;
 
 /// The revision the fake card serves (`RecordView.revision`).

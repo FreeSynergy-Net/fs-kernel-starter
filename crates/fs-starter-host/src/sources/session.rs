@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use fs_forms_run::{ChangeCounter, Coded, RevisionToken, UndoState};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_rpc::Job;
 
 use super::invoke::Written;

@@ -103,7 +103,7 @@ fn the_admin_lock_of_fs_settings_is_read() {
     let admin = Admin {
         store: Arc::new(store.clone()),
         rights: Arc::new(GrantedLockRights(LockGrant::InstanceAdmin)),
-        by: fs_types::BasicValue::parse("https://example.org/people/admin").expect("iri"),
+        by: fs_kernel_types::BasicValue::parse("https://example.org/people/admin").expect("iri"),
         catalog: catalog_with_look(&registry()).expect("catalog"),
         clock: system_clock,
     };
@@ -132,7 +132,7 @@ fn the_lock_of_the_style_comes_before_the_lock_of_the_older_theme_key() {
     let admin = Admin {
         store: Arc::new(store.clone()),
         rights: Arc::new(GrantedLockRights(LockGrant::InstanceAdmin)),
-        by: fs_types::BasicValue::parse("https://example.org/people/admin").expect("iri"),
+        by: fs_kernel_types::BasicValue::parse("https://example.org/people/admin").expect("iri"),
         catalog: catalog_with_look(&registry()).expect("catalog"),
         clock: system_clock,
     };

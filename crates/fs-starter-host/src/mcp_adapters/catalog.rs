@@ -13,10 +13,10 @@ use fs_connection_mcp::{
     Audience, Catalog, CommandKey, CommandSpec, Effect, FieldName, ObjectKind, ParamKind,
     ParamName, ParamSpec, TextName,
 };
-use fs_interfaces::forms::Art;
-use fs_module::{Access, DeclaredCommand, ParamKind as Declared};
+use fs_kernel_interfaces::forms::Art;
+use fs_kernel_module::{Access, DeclaredCommand, ParamKind as Declared};
 use fs_starter::SystemPlaces;
-use fs_types::CheckedName as _;
+use fs_kernel_types::CheckedName as _;
 use semver::Version;
 
 use crate::registry::{Registry, SystemPackaged};
@@ -112,7 +112,7 @@ impl DeclaredCatalog {
                 key,
                 Route {
                     module: module.to_owned(),
-                    form: fs_interfaces::forms::key(&f.name, &version),
+                    form: fs_kernel_interfaces::forms::key(&f.name, &version),
                 },
             );
         }

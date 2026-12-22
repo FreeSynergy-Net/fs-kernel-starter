@@ -6,7 +6,7 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
-use fs_interfaces::formsource_capnp::{change_sink, form_source};
+use fs_kernel_interfaces::formsource_capnp::{change_sink, form_source};
 use fs_rpc::Problem;
 
 /// One change of the fake: activity, program and instance of its origin.
@@ -77,9 +77,9 @@ impl form_source::Server for Fake {
 }
 
 pub(super) struct Sub;
-impl fs_interfaces::common_capnp::subscription::Server for Sub {}
+impl fs_kernel_interfaces::common_capnp::subscription::Server for Sub {}
 
-pub(super) fn fill(mut c: fs_interfaces::formsource_capnp::change_ref::Builder<'_>, item: Item) {
+pub(super) fn fill(mut c: fs_kernel_interfaces::formsource_capnp::change_ref::Builder<'_>, item: Item) {
     let (activity, program, instance) = item;
     let mut u = c.reborrow().init_activity();
     u.set_hi(u64::try_from(activity >> 64).unwrap());

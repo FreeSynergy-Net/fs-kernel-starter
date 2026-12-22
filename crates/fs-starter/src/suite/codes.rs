@@ -2,9 +2,9 @@
 //!
 //! Pattern: none, an enum with total `match`es (as `StarterCode`).
 //!
-//! `fs_conformance::Coded` and `fs_conformance::ErrorCode` are re-exports of `fs_types::coded`: the suite and the starter use one type.
+//! `fs_kernel_types_conformance::Coded` and `fs_kernel_types_conformance::ErrorCode` are re-exports of `fs_kernel_types::coded`: the suite and the starter use one type.
 
-use fs_conformance::ErrorCode;
+use fs_kernel_types_conformance::ErrorCode;
 
 /// What a rule of the suite found wrong.
 #[non_exhaustive]

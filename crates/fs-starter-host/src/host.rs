@@ -7,7 +7,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use fs_forms_run::{Command, Config};
-use fs_interfaces::object::LinkPlan;
+use fs_kernel_interfaces::object::LinkPlan;
 use fs_starter::{Exit, SystemPlaces};
 
 use crate::frontend_apply;

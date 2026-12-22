@@ -42,7 +42,7 @@ pub struct StarterSources {
     pub(super) once: super::once::Once, // the parts opened so far, for the end of a one-time run (`once.rs`)
     /// What the composition root registered: the check of module services and who keeps what a one-time run started (`kept.rs`).
     pub(super) registered: crate::Registered,
-    pub(super) link: fs_interfaces::object::LinkPlan, // `fs:link` of the program (`ways.rs`)
+    pub(super) link: fs_kernel_interfaces::object::LinkPlan, // `fs:link` of the program (`ways.rs`)
     pub(super) admission: std::sync::Arc<dyn super::admission::Admission>, // who may be connected (`admission.rs`)
     /// Which module owns which data type of the program (`declared_types.rs`); none = no `ref:` field can be resolved.
     pub(super) types: std::sync::Arc<super::declared_types::DeclaredTypes>,
@@ -81,7 +81,7 @@ impl StarterSources {
             end_started: false,
             once: super::once::Once::default(),
             registered: crate::Registered::default(),
-            link: fs_interfaces::object::LinkPlan::default(),
+            link: fs_kernel_interfaces::object::LinkPlan::default(),
             admission: std::sync::Arc::new(super::admission::FirstSourceOnly),
             types: std::sync::Arc::default(),
             program: None,

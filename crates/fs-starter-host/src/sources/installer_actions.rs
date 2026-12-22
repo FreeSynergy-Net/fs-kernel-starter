@@ -13,8 +13,8 @@ use fs_forms_run::{
     Coded, Companion, Companions, Readable, ReferencedAction, ReferencedActions as PortActions,
     RequestAnswer, accepted, refused, session_locale,
 };
-use fs_interfaces::module::{RecordId, TargetType};
-use fs_types::{BasicValue as _, Language, Line, Text};
+use fs_kernel_interfaces::module::{RecordId, TargetType};
+use fs_kernel_types::{BasicValue as _, Language, Line, Text};
 
 use super::installed_program::{InstalledProgram, InstalledPrograms};
 use super::job_follow::FAILED;

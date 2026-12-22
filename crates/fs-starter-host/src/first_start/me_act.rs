@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use fs_forms_bind::FormRef;
 use fs_forms_run::{Coded, FirstAct, OpenModuleForm, Records};
-use fs_types::{CheckedName, ProviderName};
+use fs_kernel_types::{CheckedName, ProviderName};
 
 use super::names::{ME_FORM_REF, PERSON_MODULE, code};
 use super::window_outcome::MeOutcome;

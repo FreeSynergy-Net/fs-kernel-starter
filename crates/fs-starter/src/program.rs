@@ -5,9 +5,9 @@
 
 use std::ffi::OsString;
 
-use fs_types::coded::Code;
+use fs_kernel_types::coded::Code;
 
-use fs_types::interface::InterfaceVersion;
+use fs_kernel_types::interface::InterfaceVersion;
 
 use crate::names::{ActorName, FrontendId, ProgramName};
 

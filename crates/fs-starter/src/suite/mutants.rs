@@ -1,9 +1,9 @@
-//! The bench mutants: one wrong wiring each, and the rules that must catch it. `fs_conformance::prove` runs each on a fresh
+//! The bench mutants: one wrong wiring each, and the rules that must catch it. `fs_kernel_types_conformance::prove` runs each on a fresh
 //! bench; every rule of the suite is named by at least one (no `rule-without-mutant`).
 //!
 //! Pattern: Strategy (`Mutant<Bench>`; a switch on the fake, the tasks form `mutation.rs:8`).
 
-use fs_conformance::{Applied, Mutant, MutantId, RuleId};
+use fs_kernel_types_conformance::{Applied, Mutant, MutantId, RuleId};
 
 use super::bench::{Bench, BenchMutation};
 

@@ -5,7 +5,7 @@
 //! Pattern: Command (a value: key, record, arguments) sent over the port; the answer is read as foreign data (clean text, cut).
 
 use fs_forms_run::Coded;
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_rpc::Job;
 
 use super::answer::{Limits, clean};
@@ -114,7 +114,7 @@ fn read_answer(
 }
 
 fn written(
-    result: capnp::Result<fs_interfaces::formsource_capnp::write_result::Reader<'_>>,
+    result: capnp::Result<fs_kernel_interfaces::formsource_capnp::write_result::Reader<'_>>,
     limits: &Limits,
 ) -> Result<Written, ()> {
     let result = result.map_err(|_| ())?;

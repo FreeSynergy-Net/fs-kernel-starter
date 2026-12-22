@@ -1,7 +1,7 @@
 //! The standard fixture: a program's real `Program` with fake parts, and the switches of the bench mutants.
 //!
 //! Pattern: Test fixture + Decorator (`VPrefixed`, mutant `version-v`). A program runs the suite as
-//! `fs_conformance::run(&StarterSuite, &mut Bench::new(Box::new(MyProgram)), &Options::default())`.
+//! `fs_kernel_types_conformance::run(&StarterSuite, &mut Bench::new(Box::new(MyProgram)), &Options::default())`.
 
 use std::cell::{Cell, RefCell};
 use std::ffi::OsString;
@@ -11,7 +11,7 @@ use super::fakes::{FakeGate, FakeLauncher, FakeManifests, FakeMcp, RecordingTell
 use super::fixture::{Arrange, Outcome, StarterFixture};
 use crate::frontend::{Found, FrontendManifest, Listing, Place, Trust};
 use crate::mcp::McpSwitch;
-use fs_types::interface::InterfaceVersion;
+use fs_kernel_types::interface::InterfaceVersion;
 
 use crate::names::{FrontendId, ProgramName};
 use crate::program::{Exit, Failure, NoPreference, Program};

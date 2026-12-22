@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use fs_forms_run::{
     BlincRepaint, Candidates, Coded, Names, Records, Referred, Repaint, SideItem, Sought,
 };
-use fs_interfaces::module::{Named, RecordId, TargetType};
+use fs_kernel_interfaces::module::{Named, RecordId, TargetType};
 
 use super::admission::ModuleName;
 use super::name_queue::{NamePatience, NameQueue, Wanted};

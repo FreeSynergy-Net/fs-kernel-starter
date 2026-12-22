@@ -115,7 +115,7 @@ fn g7_an_instance_lock_beats_both_and_is_shown() {
     let admin = Admin {
         store: Arc::new(store.clone()),
         rights: Arc::new(GrantedLockRights(LockGrant::InstanceAdmin)),
-        by: fs_types::BasicValue::parse("https://example.org/people/admin").expect("iri"),
+        by: fs_kernel_types::BasicValue::parse("https://example.org/people/admin").expect("iri"),
         catalog: catalog().expect("catalog"),
         clock: system_clock,
     };

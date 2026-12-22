@@ -7,7 +7,7 @@ mod support;
 use std::path::Path;
 
 use fs_forms_run::{FormAt, Ruling, SourceId, Sources, Want};
-use fs_types::contract_name::CheckedName;
+use fs_kernel_types::contract_name::CheckedName;
 use support::inproc::{reads_in, setup};
 use support::install::{GOOD_FORMS, commands};
 

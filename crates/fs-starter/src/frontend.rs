@@ -4,8 +4,8 @@
 
 use std::path::PathBuf;
 
-use fs_types::coded::Coded;
-use fs_types::interface::InterfaceReq;
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::interface::InterfaceReq;
 
 use crate::codes::StarterCode;
 use semver::Version;

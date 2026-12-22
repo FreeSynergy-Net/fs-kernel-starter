@@ -28,9 +28,9 @@ mod service {
 
     use crate::groups::Groups;
     use capnp_rpc::new_client;
-    use fs_interfaces::forms::{FORM_SOURCE_LEVEL, parse_key};
-    use fs_interfaces::formsource_capnp::form_source;
-    use fs_module::{FakeSource, Mode};
+    use fs_kernel_interfaces::forms::{FORM_SOURCE_LEVEL, parse_key};
+    use fs_kernel_interfaces::formsource_capnp::form_source;
+    use fs_kernel_module::{FakeSource, Mode};
     use fs_rpc::{
         Caller, Heartbeat, PerConnection, Problem, ServerIdentity, Serving,
         run_until_signal_serving,

@@ -13,7 +13,7 @@
 
 use fs_components_commands::{CommandId, TextKey};
 use fs_forms_run::Coded;
-use fs_interfaces::module::{RecordId, TargetType};
+use fs_kernel_interfaces::module::{RecordId, TargetType};
 
 use super::admission::ModuleName;
 use super::declared_types::DeclaredTypes;

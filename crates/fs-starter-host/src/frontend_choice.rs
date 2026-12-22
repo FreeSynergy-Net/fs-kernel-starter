@@ -5,7 +5,7 @@
 //! Pattern: Strategy (the order word > stored choice > standard is one object; the stored choice comes from a `Preference`).
 
 use fs_starter::{FrontendId, Preference, ProgramName, StarterCode, keys};
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 use crate::package::Package;
 

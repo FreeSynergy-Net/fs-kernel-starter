@@ -8,7 +8,7 @@ use std::fs::{self, File, OpenOptions};
 use std::io;
 use std::path::PathBuf;
 
-use fs_types::{CheckedName, ProviderName};
+use fs_kernel_types::{CheckedName, ProviderName};
 
 use crate::state_place::StatePlace;
 

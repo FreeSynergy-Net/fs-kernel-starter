@@ -4,8 +4,8 @@
 
 use fs_components_commands::CommandId;
 use fs_forms_run::{Coded, FormData, RevisionToken};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::{RecordId, TargetType};
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::{RecordId, TargetType};
 use fs_rpc::Job;
 
 use super::admission::ModuleName;

@@ -5,7 +5,7 @@
 
 use fs_forms_bind::ModuleForm;
 use fs_forms_run::{Coded, FormData, FormRow};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 
 use super::answer::Limits;
 use super::entries::Wire;
@@ -35,7 +35,7 @@ fn may(
 
 /// One page of one form as rows by channel; the answer is refused (`Err`) when it is over a border.
 fn rows(
-    list: capnp::struct_list::Reader<'_, fs_interfaces::formsource_capnp::record_view::Owned>,
+    list: capnp::struct_list::Reader<'_, fs_kernel_interfaces::formsource_capnp::record_view::Owned>,
     form: &ModuleForm,
     limits: &Limits,
     bytes: &mut usize,
@@ -144,7 +144,7 @@ async fn read_one(
     {
         let mut p = request.get();
         // ONE spelling on the wire: `name@x.y.z` (a form never raises its patch)
-        p.set_form(fs_interfaces::forms::key(
+        p.set_form(fs_kernel_interfaces::forms::key(
             &form.form.name,
             &Version::new(u64::from(form.form.major), u64::from(form.form.minor), 0),
         ));

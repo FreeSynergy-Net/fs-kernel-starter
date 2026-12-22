@@ -168,7 +168,7 @@ pub(super) fn attach_of(
             .iter()
             .map(|w| {
                 // ONE spelling on the wire: `name@x.y.z` (a form never raises its patch); the scope is the one of its source
-                let key = fs_interfaces::forms::key(
+                let key = fs_kernel_interfaces::forms::key(
                     &w.form.form.name,
                     &Version::new(
                         u64::from(w.form.form.major),

@@ -17,7 +17,7 @@ use fs_starter::{
     ProgramName, ResumeToken, ServerGate, StartCx, StartHook, StderrTell, Up, XdgManifests,
 };
 use fs_starter::{InterfaceVersion, StarterCode, keys};
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 use crate::mcp_wiring as wiring;
 

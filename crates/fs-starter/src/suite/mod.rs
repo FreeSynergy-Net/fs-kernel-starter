@@ -2,7 +2,7 @@
 //!
 //! What it checks is a program's WIRING of the starter: its `Program`, its parts and its entry, run through a fixture
 //! ([`StarterFixture`]; the standard one is [`Bench`] with fakes and the program's real `Program`). Every rule has at least
-//! one mutant of the bench ([`bench_mutants`]) that makes it fail (`fs_conformance::prove`).
+//! one mutant of the bench ([`bench_mutants`]) that makes it fail (`fs_kernel_types_conformance::prove`).
 //!
 //! fs-conformance is never in the normal graph of a shipped program: this module exists only with the feature
 //! `conformance`, which is in no `default` (fs-conformance review condition A4).

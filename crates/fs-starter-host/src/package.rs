@@ -6,7 +6,7 @@
 use std::fs;
 use std::path::Path;
 
-use fs_interfaces::object::{LINK_KEY, LinkPlan};
+use fs_kernel_interfaces::object::{LINK_KEY, LinkPlan};
 
 use crate::frontend_alias::FrontendAliases;
 use crate::sources::{DeclaredModules, DeclaredTypes};

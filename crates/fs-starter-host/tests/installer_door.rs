@@ -13,7 +13,7 @@ mod support;
 use std::sync::OnceLock;
 
 use fs_forms_run::{ActionState, Companions, ReferencedAction, Sources as _, accepted, refused};
-use fs_interfaces::module::{RecordId, TargetType};
+use fs_kernel_interfaces::module::{RecordId, TargetType};
 use fs_starter_host::read_package;
 use fs_starter_host::sources::{ReferencedActions as _, StarterSources};
 use support::inproc::{InProc, read_log, setup};

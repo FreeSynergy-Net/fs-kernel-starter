@@ -6,8 +6,8 @@
 
 use std::path::{Path, PathBuf};
 
-use fs_types::coded::Coded;
-use fs_types::interface::InterfaceReq;
+use fs_kernel_types::coded::Coded;
+use fs_kernel_types::interface::InterfaceReq;
 
 use crate::codes::{StarterCode, keys};
 use crate::frontend::{Found, FrontendManifest, Listing, ManifestSource, Place, Trust};

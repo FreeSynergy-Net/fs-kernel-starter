@@ -23,8 +23,8 @@ use std::rc::{Rc, Weak};
 use std::time::Duration;
 
 use fs_forms_run::ChangeCounter;
-use fs_interfaces::common_capnp::subscription;
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::common_capnp::subscription;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_rpc::{Backoff, Problem};
 
 use super::reply::{Change, change_of};

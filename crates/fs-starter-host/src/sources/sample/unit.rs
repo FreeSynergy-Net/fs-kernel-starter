@@ -10,10 +10,10 @@ use capnp::capability::FromClientHook;
 use fs_forms_bind::ModuleForm;
 use fs_forms_run::{ChangeCounter, Coded, SourceId, Want};
 use fs_forms_testdata::{SampleModule, SampleSet};
-use fs_interfaces::formsource_capnp::form_source;
-use fs_interfaces::module::Actor;
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::module::Actor;
 use fs_rpc::{Caller, FixedPerson, Guarded, Job, PerConnection, Ports, hold_in_process};
-use fs_types::{BasicValue, PersonArt, PersonRef, Reference};
+use fs_kernel_types::{BasicValue, PersonArt, PersonRef, Reference};
 
 use super::make::{NAME, failed};
 use crate::sources::answer::Limits;

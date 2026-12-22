@@ -6,7 +6,7 @@
 use std::collections::BTreeMap;
 
 use fs_forms_run::{FormData, RevisionToken};
-use fs_interfaces::module::RecordId;
+use fs_kernel_interfaces::module::RecordId;
 
 /// The words of `state` with which the package is on the system (the module's contract of `single-record`).
 const ON_SYSTEM: [&str; 3] = ["installed", "changed", "not-ours"];

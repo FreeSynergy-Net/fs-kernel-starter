@@ -2,7 +2,7 @@
 //! of `Cargo.toml`) equals the level this host is built against (`FORM_SOURCE_LEVEL` of fs-interfaces), so the package never promises another level than the code.
 //! Tests: example-based. Mutants: the number in `Cargo.toml` changed alone; the provides entry removed.
 
-use fs_interfaces::forms::FORM_SOURCE_LEVEL;
+use fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL;
 
 #[test]
 fn rpm_provides_the_form_source_level_of_the_code() {

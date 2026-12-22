@@ -33,42 +33,42 @@ path = "src/main.rs"
 # (fs-rpc, fs-interfaces: the same revs as here, one source each) and the description reader; `fs-forms-bin` is NOT a dependency (it depends on `fs-starter`: a cycle).
 [dependencies]
 # The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
-fs-module = { version = "0.7.2", registry = "freesynergy" }
+fs-kernel-module = { version = "0.8.6", registry = "freesynergy" }
 fs-starter = { path = "../fs-starter", version = "0.15.5" }
-fs-types = { version = "0.1.0", registry = "freesynergy" }
-fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.18.0", version = "0.18.0" }
-fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.18.0", version = "0.18.0" }
+fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
+fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.20.1", version = "0.20.1" }
+fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.20.1", version = "0.20.1" }
 # The test data of `--sample-data` (a `SampleModule` made from the description, held in this process; ADR: sample data are a module). Same repo and tag as fs-forms-run (one source).
-fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.18.0", version = "0.18.0" }
+fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.20.1", version = "0.20.1" }
 toml = "0.8"
 # The MCP bridge crate (optional, feature `mcp`); its source is the DEV-ONLY block of the workspace `Cargo.toml`.
 fs-connection-mcp = { workspace = true, optional = true }
-# The one reader of module versions (`Version`), already in the lock; ranges are `fs_types::interface::InterfaceReq`.
+# The one reader of module versions (`Version`), already in the lock; ranges are `fs_kernel_types::interface::InterfaceReq`.
 semver = "1.0.28"
 # The exchange file of a module (`catalog/commands.json` of fs-capture); already in the lock.
 serde_json = "1"
 # The command model (no dependencies of its own); the same tag as the one the scaffold settings come from (one source, lock check).
-fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.12.1", version = "0.12.1" }
+fs-components-commands = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.1", version = "0.15.1" }
 # Single instance (ADR 0097): the contract `Instance` of fs-interfaces, served and called through fs-rpc (the same pins as fs-forms-run).
-fs-interfaces = { version = "0.7.15", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy" }
 # `Keyed::key` of a refusal kind (the word of a refusal); the same source as fs-interfaces.
-fs-kernel-registry = { version = "0.7.2", registry = "freesynergy" }
-fs-rpc = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-registry = { version = "0.8.6", registry = "freesynergy" }
+fs-rpc = { version = "0.14.4", registry = "freesynergy" }
 # The client of the settings service (E3): `ensure_service` + `RpcSettingsStore`. Same repo and rev as fs-rpc (one source).
-fs-settings-rpc = { version = "0.11.1", registry = "freesynergy" }
+fs-settings-rpc = { version = "0.11.2", registry = "freesynergy" }
 # `Settings::open`, `Catalog`, `CatalogFile` (E1): the same rev as fs-starter.
-fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.12.1", version = "0.12.1" }
+fs-settings = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.1", version = "0.15.1" }
 # Same file as an open handle (Unix: device + inode, Windows: volume + file index); instead of an own `same_file`. Already in the lock.
 same-file = "1"
 # The sort of the start order of the modules (`sources/order.rs`: `tarjan_scc`, depth first, cycles found by the same call); MIT OR Apache-2.0, pure Rust, Windows like Linux. Without default features (no `stable_graph`, `serde`, `rayon`).
 petgraph = { version = "0.8", default-features = false }
 # The words a module brings (`catalog/texts/`, packed: `Mf2Texts::from_packed`) and the `Words` they answer as; the same rev as fs-settings (one source). `compile` only for the host's own sentences in `fs-starter/texts/*.mf2` (`layouts.rs`) and `fs-starter-host/texts/*.mf2` (`sources/outdated_words.rs`) (fs-forms-run switches it on already, nothing new in the graph); the words of a module stay the runtime way.
-fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.12.1", version = "0.12.1", default-features = false, features = ["compile"] }
-fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.12.1", version = "0.12.1" }
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.1", version = "0.15.1", default-features = false, features = ["compile"] }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.1", version = "0.15.1" }
 # The choice of the page (`PageScope`, `MemoryScope`, `NoScope`): what `Want::scoped` of fs-forms-run takes; neutral part, no toolkit. Same rev (one source).
-fs-components-form = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.12.1", version = "0.12.1" }
+fs-components-form = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.1", version = "0.15.1" }
 # The names of the themes and the other resource kinds (`ThemeRegistry`, `ThemeKind`, `default_registry`, `MemoryRegistry`): the same repo and rev as the other fs-components crates (one source).
-fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.12.1", version = "0.12.1" }
+fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.1", version = "0.15.1" }
 # The adapter list before the window opens (`src/gpu/survey.rs`): the ONE wgpu of the graph (Blinc's, 26.0.1, in the lock once); only the backends Blinc uses, no new crate.
 wgpu = { version = "26.0.1", default-features = false, features = ["std", "dx12", "vulkan", "metal", "gles"] }
 capnp = "0.27"
@@ -110,36 +110,32 @@ path = "examples/test_host.rs"
 # Picture tests: the host binary draws the window without a window (`--picture`), the test reads the PNG back.
 [dev-dependencies]
 # The suite `module_v1`, its fixture trait and the fake service of `tests/module_fake.rs` and `examples/fake_module.rs`.
-fs-module = { version = "0.7.2", registry = "freesynergy", features = ["fake"] }
+fs-kernel-module = { version = "0.8.6", registry = "freesynergy", features = ["fake"] }
 # The made-up persons of `tests/sources_linked.rs`.
-fs-interfaces = { version = "0.7.15", registry = "freesynergy", features = ["fake"] }
+fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy", features = ["fake"] }
 # The tests use `SystemPlaces::for_test` (the feature only here: a program never builds its own circle of trust).
 fs-starter = { path = "../fs-starter", version = "0.15.5", features = ["test-support"] }
 tempfile = "3"
-# The real door of a module (`Guarded`, fs-rpc 0.10.0, the version the bridge crate speaks; the window stays on 0.7, so this is a renamed second copy, TESTS ONLY). ENDS when the bridge crate and the window move to one fs-rpc.
-fs-rpc-seat = { package = "fs-rpc", version = "0.10.0", registry = "freesynergy" }
-# The real door of a module (`Guarded`) and the traits of a module it wraps, for `tests/mcp_seat_link.rs`.
-fs-kernel-interfaces = { version = "0.7.15", registry = "freesynergy" }
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 # Reading a description in the host tests (the layout `Described` carries): the same tag as fs-forms-run.
-fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.18.0", version = "0.18.0" }
-fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.18.0", version = "0.18.0" }
+fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.20.1", version = "0.20.1" }
+fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.20.1", version = "0.20.1" }
 
 # The real person module (the service as a linked maker), for the e2e proof of the carried revision (`tests/expect_person.rs`): the registry crate.
 [target.'cfg(unix)'.dev-dependencies.fs-person-service]
-version = "0.7.2"
+version = "0.8.0"
 registry = "freesynergy"
 
 [target.'cfg(unix)'.dev-dependencies.fs-setting-service]
 # The settings module as it reads the installed Scaffold files (`tests/scaffold_package.rs`).
 git = "https://github.com/FreeSynergy-Net/fs-module-setting"
-tag = "v0.11.1"
-version = "0.11.1"
+tag = "v0.11.2"
+version = "0.11.2"
 
 # Test support (Unix only).
 [target.'cfg(unix)'.dev-dependencies]
-fs-trusted-path = { version = "0.7.0", registry = "freesynergy", features = ["test-support"] }
+fs-trusted-path = { version = "0.14.4", registry = "freesynergy", features = ["test-support"] }
 
 # RPM (cargo-generate-rpm, built by the release CI only). The package is called `fs-starter` (the host crate keeps its name) and replaces the
 # earlier `fs-starter-host` package; nothing requires the old name (checked: fs-tasks 0.0.10 and fs-blueprint require only `fs-starter`).
@@ -175,7 +171,7 @@ fs-module-settings = "*"
 [package.metadata.generate-rpm.obsoletes]
 fs-starter-host = "*"
 
-# The level of the form-source contract this host speaks (`fs_interfaces::forms::FORM_SOURCE_LEVEL`), offered to the package manager so a module package can
+# The level of the form-source contract this host speaks (`fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL`), offered to the package manager so a module package can
 # `Requires: freesynergy-form-source >= N` (fs-release 669072ab, option A). RPM only; the deb needs nothing new. `tests/form_source_level.rs` keeps the number
 # and the constant equal (contract test); change both together.
 [package.metadata.generate-rpm.provides]

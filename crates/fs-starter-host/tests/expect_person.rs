@@ -18,7 +18,7 @@ use std::path::PathBuf;
 use fs_forms_run::{
     DialogKey, Expectation, FormAt, Pin, Records, RequestAnswer, Ruling, SourceId, code_of_answer,
 };
-use fs_interfaces::object::LinkPlan;
+use fs_kernel_interfaces::object::LinkPlan;
 use fs_starter::SystemPlaces;
 use fs_starter_host::Registered;
 use fs_starter_host::sources::entries::Wanted;
@@ -31,7 +31,7 @@ const RANGE: &str = "person@>=0.0.5, <0.1.0";
 fn host(data: &std::path::Path) -> StarterSources {
     let data = data.to_path_buf();
     let linked = LinkedModules::new("person", move |key| data.join(key), {
-        let mut all = fs_interfaces::object::Registry::new();
+        let mut all = fs_kernel_interfaces::object::Registry::new();
         all.register(fs_person_service::maker()).unwrap();
         all
     })

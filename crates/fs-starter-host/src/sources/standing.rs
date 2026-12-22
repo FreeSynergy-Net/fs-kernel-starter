@@ -1,11 +1,11 @@
 //! Whether a module that answered a read is waiting for its owner: the page carries the typed notice `not-set-up-yet`
-//! (`fs_interfaces::module::Notice`, kind `kinds::NOT_SET_UP_YET`). This file is the ONE place that reads the notice; no other file compares a
+//! (`fs_kernel_interfaces::module::Notice`, kind `kinds::NOT_SET_UP_YET`). This file is the ONE place that reads the notice; no other file compares a
 //! kind word. Everything the service answers is foreign data: a notice that is not well formed is no notice (tolerant reader).
 //!
 //! Pattern: Specification (the one question "does this page say the module waits for its owner?") over the Value Object `Notice`.
 
-use fs_interfaces::formsource_capnp::record_page;
-use fs_interfaces::module::{Notice, kinds};
+use fs_kernel_interfaces::formsource_capnp::record_page;
+use fs_kernel_interfaces::module::{Notice, kinds};
 
 /// What a read said of the module behind it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

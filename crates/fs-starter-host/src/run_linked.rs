@@ -10,7 +10,7 @@ use std::io;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use fs_interfaces::object::Registry;
+use fs_kernel_interfaces::object::Registry;
 use fs_rpc::{Maker, default_data_dir};
 
 use crate::sources::LinkedModules;
@@ -59,7 +59,7 @@ pub fn run_linked(makers: Vec<Box<dyn Maker>>) -> ExitCode {
 
 #[cfg(test)]
 mod tests {
-    use fs_interfaces::object::Keyed;
+    use fs_kernel_interfaces::object::Keyed;
     use fs_rpc::{CatalogFile, Made, Start};
 
     use super::*;

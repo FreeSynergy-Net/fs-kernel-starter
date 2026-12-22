@@ -18,7 +18,7 @@ use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
-use fs_interfaces::instance_capnp::instance;
+use fs_kernel_interfaces::instance_capnp::instance;
 use fs_starter::ProgramName;
 use tokio::sync::oneshot;
 

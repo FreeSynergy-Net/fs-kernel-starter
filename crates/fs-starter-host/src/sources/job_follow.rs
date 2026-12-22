@@ -8,7 +8,7 @@
 use std::time::{Duration, Instant};
 
 use fs_forms_run::Coded;
-use fs_interfaces::module::RecordId;
+use fs_kernel_interfaces::module::RecordId;
 
 use super::declared;
 use super::entries::Wire;

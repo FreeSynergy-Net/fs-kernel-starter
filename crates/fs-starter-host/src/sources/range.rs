@@ -8,7 +8,7 @@
 //!
 //! Pattern: Specification (a pure predicate over two small values; unreadable text is an error, never read as "any" and never dropped).
 
-use fs_types::interface::InterfaceReq;
+use fs_kernel_types::interface::InterfaceReq;
 pub use semver::{Error, Version};
 
 /// Read a module version: `Major.Minor.Patch`, no pre-release and no build part (as `fs-types::interface`).

@@ -11,8 +11,8 @@ use std::path::Path;
 
 use capnp::message::ReaderOptions;
 use fs_forms_run::FormRecords;
-use fs_types::describe::TypeRegistry;
-use fs_types::types_capnp::type_catalog::describe_results;
+use fs_kernel_types::describe::TypeRegistry;
+use fs_kernel_types::types_capnp::type_catalog::describe_results;
 
 use crate::registry::read::{MAX_BYTES, check, open_plain};
 

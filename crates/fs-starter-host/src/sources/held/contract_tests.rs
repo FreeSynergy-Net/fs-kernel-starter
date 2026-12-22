@@ -88,7 +88,7 @@ fn every_method_with_a_default_says_what_the_wrapped_records_say() {
         // a command with a declaration (not the default `None`): the decorator must pass the declaration on, not answer the locked default
         let mut create = fs_forms_run::declared(CREATE, vec![fs_forms_run::param("title", true)]);
         create.revert = Some(
-            <fs_interfaces::object::CommandKey as fs_types::CheckedName>::parse("task.restore")
+            <fs_kernel_interfaces::object::CommandKey as fs_kernel_types::CheckedName>::parse("task.restore")
                 .expect("a command key"),
         );
         inner.declared.push(create);

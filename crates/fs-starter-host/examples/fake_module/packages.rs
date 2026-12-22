@@ -10,8 +10,8 @@
 use std::io::Write;
 
 use capnp_rpc::new_client;
-use fs_interfaces::forms::FORM_SOURCE_LEVEL;
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::forms::FORM_SOURCE_LEVEL;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_rpc::{Caller, Heartbeat, PerConnection};
 
 /// The service of the package door: the module name `packages` serves it instead of the groups data.

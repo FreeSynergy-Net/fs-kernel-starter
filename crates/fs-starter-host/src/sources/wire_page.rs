@@ -4,7 +4,7 @@
 //! Pattern: Adapter - the port `fs_forms_run::Writer::wire_page` on `FormSource.page`.
 
 use fs_forms_run::{Coded, WireRow};
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_rpc::Job;
 
 use super::answer::Limits;
@@ -51,7 +51,7 @@ async fn read(
     let list = answer
         .get()
         .and_then(form_source::page_results::Reader::get_page)
-        .and_then(fs_interfaces::formsource_capnp::record_page::Reader::get_records)
+        .and_then(fs_kernel_interfaces::formsource_capnp::record_page::Reader::get_records)
         .map_err(|_| bad())?;
     if list.len() > limits.rows {
         return Err(cause(ANSWER, module, "limit"));
@@ -95,7 +95,7 @@ impl StarterSources {
         let entries = declared::entries_in(known.catalog().as_ref()).map_err(|_| unknown())?;
         let declared = entries.iter().any(|e| {
             let f = &e.form.form;
-            form == fs_interfaces::forms::key(
+            form == fs_kernel_interfaces::forms::key(
                 &f.name,
                 &Version::new(u64::from(f.major), u64::from(f.minor), 0),
             )

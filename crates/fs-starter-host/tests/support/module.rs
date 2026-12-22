@@ -1,4 +1,4 @@
-//! A module service as a process and the suite `fs_module::conformance` (`module_v1`) against it: shared by the contract tests of the
+//! A module service as a process and the suite `fs_kernel_module::conformance` (`module_v1`) against it: shared by the contract tests of the
 //! host, on every system (`fs_rpc::default_socket`: a Unix socket or a Windows pipe).
 //!
 //! Pattern: Template Method (the rules are the suite's; the fixtures here only say what the service declares and how to call it).
@@ -7,8 +7,8 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
-use fs_interfaces::formsource_capnp::form_source;
-use fs_module::{
+use fs_kernel_interfaces::formsource_capnp::form_source;
+use fs_kernel_module::{
     DeclaredCommand, DeclaredForm, FakeSource, FormSourceFixture, LaneCase, Ordered, Sample,
     ValueField,
 };
@@ -114,7 +114,7 @@ impl FormSourceFixture for FakeFixture {
         Some(ordered)
     }
     fn value_fields(&self) -> Vec<ValueField> {
-        // The words of the checks of the suite (`fs_module::ValueCheck`).
+        // The words of the checks of the suite (`fs_kernel_module::ValueCheck`).
         [
             "description",
             "color",

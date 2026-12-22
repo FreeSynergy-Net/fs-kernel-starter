@@ -29,7 +29,7 @@ rule!(
         exit(&o, Exit::DONE)?;
         stdout(&o, &want)?;
         if !form {
-            return Err(fs_conformance::Coded::new(SuiteCode::WrongOutput)
+            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::WrongOutput)
                 .with_text(keys::STREAM, "version")
                 .into());
         }
@@ -78,7 +78,7 @@ rule!(
         exit(&o, Exit::USAGE)?;
         told(&o, Level::Error, StarterCode::ActorMissing)?;
         if !o.mcp_actors.is_empty() {
-            return Err(fs_conformance::Coded::new(SuiteCode::Launched)
+            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::Launched)
                 .with_text(keys::WHAT, "mcp")
                 .into());
         }
@@ -96,7 +96,7 @@ rule!(
         let o = f.start(&["mcp", "--as", ACTOR]);
         exit(&o, Exit::DONE)?;
         if o.mcp_actors != [ACTOR] {
-            return Err(fs_conformance::Coded::new(SuiteCode::ActorChanged).into());
+            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::ActorChanged).into());
         }
         nothing_opened(&o)?;
         Ok(())

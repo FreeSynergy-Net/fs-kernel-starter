@@ -9,8 +9,8 @@ use std::path::{Path, PathBuf};
 
 use super::entries::Wire;
 use fs_forms_run::{Coded, FormRecords};
-use fs_interfaces::forms::FORM_SOURCE_MIN_LEVEL;
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::forms::FORM_SOURCE_MIN_LEVEL;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_rpc::{Expected, Job, ServerStarter, SingleTimes, ensure_single, stop_server};
 
 use super::answer::{Limits, clean};

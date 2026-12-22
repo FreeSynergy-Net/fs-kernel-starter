@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use capnp::capability::FromClientHook;
 use fs_rpc::{CommandStarter, Expected, Param, RpcError, SingleTimes, ensure_single};
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 
 use crate::codes::{StarterCode, keys};
 

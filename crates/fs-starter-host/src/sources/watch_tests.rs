@@ -6,7 +6,7 @@
 use std::rc::Rc;
 
 use fs_forms_run::ChangeCounter;
-use fs_interfaces::formsource_capnp::form_source;
+use fs_kernel_interfaces::formsource_capnp::form_source;
 use fs_rpc::OnAttach;
 use tokio::task::LocalSet;
 

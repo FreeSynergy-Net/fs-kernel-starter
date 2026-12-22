@@ -3,8 +3,8 @@
 //!
 //! Pattern: Value Object (what the wire said, copied once) + Adapter (capnp readers in, plain values out).
 
-use fs_interfaces::common_capnp;
-use fs_interfaces::formsource_capnp::{change_ref, conflict, write_result};
+use fs_kernel_interfaces::common_capnp;
+use fs_kernel_interfaces::formsource_capnp::{change_ref, conflict, write_result};
 
 use super::answer::clean;
 
@@ -80,7 +80,7 @@ pub(super) fn read_reply(
         p.get_detail()?.to_str()?.clone_into(&mut r.detail);
         r.status = p.get_status();
         if let Ok(by) = clash
-            .and_then(fs_interfaces::formsource_capnp::conflict::Reader::get_by)
+            .and_then(fs_kernel_interfaces::formsource_capnp::conflict::Reader::get_by)
             .and_then(change_of)
         {
             r.by = (by.activity != 0).then_some(by);

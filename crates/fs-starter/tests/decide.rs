@@ -2,7 +2,7 @@
 mod support;
 
 use fs_starter::{Chosen, InterfaceReq, Next, StarterCode, Trust, Version, decide, pick, precheck};
-use fs_types::coded::Coded;
+use fs_kernel_types::coded::Coded;
 use support::{Demo, fid, found};
 
 /// K10: word > person > `fs:default` > standard.

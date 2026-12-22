@@ -37,10 +37,10 @@ fn names(v: &Value) -> Option<Vec<String>> {
 }
 
 /// The version of a FORM: `Major.Minor.Patch` (the one spelling, `forms::key`) or the short `Major.Minor` (a tolerant reader, as
-/// `Major.Minor.0`), read by `fs_interfaces::forms::parse_key`. `fs_forms_bind::FormRef` keeps major and minor only: a patch of a form is
+/// `Major.Minor.0`), read by `fs_kernel_interfaces::forms::parse_key`. `fs_forms_bind::FormRef` keeps major and minor only: a patch of a form is
 /// never raised and does not count, so it is dropped here.
 fn form_version(text: &str) -> Option<(u32, u32)> {
-    let (_, v) = fs_interfaces::forms::parse_key(&format!("form@{}", text.trim()))?;
+    let (_, v) = fs_kernel_interfaces::forms::parse_key(&format!("form@{}", text.trim()))?;
     Some((u32::try_from(v.major).ok()?, u32::try_from(v.minor).ok()?))
 }
 
@@ -152,7 +152,7 @@ pub(super) fn entries_in(catalog: &dyn ModuleCatalog) -> Result<Vec<Entry>, &'st
 
 /// The declarations of the commands of the module in `folder` (`catalog/commands.json`): parameters with their art and limits, the
 /// title, `access` and `revert`, as `FormRecords::declared` carries them (read through `Records::command_decl`, so the dialog of a
-/// command asks what the MODULE says). The reader is the one of the contract (`fs_module::read_commands`); this reads the file the careful
+/// command asks what the MODULE says). The reader is the one of the contract (`fs_kernel_module::read_commands`); this reads the file the careful
 /// way. A module without the file declares nothing (an empty list). `commands.json` does not say on what a command works (the page and
 /// the row say it with `may`), so the kind stays the default.
 ///
@@ -168,7 +168,7 @@ pub(super) fn commands_in(
 ) -> Result<Vec<DeclaredCommand>, &'static str> {
     match catalog.text("commands.json")? {
         None => Ok(Vec::new()),
-        Some(text) => fs_module::read_commands(&text, |_| fs_module::CommandKind::default())
+        Some(text) => fs_kernel_module::read_commands(&text, |_| fs_kernel_module::CommandKind::default())
             .map_err(|_| "commands"),
     }
 }
