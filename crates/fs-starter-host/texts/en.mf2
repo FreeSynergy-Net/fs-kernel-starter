@@ -34,3 +34,5 @@ host-job-cancelled = It was stopped
 host-job-unfinished = It is not known yet how it ended. Look again later
 host-check-shipped-missing = The description this package installs ({$file}) is not there: the installation is incomplete
 host-check-shipped-no-words = --check-shipped takes no other word, not even {$word}
+host-list-refusals-line = Refused module {$module}: {$causes}
+host-list-refusals-none = No module folder was refused

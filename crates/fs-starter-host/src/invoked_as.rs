@@ -12,11 +12,12 @@ use fs_starter::{Exit, ProgramName, SystemPlaces};
 use crate::registered::Registered;
 
 /// The commands of the host itself, told by the first word: they are not about one program, so the name adds nothing to them.
-const HOST_COMMANDS: [&str; 5] = [
+const HOST_COMMANDS: [&str; 6] = [
     "mcp",
     crate::check_shipped::WORD,
     "--check-system",
     "--list-commands",
+    crate::list_refusals::WORD,
     crate::first_start::names::ME_WORD,
 ];
 

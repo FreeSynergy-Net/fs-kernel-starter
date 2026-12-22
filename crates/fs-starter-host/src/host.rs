@@ -36,6 +36,8 @@ fs-starter me [--modules DIR | --only-modules DIR] [--name NAME]\n\
 fs-starter --list-commands [--modules DIR | --only-modules DIR]\n\
     Lists the commands the host knows: the shared app.* and those of the bundled modules (id, module, version).\n\
     --modules DIR reads DIR as the bundled modules and the system modules folder as well; --only-modules DIR reads DIR INSTEAD of the system modules folder (no system module is read at all). The same two words work for --check-system and me.\n\
+fs-starter --list-refusals [--modules DIR | --only-modules DIR]\n\
+    Lists the module folders the host refused, with the causes (one line each); says so when none was refused.\n\
 fs-starter --check-shipped\n\
     Checks the starter itself: matches the description this package installs (no path, no window). Exit 0 when it matches; the refusal is said on stderr.\n\
 fs-starter (window start words above) [--modules DIR | --only-modules DIR]\n\
@@ -192,6 +194,9 @@ fn host_command(
     }
     if args.first().map(String::as_str) == Some("--list-commands") {
         return Some(crate::list_commands::run(places, args));
+    }
+    if args.first().map(String::as_str) == Some(crate::list_refusals::WORD) {
+        return Some(crate::list_refusals::run(places, args));
     }
     None
 }

@@ -34,3 +34,5 @@ host-job-cancelled = Es wurde abgebrochen
 host-job-unfinished = Wie es ausgegangen ist, steht noch nicht fest. Später noch einmal nachsehen
 host-check-shipped-missing = Die Beschreibung, die dieses Paket installiert ({$file}), fehlt: die Installation ist unvollständig
 host-check-shipped-no-words = --check-shipped nimmt kein weiteres Wort, auch nicht {$word}
+host-list-refusals-line = Abgelehntes Modul {$module}: {$causes}
+host-list-refusals-none = Kein Modulordner wurde abgelehnt
