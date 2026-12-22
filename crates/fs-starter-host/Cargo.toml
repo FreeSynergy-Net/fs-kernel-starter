@@ -163,10 +163,10 @@ assets = [
 # The system folders every program and module package puts files in are owned by the package `freesynergy-filesystem` (Repository, INST-5); this package does not own them, it requires the package that does.
 [package.metadata.generate-rpm.requires]
 freesynergy-filesystem = "*"
-
-# The settings module answers `settings` (the look, the settings program). A weak dependency: without it the host runs on the defaults.
-[package.metadata.generate-rpm.recommends]
-fs-module-settings = "*"
+# The settings module answers `settings` (the look, the settings program, the starter's own keys such as `fs.mcp.enabled`). REQUIRED, not recommended: without it the
+# starter's own start of the settings service fails. From 0.11.2 on the AI seat cannot switch `fs.mcp.enabled` (SettingsRules, dd8e361e). The package name is the host
+# module name of its release (`fs-module-settings`, not the repo name); `tests/package_requires.rs` keeps name and minimum.
+fs-module-settings = ">= 0.11.2"
 
 [package.metadata.generate-rpm.obsoletes]
 fs-starter-host = "*"
@@ -185,6 +185,8 @@ name = "fs-starter"
 replaces = "fs-starter-host"
 conflicts = "fs-starter-host"
 provides = "fs-starter-host"
+# Same requirement as the rpm (name and minimum): `$auto` keeps the libraries cargo-deb finds itself.
+depends = "$auto, fs-module-settings (>= 0.11.2)"
 # Assets: the binary, the desktop entry, the AppStream metainfo and the hicolor icon (`packaging/`, paths relative to this crate). Giving `assets`
 # replaces cargo-deb's default list, so the binary is named here too. The icon file comes from fs-icons (`packaging/prepare.sh`).
 assets = [

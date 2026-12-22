@@ -458,7 +458,7 @@ Open items for 0.7.0 stay `[ ]` until the 0.7.0 branch has landed.
 - [ ] 21.12. Settings module service not covered by tests · The module service lookup returns none in one test target; the functional path is tested only when the module package installs the settings service
 - [ ] 21.12. Settings port for programs without their own settings window · the program registers its settings port without its own settings code; acceptance picture in the task program
 - [ ] 21.12. Settings port for the window · The starter must offer a settings port that returns the caller's name, the installed description and a settings ask object, or returns none or an error; until then the settings line stays locked
-- [ ] 21.12. Settings program package must require the settings module · The settings program package must require the settings module; the host only recommends it today
+- [x] 21.12. (done 22.12., the package now requires fs-module-settings >= 0.11.2) Settings program package must require the settings module · The settings program package must require the settings module; the host only recommends it today
 - [ ] 21.12. Settings rows in a window with a module have no writer · In a window with a module the settings rows have no writer, words or change counter, so settings writes there are refused; say it in the acceptance or fix in a follow-up
 - [ ] 21.12. Settings window binds only when the start description names settings · the window must also bind when settings opens later from a program; minimal, read only; review by a2
 - [ ] 21.12. Settings window cannot combine with a module · When the first source is settings, the whole window is handed to settings, so settings plus a module cannot share a window
