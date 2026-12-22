@@ -22,6 +22,11 @@ mod follow;
 mod held;
 mod hold_spec;
 mod home;
+mod home_choice;
+mod host_need;
+mod host_package;
+mod host_probe;
+mod hosted_home;
 mod installed_program;
 mod installer_actions;
 mod invoke;
@@ -101,3 +106,6 @@ pub use referenced::{Action, Actions, ReferencedActions, Refusal};
 pub(crate) use settings::SettingsGrant;
 pub use standing::Standing;
 pub use starter::{StarterSources, line};
+
+#[cfg(all(test, unix))]
+mod hosted_tests;

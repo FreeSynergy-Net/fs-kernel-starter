@@ -3,6 +3,7 @@
 //!
 //! Pattern: Strategy ([`ModuleHome`]; one object per kind of place, the readers of the host ask the object).
 
+use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -24,8 +25,14 @@ pub(super) trait ModuleHome: std::fmt::Debug + Send + Sync {
     /// The program file of the service, for program files that end in `suffix`.
     ///
     /// # Errors
-    /// A cause word: `no-service`, `ambiguous-service`, `symlink`, `not-a-file`, `not-system`.
+    /// A cause word: `no-service`, `ambiguous-service`, `symlink`, `not-a-file`, `not-system`; a hosted module also
+    /// `host-missing`, `host-too-old`, `host-unreadable`, `host-and-service`.
     fn service(&self, suffix: &str) -> Result<PathBuf, &'static str>;
+
+    /// The words the service program is started with: its own `serve` unless the home says otherwise.
+    fn start_args(&self) -> Vec<OsString> {
+        vec![OsString::from("serve")]
+    }
 }
 
 /// An installed or bundled module: its folder, always an absolute path (a relative one would mean "wherever the person stands").

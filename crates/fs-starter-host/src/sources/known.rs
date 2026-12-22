@@ -11,7 +11,9 @@ use std::sync::Arc;
 use fs_starter::{SystemPlaces, bundled_modules_dir};
 
 use super::catalog::ModuleCatalog;
-use super::home::{FolderHome, ModuleHome};
+use super::home::ModuleHome;
+use super::home_choice;
+use super::hosted_home::HostSeat;
 use super::range::{Version, version};
 use super::{order, types, words};
 use crate::registry::{Cause, Entry, Refusal, Registry, SystemPackaged};
@@ -55,6 +57,7 @@ impl Modules {
         system: Option<&Path>,
         verifier: &SystemPackaged,
     ) -> Self {
+        let seat = HostSeat::of(verifier.places().clone());
         let mut me = Self {
             places: verifier.places().clone(),
             registry: Registry::new(),
@@ -65,13 +68,13 @@ impl Modules {
             let before = me.names();
             let got = me.registry.load_bundled(bundled);
             me.report(bundled, got);
-            me.take(&before, |name| in_root(bundled, name, false));
+            me.take(&before, |name| in_root(bundled, name, false, &seat));
         }
         if let Some(system) = me.rooted(system) {
             let before = me.names();
             let got = me.registry.load_packages(system, verifier);
             me.report(system, got);
-            me.take(&before, |name| in_root(system, name, true));
+            me.take(&before, |name| in_root(system, name, true, &seat));
         }
         me
     }
@@ -277,9 +280,13 @@ impl Modules {
 }
 
 /// The home of a module in the folder `root/name`.
-fn in_root(root: &Path, name: &str, packaged: bool) -> Option<Arc<dyn ModuleHome>> {
-    let home = FolderHome::new(root.join(name), packaged)?;
-    Some(Arc::new(home))
+fn in_root(
+    root: &Path,
+    name: &str,
+    packaged: bool,
+    seat: &HostSeat,
+) -> Option<Arc<dyn ModuleHome>> {
+    home_choice::home_of(root.join(name), name, packaged, seat)
 }
 
 #[cfg(feature = "linked")]

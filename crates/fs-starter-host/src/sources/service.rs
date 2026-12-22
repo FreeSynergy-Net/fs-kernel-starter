@@ -78,7 +78,7 @@ pub(super) fn parts(
     let exe = exe_of(known)?;
     let starter = LoggedStarter::new(
         &exe,
-        ["serve"],
+        known.start_args(),
         &known.name,
         &known.version.to_string(),
         limits.log_bytes,

@@ -2,9 +2,11 @@
 //!
 //! Pattern: Delegation (every answer comes from the home of the module, [`ModuleHome`]).
 
-use super::{
-    Arc, FolderHome, Known, ModuleCatalog, Path, PathBuf, TypeRegistry, Version, types, words,
-};
+use std::ffi::OsString;
+
+use super::{Arc, Known, ModuleCatalog, Path, PathBuf, TypeRegistry, Version, types, words};
+use crate::sources::home_choice;
+use crate::sources::hosted_home::HostSeat;
 
 impl Known {
     /// A module in the folder `folder`; `None` when that is not an absolute path.
@@ -16,13 +18,38 @@ impl Known {
         folder: impl Into<PathBuf>,
         packaged: bool,
     ) -> Option<Self> {
-        let home = Arc::new(FolderHome::new(folder.into(), packaged)?);
+        Self::in_folder_seen(
+            name,
+            version,
+            contract_version,
+            folder,
+            packaged,
+            &HostSeat::standard(),
+        )
+    }
+
+    /// [`Self::in_folder`] where the host program of a sheet module is looked for in `seat` (the tests make their own).
+    pub(in crate::sources) fn in_folder_seen(
+        name: impl Into<String>,
+        version: Version,
+        contract_version: Version,
+        folder: impl Into<PathBuf>,
+        packaged: bool,
+        seat: &HostSeat,
+    ) -> Option<Self> {
+        let name = name.into();
+        let home = home_choice::home_of(folder.into(), &name, packaged, seat)?;
         Some(Self {
-            name: name.into(),
+            name,
             version,
             contract_version,
             home,
         })
+    }
+
+    /// The words the service program is started with.
+    pub(crate) fn start_args(&self) -> Vec<OsString> {
+        self.home.start_args()
     }
 
     /// The folder of the module; `None` for a module compiled into this program.
@@ -59,7 +86,8 @@ impl Known {
     /// A module compiled into this program has none.
     ///
     /// # Errors
-    /// A cause word: `no-service`, `symlink`, `not-a-file`, `not-system`.
+    /// A cause word: `no-service`, `symlink`, `not-a-file`, `not-system`; for a sheet module (catalog key `host`) the program is the host:
+    /// `host-missing`, `host-too-old`, `host-unreadable`, `host-and-service` too.
     pub fn service(&self) -> Result<PathBuf, &'static str> {
         self.service_with(fs_starter::EXE_SUFFIX)
     }
