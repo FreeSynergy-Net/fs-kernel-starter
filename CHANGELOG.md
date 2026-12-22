@@ -4,6 +4,10 @@ Version = tag.
 
 ## Unreleased
 
+## 0.15.5
+
+- Fixed (release; AI-written, Claude Sonnet 5.5, c6): the callers pin fs-tool-release 84848342 through the tool's own `pin-refs.sh` (check-pin-chain green: every step of the release chain names code that holds decision B, zip + MSI for an app, and the MSI/zip shipped files). Code unchanged.
+
 ## 0.15.4
 
 - Fixed (release; AI-written, Claude Sonnet 5.5, c6): for kind app the Windows release builds the zip (now with the shipped files) and the MSI, no NSIS setup.exe (decision B: it installed only the binary into a folder of its own and could not pass `--check-shipped`). The callers pin fs-tool-release deddd40e. Code unchanged.
