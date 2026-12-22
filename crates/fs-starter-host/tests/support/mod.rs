@@ -8,7 +8,6 @@ pub mod examples; // the built examples (fake module, test host) and the empty t
 pub mod inproc; // `setup`, `setup_many`, `is_up` on every system
 pub mod install; // portable: the symlink is made by `install::link`, the fake service runs on every system
 pub mod module;
-#[cfg(unix)]
 pub mod requires;
 pub mod runtime; // a runtime folder inside CARGO_TARGET_TMPDIR that ends what runs in it
 pub mod sets;
