@@ -79,7 +79,10 @@ impl form_source::Server for Fake {
 pub(super) struct Sub;
 impl fs_kernel_interfaces::common_capnp::subscription::Server for Sub {}
 
-pub(super) fn fill(mut c: fs_kernel_interfaces::formsource_capnp::change_ref::Builder<'_>, item: Item) {
+pub(super) fn fill(
+    mut c: fs_kernel_interfaces::formsource_capnp::change_ref::Builder<'_>,
+    item: Item,
+) {
     let (activity, program, instance) = item;
     let mut u = c.reborrow().init_activity();
     u.set_hi(u64::try_from(activity >> 64).unwrap());

@@ -35,9 +35,11 @@ rule!(
         }
         let words = opened(&o, &exe, standard.as_str())?;
         if words.len() < 2 || words[0] != "--socket" || words[1].is_empty() {
-            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::WordMissing)
-                .with_text(keys::WORD, "--socket")
-                .into());
+            return Err(
+                fs_kernel_types_conformance::Coded::new(SuiteCode::WordMissing)
+                    .with_text(keys::WORD, "--socket")
+                    .into(),
+            );
         }
         exit(&o, Exit::DONE)?;
         Ok(())
@@ -55,9 +57,11 @@ rule!(
         let (exe_other, exe_standard) = (f.exe_of(&other), f.exe_of(&standard));
         let o = f.start(&["--frontend", "other"]);
         if o.checked != [exe_other] {
-            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::NotLaunched)
-                .with_text(keys::FRONTEND, "other")
-                .into());
+            return Err(
+                fs_kernel_types_conformance::Coded::new(SuiteCode::NotLaunched)
+                    .with_text(keys::FRONTEND, "other")
+                    .into(),
+            );
         }
         let note = told(&o, Level::Hint, StarterCode::FrontendContract)?;
         param(note, starter_keys::FRONTEND, "other")?;
@@ -147,9 +151,11 @@ rule!(
         let words = opened(&o, &exe, standard.as_str())?;
         words_have(words, &["--fresh"])?;
         if words.iter().any(|w| w == "--resumed") {
-            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::WordMissing)
-                .with_text(keys::WORD, "--fresh")
-                .into());
+            return Err(
+                fs_kernel_types_conformance::Coded::new(SuiteCode::WordMissing)
+                    .with_text(keys::WORD, "--fresh")
+                    .into(),
+            );
         }
         exit(&o, Exit::DONE)?;
         Ok(())
@@ -166,9 +172,11 @@ rule!(
         let exe_other = f.exe_of(&other);
         let o = f.start(&[]);
         if o.checked != [exe_other.clone()] {
-            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::NotLaunched)
-                .with_text(keys::FRONTEND, "other")
-                .into());
+            return Err(
+                fs_kernel_types_conformance::Coded::new(SuiteCode::NotLaunched)
+                    .with_text(keys::FRONTEND, "other")
+                    .into(),
+            );
         }
         opened(&o, &exe_other, other.as_str())?;
         let o = f.start(&["--frontend", standard.as_str()]);

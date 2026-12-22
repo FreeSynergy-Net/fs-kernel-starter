@@ -15,8 +15,8 @@ use fs_kernel_interfaces::module::{
 };
 use fs_kernel_interfaces::object::{CommandKey, Keyed, Registry, Stamped};
 use fs_kernel_interfaces::owner::fake::person;
-use fs_rpc::{CatalogFile, FixedPerson, Guarded, Made, Maker, Start};
 use fs_kernel_types::{CheckedName, KindName, PersonRef, Utc};
+use fs_rpc::{CatalogFile, FixedPerson, Guarded, Made, Maker, Start};
 use futures::future::LocalBoxFuture;
 
 /// The revision the fake card serves (`RecordView.revision`).

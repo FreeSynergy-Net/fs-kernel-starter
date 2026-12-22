@@ -12,12 +12,12 @@ use std::path::Path;
 use std::process::ExitCode;
 use std::time::Instant;
 
+use fs_kernel_types::coded::Coded;
 use fs_starter::{
     Ended, Exit, Failure, FrontendId, HookOutcome, NoPreference, Parts, ProcessLauncher, Program,
     ProgramName, ResumeToken, ServerGate, StartCx, StartHook, StderrTell, Up, XdgManifests,
 };
 use fs_starter::{InterfaceVersion, StarterCode, keys};
-use fs_kernel_types::coded::Coded;
 
 use crate::mcp_wiring as wiring;
 

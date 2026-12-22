@@ -1,8 +1,8 @@
 //! K10-K12 of ENTWURF section 5: pick, decide, precheck.
 mod support;
 
-use fs_starter::{Chosen, InterfaceReq, Next, StarterCode, Trust, Version, decide, pick, precheck};
 use fs_kernel_types::coded::Coded;
+use fs_starter::{Chosen, InterfaceReq, Next, StarterCode, Trust, Version, decide, pick, precheck};
 use support::{Demo, fid, found};
 
 /// K10: word > person > `fs:default` > standard.

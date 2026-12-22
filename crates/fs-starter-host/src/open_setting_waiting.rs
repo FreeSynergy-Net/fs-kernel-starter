@@ -6,8 +6,8 @@
 
 use fs_kernel_interfaces::module::kinds;
 use fs_kernel_interfaces::object::Keyed;
-use fs_settings::{Coded, SettingCode};
 use fs_kernel_types::coded::Param;
+use fs_settings::{Coded, SettingCode};
 
 /// The wait of the settings service for its owner.
 #[derive(Clone, Copy, Debug)]

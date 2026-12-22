@@ -5,8 +5,8 @@
 use std::ffi::OsString;
 use std::path::Path;
 
-use fs_kernel_types_conformance::{Coded, Cx, Need, Verdict};
 use fs_kernel_types::coded::message_key;
+use fs_kernel_types_conformance::{Coded, Cx, Need, Verdict};
 
 use super::codes::{SuiteCode, keys};
 use super::fixture::{Arrange, Outcome, StarterFixture};
@@ -146,7 +146,8 @@ pub(crate) fn told(o: &Outcome, level: Level, c: StarterCode) -> Result<&Note, C
 
 /// The note has the text parameter `key` = `value`.
 pub(crate) fn param(note: &Note, key: &str, value: &str) -> Checked {
-    let ok = matches!(note.code.param(key), Some(fs_kernel_types::coded::Param::Text(t)) if t == value);
+    let ok =
+        matches!(note.code.param(key), Some(fs_kernel_types::coded::Param::Text(t)) if t == value);
     if ok {
         Ok(())
     } else {

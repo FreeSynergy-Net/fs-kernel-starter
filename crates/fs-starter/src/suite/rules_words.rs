@@ -29,9 +29,11 @@ rule!(
         exit(&o, Exit::DONE)?;
         stdout(&o, &want)?;
         if !form {
-            return Err(fs_kernel_types_conformance::Coded::new(SuiteCode::WrongOutput)
-                .with_text(keys::STREAM, "version")
-                .into());
+            return Err(
+                fs_kernel_types_conformance::Coded::new(SuiteCode::WrongOutput)
+                    .with_text(keys::STREAM, "version")
+                    .into(),
+            );
         }
         gate(&o, 0)?;
         nothing_opened(&o)?;

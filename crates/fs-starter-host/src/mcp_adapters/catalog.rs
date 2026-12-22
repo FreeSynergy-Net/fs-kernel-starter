@@ -15,8 +15,8 @@ use fs_connection_mcp::{
 };
 use fs_kernel_interfaces::forms::Art;
 use fs_kernel_module::{Access, DeclaredCommand, ParamKind as Declared};
-use fs_starter::SystemPlaces;
 use fs_kernel_types::CheckedName as _;
+use fs_starter::SystemPlaces;
 use semver::Version;
 
 use crate::registry::{Registry, SystemPackaged};

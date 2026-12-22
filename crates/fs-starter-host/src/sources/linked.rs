@@ -20,11 +20,11 @@ use fs_components_mf2::{DateData, LoadError, PackageFiles, PackedBytes};
 use fs_forms_run::{Coded, ModuleWords};
 use fs_kernel_interfaces::module::{Actor, Refusal};
 use fs_kernel_interfaces::object::{Keyed, LINKED, Registry, Reply, Way};
+use fs_kernel_types::describe::TypeRegistry;
 use fs_rpc::{
     CatalogFile, Composition, FixedActor, Hold, Job, Maker, OnAttach, hold_linked, own_user_id,
 };
 use fs_starter::SystemPlaces;
-use fs_kernel_types::describe::TypeRegistry;
 use tokio::task::AbortHandle;
 
 use super::catalog::{ModuleCatalog, ModuleSource};

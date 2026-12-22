@@ -46,7 +46,10 @@ fn own_manifest() -> String {
 fn conformance_only_optional_and_not_default() {
     let text = own_manifest();
     let deps = normal_deps(&text);
-    let hits: Vec<_> = deps.iter().filter(|(n, _)| n == "fs-kernel-types-conformance").collect();
+    let hits: Vec<_> = deps
+        .iter()
+        .filter(|(n, _)| n == "fs-kernel-types-conformance")
+        .collect();
     assert_eq!(hits.len(), 1, "exactly one normal entry: {hits:?}");
     assert!(
         hits[0].1.contains("optional = true"),

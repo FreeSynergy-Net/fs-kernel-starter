@@ -35,7 +35,10 @@ fn may(
 
 /// One page of one form as rows by channel; the answer is refused (`Err`) when it is over a border.
 fn rows(
-    list: capnp::struct_list::Reader<'_, fs_kernel_interfaces::formsource_capnp::record_view::Owned>,
+    list: capnp::struct_list::Reader<
+        '_,
+        fs_kernel_interfaces::formsource_capnp::record_view::Owned,
+    >,
     form: &ModuleForm,
     limits: &Limits,
     bytes: &mut usize,

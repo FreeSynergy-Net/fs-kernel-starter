@@ -10,10 +10,10 @@ use fs_connection_mcp::{
     ActorName, Allowed, DenyKinds, Entry, Failure as BridgeFailure, ListFault, McpEntryGate,
     McpGate, RefusalCode, RouteTable, SeatDoor, SeatLink, SecretNames, SocketSeatLink, Voucher,
 };
+use fs_kernel_types::coded::Coded;
 use fs_starter::{
     ActorName as StarterActor, Exit, Failure, McpEntry, StarterCode, SystemPlaces, keys,
 };
-use fs_kernel_types::coded::Coded;
 
 use super::catalog::DeclaredCatalog;
 use super::ledger::FileLedger;

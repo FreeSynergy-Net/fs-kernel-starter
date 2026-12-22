@@ -168,8 +168,10 @@ pub(super) fn commands_in(
 ) -> Result<Vec<DeclaredCommand>, &'static str> {
     match catalog.text("commands.json")? {
         None => Ok(Vec::new()),
-        Some(text) => fs_kernel_module::read_commands(&text, |_| fs_kernel_module::CommandKind::default())
-            .map_err(|_| "commands"),
+        Some(text) => {
+            fs_kernel_module::read_commands(&text, |_| fs_kernel_module::CommandKind::default())
+                .map_err(|_| "commands")
+        }
     }
 }
 

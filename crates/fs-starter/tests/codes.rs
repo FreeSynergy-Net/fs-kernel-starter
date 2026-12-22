@@ -1,8 +1,8 @@
 //! K16 of ENTWURF section 5, the starter's part: every code exactly once, kebab names, keys.
 use std::collections::HashSet;
 
-use fs_starter::StarterCode;
 use fs_kernel_types::coded::{ErrorCode, message_key};
+use fs_starter::StarterCode;
 
 /// K16: `ALL` holds every variant once, `as_str` is unique kebab case, `message_key` is prefix and name.
 #[test]

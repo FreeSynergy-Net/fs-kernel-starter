@@ -7,9 +7,9 @@
 use std::time::Duration;
 
 use fs_kernel_interfaces::owner::OwnerProblem;
-use fs_rpc::{Caller, NotSetUpYet, PerConnection};
 use fs_kernel_types::ProviderName;
 use fs_kernel_types::contract_name::CheckedName;
+use fs_rpc::{Caller, NotSetUpYet, PerConnection};
 
 /// The doors the fake serves: its own, or the waiting door that hands them over later.
 pub enum Door<P: PerConnection> {
