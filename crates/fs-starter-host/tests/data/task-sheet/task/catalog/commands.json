@@ -1,0 +1,288 @@
+{
+  "commands": [],
+  "contract": "task",
+  "contract_version": "0.1.0",
+  "form_source_level": 2,
+  "generated": "by `fs-blueprint commands` from commands.toml: do not edit",
+  "host": ">= 0.4",
+  "kinds": [
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "text",
+          "label": "task.title",
+          "name": "title",
+          "required": true
+        },
+        {
+          "basic": "multilineText",
+          "label": "task.description",
+          "name": "description"
+        },
+        {
+          "basic": "choice",
+          "choices": [
+            "none",
+            "low",
+            "medium",
+            "high",
+            "urgent"
+          ],
+          "label": "task.priority",
+          "name": "priority"
+        },
+        {
+          "basic": "dateTime",
+          "label": "task.start",
+          "name": "start"
+        },
+        {
+          "basic": "dateTime",
+          "label": "task.due",
+          "name": "due"
+        },
+        {
+          "basic": "duration",
+          "label": "task.estimated-duration",
+          "name": "estimatedDuration"
+        },
+        {
+          "basic": "measure",
+          "dimension": "time",
+          "label": "task.budget",
+          "name": "budget"
+        },
+        {
+          "basic": "reference",
+          "label": "task.capacity",
+          "name": "capacity",
+          "target": "Profile"
+        },
+        {
+          "basic": "reference",
+          "label": "task.maintainer",
+          "name": "maintainer",
+          "read_only": true,
+          "target": "Person"
+        },
+        {
+          "basic": "reference",
+          "label": "task.parent",
+          "name": "parent",
+          "read_only": true,
+          "target": "Task"
+        },
+        {
+          "basic": "reference",
+          "label": "task.dependencies",
+          "multiple": true,
+          "name": "dependencies",
+          "read_only": true,
+          "target": "TaskDependency"
+        },
+        {
+          "basic": "reference",
+          "label": "task.steps",
+          "multiple": true,
+          "name": "steps",
+          "read_only": true,
+          "target": "TaskStep"
+        },
+        {
+          "basic": "reference",
+          "label": "task.run",
+          "name": "run",
+          "read_only": true,
+          "target": "Run"
+        },
+        {
+          "basic": "choice",
+          "choices": [
+            "needs-action",
+            "in-process",
+            "completed",
+            "cancelled"
+          ],
+          "label": "task.progress",
+          "name": "progress",
+          "read_only": true
+        },
+        {
+          "basic": "whole",
+          "label": "task.percent",
+          "name": "percent",
+          "read_only": true
+        },
+        {
+          "basic": "reference",
+          "label": "task.outcome",
+          "name": "outcome",
+          "read_only": true,
+          "target": "TaskOutcome"
+        },
+        {
+          "basic": "text",
+          "label": "task.labels",
+          "multiple": true,
+          "name": "labels"
+        }
+      ],
+      "kind": "tasks",
+      "label": "task.task",
+      "names": "title",
+      "object": "Task",
+      "old_keys": [
+        {
+          "key": "task.create",
+          "word": "create"
+        },
+        {
+          "key": "task.edit",
+          "word": "update"
+        },
+        {
+          "key": "task.delete",
+          "word": "delete"
+        }
+      ],
+      "owned": [
+        "dependencies",
+        "steps",
+        "outcome"
+      ],
+      "sees": {
+        "via": "maintainer"
+      },
+      "sets": [
+        {
+          "set": "records",
+          "version": 1
+        },
+        {
+          "set": "records.trash",
+          "version": 1
+        },
+        {
+          "set": "records.versions",
+          "version": 1
+        }
+      ],
+      "standard": "task",
+      "words": [
+        {
+          "human_only": true,
+          "word": "create"
+        },
+        {
+          "human_only": true,
+          "word": "update"
+        },
+        {
+          "ask": "task.ask.delete",
+          "expect": "required",
+          "human_only": true,
+          "word": "delete"
+        }
+      ]
+    },
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "reference",
+          "label": "task.dependency.target",
+          "name": "target",
+          "required": true,
+          "target": "Task"
+        },
+        {
+          "basic": "choice",
+          "choices": [
+            "finish-to-start",
+            "start-to-start",
+            "finish-to-finish",
+            "start-to-finish"
+          ],
+          "label": "task.dependency.relation",
+          "name": "relation",
+          "required": true
+        }
+      ],
+      "kind": "task-dependencies",
+      "label": "task.dependency",
+      "names": "target",
+      "object": "TaskDependency",
+      "sets": [],
+      "standard": "task"
+    },
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "text",
+          "label": "task.step.text",
+          "name": "text",
+          "required": true
+        },
+        {
+          "basic": "flag",
+          "label": "task.step.done",
+          "name": "done"
+        }
+      ],
+      "kind": "task-steps",
+      "label": "task.step",
+      "names": "text",
+      "object": "TaskStep",
+      "sets": [],
+      "standard": "task"
+    },
+    {
+      "ai_access": "no",
+      "extends": [],
+      "fields": [
+        {
+          "basic": "text",
+          "label": "task.outcome.reason",
+          "name": "reason"
+        },
+        {
+          "basic": "text",
+          "label": "task.outcome.station",
+          "name": "station"
+        },
+        {
+          "basic": "reference",
+          "label": "task.outcome.who",
+          "name": "who",
+          "read_only": true,
+          "target": "Actor"
+        }
+      ],
+      "kind": "task-outcomes",
+      "label": "task.outcome",
+      "names": "reason",
+      "object": "TaskOutcome",
+      "sets": [],
+      "standard": "task"
+    }
+  ],
+  "module": "task",
+  "provides": [
+    "tasks"
+  ],
+  "requires": [
+    {
+      "at_least": "0.6.3",
+      "module": "person",
+      "required": true
+    }
+  ],
+  "rights": "owner-only",
+  "scope": "own-contract",
+  "version": "0.1.0"
+}

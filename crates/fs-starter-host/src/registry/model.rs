@@ -72,6 +72,17 @@ pub struct ModuleSet {
     pub skipped: Vec<String>,
 }
 
+/// A module the registry took in, also one that brought no command (a sheet module has only data kinds).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ModuleRow {
+    /// The name of the module.
+    pub module: String,
+    /// The version of the module's set.
+    pub version: String,
+    /// The contract version of the module's set.
+    pub contract_version: Version,
+}
+
 /// Why the file of a set cannot be read as one. A closed set; the words are printed and decided only here.
 ///
 /// Pattern: Value object.
@@ -89,8 +100,10 @@ pub enum Cause {
     Contract,
     /// No `scope` or not `own-contract`.
     Scope,
-    /// No command.
+    /// No command, and no kind to stand for them.
     Commands,
+    /// `kinds` that is not a non-empty list of objects.
+    Kinds,
     /// A given `id` that is not a text.
     CommandId,
     /// A given `id` that is not `<module>.<capability>`.
@@ -125,6 +138,7 @@ impl fmt::Display for Cause {
             Self::Contract => "contract",
             Self::Scope => "scope",
             Self::Commands => "commands",
+            Self::Kinds => "kinds",
             Self::CommandId => "command-id",
             Self::CommandIdDiffers => "command-id-differs",
             Self::CommandCapability => "command-capability",

@@ -218,9 +218,9 @@ impl Modules {
 
     fn names(&self) -> BTreeSet<String> {
         self.registry
-            .entries()
+            .modules()
             .iter()
-            .map(|e| e.module.clone())
+            .map(|m| m.module.clone())
             .collect()
     }
 
@@ -230,9 +230,9 @@ impl Modules {
         home: impl Fn(&str) -> Option<Arc<dyn ModuleHome>>,
     ) {
         for name in self.names().difference(before) {
-            let have = self.registry.entries().iter().find(|e| &e.module == name);
-            if let Some((Ok(v), Some(contract))) =
-                have.map(|e| (version(&e.version), e.contract_version.clone()))
+            let have = self.registry.modules().iter().find(|m| &m.module == name);
+            if let Some((Ok(v), contract)) =
+                have.map(|m| (version(&m.version), m.contract_version.clone()))
                 && let Some(home) = home(name)
             {
                 self.known.push(Known {

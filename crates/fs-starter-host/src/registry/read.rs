@@ -33,7 +33,7 @@ fn text<'a>(v: &'a Value, key: &str, cause: &Cause) -> Result<&'a str, Refusal> 
 /// Read the exchange file of a set of the module in the folder `folder`.
 ///
 /// # Errors
-/// [`Refusal::Unreadable`] with the cause (`json`, `module`, `version`, `contract_version`, `contract`, `scope`, `commands`, `command-id`,
+/// [`Refusal::Unreadable`] with the cause (`json`, `module`, `version`, `contract_version`, `contract`, `scope`, `commands`, `kinds`, `command-id`,
 /// `command-id-differs`, `command-capability`, `command-capability-unknown` (files read from disk only), `command-access`, `command-help`); [`Refusal::ModuleName`] if `module` is not the folder name; [`Refusal::TooOld`] without `contract_version`.
 pub fn parse(text_in: &str, folder: &str) -> Result<ModuleSet, Refusal> {
     parse_in(text_in, folder, None)
@@ -70,6 +70,11 @@ fn parse_in(text_in: &str, folder: &str, catalog: Option<&Path>) -> Result<Modul
         .get("commands")
         .and_then(Value::as_array)
         .ok_or_else(|| bad(Cause::Commands))?;
+    // a sheet module has its data kinds and may have no commands of its own (an empty list is valid): `kinds`, when there, must be well formed
+    let kinds = doc.get("kinds").map(is_kinds);
+    if kinds == Some(false) {
+        return Err(bad(Cause::Kinds));
+    }
     // The identity of the module is the folder the file was read from (`module == folder` is checked above), never a field the file
     // sets freely. The id is derived from it and from the key `capability`; a given `id` must equal it (see `read_ids`).
     let mut items = Vec::new();
@@ -121,6 +126,11 @@ fn parse_in(text_in: &str, folder: &str, catalog: Option<&Path>) -> Result<Modul
         items,
         skipped: Vec::new(),
     })
+}
+
+/// A list of objects (an empty one is a sheet-only module without data kinds yet).
+fn is_kinds(v: &Value) -> bool {
+    v.as_array().is_some_and(|a| a.iter().all(Value::is_object))
 }
 
 /// The first raw key of `set` that is not on the contract list (`capabilities.txt`, via `fs_kernel_interfaces::capabilities::is_known`).

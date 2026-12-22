@@ -8,6 +8,7 @@
 //!
 //! Pattern: Registry (one place that knows every command and who brought it) + Value objects; adding is all or nothing.
 
+mod folders;
 mod model;
 mod names;
 pub(crate) mod read;
@@ -16,13 +17,12 @@ mod read_inline_help;
 mod read_texts;
 mod verify;
 
-use std::fs;
 use std::path::Path;
 
 use fs_components_commands::standard::PREFIX;
 use fs_components_commands::{Command, Commands, standard_commands};
 
-pub use model::{Access, Actor, Cause, Help, Item, ModuleSet, Refusal};
+pub use model::{Access, Actor, Cause, Help, Item, ModuleRow, ModuleSet, Refusal};
 use names::{valid_id, valid_version, word};
 
 use crate::sources::range::Version;
@@ -62,6 +62,8 @@ pub struct Entry {
 #[derive(Clone, Debug)]
 pub struct Registry {
     entries: Vec<Entry>,
+    /// The modules that were added, in the order they were added.
+    modules: Vec<ModuleRow>,
     /// `(module, raw key)` of the commands left out because this host does not know their capability (a newer module).
     skipped: Vec<(String, String)>,
 }
@@ -91,6 +93,7 @@ impl Registry {
             .collect();
         Self {
             entries,
+            modules: Vec::new(),
             skipped: Vec::new(),
         }
     }
@@ -99,6 +102,12 @@ impl Registry {
     #[must_use]
     pub fn skipped(&self) -> &[(String, String)] {
         &self.skipped
+    }
+
+    /// The modules that were taken in (each once, also one without a command).
+    #[must_use]
+    pub fn modules(&self) -> &[ModuleRow] {
+        &self.modules
     }
 
     /// All entries in order: the shell's first, then the modules' in the order they were added.
@@ -176,6 +185,11 @@ impl Registry {
         }
         self.skipped
             .extend(set.skipped.iter().map(|k| (set.module.clone(), k.clone())));
+        self.modules.push(ModuleRow {
+            module: set.module.clone(),
+            version: set.version.clone(),
+            contract_version: set.contract_version.clone(),
+        });
         self.entries.extend(set.items.into_iter().map(|i| Entry {
             command: i.command,
             key: Some(i.key),
@@ -224,42 +238,6 @@ impl Registry {
             let signature_ok = verifier.verify_file(&set, file, &copy);
             r.add(Actor::Person, Origin::Package { signature_ok }, set)
         })
-    }
-
-    fn load_folders(
-        &mut self,
-        dir: &Path,
-        add: impl Fn(&mut Self, &Path, &str) -> Result<(), Vec<Refusal>>,
-    ) -> std::io::Result<Vec<(String, Vec<Refusal>)>> {
-        let mut folders = Vec::new();
-        let mut refused = Vec::new();
-        for entry in fs::read_dir(dir)? {
-            match entry {
-                Ok(e) => folders.push(e.path()),
-                Err(_) => {
-                    refused.push((String::new(), vec![Refusal::Unreadable(Cause::EntryFailed)]));
-                }
-            }
-        }
-        folders.sort();
-        for folder in folders {
-            let label = folder
-                .file_name()
-                .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
-            if label.starts_with('.') {
-                continue;
-            }
-            let file = folder.join("catalog").join("commands.json");
-            let result = match read::check(&folder, &file) {
-                Ok(false) => continue,
-                Ok(true) => add(self, &file, &label),
-                Err(r) => Err(vec![r]),
-            };
-            if let Err(why) = result {
-                refused.push((label, why));
-            }
-        }
-        Ok(refused)
     }
 
     /// Add the set of a module compiled into the host, read as a bundled file is.
