@@ -4,6 +4,10 @@ Version = tag.
 
 ## Unreleased
 
+## 0.15.3
+
+- Fixed (release; AI-written, Claude Sonnet 5.5, c6): 0.15.2 shipped a Windows MSI built by an action that still lacked the shipped description files, because the pins of the called workflow files were one round old. The callers now pin fs-tool-release 1784dac7 (pin round 5: every step of the chain holds the MSI fix). Code unchanged; 0.15.2 stays as a tag with a red release run.
+
 ## 0.15.2
 
 - Fixed (release; AI-written, Claude Sonnet 5.5, c6): the Windows run also prepares the Scaffold data (`packaging/prepare.sh` calls `prepare-scaffold.sh`, with cygpath for the cargo paths), and the Windows MSI now carries the shipped description files (`S-F1-liste.toml`, scaffold, themes, licence) at their anchor paths, so the installed `fs-starter --check-shipped` finds them; the fix is in fs-tool-release (CI pin `499f30bf`), the starter code is unchanged.
