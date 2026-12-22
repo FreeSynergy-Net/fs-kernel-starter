@@ -22,7 +22,7 @@ const LOOKED_FOR: &str = "host-notice-source-unknown";
 fn want() -> Want {
     Want {
         n: 1,
-        range: "settings@>=0.1, <0.2".to_owned(),
+        range: "settings@>=0.1.0, <0.2.0".to_owned(),
         data_type: "Setting".to_owned(),
         scope: String::new(),
         forms: Vec::new(),
