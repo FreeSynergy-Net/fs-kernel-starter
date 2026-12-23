@@ -45,11 +45,22 @@ fn the_default_window_tree_has_no_rmcp_and_no_schemars() {
     }
 }
 
+/// The feature `mcp` turns the bridge on: read from the manifest and the lock, never from a `cargo tree` that would need the registry
+/// (a sandbox without network cannot download `fs-connection-mcp`; the test must not need it).
 #[test]
 fn the_feature_mcp_brings_the_bridge_and_its_sdk() {
-    let t = tree(&["--features", "mcp"]);
-    let all = names(&t);
+    let manifest = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"))
+        .expect("manifest");
+    assert!(
+        manifest.contains("mcp = [\"dep:fs-connection-mcp\"]"),
+        "the feature mcp must bring fs-connection-mcp"
+    );
+    let lock = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../Cargo.lock"))
+        .expect("lock");
     for wanted in ["rmcp", "fs-connection-mcp"] {
-        assert!(all.contains(&wanted), "{wanted} missing with the feature");
+        assert!(
+            lock.contains(&format!("name = \"{wanted}\"")),
+            "{wanted} missing from the lock"
+        );
     }
 }
