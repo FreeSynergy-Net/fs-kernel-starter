@@ -83,3 +83,23 @@ fn deb_recommends_the_same_name_and_minimum_and_does_not_depend_on_it_yet() {
     assert!(entry.contains(">="), "a minimum, got `{entry}`");
     assert!(version(entry) >= MINIMUM, "minimum below 0.11.2: `{entry}`");
 }
+
+#[test]
+fn deb_breaks_a_settings_module_below_the_minimum() {
+    let m = manifest();
+    let breaks = m["package"]["metadata"]["deb"]
+        .get("breaks")
+        .and_then(|v| v.as_str())
+        .expect("deb `breaks`");
+    let entry = breaks
+        .split(',')
+        .map(str::trim)
+        .find(|e| e.starts_with(MODULE))
+        .unwrap_or_else(|| panic!("deb breaks lacks `{MODULE}`: {breaks}"));
+    assert!(entry.contains("<<"), "an upper bound (<<), got `{entry}`");
+    assert_eq!(
+        version(entry),
+        MINIMUM,
+        "breaks below the minimum: `{entry}`"
+    );
+}
