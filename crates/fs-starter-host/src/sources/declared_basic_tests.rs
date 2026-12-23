@@ -20,7 +20,11 @@ fn next(of: Basic) -> Option<Basic> {
         Basic::Reference => Basic::Keywords,
         Basic::Keywords => Basic::Link,
         Basic::Link => Basic::Image,
-        Basic::Image => Basic::Unknown,
+        Basic::Image => Basic::MultilineText,
+        Basic::MultilineText => Basic::Whole,
+        Basic::Whole => Basic::Duration,
+        Basic::Duration => Basic::Measure,
+        Basic::Measure => Basic::Unknown,
         Basic::Unknown => return None,
     })
 }

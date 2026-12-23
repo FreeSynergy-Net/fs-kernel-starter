@@ -61,7 +61,7 @@ fn no_method_of_the_port_falls_back_to_its_default() {
         inner.writer = Some(Arc::clone(&probe) as Arc<dyn Writer>);
         inner.module_words = Some(Arc::new(SomeWords));
         let moment = inner.clock().now();
-        inner.clock = Some(Arc::new(fs_forms_run::FixedClock::new(moment)));
+        inner.clock = Some(Arc::new(fs_kernel_types::FixedClock::at(moment)));
         inner
             .problems
             .push((3, Coded::new("host-notice-data-unreachable")));

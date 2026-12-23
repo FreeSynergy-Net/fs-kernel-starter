@@ -10,10 +10,10 @@ use std::path::Path;
 use fs_forms_exchange::{Format, read_layout};
 use fs_forms_layout::{Layout, Limits, OpenCatalog};
 use fs_forms_run::{
-    CatalogBlockForms, Clock, Command, Described, Moment, SystemClock, open, parse, session_locale,
-    view_of, words,
+    CatalogBlockForms, Command, Described, open, parse, session_locale, view_of, words,
 };
 use fs_forms_testdata::SampleSpec;
+use fs_kernel_types::{Clock, SystemClock, Utc};
 use fs_starter_host::registry::SystemPackaged;
 use fs_starter_host::sources::{Limits as Borders, Modules, StarterSources};
 
@@ -39,12 +39,12 @@ fn sources() -> StarterSources {
     StarterSources::new(modules, Borders::default())
 }
 
-fn moment(text: &str) -> Moment {
-    text.parse().expect("rfc3339")
+fn moment(text: &str) -> Utc {
+    Utc::parse(text).expect("rfc3339")
 }
 
 /// The "now" the opened window takes for these words of the command line.
-fn now_of(extra: &[&str]) -> Moment {
+fn now_of(extra: &[&str]) -> Utc {
     let layout = layout();
     let view = view_of(&layout, "en");
     let mut all = vec!["--description".to_owned(), "x.toml".to_owned()];
@@ -66,17 +66,19 @@ fn now_of(extra: &[&str]) -> Moment {
 }
 
 /// What the sample set itself says it is: the moment the data were made.
-fn set_now() -> Moment {
+fn set_now() -> Utc {
     let layout = layout();
     let described = Described::of(Some(&layout));
     let specs = SampleSpec::from_description(&layout, &CatalogBlockForms, described.sample())
         .expect("spec");
     let spec = specs.first().expect("one source");
-    spec.build()
+    let at = spec
+        .build()
         .expect("builds")
         .now_utc(&spec.spec.anchor.zone)
         .expect("zone")
-        .expect("the set has a now")
+        .expect("the set has a now");
+    Utc::from_millis(at.timestamp_millis())
 }
 
 #[test]
@@ -85,7 +87,7 @@ fn sample_data_without_the_switch_show_the_now_of_the_sample_set() {
     assert_eq!(now_of(&["--sample-data"]), want);
     assert!(
         want < moment("2026-11-25T00:00:00Z"),
-        "the set is older than the picture day: {want}"
+        "the set is older than the picture day: {want:?}"
     );
 }
 
@@ -115,6 +117,6 @@ fn an_invalid_value_is_refused_and_nothing_starts() {
 #[test]
 fn without_sample_data_the_view_reads_the_system_clock() {
     let got = now_of(&[]);
-    assert!(got > moment("2026-01-01T00:00:00Z"), "{got}");
+    assert!(got > moment("2026-01-01T00:00:00Z"), "{got:?}");
     assert!(got <= SystemClock.now());
 }

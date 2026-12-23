@@ -108,7 +108,7 @@ impl Records for HeldRecords {
     fn module_words(&self) -> Option<Arc<dyn fs_forms_run::ModuleWords>> {
         self.records.module_words()
     }
-    fn clock(&self) -> Arc<dyn fs_forms_run::Clock> {
+    fn clock(&self) -> Arc<dyn fs_kernel_types::Clock> {
         self.records.clock()
     }
     fn forms(&self) -> Arc<Vec<FormData>> {

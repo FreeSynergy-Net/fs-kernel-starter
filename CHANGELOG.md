@@ -2,7 +2,9 @@
 
 Version = tag.
 
-## Unreleased
+## 0.15.7
+
+- Changed (pins; AI-written, Claude Sonnet 5.5, c1; installer fix: the divider of the forms window): forms moves from v0.20.1 to v0.22.1 and components from v0.15.1 to v0.16.1 (git tags, as before), fs-settings to 0.16.1, `fs-settings-rpc` to 0.12.0 and the dev-dependency `fs-setting-service` to the tag v0.12.0 of fs-module-setting. The family of fs-rpc (0.14.4), fs-kernel-rights (0.14.4) and fs-kernel-interfaces (0.8.6) stays as installed. The host takes the clock from `fs_kernel_types::Clock` (forms 0.22 removed its own): `--sample-now` and the sample view are unchanged for the user; the field type reader knows the four new basic types (`multilineText`, `whole`, `duration`, `measure`). Checked: `fs-starter --check-system` against the installed set (starter 0.15.6, person 0.8.0, packages 0.5.1, settings 0.11.2) gives the same result as 0.15.6 in a clean runtime folder. NOT seen: the divider fix itself in a window (no display where this was made).
 
 - Changed (behaviour; AI-written, Claude Sonnet 5.5, c13): the reader of `catalog/commands.json` refuses a `kinds` that is not a list of objects (cause `kinds`; an empty list stays valid, as for `commands`); the registry lists every module it took in, also one without a command (`Registry::modules()`, `ModuleRow`); the starter serves a sheet module through the host program (`HostedHome`, catalog key `host`); `--list-refusals` prints the refused module folders with their causes; the host probe runs without the starter's environment.
 

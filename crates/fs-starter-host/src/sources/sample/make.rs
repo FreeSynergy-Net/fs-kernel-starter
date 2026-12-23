@@ -6,11 +6,10 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use fs_forms_run::{
-    CatalogBlockForms, Clock, Coded, Described, FixedClock, FormRecords, Want, name_of,
-};
+use fs_forms_run::{CatalogBlockForms, Coded, Described, FormRecords, Want, name_of};
 use fs_forms_testdata::{SAMPLE_PROVIDER, SampleSpec};
 use fs_kernel_types::coded::{ErrorCode, Param, message_key};
+use fs_kernel_types::{Clock, FixedClock};
 
 use super::unit::{Unit, wires_of};
 use super::writer::SampleWriter;
@@ -95,7 +94,11 @@ pub(in crate::sources) fn connect(
         forms,
         problems,
         writer: Some(Arc::new(SampleWriter::new(units))),
-        clock: now.map(|m| Arc::new(FixedClock::new(m)) as Arc<dyn Clock>),
+        clock: now.map(|m| {
+            Arc::new(FixedClock::at(fs_kernel_types::Utc::from_millis(
+                m.timestamp_millis(),
+            ))) as Arc<dyn Clock>
+        }),
         ..FormRecords::default()
     };
     // the words of the module the window reads (the first source, as `connect_wanted` takes it): the same step as a real read, so a head is

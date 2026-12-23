@@ -81,7 +81,7 @@ fn every_method_with_a_default_says_what_the_wrapped_records_say() {
         *inner.stale.write().unwrap_or_else(PoisonError::into_inner) =
             Some("host-notice-data-reload".to_owned());
         let moment = inner.clock().now();
-        inner.clock = Some(Arc::new(fs_forms_run::FixedClock::new(moment)));
+        inner.clock = Some(Arc::new(fs_kernel_types::FixedClock::at(moment)));
         inner
             .problems
             .push((3, Coded::new("host-notice-data-unreachable")));

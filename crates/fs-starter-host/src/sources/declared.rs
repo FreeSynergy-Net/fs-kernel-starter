@@ -19,10 +19,26 @@ use crate::registry::read::{MAX_BYTES, check, open_plain};
 /// word to its type, so the types are named here once; `declared_basic_tests.rs` holds the list complete.
 fn basic(word: &str) -> Option<Basic> {
     use Basic::{
-        Bool, Choice, Date, DateTime, Email, Image, Keywords, Link, Number, Phone, Reference, Text,
+        Bool, Choice, Date, DateTime, Duration, Email, Image, Keywords, Link, Measure,
+        MultilineText, Number, Phone, Reference, Text, Whole,
     };
     [
-        Text, Email, Phone, Number, Bool, Date, DateTime, Choice, Reference, Keywords, Link, Image,
+        Text,
+        Email,
+        Phone,
+        Number,
+        Bool,
+        Date,
+        DateTime,
+        Choice,
+        Reference,
+        Keywords,
+        Link,
+        Image,
+        MultilineText,
+        Whole,
+        Duration,
+        Measure,
     ]
     .into_iter()
     .find(|b| b.name() == word)
