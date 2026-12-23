@@ -185,8 +185,10 @@ name = "fs-starter"
 replaces = "fs-starter-host"
 conflicts = "fs-starter-host"
 provides = "fs-starter-host"
-# Same requirement as the rpm (name and minimum): `$auto` keeps the libraries cargo-deb finds itself.
-depends = "$auto, fs-module-settings (>= 0.11.2)"
+# The deb channel serves no module packages yet (the deb probe cannot install `fs-module-settings`), so the deb only RECOMMENDS the settings module in the
+# same name and minimum as the rpm requires; it becomes `depends` when the deb channel carries the module. `$auto` keeps the libraries cargo-deb finds itself.
+depends = "$auto"
+recommends = "fs-module-settings (>= 0.11.2)"
 # Assets: the binary, the desktop entry, the AppStream metainfo and the hicolor icon (`packaging/`, paths relative to this crate). Giving `assets`
 # replaces cargo-deb's default list, so the binary is named here too. The icon file comes from fs-icons (`packaging/prepare.sh`).
 assets = [

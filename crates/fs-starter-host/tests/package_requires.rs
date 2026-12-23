@@ -1,7 +1,7 @@
-//! The starter package REQUIRES the settings module in version >= 0.11.2 (rpm `requires`, deb `depends`), under the real package name of its release
+//! The starter package REQUIRES the settings module in version >= 0.11.2 (rpm `requires`; deb `recommends` until the deb channel carries the module), under the real package name of its release
 //! (`fs-module-settings`), and does not only recommend it: without the module the starter's own start of the settings service fails, and before 0.11.2
 //! the AI seat could switch `fs.mcp.enabled`. Tests: example-based. Mutants: the minimum lowered to 0.11.1; the name `fs-module-setting`; the line back
-//! under `recommends`; the deb without `depends`.
+//! under `recommends`; the deb without `recommends`.
 
 use std::fs;
 
@@ -63,17 +63,23 @@ fn rpm_does_not_only_recommend_the_settings_module() {
 }
 
 #[test]
-fn deb_depends_on_the_same_name_and_minimum() {
+fn deb_recommends_the_same_name_and_minimum_and_does_not_depend_on_it_yet() {
     let m = manifest();
-    let depends = m["package"]["metadata"]["deb"]
-        .get("depends")
+    let deb = &m["package"]["metadata"]["deb"];
+    let depends = deb.get("depends").and_then(|v| v.as_str()).unwrap_or("");
+    assert!(
+        !depends.contains(MODULE),
+        "the deb channel has no module packages: a `depends` makes the deb uninstallable: {depends}"
+    );
+    let recommends = deb
+        .get("recommends")
         .and_then(|v| v.as_str())
-        .expect("deb `depends`");
-    let entry = depends
+        .expect("deb `recommends`");
+    let entry = recommends
         .split(',')
         .map(str::trim)
         .find(|e| e.starts_with(MODULE))
-        .unwrap_or_else(|| panic!("deb depends lacks `{MODULE}`: {depends}"));
+        .unwrap_or_else(|| panic!("deb recommends lacks `{MODULE}`: {recommends}"));
     assert!(entry.contains(">="), "a minimum, got `{entry}`");
     assert!(version(entry) >= MINIMUM, "minimum below 0.11.2: `{entry}`");
 }
