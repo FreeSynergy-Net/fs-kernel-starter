@@ -158,9 +158,12 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                 c.resumed,
                 // a graphics failure ends with words and its own exit code (`gpu`), every other panic as before
                 || {
-                    crate::gpu::guarded(c.picture.is_none(), || {
-                        crate::window_run::open(args, &sources, frontends, first)
-                    })
+                    fs_starter_gpu::guarded(
+                        c.picture.is_none(),
+                        &fs_forms_run::session_locale(),
+                        crate::notice::tell_refusal,
+                        || crate::window_run::open(args, &sources, frontends, first),
+                    )
                 },
             );
             // not left to the drop of the records: the window may keep them alive

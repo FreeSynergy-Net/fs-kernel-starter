@@ -104,7 +104,7 @@ impl Report {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::gpu::adapter::Kind;
+    use crate::adapter::Kind;
 
     #[test]
     fn the_report_ends_with_the_summary_after_one_line_per_adapter() {

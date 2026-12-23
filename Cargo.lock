@@ -3126,6 +3126,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-starter-gpu"
+version = "0.15.6"
+dependencies = [
+ "fs-components-mf2",
+ "fs-components-words",
+ "fs-starter",
+ "toml 0.8.23",
+ "wgpu",
+]
+
+[[package]]
 name = "fs-starter-host"
 version = "0.15.6"
 dependencies = [
@@ -3152,6 +3163,7 @@ dependencies = [
  "fs-settings",
  "fs-settings-rpc 0.11.2 (registry+https://github.com/FreeSynergy-Net/fs-crates)",
  "fs-starter",
+ "fs-starter-gpu",
  "fs-trusted-path",
  "futures",
  "libc",
@@ -3165,7 +3177,6 @@ dependencies = [
  "tempfile",
  "tokio",
  "toml 0.8.23",
- "wgpu",
  "windows-sys 0.61.2",
 ]
 

@@ -1,0 +1,22 @@
+[package]
+name = "fs-starter-gpu"
+description = "The graphics preflight and the graphics failure of the starter's window run: the one crate of the starter that holds wgpu; the host says the language and how to tell a refusal"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+
+[lib]
+name = "fs_starter_gpu"
+
+[dependencies]
+# `Exit::GRAPHICS`, the exit code of a graphics failure (one place for all exit codes).
+fs-starter = { path = "../fs-starter", version = "0.15.6" }
+# The adapter list before the window opens (`src/survey.rs`): the ONE wgpu of the graph (Blinc's, 26.0.1, in the lock once); only the backends Blinc uses, no new crate.
+wgpu = { version = "26.0.1", default-features = false, features = ["std", "dx12", "vulkan", "metal", "gles"] }
+toml = "0.8"
+# The sentences of the graphics check (`texts/*.mf2`) and the `Locale` the host passes in: the same tag as the host (one source).
+fs-components-mf2 = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.1", version = "0.15.1", default-features = false, features = ["compile"] }
+fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.1", version = "0.15.1" }

@@ -15,3 +15,15 @@ mod teller;
 mod terminal;
 
 pub(crate) use teller::{Notice, Teller, tellers};
+
+/// Tells the person that the window was refused for graphics (the words come from `fs-starter-gpu`), by every way of this run.
+pub(crate) fn tell_refusal(refusal: &fs_starter_gpu::Refusal) {
+    let notice = Notice {
+        title: refusal.title.clone(),
+        beside_lines: refusal.beside_lines.clone(),
+        alone: refusal.alone.clone(),
+    };
+    for way in tellers() {
+        way.tell(&notice);
+    }
+}

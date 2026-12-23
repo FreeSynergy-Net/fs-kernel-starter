@@ -4,7 +4,7 @@
 
 use std::sync::OnceLock;
 
-const DATA: &str = include_str!("../../data/graphics.toml");
+const DATA: &str = include_str!("../data/graphics.toml");
 
 /// The text id told for what the window needs when the data has nothing for the system (en and de in `texts/`).
 pub(super) const WANTS_UNKNOWN: &str = "host-gpu-wants-unknown";

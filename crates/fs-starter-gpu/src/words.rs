@@ -7,8 +7,7 @@ use fs_components_words::{Args, Locale};
 
 use super::report::Report;
 use super::rules::{WANTS_UNKNOWN, rules};
-use crate::notice::Notice;
-use crate::sources::outdated_words::{said, told};
+use super::texts::{said, told};
 
 /// The word id of the sentence after a graphics failure of the window (en and de in `texts/`).
 pub(super) const GRAPHICS_FAILED: &str = "host-gpu-failed";
@@ -23,24 +22,29 @@ pub(super) const WINDOW_NOT_OPENED_TITLE: &str = "host-gpu-not-opened-title";
 const FOUND_NOTHING: &str = "host-gpu-found-nothing";
 
 /// "The window could not use the graphics of this system. It needs ..., this system has ...", for the lines below.
-pub(super) fn graphics_failed(report: &Report) -> String {
-    sentence(
-        GRAPHICS_FAILED,
-        report,
-        Lines::Above,
-        &fs_forms_run::session_locale(),
-    )
+pub(super) fn graphics_failed(report: &Report, locale: &Locale) -> String {
+    sentence(GRAPHICS_FAILED, report, Lines::Above, locale)
 }
 
 /// "The window was not opened. It needs ..., this system has ...", with the way to try anyway: for the terminal and for the screen.
-pub(super) fn window_not_opened(report: &Report) -> Notice {
-    let locale = fs_forms_run::session_locale();
-    notice(report, &locale)
+pub(super) fn window_not_opened(report: &Report, locale: &Locale) -> Refusal {
+    notice(report, locale)
 }
 
-fn notice(report: &Report, locale: &Locale) -> Notice {
-    Notice {
-        title: said(WINDOW_NOT_OPENED_TITLE, "", locale),
+/// The sentence for a refused window, worded from the text objects (the host shows it by its own ways).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Refusal {
+    /// The headline of a box or a notification.
+    pub title: String,
+    /// The sentence where the `gpu:` lines stand above it (the terminal).
+    pub beside_lines: String,
+    /// The sentence where it stands alone (the screen).
+    pub alone: String,
+}
+
+fn notice(report: &Report, locale: &Locale) -> Refusal {
+    Refusal {
+        title: said(WINDOW_NOT_OPENED_TITLE, locale),
         beside_lines: sentence(WINDOW_NOT_OPENED, report, Lines::Above, locale),
         alone: sentence(WINDOW_NOT_OPENED, report, Lines::Absent, locale),
     }
@@ -65,7 +69,7 @@ impl Lines {
 fn sentence(id: &str, report: &Report, lines: Lines, locale: &Locale) -> String {
     let found = report.found();
     let found = if found.is_empty() {
-        said(FOUND_NOTHING, "", locale)
+        said(FOUND_NOTHING, locale)
     } else {
         found.join(", ")
     };
@@ -80,9 +84,9 @@ fn sentence(id: &str, report: &Report, lines: Lines, locale: &Locale) -> String 
 
 /// What the window needs, as the text object `id` says it; a text that is missing says the fallback text object, never raw words.
 fn wants_text(id: &str, locale: &Locale) -> String {
-    let text = said(id, "", locale);
+    let text = said(id, locale);
     if text.is_empty() || text == id {
-        said(WANTS_UNKNOWN, "", locale)
+        said(WANTS_UNKNOWN, locale)
     } else {
         text
     }
@@ -103,12 +107,12 @@ mod tests {
         for os in rules().systems() {
             let id = rules().wants_id(os);
             for language in LANGUAGES {
-                let text = said(id, "", &locale(language));
+                let text = said(id, &locale(language));
                 assert!(!text.is_empty() && text != id, "{os}/{language}: {id}");
             }
         }
         for language in LANGUAGES {
-            let text = said(WANTS_UNKNOWN, "", &locale(language));
+            let text = said(WANTS_UNKNOWN, &locale(language));
             assert!(!text.is_empty() && text != WANTS_UNKNOWN, "{language}");
         }
     }
@@ -116,14 +120,14 @@ mod tests {
     #[test]
     fn an_os_without_a_row_tells_the_fallback_text() {
         let en = wants_text(rules().wants_id("plan9"), &locale("en"));
-        assert_eq!(en, said(WANTS_UNKNOWN, "", &locale("en")));
+        assert_eq!(en, said(WANTS_UNKNOWN, &locale("en")));
         assert_ne!(en, "");
     }
 
     #[test]
     fn a_missing_id_tells_the_fallback_text() {
         let en = wants_text("host-gpu-wants-nowhere", &locale("en"));
-        assert_eq!(en, said(WANTS_UNKNOWN, "", &locale("en")));
+        assert_eq!(en, said(WANTS_UNKNOWN, &locale("en")));
     }
 
     #[test]

@@ -136,7 +136,7 @@ impl Summary {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::gpu::rules::rules;
+    use crate::rules::rules;
 
     fn adapter(name: &str, backend: &str, kind: Kind) -> Adapter {
         Adapter {

@@ -29,7 +29,6 @@ mod frontend_alias;
 mod frontend_apply;
 mod frontend_choice;
 pub mod frontend_read;
-mod gpu;
 #[cfg(target_os = "linux")]
 mod holder;
 mod host;

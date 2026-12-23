@@ -14,17 +14,6 @@ host-first-start-name-again = Please type a name: not empty, one line
 host-first-start-ask-again = Please answer yes or no
 host-first-start-born = The person of this installation is set up
 host-first-start-not-set-up = The person of this installation is not set up yet; run fs-starter me in a terminal
-host-gpu-failed = The window could not use the graphics of this system. It needs {$wants}; this system has: {$found}. Please report the lines starting with gpu: below
-host-gpu-found-nothing = no graphics adapter found
-host-gpu-not-opened = .input {$lines :string}
-  .match $lines
-  above {{The window was not opened. It needs {$wants}; this system has: {$found} (the gpu: lines are above). To try the window anyway, set the environment variable {$env}=1}}
-  * {{The window was not opened. It needs {$wants}; this system has: {$found}. To try the window anyway, set the environment variable {$env}=1}}
-host-gpu-not-opened-title = FreeSynergy: the window was not opened
-host-gpu-wants-windows = DirectX 12 or above
-host-gpu-wants-linux = Vulkan or OpenGL
-host-gpu-wants-macos = Metal
-host-gpu-wants-unknown = a graphics system the window can use
 common.open = Open
 common.install = Install
 host-action-set-unreadable = This set cannot be shown, so nothing is installed

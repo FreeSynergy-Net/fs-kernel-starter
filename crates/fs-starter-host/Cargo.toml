@@ -69,8 +69,8 @@ fs-components-words = { git = "https://github.com/FreeSynergy-Net/fs-kernel-comp
 fs-components-form = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.1", version = "0.15.1" }
 # The names of the themes and the other resource kinds (`ThemeRegistry`, `ThemeKind`, `default_registry`, `MemoryRegistry`): the same repo and rev as the other fs-components crates (one source).
 fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.15.1", version = "0.15.1" }
-# The adapter list before the window opens (`src/gpu/survey.rs`): the ONE wgpu of the graph (Blinc's, 26.0.1, in the lock once); only the backends Blinc uses, no new crate.
-wgpu = { version = "26.0.1", default-features = false, features = ["std", "dx12", "vulkan", "metal", "gles"] }
+# The graphics preflight and the graphics failure of the window run (the one wgpu of the graph lives there).
+fs-starter-gpu = { path = "../fs-starter-gpu", version = "0.15.6" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 futures = "0.3"
