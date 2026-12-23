@@ -1,7 +1,9 @@
 //! Reading the command set of a module: `<modules>/<module>/catalog/commands.json`, the file `fs-capture` ships (`catalog/commands.json`
 //! @a9ca621). Mandatory: `module` (= the folder name), `version` (`Major.Minor`), `contract_version` (`x.y.z`, what a need of a description is compared with), `contract` (= module), `scope` (`own-contract`) and a
 //! non-empty `commands`; per command `capability` (the contract key, `card.move`; the HOST binds `<module>.<key>`), `access` (`read`/`write`/`delete`) and
-//! `help` (`topic`, `text.en`, `text.de`). `call` is kept as text and never run.
+//! `help` (`topic` and `text`). `text` has two shapes, both read: the inline map `{"en": .., "de": ..}`, or the NAME of a text object
+//! (`"workflow.help.get"`) that the module's own packed texts (`catalog/texts/`, see `read_texts`) answer in `en` and `de`; a name needs a file read
+//! from disk (`parse` alone has no folder and refuses it). `call` is kept as text and never run.
 //!
 //! Pattern: Reader (one parser from the file's text to the value types; a file that cannot be read is a coded refusal).
 
@@ -14,6 +16,7 @@ use serde_json::Value;
 
 use super::model::{Access, Cause, Help, Item, ModuleSet, Refusal};
 use super::read_ids;
+use super::read_texts::ModuleTexts;
 use crate::sources::range::version as three_parts;
 
 fn bad(c: Cause) -> Refusal {
@@ -32,6 +35,12 @@ fn text<'a>(v: &'a Value, key: &str, cause: &Cause) -> Result<&'a str, Refusal> 
 /// [`Refusal::Unreadable`] with the cause (`json`, `module`, `version`, `contract_version`, `contract`, `scope`, `commands`, `command-id`,
 /// `command-id-differs`, `command-capability`, `command-capability-unknown` (files read from disk only), `command-access`, `command-help`); [`Refusal::ModuleName`] if `module` is not the folder name; [`Refusal::TooOld`] without `contract_version`.
 pub fn parse(text_in: &str, folder: &str) -> Result<ModuleSet, Refusal> {
+    parse_in(text_in, folder, None)
+}
+
+/// [`parse`] of a file read from `<module>/catalog` (`catalog`): the help of a command may name a text object of the texts there.
+fn parse_in(text_in: &str, folder: &str, catalog: Option<&Path>) -> Result<ModuleSet, Refusal> {
+    let mut texts = ModuleTexts::new(catalog);
     let doc: Value = serde_json::from_str(text_in).map_err(|_| bad(Cause::Json))?;
     let module = text(&doc, "module", &Cause::Module)?;
     if module != folder {
@@ -67,11 +76,15 @@ pub fn parse(text_in: &str, folder: &str) -> Result<ModuleSet, Refusal> {
             .ok_or_else(|| bad(Cause::CommandAccess))?;
         let h = c.get("help").ok_or_else(|| bad(Cause::CommandHelp))?;
         let t = h.get("text").ok_or_else(|| bad(Cause::CommandHelp))?;
-        let help = Help {
-            topic: text(h, "topic", &Cause::CommandHelp)?.to_owned(),
-            en: text(t, "en", &Cause::CommandHelp)?.to_owned(),
-            de: text(t, "de", &Cause::CommandHelp)?.to_owned(),
+        let topic = text(h, "topic", &Cause::CommandHelp)?.to_owned();
+        let (en, de) = match t.as_str() {
+            Some(name) => texts.resolve(name)?,
+            None => (
+                text(t, "en", &Cause::CommandHelp)?.to_owned(),
+                text(t, "de", &Cause::CommandHelp)?.to_owned(),
+            ),
         };
+        let help = Help { topic, en, de };
         items.push(Item {
             command: Command::new(
                 id.as_str(),
@@ -166,11 +179,12 @@ pub(crate) fn open_plain(file: &Path) -> std::io::Result<fs::File> {
 /// link and read at most [`MAX_BYTES`] + 1 bytes, so a file swapped after the check is neither followed nor read without a limit.
 pub(super) fn read_folder(file: &Path, name: &str) -> Result<ModuleSet, Refusal> {
     let f = open_plain(file).map_err(|_| bad(Cause::ReadFailed))?;
-    read_handle(f, name)
+    read_handle(f, file, name)
 }
 
-/// The same from an already opened file (the caller keeps the identity of the file it checked).
-pub(super) fn read_handle(f: fs::File, name: &str) -> Result<ModuleSet, Refusal> {
+/// The same from an already opened file (the caller keeps the identity of the file it checked); `file` is its path (the texts of the module
+/// are `catalog/texts/` next to it).
+pub(super) fn read_handle(f: fs::File, file: &Path, name: &str) -> Result<ModuleSet, Refusal> {
     let mut bytes = Vec::new();
     f.take(MAX_BYTES + 1)
         .read_to_end(&mut bytes)
@@ -179,12 +193,16 @@ pub(super) fn read_handle(f: fs::File, name: &str) -> Result<ModuleSet, Refusal>
         return Err(bad(Cause::TooLarge));
     }
     let text = String::from_utf8(bytes).map_err(|_| bad(Cause::ReadFailed))?;
-    read_text(&text, name)
+    finish(parse_in(&text, name, file.parent())?)
 }
 
 /// The set of the module `name` out of the text of its `commands.json`.
+#[cfg(feature = "linked")]
 pub(super) fn read_text(text: &str, name: &str) -> Result<ModuleSet, Refusal> {
-    let mut set = parse(text, name)?;
+    finish(parse(text, name)?)
+}
+
+fn finish(mut set: ModuleSet) -> Result<ModuleSet, Refusal> {
     // A file read from disk: a `capability` that is not a key of the contract list `capabilities.txt` of fs-interfaces (the one list,
     // `fs_kernel_interfaces::capabilities`, the version this host is built with) is a command of a NEWER module: only that command is left
     // out and kept in `skipped` (said by `--check-system`, never silent). Not in `parse`: that reads the syntax only. A file with no

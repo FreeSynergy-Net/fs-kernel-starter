@@ -12,6 +12,7 @@ mod model;
 mod names;
 pub(crate) mod read;
 mod read_ids;
+mod read_texts;
 mod verify;
 
 use std::fs;
@@ -218,7 +219,7 @@ impl Registry {
             let copy = handle
                 .try_clone()
                 .map_err(|_| vec![Refusal::Unreadable(Cause::ReadFailed)])?;
-            let set = read::read_handle(handle, label).map_err(|e| vec![e])?;
+            let set = read::read_handle(handle, file, label).map_err(|e| vec![e])?;
             let signature_ok = verifier.verify_file(&set, file, &copy);
             r.add(Actor::Person, Origin::Package { signature_ok }, set)
         })

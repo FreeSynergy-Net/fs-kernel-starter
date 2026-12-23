@@ -116,7 +116,7 @@ impl Verifier for SystemPackaged {
         let said = file
             .try_clone()
             .ok()
-            .and_then(|copy| read::read_handle(copy, &set.module).ok());
+            .and_then(|copy| read::read_handle(copy, &path, &set.module).ok());
         said.as_ref() == Some(set) && self.verify_file(set, &path, &file)
     }
 }
