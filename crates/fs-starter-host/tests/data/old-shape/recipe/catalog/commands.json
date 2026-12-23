@@ -1,0 +1,10 @@
+{
+  "module": "recipe",
+  "version": "0.1.0",
+  "contract_version": "0.1.0",
+  "contract": "recipe",
+  "scope": "own-contract",
+  "commands": [
+    {"capability": "recipe.list", "access": "read", "help": {"topic": "recipe-old", "text": {"en": "Old shape, English.", "de": "Alte Form, Deutsch."}}}
+  ]
+}

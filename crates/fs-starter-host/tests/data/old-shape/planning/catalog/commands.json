@@ -1,0 +1,10 @@
+{
+  "module": "planning",
+  "version": "0.1.0",
+  "contract_version": "0.1.0",
+  "contract": "planning",
+  "scope": "own-contract",
+  "commands": [
+    {"capability": "card.move", "access": "write", "help": {"topic": "planning-old", "text": {"en": "Old shape, English.", "de": "Alte Form, Deutsch."}}}
+  ]
+}

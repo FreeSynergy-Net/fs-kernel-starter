@@ -1,0 +1,10 @@
+{
+  "module": "event",
+  "version": "0.1.0",
+  "contract_version": "0.1.0",
+  "contract": "event",
+  "scope": "own-contract",
+  "commands": [
+    {"capability": "event.create", "access": "write", "help": {"topic": "event-old", "text": {"en": "Old shape, English.", "de": "Alte Form, Deutsch."}}}
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "module": "files",
+  "version": "0.1.0",
+  "contract_version": "0.1.0",
+  "contract": "files",
+  "scope": "own-contract",
+  "commands": [
+    {"capability": "files.list", "access": "read", "help": {"topic": "files-old", "text": {"en": "Old shape, English.", "de": "Alte Form, Deutsch."}}}
+  ]
+}

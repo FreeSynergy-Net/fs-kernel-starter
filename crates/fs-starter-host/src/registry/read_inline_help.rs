@@ -1,4 +1,4 @@
-//! TEMPORARY, remove in the pin-wave bundle in which person, settings, catalog and capture regenerate commands.json with blueprint f99a18f2.
+//! TEMPORARY, remove in the pin-wave bundle in which the ten old-shape modules (person, settings, catalog, capture, event, files, group, packages, planning, recipe) regenerate commands.json with blueprint f99a18f2.
 //!
 //! The OLD shape of the help text of a command: an inline map `"text": {"en": "...", "de": "..."}`. The new shape (the NAME of a text
 //! object, resolved from the module's packed texts) is read by `read_texts`; nothing of that is mixed in here and nothing of this is

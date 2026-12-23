@@ -1,0 +1,10 @@
+{
+  "module": "group",
+  "version": "0.1.0",
+  "contract_version": "0.1.0",
+  "contract": "group",
+  "scope": "own-contract",
+  "commands": [
+    {"capability": "group.create", "access": "write", "help": {"topic": "group-old", "text": {"en": "Old shape, English.", "de": "Alte Form, Deutsch."}}}
+  ]
+}

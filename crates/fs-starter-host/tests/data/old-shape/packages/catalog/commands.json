@@ -1,0 +1,10 @@
+{
+  "module": "packages",
+  "version": "0.1.0",
+  "contract_version": "0.1.0",
+  "contract": "packages",
+  "scope": "own-contract",
+  "commands": [
+    {"capability": "package.install", "access": "write", "help": {"topic": "packages-old", "text": {"en": "Old shape, English.", "de": "Alte Form, Deutsch."}}}
+  ]
+}
