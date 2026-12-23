@@ -122,6 +122,7 @@ fn a_missing_texts_folder_refuses_with_command_help() {
     assert!(help_refused(&load(dir.path()).1));
 }
 
+#[cfg(unix)] // a symlink is made with std::os::unix
 #[test]
 fn a_symlinked_texts_folder_refuses_with_command_help() {
     let dir = module(&commands("workflow", &[GET]), false);
@@ -136,6 +137,7 @@ fn a_symlinked_texts_folder_refuses_with_command_help() {
     assert!(help_refused(&refused), "{refused:?}");
 }
 
+#[cfg(unix)] // a symlink is made with std::os::unix
 #[test]
 fn a_symlinked_or_oversized_catalog_file_refuses_with_command_help() {
     let dir = module(&commands("workflow", &[GET]), true);
