@@ -12,6 +12,7 @@ mod model;
 mod names;
 pub(crate) mod read;
 mod read_ids;
+mod read_inline_help;
 mod read_texts;
 mod verify;
 

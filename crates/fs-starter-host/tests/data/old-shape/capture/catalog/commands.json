@@ -1,0 +1,10 @@
+{
+  "module": "capture",
+  "version": "0.1.0",
+  "contract_version": "0.1.0",
+  "contract": "capture",
+  "scope": "own-contract",
+  "commands": [
+    {"capability": "workflow.list", "access": "read", "help": {"topic": "capture-old", "text": {"en": "Old shape, English.", "de": "Alte Form, Deutsch."}}}
+  ]
+}

@@ -56,10 +56,8 @@ fn a_file_that_misses_a_mandatory_field_or_breaks_a_rule_is_unreadable() {
         other => format!("{other:?}"),
     };
     assert_eq!(cause("not json [".into(), "capture"), "json");
-    assert_eq!(
-        cause(changed("\"version\": \"0.1.0\",", ""), "capture"),
-        "version"
-    );
+    // `version` and `scope` are optional: absent is accepted, present and wrong is refused
+    assert!(parse(&changed("\"version\": \"0.1.0\",", ""), "capture").is_ok());
     assert_eq!(cause(changed("\"0.1.0\"", "\"0.x\""), "capture"), "version");
     assert_eq!(
         cause(changed("\"contract\": \"capture\",", ""), "capture"),
@@ -72,10 +70,7 @@ fn a_file_that_misses_a_mandatory_field_or_breaks_a_rule_is_unreadable() {
         ),
         "contract"
     );
-    assert_eq!(
-        cause(changed("\"scope\": \"own-contract\",", ""), "capture"),
-        "scope"
-    );
+    assert!(parse(&changed("\"scope\": \"own-contract\",", ""), "capture").is_ok());
     assert_eq!(cause(changed("own-contract", "all"), "capture"), "scope");
     assert_eq!(
         cause(
@@ -129,7 +124,9 @@ fn a_file_that_misses_a_mandatory_field_or_breaks_a_rule_is_unreadable() {
         ),
         "command-id"
     );
-    assert_eq!(cause(r#"{"module":"capture","version":"0.1.0","contract_version":"0.1.0","contract":"capture","scope":"own-contract","commands":[]}"#.into(), "capture"), "commands");
+    // an empty list is a sheet-only module: valid, zero items
+    let sheet = r#"{"module":"capture","version":"0.1.0","contract_version":"0.1.0","contract":"capture","scope":"own-contract","commands":[]}"#;
+    assert_eq!(parse(sheet, "capture").unwrap().items.len(), 0);
     assert_eq!(
         cause(
             r#"{"module":"capture","version":"0.1.0","contract_version":"0.1.0","contract":"capture","scope":"own-contract"}"#

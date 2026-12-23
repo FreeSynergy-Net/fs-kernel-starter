@@ -1,7 +1,7 @@
 //! Reading the command set of a module: `<modules>/<module>/catalog/commands.json`, the file `fs-capture` ships (`catalog/commands.json`
-//! @a9ca621). Mandatory: `module` (= the folder name), `version` (`Major.Minor`), `contract_version` (`x.y.z`, what a need of a description is compared with), `contract` (= module), `scope` (`own-contract`) and a
-//! non-empty `commands`; per command `capability` (the contract key, `card.move`; the HOST binds `<module>.<key>`), `access` (`read`/`write`/`delete`) and
-//! `help` (`topic` and `text`). `text` has two shapes, both read: the inline map `{"en": .., "de": ..}`, or the NAME of a text object
+//! @a9ca621). Mandatory: `module` (= the folder name), `contract_version` (`x.y.z`, what a need of a description is compared with), `contract` (= module) and a
+//! list `commands` (may be empty); optional, checked when present: `version` (`Major.Minor`), `scope` (`own-contract`); per command `capability` (the contract key, `card.move`; the HOST binds `<module>.<key>`), `access` (`read`/`write`/`delete`) and
+//! `help` (`topic` and `text`); a `commands` without any command is a sheet-only module. `text` has two shapes, both read: the inline map `{"en": .., "de": ..}` (the temporary `read_inline_help`), or the NAME of a text object
 //! (`"workflow.help.get"`) that the module's own packed texts (`catalog/texts/`, see `read_texts`) answer in `en` and `de`; a name needs a file read
 //! from disk (`parse` alone has no folder and refuses it). `call` is kept as text and never run.
 //!
@@ -16,6 +16,7 @@ use serde_json::Value;
 
 use super::model::{Access, Cause, Help, Item, ModuleSet, Refusal};
 use super::read_ids;
+use super::read_inline_help;
 use super::read_texts::ModuleTexts;
 use crate::sources::range::version as three_parts;
 
@@ -46,20 +47,28 @@ fn parse_in(text_in: &str, folder: &str, catalog: Option<&Path>) -> Result<Modul
     if module != folder {
         return Err(Refusal::ModuleName(module.to_owned()));
     }
-    let version = text(&doc, "version", &Cause::Version)?;
-    if !super::valid_version(version) {
-        return Err(bad(Cause::Version));
-    }
+    // `version` and `scope` are optional (a newer blueprint writes neither): absent is accepted, present is checked as always.
+    let version = match doc.get("version") {
+        None => None,
+        Some(v) => Some(
+            v.as_str()
+                .filter(|v| super::valid_version(v))
+                .ok_or_else(|| bad(Cause::Version))?,
+        ),
+    };
     if text(&doc, "contract", &Cause::Contract)? != module {
         return Err(bad(Cause::Contract));
     }
-    if text(&doc, "scope", &Cause::Scope)? != "own-contract" {
+    if doc
+        .get("scope")
+        .is_some_and(|s| s.as_str() != Some("own-contract"))
+    {
         return Err(bad(Cause::Scope));
     }
+    // an empty list is a sheet-only module (kinds, no commands): valid with zero items; anything but a list is refused
     let list = doc
         .get("commands")
         .and_then(Value::as_array)
-        .filter(|a| !a.is_empty())
         .ok_or_else(|| bad(Cause::Commands))?;
     // The identity of the module is the folder the file was read from (`module == folder` is checked above), never a field the file
     // sets freely. The id is derived from it and from the key `capability`; a given `id` must equal it (see `read_ids`).
@@ -77,12 +86,11 @@ fn parse_in(text_in: &str, folder: &str, catalog: Option<&Path>) -> Result<Modul
         let h = c.get("help").ok_or_else(|| bad(Cause::CommandHelp))?;
         let t = h.get("text").ok_or_else(|| bad(Cause::CommandHelp))?;
         let topic = text(h, "topic", &Cause::CommandHelp)?.to_owned();
-        let (en, de) = match t.as_str() {
-            Some(name) => texts.resolve(name)?,
-            None => (
-                text(t, "en", &Cause::CommandHelp)?.to_owned(),
-                text(t, "de", &Cause::CommandHelp)?.to_owned(),
-            ),
+        // two shapes, chosen by the JSON type; anything else is refused, never guessed
+        let (en, de) = match t {
+            Value::String(name) => texts.resolve(name)?,
+            Value::Object(_) => read_inline_help::read(t)?,
+            _ => return Err(bad(Cause::CommandHelp)),
         };
         let help = Help { topic, en, de };
         items.push(Item {
@@ -107,7 +115,8 @@ fn parse_in(text_in: &str, folder: &str, catalog: Option<&Path>) -> Result<Modul
         .ok_or_else(|| bad(Cause::ContractVersion))?;
     Ok(ModuleSet {
         module: folder.to_owned(),
-        version: version.to_owned(),
+        // no `version` in the file: the one version it states, the contract version, is shown
+        version: version.map_or_else(|| contract_version.to_string(), str::to_owned),
         contract_version,
         items,
         skipped: Vec::new(),

@@ -155,3 +155,102 @@ fn a_symlinked_or_oversized_catalog_file_refuses_with_command_help() {
     std::fs::copy(&big, &en).unwrap();
     assert!(help_refused(&load(dir.path()).1), "too large");
 }
+
+/// A commands.json as a newer blueprint writes it: no `version`, no `scope`, help text names.
+fn workflow_shaped(commands: &str) -> String {
+    format!(
+        r#"{{"module":"workflow","contract":"workflow","contract_version":"0.0.1","commands":{commands}}}"#
+    )
+}
+
+fn one(help_text: &str) -> String {
+    workflow_shaped(&format!(
+        r#"[{{"capability":"workflow.get","access":"read","help":{{"topic":"t","text":{help_text}}}}}]"#
+    ))
+}
+
+#[test]
+fn a_workflow_shaped_file_without_version_and_scope_is_read() {
+    let dir = module(&one(GET), true);
+    let (r, refused) = load(dir.path());
+    assert!(refused.is_empty(), "{refused:?}");
+    assert_eq!(helps(&r)[0].de, "Liest einen Ablauf.");
+    let shown = r.entries().iter().find(|e| e.module == "workflow").unwrap();
+    assert_eq!(
+        shown.version, "0.0.1",
+        "no version in the file: the contract version is shown"
+    );
+}
+
+#[test]
+fn version_and_scope_present_are_still_checked() {
+    let with = |extra: &str| {
+        let json = one(GET).replacen('{', &format!("{{{extra},"), 1);
+        let dir = module(&json, true);
+        load(dir.path()).1
+    };
+    assert!(with(r#""version":"0.x""#).len() == 1, "wrong version");
+    assert!(with(r#""version":7"#).len() == 1, "version not a string");
+    assert!(with(r#""scope":"all""#).len() == 1, "wrong scope");
+    assert!(with(r#""scope":7"#).len() == 1, "scope not a string");
+    assert_eq!(with(r#""version":"0.1.0","scope":"own-contract""#).len(), 0);
+}
+
+#[test]
+fn a_sheet_only_module_with_an_empty_commands_list_is_valid_with_zero_items() {
+    let json = r#"{"module":"workflow","contract":"workflow","contract_version":"0.1.0","commands":[],"kinds":[]}"#;
+    let dir = module(json, false);
+    let (r, refused) = load(dir.path());
+    assert!(refused.is_empty(), "{refused:?}");
+    assert!(r.entries().iter().all(|e| e.module != "workflow"));
+}
+
+#[test]
+fn commands_that_is_not_a_list_is_refused() {
+    for bad in ["{}", r#""x""#, "null", "7"] {
+        let dir = module(&workflow_shaped(bad), false);
+        let refused = load(dir.path()).1;
+        assert_eq!(
+            refused[0].1,
+            vec![Refusal::Unreadable(Cause::Commands)],
+            "{bad}"
+        );
+    }
+    let no_key = r#"{"module":"workflow","contract":"workflow","contract_version":"0.0.1"}"#;
+    let dir = module(no_key, false);
+    assert_eq!(
+        load(dir.path()).1[0].1,
+        vec![Refusal::Unreadable(Cause::Commands)]
+    );
+}
+
+#[test]
+fn a_text_that_is_neither_a_name_nor_a_map_with_both_languages_is_refused() {
+    for bad in [
+        "7",
+        "null",
+        "true",
+        "[]",
+        r#"["en","de"]"#,
+        "{}",
+        r#"{"de":"d"}"#,
+        r#"{"en":"e"}"#,
+        r#"{"en":"e","de":7}"#,
+    ] {
+        let dir = module(&one(bad), true);
+        assert!(help_refused(&load(dir.path()).1), "{bad}");
+    }
+}
+
+#[test]
+fn an_unknown_name_gives_the_code_never_a_raw_key_or_a_blank() {
+    let dir = module(&one(r#""workflow.help.nope""#), true);
+    let refused = load(dir.path()).1;
+    assert_eq!(refused[0].1, vec![Refusal::Unreadable(Cause::CommandHelp)]);
+    assert_eq!(
+        refused[0].1[0].to_string(),
+        "command-set-unreadable: command-help"
+    );
+    let blank = module(&one(r#""""#), true);
+    assert!(help_refused(&load(blank.path()).1));
+}
