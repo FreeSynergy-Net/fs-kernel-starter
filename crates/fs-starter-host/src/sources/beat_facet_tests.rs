@@ -78,11 +78,12 @@ fn an_old_family_module_alive_on_its_old_name_counts() {
 #[test]
 fn the_other_names_answer_alone_is_not_alive() {
     let (_dir, socket) = folder();
-    let _old = channel(&socket, Family::Old);
+    let old = channel(&socket, Family::Old);
     assert!(why(run("person", &v(0, 9, 0), &socket)).contains("heartbeat"));
-    drop(_old);
-    let _new = channel(&socket, Family::New);
+    drop(old);
+    let new = channel(&socket, Family::New);
     assert!(run("person", &v(0, 8, 0), &socket).is_err());
+    drop(new);
 }
 
 /// Row: a stale file alone is no answer, and nothing there is not alive.

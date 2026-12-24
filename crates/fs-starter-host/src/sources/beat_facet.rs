@@ -71,7 +71,8 @@ fn new_name_carrier(socket: &Path) -> PathBuf {
     PathBuf::from(text)
 }
 
-/// The beat file of a family, as it stands on disk.
+/// The beat file of a family, as it stands on disk (checked on Unix only).
+#[cfg(unix)]
 fn file_of(socket: &Path, family: Family) -> PathBuf {
     match family {
         Family::Old => fs_rpc::companion_path(socket, "beat"),
@@ -94,13 +95,8 @@ fn owner_only(file: &Path) -> bool {
     // SAFETY: `geteuid` is a plain system call without arguments that cannot fail.
     let me = unsafe { libc::geteuid() };
     std::fs::symlink_metadata(file).is_ok_and(|m| {
-        m.file_type().is_socket() && m.uid() == me && m.permissions().mode() & 0o077 == 0
+        m.file_type().is_socket() && m.uid() == me && m.permissions().mode().trailing_zeros() >= 6
     })
-}
-
-#[cfg(not(unix))]
-fn owner_only(_: &Path) -> bool {
-    true
 }
 
 /// A live answer on the beat channel of `family`, or why not.
