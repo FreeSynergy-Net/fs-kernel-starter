@@ -34,7 +34,7 @@ path = "src/main.rs"
 [dependencies]
 # The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
 fs-kernel-module = { version = "0.8.6", registry = "freesynergy" }
-fs-starter = { path = "../fs-starter", version = "0.15.7" }
+fs-starter = { path = "../fs-starter", version = "0.15.8" }
 fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.1", version = "0.22.1" }
 fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.1", version = "0.22.1" }
@@ -70,7 +70,7 @@ fs-components-form = { git = "https://github.com/FreeSynergy-Net/fs-kernel-compo
 # The names of the themes and the other resource kinds (`ThemeRegistry`, `ThemeKind`, `default_registry`, `MemoryRegistry`): the same repo and rev as the other fs-components crates (one source).
 fs-components-styles = { git = "https://github.com/FreeSynergy-Net/fs-kernel-components", tag = "v0.16.1", version = "0.16.1" }
 # The graphics preflight and the graphics failure of the window run (the one wgpu of the graph lives there).
-fs-starter-gpu = { path = "../fs-starter-gpu", version = "0.15.7" }
+fs-starter-gpu = { path = "../fs-starter-gpu", version = "0.15.8" }
 capnp = "0.27"
 capnp-rpc = "0.27"
 futures = "0.3"
@@ -114,9 +114,9 @@ fs-kernel-module = { version = "0.8.6", registry = "freesynergy", features = ["f
 # The made-up persons of `tests/sources_linked.rs`.
 fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy", features = ["fake"] }
 # The tests use `SystemPlaces::for_test` (the feature only here: a program never builds its own circle of trust).
-fs-starter = { path = "../fs-starter", version = "0.15.7", features = ["test-support"] }
+fs-starter = { path = "../fs-starter", version = "0.15.8", features = ["test-support"] }
 # the fake modules of the tests are built on this starter's own rpc family: the beat-name facet takes unlisted modules as old-family there (`src/sources/beat_facet.rs`); dev-dependency only
-fs-starter-host = { path = ".", features = ["test-support"] }
+fs-starter-host = { path = ".", version = "0.15.8", features = ["test-support"] }
 tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }

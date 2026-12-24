@@ -3176,7 +3176,7 @@ dependencies = [
 
 [[package]]
 name = "fs-starter"
-version = "0.15.7"
+version = "0.15.8"
 dependencies = [
  "async-trait",
  "capnp",
@@ -3196,7 +3196,7 @@ dependencies = [
 
 [[package]]
 name = "fs-starter-gpu"
-version = "0.15.7"
+version = "0.15.8"
 dependencies = [
  "fs-components-mf2",
  "fs-components-words",
@@ -3207,7 +3207,7 @@ dependencies = [
 
 [[package]]
 name = "fs-starter-host"
-version = "0.15.7"
+version = "0.15.8"
 dependencies = [
  "capnp",
  "capnp-rpc",
