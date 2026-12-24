@@ -56,3 +56,9 @@ fn every_flaw_is_named_not_skipped() {
         assert_eq!(parse(text), Err(cause), "{text}");
     }
 }
+
+#[test]
+fn a_word_of_a_module_is_shown_escaped_and_short() {
+    assert_eq!(super::shown("a\nb"), "\"a\\nb\"");
+    assert!(super::shown(&"x".repeat(500)).len() <= 66);
+}

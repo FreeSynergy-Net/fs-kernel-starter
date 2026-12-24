@@ -84,6 +84,11 @@ pub fn parse_entries(text: &str) -> Result<Vec<Entry>, &'static str> {
 /// The cause word of a form that is left out for an unknown field type (it never leaves the reader).
 const UNKNOWN_FIELD_TYPE: &str = "basic";
 
+/// A word of a module's file for a log line: cut to 64 characters and written escaped (`{:?}`), so a catalog cannot forge a second line.
+fn shown(word: &str) -> String {
+    format!("{:?}", word.chars().take(64).collect::<String>())
+}
+
 /// One form of the list.
 fn entry(f: &Value) -> Result<Entry, &'static str> {
     let name = f.get("name").and_then(Value::as_str).ok_or("name")?;
@@ -104,7 +109,10 @@ fn entry(f: &Value) -> Result<Entry, &'static str> {
         let word = w.as_str().ok_or("fields")?;
         let Some(b) = basic(word) else {
             eprintln!(
-                "fs-starter: yellow form-skipped form={name} field={n} field-type={word} (a word this host does not know)"
+                "fs-starter: yellow form-skipped form={} field={} field-type={} (a word this host does not know)",
+                shown(name),
+                shown(n),
+                shown(word)
             );
             return Err(UNKNOWN_FIELD_TYPE);
         };
