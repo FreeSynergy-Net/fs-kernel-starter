@@ -2,6 +2,7 @@
 //!
 //! Pattern: Table test (one row per kind of process); one run of `renew` over a real socket held by this test process.
 
+use std::path::Path;
 use std::time::Duration;
 
 use fs_rpc::{Image, Own, Peer};
@@ -125,6 +126,19 @@ async fn admit_refuses_a_stranger_of_a_packaged_module_only() {
     );
 }
 
+/// Waits until the socket really refuses a connection. Dropping the listener closes ITS descriptor, but a process another test forks at that
+/// moment holds a copy until its `exec`, so for that short while the socket still listens (seen once under full load); the wait is for that
+/// event, bounded, never a fixed pause.
+async fn refused(socket: &Path) {
+    for _ in 0..400 {
+        if tokio::net::UnixStream::connect(socket).await.is_err() {
+            return;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    panic!("the socket still listens after its listener was dropped");
+}
+
 /// A program that accepts the connection of the hold and then stops listening (it keeps the connection) is not admitted: neither with
 /// its socket path left behind nor with the path removed.
 #[tokio::test]
@@ -138,6 +152,7 @@ async fn admit_refuses_a_listener_that_went_away_behind_a_connection() {
     let held = tokio::net::UnixStream::connect(&socket).await.unwrap();
     let accepted = listening.accept().await.unwrap();
     drop(listening);
+    refused(&socket).await;
     let gone = cause(UNREACHABLE, "planning", "no-listener");
     assert_eq!(
         admit(&known, &installed, &socket).await.unwrap_err(),
