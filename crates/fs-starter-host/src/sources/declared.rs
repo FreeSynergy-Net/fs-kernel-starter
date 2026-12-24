@@ -105,24 +105,29 @@ fn entry(f: &Value) -> Result<Entry, &'static str> {
         .map(|(c, v)| names(v).map(|n| (c.clone(), n)).ok_or("map"))
         .collect::<Result<Vec<_>, _>>()?;
     let mut fields = Vec::new();
+    let mut unknown = None;
     for (n, w) in f.get("fields").and_then(Value::as_object).ok_or("fields")? {
         let word = w.as_str().ok_or("fields")?;
-        let Some(b) = basic(word) else {
-            eprintln!(
-                "fs-starter: yellow form-skipped form={} field={} field-type={} (a word this host does not know)",
-                shown(name),
-                shown(n),
-                shown(word)
-            );
-            return Err(UNKNOWN_FIELD_TYPE);
-        };
-        fields.push((n.clone(), b));
+        match basic(word) {
+            Some(b) => fields.push((n.clone(), b)),
+            // the whole form is checked first: a structural flaw further on still refuses the file, only then the form is left out
+            None => unknown = unknown.or(Some((n.as_str(), word))),
+        }
     }
     // a missing `type` is the empty word (an older file); a `type` that is not text is a flaw
     let data_type = match f.get("type") {
         None => String::new(),
         Some(t) => t.as_str().ok_or("type")?.to_owned(),
     };
+    if let Some((n, word)) = unknown {
+        eprintln!(
+            "fs-starter: yellow form-skipped form={} field={} field-type={} (a word this host does not know)",
+            shown(name),
+            shown(n),
+            shown(word)
+        );
+        return Err(UNKNOWN_FIELD_TYPE);
+    }
     Ok(Entry {
         data_type: data_type.clone(),
         form: ModuleForm {

@@ -62,3 +62,11 @@ fn a_word_of_a_module_is_shown_escaped_and_short() {
     assert_eq!(super::shown("a\nb"), "\"a\\nb\"");
     assert!(super::shown(&"x".repeat(500)).len() <= 66);
 }
+
+#[test]
+fn an_unknown_word_does_not_hide_a_structural_flaw_of_the_same_form() {
+    let bad_value = r#"[{"name":"t","version":"1.0","map":{},"fields":{"a":"blob","b":1}}]"#;
+    assert_eq!(super::parse(bad_value), Err("fields"));
+    let bad_type = r#"[{"name":"t","version":"1.0","map":{},"fields":{"a":"blob"},"type":5}]"#;
+    assert_eq!(super::parse(bad_type), Err("type"));
+}
