@@ -62,58 +62,72 @@ fn form_version(text: &str) -> Option<(u32, u32)> {
 
 /// The entries (form and `type`) of the text of a `forms.json`.
 ///
+/// One form whose field type word this host does not know (a module newer than the host) is left out and said on stderr
+/// (`form-skipped`): the other forms of the module still show. Every other flaw refuses the whole file.
+///
 /// # Errors
-/// A cause word: `json`, `list`, `name`, `version`, `type`, `map`, `fields`, `basic`.
+/// A cause word: `json`, `list`, `name`, `version`, `type`, `map`, `fields`.
 pub fn parse_entries(text: &str) -> Result<Vec<Entry>, &'static str> {
     let doc: Value = serde_json::from_str(text).map_err(|_| "json")?;
     let list = doc.as_array().ok_or("list")?;
     let mut out = Vec::new();
     for f in list {
-        let name = f.get("name").and_then(Value::as_str).ok_or("name")?;
-        let (major, minor) = f
-            .get("version")
-            .and_then(Value::as_str)
-            .and_then(form_version)
-            .ok_or("version")?;
-        let map = f
-            .get("map")
-            .and_then(Value::as_object)
-            .ok_or("map")?
-            .iter()
-            .map(|(c, v)| names(v).map(|n| (c.clone(), n)).ok_or("map"))
-            .collect::<Result<Vec<_>, _>>()?;
-        let fields = f
-            .get("fields")
-            .and_then(Value::as_object)
-            .ok_or("fields")?
-            .iter()
-            .map(|(n, w)| {
-                w.as_str()
-                    .and_then(basic)
-                    .map(|b| (n.clone(), b))
-                    .ok_or("basic")
-            })
-            .collect::<Result<Vec<_>, _>>()?;
-        // a missing `type` is the empty word (an older file); a `type` that is not text is a flaw
-        let data_type = match f.get("type") {
-            None => String::new(),
-            Some(t) => t.as_str().ok_or("type")?.to_owned(),
-        };
-        out.push(Entry {
-            data_type: data_type.clone(),
-            form: ModuleForm {
-                data_type,
-                form: FormRef {
-                    name: name.to_owned(),
-                    major,
-                    minor,
-                },
-                map,
-                fields,
-            },
-        });
+        match entry(f) {
+            Ok(e) => out.push(e),
+            Err(UNKNOWN_FIELD_TYPE) => {}
+            Err(flaw) => return Err(flaw),
+        }
     }
     Ok(out)
+}
+
+/// The cause word of a form that is left out for an unknown field type (it never leaves the reader).
+const UNKNOWN_FIELD_TYPE: &str = "basic";
+
+/// One form of the list.
+fn entry(f: &Value) -> Result<Entry, &'static str> {
+    let name = f.get("name").and_then(Value::as_str).ok_or("name")?;
+    let (major, minor) = f
+        .get("version")
+        .and_then(Value::as_str)
+        .and_then(form_version)
+        .ok_or("version")?;
+    let map = f
+        .get("map")
+        .and_then(Value::as_object)
+        .ok_or("map")?
+        .iter()
+        .map(|(c, v)| names(v).map(|n| (c.clone(), n)).ok_or("map"))
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut fields = Vec::new();
+    for (n, w) in f.get("fields").and_then(Value::as_object).ok_or("fields")? {
+        let word = w.as_str().ok_or("fields")?;
+        let Some(b) = basic(word) else {
+            eprintln!(
+                "fs-starter: yellow form-skipped form={name} field={n} field-type={word} (a word this host does not know)"
+            );
+            return Err(UNKNOWN_FIELD_TYPE);
+        };
+        fields.push((n.clone(), b));
+    }
+    // a missing `type` is the empty word (an older file); a `type` that is not text is a flaw
+    let data_type = match f.get("type") {
+        None => String::new(),
+        Some(t) => t.as_str().ok_or("type")?.to_owned(),
+    };
+    Ok(Entry {
+        data_type: data_type.clone(),
+        form: ModuleForm {
+            data_type,
+            form: FormRef {
+                name: name.to_owned(),
+                major,
+                minor,
+            },
+            map,
+            fields,
+        },
+    })
 }
 
 /// The forms of the text of a `forms.json`, without their types (what the check shows).
@@ -225,6 +239,19 @@ mod tests {
     }
 
     #[test]
+    fn a_form_with_an_unknown_field_type_is_left_out_and_the_others_stay() {
+        let text = r#"[
+            {"name":"new","version":"1.0","map":{},"fields":{"a":"blob"}},
+            {"name":"old","version":"1.0","map":{},"fields":{"a":"text"}}]"#;
+        let forms = parse(text).unwrap();
+        assert_eq!(forms.len(), 1);
+        assert_eq!(forms[0].form.name, "old");
+        // every other flaw of a later form still refuses the whole file
+        let flawed = r#"[{"name":"ok","version":"1.0","map":{},"fields":{}},{"name":"t","version":"x","map":{},"fields":{}}]"#;
+        assert_eq!(parse(flawed), Err("version"));
+    }
+
+    #[test]
     fn every_flaw_is_named_not_skipped() {
         for (text, cause) in [
             ("{", "json"),
@@ -243,10 +270,6 @@ mod tests {
                 "map",
             ),
             (r#"[{"name":"t","version":"1.0","map":{}}]"#, "fields"),
-            (
-                r#"[{"name":"t","version":"1.0","map":{},"fields":{"a":"blob"}}]"#,
-                "basic",
-            ),
         ] {
             assert_eq!(parse(text), Err(cause), "{text}");
         }
