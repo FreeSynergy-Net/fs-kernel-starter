@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/fs-starter", "crates/fs-starter-gpu", "crates/fs-starter-host"]
 
 [workspace.package]
-version = "0.15.9"
+version = "0.15.10"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 edition = "2024"
 license = "MIT OR Apache-2.0"
@@ -13,7 +13,7 @@ repository = "https://github.com/FreeSynergy-Net/fs-starter"
 [workspace.dependencies]
 fs-connection-mcp = { version = "0.0.1", registry = "freesynergy" }
 
-# WHAT IS PATCHED AND WHY: forms (fs-kernel-forms v0.22.3) and components (fs-kernel-components v0.16.1) are git-by-tag dependencies, because
+# WHAT IS PATCHED AND WHY: forms (fs-kernel-forms v0.22.4) and components (fs-kernel-components v0.16.1) are git-by-tag dependencies, because
 # their Blinc-based crates are not in the registry (forms: not served at all; components: only words, mf2, commands, fs-settings, ... are, not the form and styles crates).
 # The git crates of forms and components ask for fs-settings, fs-components-words, fs-components-mf2 and fs-components-commands by path, and the
 # SERVED crates (fs-setting, fs-settings-rpc, ...) ask for the same names from the registry: without this block the graph holds two copies of each
