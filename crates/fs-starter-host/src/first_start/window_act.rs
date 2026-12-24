@@ -26,7 +26,7 @@ pub(crate) fn first_act(seat: Seat, sources: &Arc<StarterSources>, c: &Config) -
     let said: Arc<dyn Report> = Arc::new(StderrReport);
     let door = ServiceDoor(sources);
     act_over(seat, Run::window(c), &door, &waiting, &said, || {
-        person_records(sources, |line| eprintln!("fs-starter: {line}"))
+        person_records(sources, |line| eprintln!("{line}"))
     })
 }
 

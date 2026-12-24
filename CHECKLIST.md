@@ -39,14 +39,13 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] Card: move the system ways into the A2 system adapter of `fs-notification` (needs a way to show parameters that are not private), so every program has them.
 - [ ] Card: try on a real Windows machine: double click and Start menu show the box; a start from a shell does not.
 - [ ] N7: the Windows message box waits for OK with no limit, so a session without a person (service, scheduled task) would hang: ask first whether the session is interactive.
-- [ ] N8: a Linux desktop may read the notification body as markup: escape the values (the adapter names come from the driver).
 
 ## First start (T4, 16.12.2026)
 
 - [ ] The name field of the first-start window has no focus when the window opens (forms; Tab needed).
 - [ ] "This field is required." stays visible while the name is typed (forms).
 - [ ] After the confirm the window title stayed "Set up this installation" (forms).
-- [ ] First-start log: settings `store-unreachable` lines before "me" exists, `remember-unavailable` at start, one doubled prefix `fs-starter: fs-starter: hold`.
+- [ ] First-start log: settings `store-unreachable` lines before "me" exists, `remember-unavailable` at start.
 
 ## Settings, themes and frontend choice
 
@@ -178,7 +177,7 @@ Open items for 0.7.0 stay `[ ]` until the 0.7.0 branch has landed.
 - [ ] 21.12. Dev-only git pin of person in the lock · The starter lock gains person 0.6.0 by git revision as a dev dependency beside registry copies; replace with the registry version after tag
 - [ ] 21.12. Digest check of installed module binaries before start · a changed binary is refused start with a typed reason and offers repair
 - [ ] 21.12. Doc guard: linked holder must never reach AI front, MCP or a run · A doc guard is needed in other composition roots; a later AI front, MCP or run connection needs a link of its own
-- [ ] 21.12. Doubled log prefix and settings log noise on first start · the log prints settings store-unreachable lines before the person exists, a remember-unavailable line at start, and a doubled prefix "fs-starter: fs-starter: hold"
+- [ ] 21.12. Doubled log prefix and settings log noise on first start · the log prints settings store-unreachable lines before the person exists, a remember-unavailable line at start
 - [ ] 21.12. Duplicate shell style and scheme keys · The shell style and shell scheme keys duplicate the look keys; do not declare them; fix the text of the decision record that names the shell key
 - [ ] 21.12. Each module part answers names through the wire read door · the starter's module parts answer the name port over the wire; the wire does not yet carry the read door, so this starts with checking that stock step
 - [ ] 21.12. Embedded frontend uses its own program's connection and scopes, not the host's · Check against the starter before building (decision needed)

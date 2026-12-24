@@ -26,7 +26,7 @@ impl DesktopNotification {
     fn made(&self, notice: &Notice) -> Notification {
         let mut made = Notification::new();
         made.summary(&notice.title)
-            .body(&notice.alone)
+            .body(&escaped(&notice.alone))
             .icon(&self.rules.icon)
             .hint(Hint::DesktopEntry(self.rules.desktop_entry.clone()))
             .urgency(Urgency::Critical)
@@ -42,6 +42,21 @@ impl Teller for DesktopNotification {
             let _ = made.show();
         });
     }
+}
+
+/// `text` made safe for the body of a notification: the body is markup (`<b>`, `<a>`), so `&`, `<` and `>` are written as entities
+/// and a word of ours or a name from a driver can never be read as a tag.
+fn escaped(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for letter in text.chars() {
+        match letter {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            other => out.push(other),
+        }
+    }
+    out
 }
 
 /// Runs `job` on its own thread and waits for it at most `wait`.
@@ -77,6 +92,12 @@ mod tests {
         assert_eq!(made.body, "alone");
         assert_eq!(made.icon, rules().icon);
         assert_eq!(made.timeout, Timeout::Never);
+    }
+
+    #[test]
+    fn the_body_never_carries_markup_of_its_own() {
+        assert_eq!(escaped("a <b>x</b> & y"), "a &lt;b&gt;x&lt;/b&gt; &amp; y");
+        assert_eq!(escaped("plain words"), "plain words");
     }
 
     #[test]
