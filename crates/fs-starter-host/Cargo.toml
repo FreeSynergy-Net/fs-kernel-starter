@@ -36,10 +36,10 @@ path = "src/main.rs"
 fs-kernel-module = { version = "0.8.6", registry = "freesynergy" }
 fs-starter = { path = "../fs-starter", version = "0.15.9" }
 fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
-fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.2", version = "0.22.2" }
-fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.2", version = "0.22.2" }
+fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.3", version = "0.22.3" }
+fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.3", version = "0.22.3" }
 # The test data of `--sample-data` (a `SampleModule` made from the description, held in this process; ADR: sample data are a module). Same repo and tag as fs-forms-run (one source).
-fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.2", version = "0.22.2" }
+fs-forms-testdata = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.3", version = "0.22.3" }
 toml = "0.8"
 # The MCP bridge crate (optional, feature `mcp`); its source is the DEV-ONLY block of the workspace `Cargo.toml`.
 fs-connection-mcp = { workspace = true, optional = true }
@@ -121,8 +121,8 @@ tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }
 # Reading a description in the host tests (the layout `Described` carries): the same tag as fs-forms-run.
-fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.2", version = "0.22.2" }
-fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.2", version = "0.22.2" }
+fs-forms-layout = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.3", version = "0.22.3" }
+fs-forms-exchange = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.3", version = "0.22.3" }
 
 # The real person module (the service as a linked maker), for the e2e proof of the carried revision (`tests/expect_person.rs`): the registry crate.
 [target.'cfg(unix)'.dev-dependencies.fs-person-service]

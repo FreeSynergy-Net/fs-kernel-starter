@@ -4,7 +4,7 @@ Version = tag.
 
 ## 0.15.9
 
-- Changed (pins; AI-written, Claude Sonnet 5.5, c10): forms moves from v0.22.1 to v0.22.2 (git tag; fs-forms-run, -bind, -testdata, -layout, -exchange and the client crate): the movable divider of the window; no dependency changes (components stays v0.16.1, interfaces unchanged, the lock changes only the six forms package entries).
+- Changed (pins; AI-written, Claude Sonnet 5.5, c10): forms moves from v0.22.1 to v0.22.3 (git tag; fs-forms-run, -bind, -testdata, -layout, -exchange and the client crate): the movable divider of the window (v0.22.2 had a stack overflow of the Windows picture tests, fixed in v0.22.3); no dependency changes (components stays v0.16.1, interfaces unchanged, the lock changes only the six forms package entries).
 - Changed (behaviour; AI-written, Claude Sonnet 5.5, c10): a graphics failure of the running window is also told on the screen (desktop notification or message box) when nobody reads the terminal; the line on stderr is written first and never depends on it; the notification body is escaped; the start line names the standard frontend as `(standard: X)`; one doubled `fs-starter: ` prefix less in the first-start log; en and de texts for the five `host-ref-*` refusal codes; the README is rewritten to the real state.
 
 ## 0.15.8

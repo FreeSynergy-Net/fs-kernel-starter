@@ -43,7 +43,7 @@ fn sources_of(name: &str) -> Vec<String> {
 const ROOT: &str = include_str!("../../../Cargo.toml");
 const REG: &str = "registry+https://github.com/FreeSynergy-Net/fs-crates@";
 const COMPONENTS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-components?tag=v0.16.1#2b09b6a0eaaab56351f5b19269cc2267c8043c1e@0.16.1";
-const FORMS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.22.2#2e4199c949f2c8cea3cc66fc2cf17d047f2565af@0.22.2";
+const FORMS: &str = "git+https://github.com/FreeSynergy-Net/fs-kernel-forms?tag=v0.22.3#0be4370c3effc6b41a4b742f85372ca506ead524@0.22.3";
 const SETTING_GIT: &str = "git+https://github.com/FreeSynergy-Net/fs-module-setting?tag=v0.12.0#7a99378e7b05464d01ee7e3f200b7e5cb64aa8e0@0.12.0";
 
 /// Each lifted library is its registry version, or its tag at exactly the commit of that tag (forms and components: not served by the registry).
