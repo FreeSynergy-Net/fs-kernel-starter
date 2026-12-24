@@ -27,6 +27,26 @@ pub(super) fn sentence(program: &str, locale: &Locale) -> String {
     said(OUTDATED, program, locale)
 }
 
+/// The sentence about an old service that does not answer and was not ended, naming `program` and the process id `pid` (a number, as the
+/// person types it). The host sends no signal: the person ends that process.
+pub(super) fn stuck(program: &str, pid: &str, locale: &Locale) -> String {
+    let pid: String = pid.chars().filter(char::is_ascii_digit).collect();
+    let args = Args::new()
+        .text("program", capitalised(program))
+        .text("pid", pid);
+    told("host-notice-service-stuck", &args, locale)
+}
+
+fn capitalised(program: &str) -> String {
+    let mut letters = program.chars();
+    letters
+        .next()
+        .into_iter()
+        .flat_map(char::to_uppercase)
+        .chain(letters)
+        .collect()
+}
+
 /// The sentence `id` in `locale`, naming `program` (`tasks` is said `Tasks`).
 pub(crate) fn said(id: &str, program: &str, locale: &Locale) -> String {
     let mut letters = program.chars();

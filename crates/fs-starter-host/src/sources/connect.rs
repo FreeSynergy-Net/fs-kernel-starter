@@ -252,7 +252,16 @@ impl StarterSources {
             }
             Err(code) if code.code == OUTDATED => {
                 let program = self.program.as_deref().unwrap_or(module);
-                let said = outdated_words::sentence(program, &session_locale());
+                // a replaced service that stays alive and was not ended: the sentence names its process id
+                let pid = code
+                    .params
+                    .iter()
+                    .find(|(k, _)| k == "pid")
+                    .map(|(_, v)| v.as_str());
+                let said = match pid {
+                    Some(pid) => outdated_words::stuck(program, pid, &session_locale()),
+                    None => outdated_words::sentence(program, &session_locale()),
+                };
                 Ok(Arc::new(Unavailable(said)))
             }
             other => other,

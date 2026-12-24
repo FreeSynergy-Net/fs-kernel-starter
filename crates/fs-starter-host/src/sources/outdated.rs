@@ -82,7 +82,7 @@ pub(super) mod linux {
     use super::{Coded, Duration, Known, OUTDATED, Path};
     use crate::holder::{Seen, judge, listener, own, started};
     use crate::sources::service::{UNREACHABLE, cause};
-    use crate::update::end_service;
+    use crate::update::{end_service, end_unsaved};
 
     /// What is done with the listening service.
     #[derive(Debug, PartialEq, Eq)]
@@ -111,16 +111,19 @@ pub(super) mod linux {
 
     /// Save, `Control.stop`, and wait until that very process is gone.
     async fn end(module: &str, socket: &Path, peer: &Peer) -> Result<(), String> {
-        let saved = end_service(socket)
-            .await?
-            .ok_or_else(|| "no-heartbeat".to_owned())?;
+        // no heartbeat (a stale beat file, an old service that never beat on this name): nothing can be saved from it, so the judged-replaced
+        // process is ended through `Control.stop` alone; a service that does not answer that either stays (no signal is ever sent)
+        let saved = match end_service(socket).await? {
+            Some(saved) => saved.token().to_owned(),
+            None => {
+                end_unsaved(socket).await?;
+                "none".to_owned()
+            }
+        };
         while started(peer.pid) == peer.start {
             tokio::time::sleep(Duration::from_millis(25)).await;
         }
-        eprintln!(
-            "fs-starter: update-module-ended module={module} saved={}",
-            saved.token()
-        );
+        eprintln!("fs-starter: update-module-ended module={module} saved={saved}");
         Ok(())
     }
 
@@ -168,7 +171,8 @@ pub(super) mod linux {
                 .unwrap_or_else(|_| Err("end-timeout".to_owned()))
                 .map_err(|why| {
                     eprintln!("fs-starter: update-module-kept module={module} why={why}");
-                    cause(OUTDATED, module, "not-ended")
+                    // the process id goes with the refusal: the sentence for the person names it (no signal is ever sent by the host)
+                    cause(OUTDATED, module, "not-ended").with("pid", peer.pid.to_string())
                 }),
         }
     }

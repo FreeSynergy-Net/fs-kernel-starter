@@ -37,6 +37,19 @@ pub(crate) async fn end_service(socket: &Path) -> Result<Option<Saved>, String> 
     }
 }
 
+/// End the service on `socket` through `Control.stop` WITHOUT a save first: for a service that gives no heartbeat (its beat file is stale or
+/// not there), so nothing can be saved from it. The caller has already judged that it is a replaced program file of this user and module
+/// (`outdated.rs`); nothing is sent to a process that was not judged. Must run on a `LocalSet`.
+///
+/// # Errors
+/// A word that says why: the service stays.
+pub(crate) async fn end_unsaved(socket: &Path) -> Result<(), String> {
+    tokio::time::timeout(STOP_LIMIT, stop_server(socket))
+        .await
+        .map_err(|_| "end-timeout".to_owned())?
+        .map_err(|e| format!("end-{:?}", e.kind()))
+}
+
 /// The act of the host.
 pub struct RpcAct {
     /// The own program file as it was at the start (never `current_exe` later: after a replacement it can read `... (deleted)`).

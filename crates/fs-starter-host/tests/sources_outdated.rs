@@ -150,25 +150,36 @@ fn a_service_of_another_program_file_is_never_ended() {
     drop(records);
 }
 
+/// A service of the replaced file that gives no heartbeat (the beat file stale, as on the user's machine after an upgrade) cannot save, but it
+/// still answers `Control.stop`: it is ended without a save and the installed file is started. Mutant: `None` of the save kept as "stays" =
+/// the old process stays the listener and the person gets the sentence (red).
 #[test]
-fn a_replaced_service_that_cannot_be_ended_gives_the_sentence_and_no_records() {
+fn a_replaced_service_without_a_heartbeat_is_ended_unsaved_and_the_installed_one_started() {
     let (_one, s, service) = fixture();
-    // no heartbeat: nothing can be saved first, so it is not ended
-    let child = started(&service, "nobeat", &s.socket);
+    let mut child = started(&service, "nobeat", &s.socket);
+    let old = listener(&s.socket);
+    upgrade(&service);
+    let records = connect(&s);
+    assert_eq!(records.unavailable(), None);
+    let new = listener(&s.socket);
+    assert!(new.is_some() && new != old, "old={old:?} new={new:?}");
+    assert!(child.0.wait().unwrap().success(), "the old one ended");
+}
+
+/// A replaced service that is stuck (it listens, answers nothing, gives no heartbeat) cannot be ended without a signal, and the host sends none:
+/// the person gets the sentence with the process id, and the process stays. Mutant: no pid in the sentence (red); a signal sent (the process
+/// is gone: red).
+#[test]
+fn a_stuck_replaced_service_stays_and_the_sentence_names_its_process_id() {
+    let (_one, s, service) = fixture();
+    let child = started(&service, "hung", &s.socket);
+    let pid = child.pid().expect("the listener");
     upgrade(&service);
     let records = connect(&s);
     let said = records.unavailable().expect("the sentence");
-    let plain: String = said
-        .chars()
-        .filter(|c| !('\u{2066}'..='\u{2069}').contains(c))
-        .collect();
-    assert!(
-        plain == "Tasks was updated, please log out and in again"
-            || plain == "Tasks wurde aktualisiert, bitte ab- und wieder anmelden",
-        "{said:?}"
-    );
+    assert!(said.contains(&format!("kill {pid}")), "{said:?}");
     assert!(records.forms().is_empty());
-    assert_eq!(listener(&s.socket), child.pid());
+    assert_eq!(listener(&s.socket), Some(pid));
 }
 
 /// The window is open and holds its module; then the package is upgraded. The next read goes over the same handle and must not be

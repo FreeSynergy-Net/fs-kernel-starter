@@ -255,6 +255,13 @@ mod service {
         let mode = std::env::var("FAKE_MODE").unwrap_or_default();
         let socket = fs_rpc::default_socket(&module).expect("a runtime folder");
         crate::env::wait_for_start();
+        if mode == "hung" {
+            // a stuck old service: it listens on the socket and never answers anything (no heartbeat, no Control.stop)
+            let _listener = std::os::unix::net::UnixListener::bind(&socket)?;
+            loop {
+                std::thread::sleep(std::time::Duration::from_secs(3600));
+            }
+        }
         let mut serving = Serving::new(ServerIdentity::new("fake-module", ""));
         if let Some(idle) = crate::env::idle() {
             serving = serving.with_idle_timeout(idle);
