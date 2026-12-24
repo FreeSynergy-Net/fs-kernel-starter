@@ -1,4 +1,6 @@
 //! The tests of the guard: a graphics panic ends with its own code, an unusable preflight refuses the window, and the screen way never ends a panic hook.
+//!
+//! Pattern: none - tests of one guard.
 
 use std::cell::RefCell;
 
