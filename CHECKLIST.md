@@ -8,14 +8,12 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] 16.12. Card (not now): a GPU-less / software path for the window. Needs the window toolkit to offer a non-DX12 route on Windows (today `adapter_choice.rs` tries DX12 only) or wgpu 30; see the report of this branch. Owner: Blinc/components upstream, then the preflight data (`graphics.toml` needs) follows.
 - [ ] 16.12. WIN-HOST slice 4 (places object; advisors' joint YES): a Windows USER frontend level (`<LocalAppData>\FreeSynergy\frontends`, always `LocalUnchecked`, never Packaged); today `XdgManifests::user` is `None` on Windows because `XDG_DATA_HOME`/`HOME` are unset. Not now (advisors, 16.12.).
 - [ ] 16.12. N1 (owner fs-rpc, card there): the Windows `run_dir` fallback to `temp_dir()` (`transport/windows.rs`) goes; the places object returns `None` and the caller decides. Pointer only: the change is in fs-kernel-rpc.
-- [ ] README describes the target instead of the current state; rewrite it to the real state.
 - [ ] Host answers the settings contract itself, so an installed settings module is never asked; hand the contract to the module and drop the host adapter.
 - [ ] Setting names show as raw keys; the words exist in starter texts but the rows do not read them.
 - [ ] Labels of the framework's settings come from whoever declares them.
 
 ## Reference actions (IO-3 follow-ups)
 
-- [ ] N1: texts (word ids, en + de as text data) for the refusal codes ref-kind-unknown, ref-module-not-admitted, ref-record-unserved, ref-nothing-allowed, ref-action-not-offered, before IO-2 shows them.
 - [ ] N2: the type-to-module mapping lives in the program description `[[type]]` rows AND in the modules' `[[kinds]]`; derive one from the other, or check that they agree.
 - [ ] N3: `Refusal` of ReferencedActions should implement the Why trait when it is touched.
 - [x] 2026-12-15: delete the starter catalog copy of `fs.look.font` (components 0.8.1 declares fs.look.font/style/scheme/compact/zoom); the starter keeps theme, color-scheme, icon-set, motion, sound.
