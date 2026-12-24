@@ -36,7 +36,7 @@ These are the open items for this repo, moved here from the program checklist.
 - [ ] Card: `host-gpu-failed` without a terminal is also invisible; tell it through the same `Teller` (the words are now in `crates/fs-starter-gpu`, the host passes `notice::tell_refusal`; the failure path `say` still only prints).
 - [ ] Card: move the system ways into the A2 system adapter of `fs-notification` (needs a way to show parameters that are not private), so every program has them.
 - [ ] Card: try on a real Windows machine: double click and Start menu show the box; a start from a shell does not.
-- [ ] N7: the Windows message box waits for OK with no limit, so a session without a person (service, scheduled task) would hang: ask first whether the session is interactive.
+- [ ] N7: the Windows message box waits for OK with no limit, so a session without a person (service, scheduled task) would hang: ask first whether the session is interactive. A Windows test place is needed (a real or virtual Windows session, one interactive and one without a person); the code cannot be proven on Linux.
 
 ## First start (T4, 16.12.2026)
 
