@@ -115,7 +115,7 @@ fn in_a_wide_window_the_third_column_is_whole_and_the_gaps_between_columns_are_e
         return;
     };
     assert_eq!((p.w, p.h), (1300, 760));
-    // fs-components 465134bb (board grid + card, framed columns and tinted head by `Page::styles`): each column has its own frame and head (step 324, frames from x 244); its heading text starts at x 262, 586, 910, its cards at x 262, 586, 910. Each heading is drawn, and the
+    // fs-components 465134bb (board grid + card, framed columns and tinted head by `Page::styles`): each column has its own frame and head (step 324, frames from x 252: since forms 0.22.2 the movable divider of the side strip is a handle of 8 px, so everything right of it stands 8 px further right); its heading text starts at x 262, 586, 910, its cards at x 262, 586, 910. Each heading is drawn, and the
     // first card of the THIRD column is whole (not cut at the right edge, not shifted).
     for x0 in [256, 580, 904] {
         assert!(
@@ -128,10 +128,10 @@ fn in_a_wide_window_the_third_column_is_whole_and_the_gaps_between_columns_are_e
         "the card of column 3 is drawn"
     );
     // between the cards and the frame of the same column (one colour) and right of the third frame
-    assert!(uniform(&p, 553..565, 150..470), "the gap before column 2");
-    assert!(uniform(&p, 877..889, 150..470), "the gap before column 3");
+    assert!(uniform(&p, 561..573, 150..470), "the gap before column 2");
+    assert!(uniform(&p, 885..897, 150..470), "the gap before column 3");
     assert!(
-        uniform(&p, 1220..1270, 135..470),
+        uniform(&p, 1228..1278, 135..470),
         "nothing right of column 3"
     );
 }
