@@ -10,8 +10,10 @@
 
 use std::collections::HashSet;
 use std::panic::{self, AssertUnwindSafe};
+use std::sync::mpsc;
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::thread::{self, ThreadId};
+use std::time::Duration;
 
 use fs_components_words::Locale;
 use fs_starter::Exit;
@@ -112,7 +114,7 @@ fn guarded_after(
                 let locale = state.locale.clone();
                 let tell = Arc::clone(&state.tell_failed);
                 drop(held);
-                say(&report, &locale, false, &tell);
+                say(&report, &locale, false, &tell, true);
                 std::process::exit(i32::from(Exit::GRAPHICS.code()));
             }
             state.panic_text = Some(text);
@@ -134,7 +136,7 @@ fn guarded_after(
                 let locale = state.locale.clone();
                 let tell = Arc::clone(&state.tell_failed);
                 drop(held); // no lock while the survey runs
-                say(&report, &locale, true, &tell);
+                say(&report, &locale, true, &tell, false);
                 i32::from(Exit::GRAPHICS.code())
             } else {
                 drop(held);
@@ -147,7 +149,7 @@ fn guarded_after(
 /// The words for the person, then the adapter lines again (one output file holds them all).
 ///
 /// `survey_all` starts every backend of the build: only on the window-thread path (hook restored, no lock held), never inside a hook.
-fn say(report: &Report, locale: &Locale, survey_all: bool, tell: &TellFailed) {
+fn say(report: &Report, locale: &Locale, survey_all: bool, tell: &TellFailed, in_hook: bool) {
     eprintln!(
         "fs-starter: {}",
         super::words::graphics_failed(report, locale)
@@ -159,7 +161,28 @@ fn say(report: &Report, locale: &Locale, survey_all: bool, tell: &TellFailed) {
     }
     // after the lines, so the terminal never depends on the screen; a panic of the host's way must not end a panic hook
     let notice = super::words::graphics_failed_notice(report, locale);
-    let _ = panic::catch_unwind(AssertUnwindSafe(|| tell(&notice)));
+    if in_hook {
+        tell_apart(tell, notice);
+    } else {
+        let _ = panic::catch_unwind(AssertUnwindSafe(|| tell(&notice)));
+    }
+}
+
+/// The longest the hook waits for the screen way (it ends the process right after).
+const HOOK_WAIT: Duration = Duration::from_secs(5);
+
+/// Inside a panic hook a panic of the way would abort the process and `catch_unwind` cannot stop that: the way runs on a short-lived thread
+/// of its own, waited for at most [`HOOK_WAIT`]. A way that never ends is left behind (the caller ends the process).
+fn tell_apart(tell: &TellFailed, notice: Refusal) {
+    let tell = Arc::clone(tell);
+    let (done, ended) = mpsc::channel();
+    let started = thread::Builder::new().spawn(move || {
+        tell(&notice);
+        let _ = done.send(());
+    });
+    if started.is_ok() {
+        let _ = ended.recv_timeout(HOOK_WAIT);
+    }
 }
 
 #[cfg(test)]
@@ -207,7 +230,7 @@ mod tests {
         );
         // `say` never takes the shared state, so a caller that dropped the guard cannot deadlock on it (no try_lock assert: a parallel
         // test thread may hold the state, and the call returning is the proof)
-        say(&Report::empty(), &english(), false, &no_way());
+        say(&Report::empty(), &english(), false, &no_way(), false);
     }
 
     #[test]
@@ -271,17 +294,27 @@ mod tests {
         let told = Arc::new(Mutex::new(Vec::new()));
         let keep = Arc::clone(&told);
         let way: TellFailed = Arc::new(move |r: &Refusal| keep.lock().unwrap().push(r.clone()));
-        say(&Report::empty(), &english(), false, &way);
-        let told = told.lock().unwrap();
-        assert_eq!(told.len(), 1, "told once");
-        assert!(
-            !told[0].alone.contains("gpu:"),
-            "no lines stand above on the screen"
-        );
-        assert!(told[0].beside_lines.contains("gpu:"));
-        assert!(!told[0].title.is_empty());
+        say(&Report::empty(), &english(), false, &way, false);
+        {
+            let told = told.lock().unwrap();
+            assert_eq!(told.len(), 1, "told once");
+            assert!(
+                !told[0].alone.contains("gpu:"),
+                "no lines stand above on the screen"
+            );
+            assert!(told[0].beside_lines.contains("gpu:"));
+            assert!(!told[0].title.is_empty());
+        }
         let panicking: TellFailed = Arc::new(|_: &Refusal| panic!("the way broke"));
-        say(&Report::empty(), &english(), false, &panicking); // returns: the stderr line is written, the process ends as before
+        say(&Report::empty(), &english(), false, &panicking, false); // returns: the stderr line is written, the process ends as before
+        // the hook path: the way runs apart, so its panic cannot abort the process
+        say(&Report::empty(), &english(), false, &panicking, true);
+        say(&Report::empty(), &english(), false, &way, true);
+        assert_eq!(
+            told.lock().unwrap().len(),
+            2,
+            "the hook path told once more"
+        );
     }
 
     #[test]

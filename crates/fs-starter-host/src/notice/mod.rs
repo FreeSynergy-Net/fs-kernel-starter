@@ -30,6 +30,9 @@ pub(crate) fn tell_refusal(refusal: &fs_starter_gpu::Refusal) {
 
 /// Tells the person on the screen that the running window stopped for graphics, where nobody reads the terminal: the line on stderr was
 /// already written by `fs-starter-gpu` (a terminal way here would say it twice).
+///
+/// It can run inside the failure path of a panic: the screen way must take no lock the panicking thread may hold (stdio, the shared state of
+/// the guard); the bounded wait of the desktop way does not cover a deadlock.
 pub(crate) fn tell_failure(refusal: &fs_starter_gpu::Refusal) {
     let notice = Notice {
         title: refusal.title.clone(),
