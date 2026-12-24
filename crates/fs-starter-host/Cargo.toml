@@ -115,6 +115,8 @@ fs-kernel-module = { version = "0.8.6", registry = "freesynergy", features = ["f
 fs-kernel-interfaces = { version = "0.8.6", registry = "freesynergy", features = ["fake"] }
 # The tests use `SystemPlaces::for_test` (the feature only here: a program never builds its own circle of trust).
 fs-starter = { path = "../fs-starter", version = "0.15.7", features = ["test-support"] }
+# the fake modules of the tests are built on this starter's own rpc family: the beat-name facet takes unlisted modules as old-family there (`src/sources/beat_facet.rs`); dev-dependency only
+fs-starter-host = { path = ".", features = ["test-support"] }
 tempfile = "3"
 png = "0.18"
 tokio = { version = "1", features = ["rt", "macros", "sync", "time", "net"] }

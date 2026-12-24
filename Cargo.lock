@@ -3233,6 +3233,7 @@ dependencies = [
  "fs-settings-rpc 0.12.0 (registry+https://github.com/FreeSynergy-Net/fs-crates)",
  "fs-starter",
  "fs-starter-gpu",
+ "fs-starter-host",
  "fs-trusted-path",
  "futures",
  "libc",

@@ -5,6 +5,7 @@
 mod admission;
 mod anchor;
 pub mod answer;
+mod beat_facet;
 mod catalog;
 mod choices;
 mod cold_read;
