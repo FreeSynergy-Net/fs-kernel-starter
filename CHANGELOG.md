@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Fixed (behaviour; AI-written, Claude Sonnet 5.5, c10; the user's route): the settings module 0.12.1 is still on the old rpc family and beats on `settings.beat`, but the counted list took only up to 0.12.0 as old, so the starter asked `settings.sock.beat` and told `module-down cause=heartbeat`; the list now counts settings up to 0.12.1. Checked against the channel list: person 0.8.0, catalog 0.12.1 (new name), files 0.2.0, group 0.4.1, planning 0.7.3, event 0.5.2, workflow 0.4.2 and the other listed modules are at their listed maximum or above; `task` 0.1.1 is not in the list (counted as new family; not measured).
+
 - Changed (package; AI-written, Claude Sonnet 5.5, c10): the rpm and the deb now RECOMMEND the libraries the window needs (they are loaded at run time, so no package tool could see them): they are installed by default and may be left out, so a machine without a display still installs the starter. The rpm set was measured on a clean Fedora in Xvfb (not shown to be the smallest set); the Debian names are not yet measured on a Debian machine. `tests/package_window_libs.rs` keeps the weak relation.
 
 ## 0.15.9

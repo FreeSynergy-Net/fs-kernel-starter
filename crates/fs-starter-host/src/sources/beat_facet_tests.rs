@@ -41,6 +41,20 @@ fn the_family_is_the_installed_version_against_the_counted_list() {
     #[cfg(not(feature = "test-support"))]
     assert_eq!(family_of("packages", &v(0, 6, 0)), Family::New);
     assert_eq!(family_of("catalog", &v(0, 11, 2)), Family::Old);
+    // settings 0.12.1 (tag v0.12.1, on the channel) still runs on fs-rpc 0.14.4 and beats on `settings.beat`; 0.12.2 is the new family
+    assert_eq!(family_of("settings", &v(0, 12, 1)), Family::Old);
+    assert_eq!(family_of("settings", &v(0, 12, 2)), Family::New);
+    // catalog 0.12.1 is on the channel and answers on the new name
+    #[cfg(not(feature = "test-support"))]
+    assert_eq!(family_of("catalog", &v(0, 12, 1)), Family::New);
+}
+
+/// Row (the user's machine, C3's proof c120/phase12): a settings 0.12.1 service alive on the OLD beat name counts as up.
+#[test]
+fn a_settings_service_of_0_12_1_alive_on_the_old_name_counts() {
+    let (_dir, socket) = folder();
+    let _beat = channel(&socket, Family::Old);
+    assert!(run("settings", &v(0, 12, 1), &socket).is_ok());
 }
 
 /// Row: the carrier derives exactly `<module>.sock.beat`, the old name `<module>.beat`, and the carrier file is never made.

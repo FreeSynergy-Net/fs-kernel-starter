@@ -26,7 +26,7 @@ use super::service::{UNREACHABLE, beat_cause, cause};
 const OLD_FAMILY: &[(&str, (u64, u64, u64))] = &[
     ("person", (0, 8, 0)),
     ("workflow", (0, 4, 2)),
-    ("settings", (0, 12, 0)),
+    ("settings", (0, 12, 1)),
     ("catalog", (0, 11, 2)),
     ("files", (0, 2, 0)),
     ("group", (0, 4, 1)),
