@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Changed (package; AI-written, Claude Sonnet 5.5, c10): the rpm and the deb now RECOMMEND the libraries the window needs (they are loaded at run time, so no package tool could see them): they are installed by default and may be left out, so a machine without a display still installs the starter. The rpm set was measured on a clean Fedora in Xvfb (not shown to be the smallest set); the Debian names are not yet measured on a Debian machine. `tests/package_window_libs.rs` keeps the weak relation.
+
 ## 0.15.9
 
 - Changed (pins; AI-written, Claude Sonnet 5.5, c10): forms moves from v0.22.1 to v0.22.3 (git tag; fs-forms-run, -bind, -testdata, -layout, -exchange and the client crate): the movable divider of the window (v0.22.2 had a stack overflow of the Windows picture tests, fixed in v0.22.3); no dependency changes (components stays v0.16.1, interfaces unchanged, the lock changes only the six forms package entries).

@@ -170,6 +170,25 @@ freesynergy-filesystem = "*"
 # module name of its release (`fs-module-settings`, not the repo name); `tests/package_requires.rs` keeps name and minimum.
 fs-module-settings = ">= 0.11.2"
 
+# The window libraries are loaded at run time (dlopen by winit and wgpu), so the rpm cannot find them itself: they are RECOMMENDED (installed by default, may be left
+# out), never required (Recommends of fs-lib-package-spec). Measured by a clean Fedora in Xvfb: this set draws the window; it is not shown to be the smallest set.
+[package.metadata.generate-rpm.recommends]
+libxkbcommon = "*"
+libxkbcommon-x11 = "*"
+libX11 = "*"
+libX11-xcb = "*"
+libxcb = "*"
+libXcursor = "*"
+libXi = "*"
+libXrandr = "*"
+vulkan-loader = "*"
+mesa-vulkan-drivers = "*"
+mesa-dri-drivers = "*"
+mesa-libEGL = "*"
+fontconfig = "*"
+dejavu-sans-fonts = "*"
+xkeyboard-config = "*"
+
 [package.metadata.generate-rpm.obsoletes]
 fs-starter-host = "*"
 
@@ -190,7 +209,8 @@ provides = "fs-starter-host"
 # The deb channel serves no module packages yet (the deb probe cannot install `fs-module-settings`), so the deb only RECOMMENDS the settings module in the
 # same name and minimum as the rpm requires; it becomes `depends` when the deb channel carries the module. `$auto` keeps the libraries cargo-deb finds itself.
 depends = "$auto"
-recommends = "fs-module-settings (>= 0.11.2)"
+# The window libraries (loaded at run time, so `$auto` cannot see them) are recommended by their Debian names (names not measured on a Debian machine yet).
+recommends = "fs-module-settings (>= 0.11.2), libxkbcommon0, libxkbcommon-x11-0, libx11-6, libx11-xcb1, libxcb1, libxcursor1, libxi6, libxrandr2, libvulkan1, mesa-vulkan-drivers, libegl1, libgl1-mesa-dri, fontconfig, fonts-dejavu-core, xkb-data"
 # 0.11.2 is a security floor (below it the AI seat can switch `fs.mcp.enabled`) and the starter has no runtime version check: `breaks` refuses an old module
 # beside the starter and requires nothing, so the deb still installs where the module is not served.
 breaks = "fs-module-settings (<< 0.11.2)"
