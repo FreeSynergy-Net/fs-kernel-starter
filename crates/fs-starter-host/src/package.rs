@@ -183,7 +183,7 @@ pub fn line(p: &Package) -> String {
                 .layout
                 .as_deref()
                 .map_or_else(String::new, |l| format!(", layout {l}"));
-            format!("{} (opens: {}{layout})", names.join(", "), names[0])
+            format!("{} (standard: {}{layout})", names.join(", "), names[0])
         }
     )
 }

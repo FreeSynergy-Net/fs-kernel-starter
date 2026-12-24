@@ -12,7 +12,7 @@ fn the_package_is_read_and_named_before_the_layout_is_fetched() {
     let out = host(&[&forms_package(), "--check"], "light");
     let err = text(&out.stderr);
     assert!(
-        err.contains("package forms (skeleton 0.1.0), frontends simple (opens: simple, layout forms/simple.toml)"),
+        err.contains("package forms (skeleton 0.1.0), frontends simple (standard: simple, layout forms/simple.toml)"),
         "{err}"
     );
     assert_eq!(err.matches("skeleton-part-pending").count(), 1, "{err}");
@@ -127,7 +127,7 @@ fn a_package_with_two_frontends_opens_the_first_of_its_list_and_names_both() {
     let out = host(&[&two(), "--check"], "light");
     let err = text(&out.stderr);
     assert!(
-        err.contains("frontends classic, board (opens: classic, layout forms/list.toml)"),
+        err.contains("frontends classic, board (standard: classic, layout forms/list.toml)"),
         "{err}"
     );
     assert_eq!(out.status.code(), Some(0), "{err}");
@@ -162,7 +162,7 @@ fn the_old_table_frontend_is_a_list_of_one() {
     assert_eq!(p.frontends[0].id, "a");
     assert_eq!(p.frontends[0].layout.as_deref(), Some("forms/a.toml"));
     assert!(
-        fs_starter_host::package_line(&p).contains("frontends a (opens: a, layout forms/a.toml)"),
+        fs_starter_host::package_line(&p).contains("frontends a (standard: a, layout forms/a.toml)"),
         "{}",
         fs_starter_host::package_line(&p)
     );
