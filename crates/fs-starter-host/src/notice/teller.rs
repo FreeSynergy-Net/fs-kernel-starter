@@ -30,6 +30,18 @@ pub(crate) fn tellers() -> Vec<Box<dyn Teller>> {
     tellers_for(reader::someone_reads_stderr(), screen)
 }
 
+/// The way for the screen alone, where nobody reads the terminal (the line on stderr is written by the caller before): none otherwise.
+pub(crate) fn screen_tellers() -> Vec<Box<dyn Teller>> {
+    screen_tellers_for(reader::someone_reads_stderr(), screen)
+}
+
+fn screen_tellers_for(
+    read: bool,
+    on_screen: impl FnOnce() -> Box<dyn Teller>,
+) -> Vec<Box<dyn Teller>> {
+    if read { Vec::new() } else { vec![on_screen()] }
+}
+
 fn tellers_for(read: bool, on_screen: impl FnOnce() -> Box<dyn Teller>) -> Vec<Box<dyn Teller>> {
     let mut ways: Vec<Box<dyn Teller>> = vec![Box::new(terminal::Terminal)];
     if !read {
@@ -71,5 +83,14 @@ mod tests {
         assert_eq!(made.get(), 0);
         assert_eq!(tellers_for(false, screen).len(), 2, "terminal and screen");
         assert_eq!(made.get(), 1);
+    }
+
+    #[test]
+    fn the_screen_alone_is_used_only_when_nobody_reads_the_terminal() {
+        assert!(screen_tellers_for(true, || -> Box<dyn Teller> { Box::new(Silent) }).is_empty());
+        assert_eq!(
+            screen_tellers_for(false, || -> Box<dyn Teller> { Box::new(Silent) }).len(),
+            1
+        );
     }
 }

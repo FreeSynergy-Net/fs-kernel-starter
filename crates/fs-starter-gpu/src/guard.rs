@@ -29,7 +29,12 @@ struct Seen {
     locale: Locale,
     /// The text of the last panic (message and place), as the hook saw it.
     panic_text: Option<String>,
+    /// The way the host tells a graphics failure on the screen; the line on stderr never depends on it.
+    tell_failed: TellFailed,
 }
+
+/// How the host tells the person of a graphics failure on the screen (set with each run).
+type TellFailed = Arc<dyn Fn(&Refusal) + Send + Sync>;
 
 type PanicHook = dyn Fn(&panic::PanicHookInfo<'_>) + Sync + Send + 'static;
 
@@ -48,6 +53,7 @@ pub fn guarded(
     survey: bool,
     locale: &Locale,
     tell: impl FnOnce(&Refusal),
+    tell_failed: impl Fn(&Refusal) + Send + Sync + 'static,
     open: impl FnOnce() -> i32,
 ) -> i32 {
     let report = if survey {
@@ -59,7 +65,7 @@ pub fn guarded(
         let name = rules().force_env();
         !name.is_empty() && std::env::var_os(name).is_some_and(|v| !v.is_empty())
     };
-    guarded_after(report, forced, locale, tell, open)
+    guarded_after(report, forced, locale, tell, Arc::new(tell_failed), open)
 }
 
 /// [`guarded`] with the preflight report and the forcing already known (the seam of the tests: no adapter, no environment, no dialog
@@ -69,6 +75,7 @@ fn guarded_after(
     forced: bool,
     locale: &Locale,
     tell: impl FnOnce(&Refusal),
+    tell_failed: TellFailed,
     open: impl FnOnce() -> i32,
 ) -> i32 {
     report.print();
@@ -84,10 +91,12 @@ fn guarded_after(
             report: Report::empty(),
             locale: locale.clone(),
             panic_text: None,
+            tell_failed: Arc::clone(&tell_failed),
         });
         state.windows.insert(me);
         state.report = report;
         state.locale = locale.clone();
+        state.tell_failed = Arc::clone(&tell_failed);
     }
     let before: Arc<PanicHook> = Arc::new(panic::take_hook());
     let previous = Arc::clone(&before);
@@ -101,8 +110,9 @@ fn guarded_after(
                 // copy out and drop the lock first; only the stored report is printed here (no adapter survey inside a panic hook)
                 let report = state.report.clone();
                 let locale = state.locale.clone();
+                let tell = Arc::clone(&state.tell_failed);
                 drop(held);
-                say(&report, &locale, false);
+                say(&report, &locale, false, &tell);
                 std::process::exit(i32::from(Exit::GRAPHICS.code()));
             }
             state.panic_text = Some(text);
@@ -122,8 +132,9 @@ fn guarded_after(
             if rules().is_graphics_panic(&text) {
                 let report = state.report.clone();
                 let locale = state.locale.clone();
+                let tell = Arc::clone(&state.tell_failed);
                 drop(held); // no lock while the survey runs
-                say(&report, &locale, true);
+                say(&report, &locale, true, &tell);
                 i32::from(Exit::GRAPHICS.code())
             } else {
                 drop(held);
@@ -136,7 +147,7 @@ fn guarded_after(
 /// The words for the person, then the adapter lines again (one output file holds them all).
 ///
 /// `survey_all` starts every backend of the build: only on the window-thread path (hook restored, no lock held), never inside a hook.
-fn say(report: &Report, locale: &Locale, survey_all: bool) {
+fn say(report: &Report, locale: &Locale, survey_all: bool, tell: &TellFailed) {
     eprintln!(
         "fs-starter: {}",
         super::words::graphics_failed(report, locale)
@@ -146,6 +157,9 @@ fn say(report: &Report, locale: &Locale, survey_all: bool) {
         eprintln!("gpu: all backends of this build:");
         Report::survey_all().print();
     }
+    // after the lines, so the terminal never depends on the screen; a panic of the host's way must not end a panic hook
+    let notice = super::words::graphics_failed_notice(report, locale);
+    let _ = panic::catch_unwind(AssertUnwindSafe(|| tell(&notice)));
 }
 
 #[cfg(test)]
@@ -153,6 +167,10 @@ mod tests {
     use std::cell::RefCell;
 
     use super::*;
+
+    fn no_way() -> TellFailed {
+        Arc::new(|_: &Refusal| {})
+    }
 
     fn english() -> Locale {
         Locale::parse("en").unwrap()
@@ -165,16 +183,23 @@ mod tests {
             false,
             &english(),
             |_| {},
+            |_| {},
             || panic!("Parent device is lost"),
         );
         assert_eq!(code, i32::from(Exit::GRAPHICS.code()));
         assert_eq!(
-            guarded(false, &english(), |_| {}, || 7),
+            guarded(false, &english(), |_| {}, |_| {}, || 7),
             7,
             "an ordinary end is passed on"
         );
         let other = panic::catch_unwind(|| {
-            guarded(false, &english(), |_| {}, || panic!("index out of bounds"))
+            guarded(
+                false,
+                &english(),
+                |_| {},
+                |_| {},
+                || panic!("index out of bounds"),
+            )
         });
         assert!(
             other.is_err(),
@@ -182,7 +207,7 @@ mod tests {
         );
         // `say` never takes the shared state, so a caller that dropped the guard cannot deadlock on it (no try_lock assert: a parallel
         // test thread may hold the state, and the call returning is the proof)
-        say(&Report::empty(), &english(), false);
+        say(&Report::empty(), &english(), false, &no_way());
     }
 
     #[test]
@@ -206,7 +231,7 @@ mod tests {
         let told = RefCell::new(Vec::new());
         let ways = |refusal: &Refusal| told.borrow_mut().push(refusal.clone());
         let en = english();
-        assert_eq!(guarded_after(no(), false, &en, ways, open), code);
+        assert_eq!(guarded_after(no(), false, &en, ways, no_way(), open), code);
         assert_eq!(told.borrow().len(), 1, "refused: the person is told once");
         assert!(told.borrow()[0].alone.contains("FS_STARTER_TRY_WINDOW"));
         assert_eq!(
@@ -214,28 +239,49 @@ mod tests {
             0,
             "windows, software adapter: refused, usable=no: the window is never opened"
         );
-        assert_eq!(guarded_after(no(), true, &en, ways, open), 0);
+        assert_eq!(guarded_after(no(), true, &en, ways, no_way(), open), 0);
         assert_eq!(opened.get(), 1, "forced: the window is tried");
         let unknown = Report::of(rules(), "plan9", &[], true);
-        assert_eq!(guarded_after(unknown, false, &en, ways, open), 0);
+        assert_eq!(guarded_after(unknown, false, &en, ways, no_way(), open), 0);
         assert_eq!(opened.get(), 2, "unknown: the window opens (warning only)");
-        assert_eq!(guarded_after(Report::empty(), false, &en, ways, open), 0);
+        assert_eq!(
+            guarded_after(Report::empty(), false, &en, ways, no_way(), open),
+            0
+        );
         assert_eq!(opened.get(), 3, "no survey (--picture): the window opens");
         let on_linux = Adapter {
             backend: "vulkan".into(),
             ..soft.clone()
         };
         let linux = Report::of(rules(), "linux", &[on_linux], true);
-        assert_eq!(guarded_after(linux, false, &en, ways, open), 0);
+        assert_eq!(guarded_after(linux, false, &en, ways, no_way(), open), 0);
         assert_eq!(
             opened.get(),
             4,
             "linux, software adapter: the window opens (warning only)"
         );
         let macos = Report::of(rules(), "macos", &[], true);
-        assert_eq!(guarded_after(macos, false, &en, ways, open), 0);
+        assert_eq!(guarded_after(macos, false, &en, ways, no_way(), open), 0);
         assert_eq!(opened.get(), 5, "macos, no adapter: not refused by data");
         assert_eq!(told.borrow().len(), 1, "an opened window is told nothing");
+    }
+
+    #[test]
+    fn a_graphics_failure_is_told_on_the_screen_once_and_a_panicking_way_ends_nothing() {
+        let told = Arc::new(Mutex::new(Vec::new()));
+        let keep = Arc::clone(&told);
+        let way: TellFailed = Arc::new(move |r: &Refusal| keep.lock().unwrap().push(r.clone()));
+        say(&Report::empty(), &english(), false, &way);
+        let told = told.lock().unwrap();
+        assert_eq!(told.len(), 1, "told once");
+        assert!(
+            !told[0].alone.contains("gpu:"),
+            "no lines stand above on the screen"
+        );
+        assert!(told[0].beside_lines.contains("gpu:"));
+        assert!(!told[0].title.is_empty());
+        let panicking: TellFailed = Arc::new(|_: &Refusal| panic!("the way broke"));
+        say(&Report::empty(), &english(), false, &panicking); // returns: the stderr line is written, the process ends as before
     }
 
     #[test]

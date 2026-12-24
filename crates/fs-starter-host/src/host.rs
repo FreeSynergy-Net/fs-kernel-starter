@@ -162,6 +162,7 @@ pub(crate) fn run_in(registered: &Registered, places: &SystemPlaces, args: &[Str
                         c.picture.is_none(),
                         &fs_forms_run::session_locale(),
                         crate::notice::tell_refusal,
+                        crate::notice::tell_failure,
                         || crate::window_run::open(args, &sources, frontends, first),
                     )
                 },

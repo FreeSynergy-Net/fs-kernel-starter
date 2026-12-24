@@ -14,7 +14,7 @@ mod rules;
 mod teller;
 mod terminal;
 
-pub(crate) use teller::{Notice, Teller, tellers};
+pub(crate) use teller::{Notice, Teller, screen_tellers, tellers};
 
 /// Tells the person that the window was refused for graphics (the words come from `fs-starter-gpu`), by every way of this run.
 pub(crate) fn tell_refusal(refusal: &fs_starter_gpu::Refusal) {
@@ -24,6 +24,19 @@ pub(crate) fn tell_refusal(refusal: &fs_starter_gpu::Refusal) {
         alone: refusal.alone.clone(),
     };
     for way in tellers() {
+        way.tell(&notice);
+    }
+}
+
+/// Tells the person on the screen that the running window stopped for graphics, where nobody reads the terminal: the line on stderr was
+/// already written by `fs-starter-gpu` (a terminal way here would say it twice).
+pub(crate) fn tell_failure(refusal: &fs_starter_gpu::Refusal) {
+    let notice = Notice {
+        title: refusal.title.clone(),
+        beside_lines: refusal.beside_lines.clone(),
+        alone: refusal.alone.clone(),
+    };
+    for way in screen_tellers() {
         way.tell(&notice);
     }
 }

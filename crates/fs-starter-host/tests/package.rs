@@ -162,7 +162,8 @@ fn the_old_table_frontend_is_a_list_of_one() {
     assert_eq!(p.frontends[0].id, "a");
     assert_eq!(p.frontends[0].layout.as_deref(), Some("forms/a.toml"));
     assert!(
-        fs_starter_host::package_line(&p).contains("frontends a (standard: a, layout forms/a.toml)"),
+        fs_starter_host::package_line(&p)
+            .contains("frontends a (standard: a, layout forms/a.toml)"),
         "{}",
         fs_starter_host::package_line(&p)
     );

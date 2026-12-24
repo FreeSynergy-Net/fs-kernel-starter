@@ -12,6 +12,9 @@ use super::texts::{said, told};
 /// The word id of the sentence after a graphics failure of the window (en and de in `texts/`).
 pub(super) const GRAPHICS_FAILED: &str = "host-gpu-failed";
 
+/// The word id of the headline of the notice after a graphics failure.
+pub(super) const GRAPHICS_FAILED_TITLE: &str = "host-gpu-failed-title";
+
 /// The word id of the sentence said when the window was not opened (en and de in `texts/`).
 pub(super) const WINDOW_NOT_OPENED: &str = "host-gpu-not-opened";
 
@@ -24,6 +27,15 @@ const FOUND_NOTHING: &str = "host-gpu-found-nothing";
 /// "The window could not use the graphics of this system. It needs ..., this system has ...", for the lines below.
 pub(super) fn graphics_failed(report: &Report, locale: &Locale) -> String {
     sentence(GRAPHICS_FAILED, report, Lines::Above, locale)
+}
+
+/// The sentence after a graphics failure of the running window, for the screen.
+pub(super) fn graphics_failed_notice(report: &Report, locale: &Locale) -> Refusal {
+    Refusal {
+        title: said(GRAPHICS_FAILED_TITLE, locale),
+        beside_lines: sentence(GRAPHICS_FAILED, report, Lines::Above, locale),
+        alone: sentence(GRAPHICS_FAILED, report, Lines::Absent, locale),
+    }
 }
 
 /// "The window was not opened. It needs ..., this system has ...", with the way to try anyway: for the terminal and for the screen.

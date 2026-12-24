@@ -1,4 +1,8 @@
-host-gpu-failed = Das Fenster konnte die Grafik dieses Systems nicht nutzen. Es braucht {$wants}; dieses System hat: {$found}. Bitte melde die Zeilen, die mit gpu: beginnen, unten
+host-gpu-failed = .input {$lines :string}
+  .match $lines
+  above {{Das Fenster konnte die Grafik dieses Systems nicht nutzen. Es braucht {$wants}; dieses System hat: {$found}. Bitte melde die Zeilen, die mit gpu: beginnen, unten}}
+  * {{Das Fenster konnte die Grafik dieses Systems nicht nutzen. Es braucht {$wants}; dieses System hat: {$found}. Bitte melde dieses Problem}}
+host-gpu-failed-title = FreeSynergy: Das Fenster wurde wegen der Grafik beendet
 host-gpu-found-nothing = keinen Grafikadapter gefunden
 host-gpu-not-opened = .input {$lines :string}
   .match $lines
