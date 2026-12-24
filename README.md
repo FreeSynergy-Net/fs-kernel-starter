@@ -2,7 +2,7 @@
 
 The starter is the host that opens the window of a program from its description, without building the program. A program is data (a scaffold, forms, texts); the starter owns what every program shares (single instance, update hook, look and settings, first start of the person, the checks) and hands everything else to the window host `fs-forms-run` and to the modules, which run as services. Written with help from Claude (AI). Licensed under MIT OR Apache-2.0.
 
-Version 0.15.8 (version = tag; see [CHANGELOG.md](CHANGELOG.md) and [RELEASE-NOTES.md](RELEASE-NOTES.md)).
+Version = tag: the current version is in `Cargo.toml`, what changed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Crates
 
