@@ -131,19 +131,59 @@ pub(super) async fn beat_of(
     }
 }
 
+/// What one beat name says before an end.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Name {
+    /// Nobody beats here: the file is not there, or it is a leftover that refuses the connection (a dead process).
+    Absent,
+    /// A live answer.
+    Live,
+    /// Anything else: no answer in the bound, a hang-up, a refusal, a file that is not owner-only, an unreadable place. The process may be
+    /// alive and holding unsaved data, so this is never "no heartbeat".
+    Unclear,
+}
+
+/// The state of the beat name of `family` of the service on `socket`.
+async fn name_of(socket: &Path, family: Family) -> Name {
+    use std::io::ErrorKind as K;
+    let file = file_of(socket, family);
+    match std::fs::symlink_metadata(&file) {
+        Err(e) if e.kind() == K::NotFound => return Name::Absent,
+        Err(_) => return Name::Unclear,
+        Ok(_) if !owner_only(&file) => return Name::Unclear,
+        Ok(_) => {}
+    }
+    match tokio::time::timeout(BOUND, tokio::net::UnixStream::connect(&file)).await {
+        Ok(Err(e)) if matches!(e.kind(), K::NotFound | K::ConnectionRefused) => Name::Absent,
+        Ok(Ok(stream)) => {
+            drop(stream);
+            if live(socket, family).await.is_ok() {
+                Name::Live
+            } else {
+                Name::Unclear
+            }
+        }
+        _ => Name::Unclear,
+    }
+}
+
 /// The path to ask the SAVE on before a replaced service is ended: the one name that answers live now (the running process may be older or
-/// newer than the installed family, so both names are looked at, never the table). `Ok(None)`: neither answers (no heartbeat).
+/// newer than the installed family, so both names are looked at, never the table). `Ok(None)`: on BOTH names nobody beats (the file is not
+/// there or the connection is refused): no heartbeat, nothing to save.
 ///
 /// # Errors
-/// `heartbeat-both-names` when both names answer: nothing is saved and nothing is ended.
+/// `heartbeat-both-names` when both names answer; `heartbeat-unclear` when no name answers live and one of them is not plainly absent (no
+/// answer in the bound, a hang-up, a file that is not owner-only): then nothing is saved and nothing is ended.
 pub(crate) async fn save_path(socket: &Path) -> Result<Option<PathBuf>, &'static str> {
-    let old = live(socket, Family::Old).await.is_ok();
-    let new = live(socket, Family::New).await.is_ok();
-    match (old, new) {
-        (true, true) => Err("heartbeat-both-names"),
-        (true, false) => Ok(Some(ask_path(socket, Family::Old))),
-        (false, true) => Ok(Some(ask_path(socket, Family::New))),
-        (false, false) => Ok(None),
+    match (
+        name_of(socket, Family::Old).await,
+        name_of(socket, Family::New).await,
+    ) {
+        (Name::Live, Name::Live) => Err("heartbeat-both-names"),
+        (Name::Live, _) => Ok(Some(ask_path(socket, Family::Old))),
+        (_, Name::Live) => Ok(Some(ask_path(socket, Family::New))),
+        (Name::Absent, Name::Absent) => Ok(None),
+        _ => Err("heartbeat-unclear"),
     }
 }
 

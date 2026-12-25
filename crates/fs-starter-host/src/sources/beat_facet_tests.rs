@@ -163,3 +163,49 @@ fn the_save_is_asked_on_the_one_name_that_answers() {
     );
     drop(new);
 }
+
+/// Rows (A3 + A4, M2): "no heartbeat" holds only when nobody beats on BOTH names. A beat that listens and never answers, and a beat file with
+/// a group bit, are unclear: nothing is saved and nothing is ended. A leftover socket file of a dead process is plainly absent. Mutants: a
+/// timeout taken as absent; a non-owner-only file taken as absent (both red).
+#[test]
+fn only_a_plainly_absent_beat_is_no_heartbeat() {
+    use std::os::unix::fs::PermissionsExt;
+    let rt = || {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+    };
+    // a listener that never answers: unclear
+    let (_dir, socket) = folder();
+    let silent = std::os::unix::net::UnixListener::bind(file_of(&socket, Family::New)).unwrap();
+    std::fs::set_permissions(
+        file_of(&socket, Family::New),
+        std::fs::Permissions::from_mode(0o600),
+    )
+    .unwrap();
+    assert_eq!(rt().block_on(save_path(&socket)), Err("heartbeat-unclear"));
+    // a leftover file of a dead process (nobody listens): absent
+    drop(silent);
+    assert_eq!(rt().block_on(save_path(&socket)), Ok(None));
+    // a live beat file with a group bit: unclear
+    let (_dir, socket) = folder();
+    let _live = channel(&socket, Family::Old);
+    let file = file_of(&socket, Family::New);
+    let other = std::os::unix::net::UnixListener::bind(&file).unwrap();
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o660)).unwrap();
+    assert_eq!(
+        rt().block_on(save_path(&socket)),
+        Ok(Some(ask_path(&socket, Family::Old)))
+    );
+    drop(other);
+    let (_dir, socket) = folder();
+    let held = std::os::unix::net::UnixListener::bind(file_of(&socket, Family::Old)).unwrap();
+    std::fs::set_permissions(
+        file_of(&socket, Family::Old),
+        std::fs::Permissions::from_mode(0o660),
+    )
+    .unwrap();
+    assert_eq!(rt().block_on(save_path(&socket)), Err("heartbeat-unclear"));
+    drop(held);
+}
