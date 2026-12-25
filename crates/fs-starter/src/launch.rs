@@ -63,7 +63,7 @@ impl ProcessLauncher {
             .ok()
             .and_then(|me| me.parent().map(Path::to_path_buf));
         #[cfg(unix)]
-        let system = [PathBuf::from(crate::system::STARTER_DIR)];
+        let system = [PathBuf::from(fs_kernel_trusted_path::STARTER_DIR)];
         #[cfg(not(unix))]
         let system: [PathBuf; 0] = [];
         Self::new(beside.into_iter().chain(system).collect())
@@ -75,13 +75,13 @@ impl Launcher for ProcessLauncher {
         // a bare name: no folder part and no ending (the ending is set only by `program_file`)
         if exec.is_empty()
             || exec.contains(['/', '\\', ':'])
-            || crate::layout::has_suffix(exec, crate::layout::EXE_SUFFIX)
+            || fs_kernel_trusted_path::has_suffix(exec, fs_kernel_trusted_path::EXE_SUFFIX)
         {
             return None;
         }
         self.dirs
             .iter()
-            .map(|d| crate::layout::program_file(d, exec))
+            .map(|d| fs_kernel_trusted_path::program_file(d, exec))
             .find(|p| p.is_file())
     }
 

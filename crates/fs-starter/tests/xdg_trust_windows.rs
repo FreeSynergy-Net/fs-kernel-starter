@@ -159,7 +159,8 @@ fn the_default_system_level_is_the_frontends_folder_of_the_anchor() {
     let level = &src.system[0];
     assert!(level.is_absolute(), "{level:?}");
     assert!(level.ends_with(r"FreeSynergy\frontends"), "{level:?}");
-    let modules = fs_starter::system_modules_dir().expect("the shell knows Program Files");
+    let modules =
+        fs_kernel_trusted_path::system_modules_dir().expect("the shell knows Program Files");
     assert_eq!(
         level.parent(),
         modules.parent(),

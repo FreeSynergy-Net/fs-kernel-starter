@@ -187,7 +187,7 @@ impl XdgManifests {
 
     #[cfg(not(unix))]
     fn default_system() -> Vec<PathBuf> {
-        crate::system::share_dir()
+        fs_kernel_trusted_path::system_share_dir()
             .map(|share| share.join("frontends"))
             .into_iter()
             .collect()

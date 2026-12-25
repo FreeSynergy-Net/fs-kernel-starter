@@ -1,6 +1,6 @@
 //! The system places on Windows (WIN-HOST WH3): the anchor is the known folder `FOLDERID_ProgramFiles` + `FreeSynergy` (never an
-//! environment variable), the check is the module `fs-trusted-path` (no copy here), and a test folder with a closed ACL plays the place.
-//! The tests of the check itself (every right, every owner) are those of `fs-trusted-path`; here only what the policy adds.
+//! environment variable), the check is the module `fs-kernel-trusted-path` (no copy here), and a test folder with a closed ACL plays the place.
+//! The tests of the check itself (every right, every owner) are those of `fs-kernel-trusted-path`; here only what the policy adds.
 //!
 //! Positive cases need `for_test_as_user` (a test folder is never the system's). The refusing cases need no `for_test`.
 #![cfg(windows)]
@@ -35,7 +35,8 @@ fn closed_place() -> (tempfile::TempDir, std::path::PathBuf, SystemPlaces) {
 
 #[test]
 fn the_anchor_comes_from_the_known_folder_and_is_one_place() {
-    let modules = fs_starter::system_modules_dir().expect("the shell knows Program Files");
+    let modules =
+        fs_kernel_trusted_path::system_modules_dir().expect("the shell knows Program Files");
     assert!(modules.is_absolute(), "{modules:?}");
     assert!(modules.ends_with(r"FreeSynergy\modules"), "{modules:?}");
     let pf = std::env::var("ProgramFiles").unwrap();

@@ -7,7 +7,8 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use fs_starter::{SERVICE_STEM, SystemPlaces};
+use fs_kernel_trusted_path::SERVICE_STEM;
+use fs_starter::SystemPlaces;
 
 use super::catalog::{FolderCatalog, ModuleCatalog};
 
@@ -63,10 +64,10 @@ impl ModuleHome for FolderHome {
     }
 
     fn service(&self, suffix: &str) -> Result<PathBuf, &'static str> {
-        if fs_starter::is_ambiguous(&self.folder, SERVICE_STEM, suffix) {
+        if fs_kernel_trusted_path::is_ambiguous(&self.folder, SERVICE_STEM, suffix) {
             return Err("ambiguous-service");
         }
-        let file = fs_starter::program_file_with(&self.folder, SERVICE_STEM, suffix);
+        let file = fs_kernel_trusted_path::program_file_with(&self.folder, SERVICE_STEM, suffix);
         for p in [&self.folder, &file] {
             let m = std::fs::symlink_metadata(p).map_err(|_| "no-service")?;
             if m.file_type().is_symlink() {

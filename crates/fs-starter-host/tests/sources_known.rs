@@ -69,7 +69,7 @@ fn a_package_is_bound_when_the_system_check_accepts_it() {
     let k = m.find("groups").expect("known");
     assert!(k.packaged());
     std::fs::write(
-        fs_starter::program_file(&s.path().join("groups"), "service"),
+        fs_kernel_trusted_path::program_file(&s.path().join("groups"), "service"),
         "x",
     )
     .unwrap();
@@ -91,7 +91,7 @@ fn the_program_file_is_a_plain_file_in_the_folder_and_nothing_else() {
         Err("no-service"),
         "no PATH lookup, no fallback"
     );
-    let file = fs_starter::program_file(&b.path().join("groups"), "service");
+    let file = fs_kernel_trusted_path::program_file(&b.path().join("groups"), "service");
     // any real file as the target (a made-up link target is not a symlink test on Windows)
     let target = b.path().join("target");
     std::fs::write(&target, "x").unwrap();
@@ -229,7 +229,7 @@ fn a_folder_that_cannot_be_read_is_not_silently_empty() {
 
 /// K5 (WH0 P2): where program files have an ending, `service` next to `service.exe` is a second file the system could start instead
 /// of the checked one. Such a module is refused with its own cause `ambiguous-service`; only the file with the ending counts.
-/// Runs with the Windows ending `.exe` on every system (the rule is the same, the real ending is `fs_starter::EXE_SUFFIX`).
+/// Runs with the Windows ending `.exe` on every system (the rule is the same, the real ending is `fs_kernel_trusted_path::EXE_SUFFIX`).
 /// Mutant: the `is_ambiguous` check removed from `Known::service_with` makes the second assertion red.
 #[test]
 fn a_bare_service_next_to_service_exe_refuses_the_module_with_its_own_cause() {

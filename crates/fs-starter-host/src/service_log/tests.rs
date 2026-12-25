@@ -9,14 +9,14 @@ use std::time::{Duration, Instant};
 use fs_rpc::ServerStarter;
 
 use super::LoggedStarter;
-use super::clock::Clock;
 use crate::state_place::StatePlace;
+use fs_kernel_types::{Clock, Utc};
 
 struct Fixed;
 
 impl Clock for Fixed {
-    fn stamp(&self) -> String {
-        "2026-12-14T09:30:05Z".to_owned()
+    fn now(&self) -> Utc {
+        Utc::parse("2026-12-14T09:30:05.000Z").expect("a fixed moment")
     }
 }
 
@@ -76,7 +76,7 @@ fn both_streams_are_in_the_log_with_a_header_and_private_modes() {
         .find(|l| l.starts_with("# "))
         .expect("a header");
     assert!(
-        header.starts_with("# 2026-12-14T09:30:05Z start module=groups pid=")
+        header.starts_with("# 2026-12-14T09:30:05.000Z start module=groups pid=")
             && header.ends_with(" version=0.3.5"),
         "{header}"
     );

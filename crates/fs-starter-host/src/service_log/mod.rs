@@ -5,7 +5,6 @@
 //! Pattern: Decorator (`LoggedStarter` is a `ServerStarter` that does what `fs_rpc::CommandStarter` does and adds the output file) +
 //! Strategy (the clock and the place of the line `service-log-unavailable` are objects, so tests fix them).
 
-mod clock;
 mod file;
 mod starter;
 #[cfg(test)]

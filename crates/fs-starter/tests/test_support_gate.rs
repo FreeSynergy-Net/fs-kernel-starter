@@ -11,7 +11,7 @@ use toml::Table;
 const FEATURE: &str = "test-support";
 
 /// The crates that carry the feature (a dependency on one of these with the feature in a non-dev table is refused).
-const GUARDED_CRATES: &[&str] = &["fs-starter-host", "fs-starter", "fs-trusted-path"];
+const GUARDED_CRATES: &[&str] = &["fs-starter-host", "fs-starter", "fs-kernel-trusted-path"];
 
 /// Where a dependency edge may switch the feature on: the table kind (the key, also below `target.<cfg>.` and `workspace.`) and the verdict.
 /// Anything with another `*dependencies` key is refused too (a new table kind must be named here first).
@@ -248,7 +248,7 @@ fn refused_places_are_red_and_allowed_places_are_green() {
     let allowed = [
         format!("[dev-dependencies]\n{dep}"),
         format!("[target.'cfg(unix)'.dev-dependencies]\n{dep}"),
-        "[features]\ndefault = [\"process\"]\nprocess = []\ntest-support = [\"fs-trusted-path/test-support\"]".to_owned(),
+        "[features]\ndefault = [\"process\"]\nprocess = []\ntest-support = [\"fs-kernel-trusted-path/test-support\"]".to_owned(),
         "[dependencies]\nfs-starter-host = \"1\"\n[dev-dependencies]\nfs-starter-host = { version = \"1\", features = [\"test-support\"] }".to_owned(),
         "[workspace]\nresolver = \"2\"".to_owned(),
         "[workspace]\nresolver = \"3\"".to_owned(),

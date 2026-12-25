@@ -31,10 +31,7 @@ mod decide;
 mod frontend;
 mod gate;
 mod hook;
-#[cfg(windows)]
-mod known_folder;
 mod launch;
-mod layout;
 mod look_settings;
 mod manifest_xml;
 mod mcp;
@@ -58,10 +55,6 @@ pub use fs_kernel_types::interface::{InterfaceReq, InterfaceVersion};
 pub use gate::{ServerGate, SingleGate, TakenOverNote, Up, server_code};
 pub use hook::{Ended, HookOutcome, PROBATION, StartCx, StartHook};
 pub use launch::{CHECK_LIMIT, Launcher, ProcessLauncher};
-pub use layout::{
-    EXE_SUFFIX, SERVICE_STEM, bundled_modules_dir, has_suffix, is_ambiguous, program_file,
-    program_file_with, system_modules_dir,
-};
 pub use look_settings::{
     ICON_SET, ICON_SET_OWN, MOTION, RESOURCE_DEFAULT, SCHEME_DARK, SCHEME_LIGHT, SCHEME_SYSTEM,
     SOUND, THEME, THEME_FALLBACK,
@@ -76,9 +69,7 @@ pub use settings::{
     MCP_ENABLED, SETTINGS_FILE, SETTINGS_TOML, SINGLE_ASK, StarterSettings, TEXT_DE, TEXT_EN,
     WHEN_OPEN, scaffold_catalog,
 };
-#[cfg(unix)]
-pub use system::{MODULES_DIR, PROGRAMS_DIR, SHARE_DIR, STARTER_DIR};
-pub use system::{SystemPlaces, SystemRefusal, programs_dir};
+pub use system::{SystemPlaces, SystemRefusal};
 
 pub use tell::{Level, Note, StderrTell, Tell};
 pub use when_open::WhenOpen;

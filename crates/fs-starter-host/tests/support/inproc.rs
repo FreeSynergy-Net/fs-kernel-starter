@@ -141,7 +141,7 @@ pub fn setup_cold(
     std::fs::write(folder.join("catalog/commands.json"), commands).unwrap();
     place_program(
         &fake_module(),
-        &fs_starter::program_file(&folder, fs_starter::SERVICE_STEM),
+        &fs_kernel_trusted_path::program_file(&folder, fs_kernel_trusted_path::SERVICE_STEM),
     );
     let modules = Modules::load(
         dir.path(),
@@ -188,7 +188,7 @@ pub fn setup_many(modules: &[(&str, String)], forms: &str, idle_ms: u32) -> InPr
         std::fs::write(folder.join("catalog/commands.json"), commands).unwrap();
         place_program(
             &fake_module(),
-            &fs_starter::program_file(&folder, fs_starter::SERVICE_STEM),
+            &fs_kernel_trusted_path::program_file(&folder, fs_kernel_trusted_path::SERVICE_STEM),
         );
     }
     let loaded = Modules::load(
@@ -210,7 +210,11 @@ impl InProc {
     /// Take the program file of `module` away: it stays known, its service cannot be started.
     pub fn break_service(&self, module: &str) {
         let folder = self.dir.path().join(module);
-        std::fs::remove_file(fs_starter::program_file(&folder, fs_starter::SERVICE_STEM)).unwrap();
+        std::fs::remove_file(fs_kernel_trusted_path::program_file(
+            &folder,
+            fs_kernel_trusted_path::SERVICE_STEM,
+        ))
+        .unwrap();
     }
 
     /// The socket of the service of `module` (for `setup_many`: `socket` is the folder on Unix; on Windows the pipe of the module).

@@ -25,7 +25,7 @@ fn answer(binary: &Path) -> String {
     for folder in package.ancestors().take(3) {
         std::fs::set_permissions(folder, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
-    let file = fs_starter::program_file(dir.path(), "fs-starter");
+    let file = fs_kernel_trusted_path::program_file(dir.path(), "fs-starter");
     std::fs::copy(binary, &file).unwrap();
     let mut command = Command::new(&file);
     command

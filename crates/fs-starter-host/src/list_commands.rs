@@ -23,7 +23,7 @@ pub(crate) fn run(places: &SystemPlaces, args: &[String]) -> ExitCode {
         // no folder next to the binary is `None` (no empty path stands for it); where it is the system folder too (Windows install) it
         // is read once, as a package
         ([_], _) => (
-            fs_starter::bundled_modules_dir().filter(|b| {
+            fs_kernel_trusted_path::bundled_modules_dir().filter(|b| {
                 !system
                     .as_deref()
                     .is_some_and(|s| crate::registry::is_same_folder(b, s))

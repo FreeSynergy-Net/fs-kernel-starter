@@ -14,8 +14,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use fs_forms_run::{SettingsPort, Sources};
+use fs_kernel_trusted_path::SHARE_DIR;
 use fs_settings::{ProgramName, WriteScope};
-use fs_starter::{SHARE_DIR, SystemPlaces};
+use fs_starter::SystemPlaces;
 use fs_starter_host::settings_port::{InstalledSettings, SETTINGS_DESCRIPTION, bind};
 
 const PACKAGED: &str = concat!(

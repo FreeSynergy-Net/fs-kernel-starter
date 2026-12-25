@@ -11,7 +11,8 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
-use fs_starter::{SERVICE_STEM, SystemPlaces};
+use fs_kernel_trusted_path::SERVICE_STEM;
+use fs_starter::SystemPlaces;
 use semver::Version;
 
 use super::catalog::{FolderCatalog, ModuleCatalog};
@@ -37,7 +38,7 @@ impl HostSeat {
     /// The program folder of the real system, with these `places`.
     pub(super) fn of(places: SystemPlaces) -> Self {
         #[cfg(unix)]
-        let bin_dir = Some(PathBuf::from(fs_starter::STARTER_DIR));
+        let bin_dir = Some(PathBuf::from(fs_kernel_trusted_path::STARTER_DIR));
         #[cfg(not(unix))]
         let bin_dir = None;
         Self { places, bin_dir }
@@ -81,7 +82,7 @@ impl HostedHome {
     /// A program file or a link of the folder where only a host is expected: the module would have two ways to start.
     fn has_service_file(&self, suffix: &str) -> bool {
         [
-            fs_starter::program_file_with(&self.folder, SERVICE_STEM, suffix),
+            fs_kernel_trusted_path::program_file_with(&self.folder, SERVICE_STEM, suffix),
             self.folder.join(SERVICE_STEM),
         ]
         .iter()
@@ -91,7 +92,7 @@ impl HostedHome {
     /// The host file, a plain file below a system place.
     fn host_file(&self, suffix: &str) -> Result<PathBuf, &'static str> {
         let dir = self.seat.bin_dir.as_deref().ok_or("host-missing")?;
-        let file = fs_starter::program_file_with(dir, self.package.program, suffix);
+        let file = fs_kernel_trusted_path::program_file_with(dir, self.package.program, suffix);
         let meta = std::fs::symlink_metadata(&file).map_err(|_| "host-missing")?;
         if meta.file_type().is_symlink() {
             return Err("symlink");

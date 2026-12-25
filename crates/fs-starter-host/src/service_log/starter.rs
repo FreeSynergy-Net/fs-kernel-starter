@@ -13,9 +13,9 @@ use std::sync::Arc;
 
 use fs_rpc::ServerStarter;
 
-use super::clock::{Clock, SystemClock};
 use super::file::{ModuleLog, Unavailable};
 use crate::state_place::StatePlace;
+use fs_kernel_types::{Clock, SystemClock};
 
 /// Where the yellow line goes (the starter's own stderr).
 type Say = Arc<dyn Fn(&str) + Send + Sync>;
@@ -141,7 +141,7 @@ impl ServerStarter for LoggedStarter {
             let _ = writeln!(
                 file,
                 "# {} start module={} pid={pid} version={}",
-                self.clock.stamp(),
+                self.clock.now().to_rfc3339().unwrap_or_default(),
                 self.module,
                 self.version
             );

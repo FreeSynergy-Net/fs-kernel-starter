@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 
 use fs_components_mf2::{DateDir, date_names};
 use fs_components_words::{Locale, Weekday, Width};
-use fs_starter::SHARE_DIR;
+use fs_kernel_trusted_path::SHARE_DIR;
 
 fn root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")

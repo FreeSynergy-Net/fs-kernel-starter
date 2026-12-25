@@ -44,9 +44,9 @@ fn a_part_the_build_has_no_way_for_refuses_the_start_and_nothing_is_started() {
 fn a_required_need_that_cannot_be_opened_stops_the_start() {
     let s = all(&chain("lev3", "lpe3"), 1000);
     let need = s.sources.modules().find("lpe3").unwrap();
-    std::fs::remove_file(fs_starter::program_file(
+    std::fs::remove_file(fs_kernel_trusted_path::program_file(
         need.folder().unwrap(),
-        fs_starter::SERVICE_STEM,
+        fs_kernel_trusted_path::SERVICE_STEM,
     ))
     .unwrap();
     let got = s

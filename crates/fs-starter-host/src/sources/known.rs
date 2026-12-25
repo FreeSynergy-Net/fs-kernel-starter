@@ -8,7 +8,8 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use fs_starter::{SystemPlaces, bundled_modules_dir};
+use fs_kernel_trusted_path::bundled_modules_dir;
+use fs_starter::SystemPlaces;
 
 use super::catalog::ModuleCatalog;
 use super::home::ModuleHome;

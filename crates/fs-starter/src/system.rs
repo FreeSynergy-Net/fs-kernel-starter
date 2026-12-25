@@ -5,7 +5,7 @@
 //! (the starter, `modules\`, `programs\`, `frontends\`), owned by SYSTEM, Administrators or `TrustedInstaller`. dnf and the installer
 //! check the signature of the package; there is no second signature check.
 //!
-//! The check of ONE part of the way is not written here: it is the module `fs-trusted-path` (one module for all programs, no copy).
+//! The check of ONE part of the way is not written here: it is the module `fs-kernel-trusted-path` (one module for all programs, no copy).
 //! This file decides only WHICH places count (the policy) and walks the way from the top.
 //!
 //! Pattern: Specification (a check over the file system metadata; no state) + Value (the refusal says which border was hit) + Dependency
@@ -15,81 +15,11 @@
 use std::fmt;
 use std::path::{Component, Path, PathBuf};
 
-use fs_trusted_path::{Level, PlaceRefusal, Trust};
+use fs_kernel_trusted_path::{Level, PlaceRefusal, Trust};
+#[cfg(unix)]
+use fs_kernel_trusted_path::{MODULES_DIR, SHARE_DIR, STARTER_DIR};
 
 mod frontends;
-
-/// The folder of the starter binary of the rpm.
-#[cfg(unix)]
-pub const STARTER_DIR: &str = "/usr/bin";
-/// The folder of the module binaries of the rpm (`fs-module-<x>`).
-#[cfg(unix)]
-pub const MODULES_DIR: &str = "/usr/libexec/freesynergy/modules";
-/// The folder of the data packages (`<PROGRAMS_DIR>/<name>/`: `scaffold.toml`, `forms/`, texts).
-#[cfg(unix)]
-pub const PROGRAMS_DIR: &str = "/usr/share/freesynergy/programs";
-/// The folder of the self descriptions and frontends of the system level (`metainfo`, `frontends/`).
-#[cfg(unix)]
-pub const SHARE_DIR: &str = "/usr/share/freesynergy";
-
-/// The one place of the Windows installer (`<ProgramFiles>\FreeSynergy`); `None` where the shell does not tell. Never from an
-/// environment variable.
-#[cfg(windows)]
-fn anchor() -> Option<PathBuf> {
-    crate::known_folder::anchor()
-}
-
-/// The system folder of the modules (`<name>/service[.exe]`, `<name>/catalog/`): Unix `/usr/libexec/freesynergy/modules`, Windows
-/// `<anchor>\modules`; `None` for a system with neither.
-#[must_use]
-#[allow(clippy::unnecessary_wraps)] // one signature on every system: Unix always has the folder, Windows only if the shell tells
-pub fn modules_dir() -> Option<PathBuf> {
-    #[cfg(unix)]
-    {
-        Some(PathBuf::from(MODULES_DIR))
-    }
-    #[cfg(windows)]
-    {
-        anchor().map(|a| a.join("modules"))
-    }
-    #[cfg(not(any(unix, windows)))]
-    {
-        None
-    }
-}
-
-/// The folder of the data packages (`<name>/`): Unix `/usr/share/freesynergy/programs`, Windows `<anchor>\programs`.
-#[must_use]
-#[allow(clippy::unnecessary_wraps)] // one signature on every system: Unix always has the folder, Windows only if the shell tells
-pub fn programs_dir() -> Option<PathBuf> {
-    #[cfg(unix)]
-    {
-        Some(PathBuf::from(PROGRAMS_DIR))
-    }
-    #[cfg(windows)]
-    {
-        anchor().map(|a| a.join("programs"))
-    }
-    #[cfg(not(any(unix, windows)))]
-    {
-        None
-    }
-}
-
-/// The folder of the shared files of the system level (`frontends\`, `metainfo\`) where it is not `SHARE_DIR`: Windows the anchor.
-#[cfg(not(unix))]
-#[must_use]
-#[allow(clippy::unnecessary_wraps)] // one signature on every system: Unix always has the folder, Windows only if the shell tells
-pub fn share_dir() -> Option<PathBuf> {
-    #[cfg(windows)]
-    {
-        anchor()
-    }
-    #[cfg(not(windows))]
-    {
-        None
-    }
-}
 
 /// Why a path does not count as packaged (one border each; the first one hit is told).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -166,12 +96,14 @@ impl SystemPlaces {
             .map(PathBuf::from)
             .collect();
         #[cfg(not(unix))]
-        let roots: Vec<PathBuf> = share_dir().into_iter().collect();
+        let roots: Vec<PathBuf> = fs_kernel_trusted_path::system_share_dir()
+            .into_iter()
+            .collect();
         Self {
             roots,
             trust: Trust::system(),
-            programs: programs_dir().unwrap_or_default(),
-            modules: modules_dir(),
+            programs: fs_kernel_trusted_path::system_programs_dir().unwrap_or_default(),
+            modules: fs_kernel_trusted_path::system_modules_dir(),
             from_fs_root: true,
         }
     }
@@ -184,7 +116,7 @@ impl SystemPlaces {
     pub fn for_test(roots: Vec<PathBuf>, owner: u32) -> Self {
         Self::for_test_trust(
             roots,
-            Trust::for_test(vec![fs_trusted_path::Owner::uid(owner)]),
+            Trust::for_test(vec![fs_kernel_trusted_path::Owner::uid(owner)]),
         )
     }
 
@@ -196,7 +128,8 @@ impl SystemPlaces {
     #[doc(hidden)]
     #[must_use]
     pub fn for_test_as_user(roots: Vec<PathBuf>) -> Self {
-        let owners = fs_trusted_path::windows::sid::my_owners().expect("the user of the process");
+        let owners =
+            fs_kernel_trusted_path::windows::sid::my_owners().expect("the user of the process");
         Self::for_test_trust(roots, Trust::for_test(owners))
     }
 

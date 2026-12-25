@@ -41,7 +41,7 @@ impl DeclaredCatalog {
     #[must_use]
     pub fn standard(places: &SystemPlaces, secrets: SecretNames) -> Self {
         let system = places.modules();
-        let bundled = fs_starter::bundled_modules_dir().filter(|b| {
+        let bundled = fs_kernel_trusted_path::bundled_modules_dir().filter(|b| {
             !system
                 .as_deref()
                 .is_some_and(|s| crate::registry::is_same_folder(b, s))

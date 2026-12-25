@@ -146,7 +146,7 @@ impl Install {
         let dir = super::runtime::tempdir();
         place_program(
             &test_host(),
-            &fs_starter::program_file(dir.path(), "fs-starter"),
+            &fs_kernel_trusted_path::program_file(dir.path(), "fs-starter"),
         );
         std::fs::create_dir(dir.path().join("modules")).unwrap();
         Self {
@@ -168,7 +168,10 @@ impl Install {
         std::fs::write(catalog.join("forms.json"), forms).unwrap();
         let fake = fake_module();
         let fake = fake.as_path();
-        let file = fs_starter::program_file(&self.folder(name), fs_starter::SERVICE_STEM);
+        let file = fs_kernel_trusted_path::program_file(
+            &self.folder(name),
+            fs_kernel_trusted_path::SERVICE_STEM,
+        );
         match service {
             Service::Fake => place_program(fake, &file),
             Service::None => {}
@@ -180,8 +183,10 @@ impl Install {
     /// The copied host with `args`; `env` is set on top of a clean environment (no session, own HOME and runtime folder).
     pub fn run(&self, args: &[&str], scheme: &str, env: &[(&str, &str)]) -> Output {
         let home = super::runtime::tempdir();
-        let mut c =
-            std::process::Command::new(fs_starter::program_file(self.dir.path(), "fs-starter"));
+        let mut c = std::process::Command::new(fs_kernel_trusted_path::program_file(
+            self.dir.path(),
+            "fs-starter",
+        ));
         c.args(args)
             .env("LANG", "en_US.UTF-8")
             .env("FS_COLOR_SCHEME", scheme)

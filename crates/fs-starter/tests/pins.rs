@@ -58,7 +58,7 @@ fn the_lifted_libraries_are_pinned_by_their_versions_or_tags() {
         ("fs-kernel-module", vec![reg("0.8.6")]),
         ("fs-objects", vec![reg("0.5.1")]),
         ("fs-rpc", vec![reg("0.14.4")]),
-        ("fs-trusted-path", vec![reg("0.14.4")]),
+        ("fs-kernel-trusted-path", vec![reg("0.14.7")]),
         ("fs-kernel-service-kit", vec![reg("0.14.4")]),
         ("fs-person", vec![reg("0.8.0")]),
         ("fs-person-service", vec![reg("0.8.0")]),

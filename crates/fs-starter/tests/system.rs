@@ -163,9 +163,15 @@ fn dots_and_relative_paths_are_refused() {
 
 #[test]
 fn the_standard_places_are_the_ones_of_the_rpms() {
-    assert_eq!(fs_starter::STARTER_DIR, "/usr/bin");
-    assert_eq!(fs_starter::MODULES_DIR, "/usr/libexec/freesynergy/modules");
-    assert_eq!(fs_starter::PROGRAMS_DIR, "/usr/share/freesynergy/programs");
+    assert_eq!(fs_kernel_trusted_path::STARTER_DIR, "/usr/bin");
+    assert_eq!(
+        fs_kernel_trusted_path::MODULES_DIR,
+        "/usr/libexec/freesynergy/modules"
+    );
+    assert_eq!(
+        fs_kernel_trusted_path::PROGRAMS_DIR,
+        "/usr/share/freesynergy/programs"
+    );
     // a program name is a plain folder name: no way out of the programs folder
     let std = SystemPlaces::standard();
     for bad in ["", "..", "a/b", "../etc", "A", "x.y", "/abs"] {

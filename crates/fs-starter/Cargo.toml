@@ -10,14 +10,14 @@ repository.workspace = true
 
 [features]
 # `SystemPlaces::for_test` (an own circle of trust). Only dev-dependencies switch it on, never a program.
-test-support = ["fs-trusted-path/test-support"]
+test-support = ["fs-kernel-trusted-path/test-support"]
 # The suite `starter` (rules + bench + mutants). Never in `default`: fs-conformance stays out of the normal graph (review A4).
 conformance = ["dep:fs-kernel-types-conformance", "dep:async-trait"]
 
 [dependencies]
 fs-rpc = { version = "0.14.4", registry = "freesynergy" }
 # The check of one part of a way "is this the system's" (Unix and Windows), one module for all programs (WIN-HOST WH3). Same repo as fs-rpc, same rev.
-fs-trusted-path = { version = "0.14.4", registry = "freesynergy" }
+fs-kernel-trusted-path = { version = "0.14.7", registry = "freesynergy" }
 # `coded` (error codes with typed parameters) comes from here (`fs_kernel_types::coded`).
 fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 # The scaffold declares its own settings (ADR 0100 item 3); the library comes from fs-components, one tag.
@@ -31,10 +31,6 @@ semver = "1.0.28"
 # fs-conformance lives in the repo fs-types; the same rev as fs-types in fs-rpc (one source per library, lock check).
 fs-kernel-types-conformance = { version = "0.2.5", registry = "freesynergy", optional = true }
 async-trait = { version = "0.1", optional = true }
-
-[target.'cfg(windows)'.dependencies]
-# The anchor of the system places: the known folder `FOLDERID_ProgramFiles` (never the environment variable). Already in the lock (fs-trusted-path).
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell"] }
 
 [dev-dependencies]
 # Its own tests use `SystemPlaces::for_test`.

@@ -35,7 +35,7 @@ pub struct AppSettings {
 }
 
 impl AppSettings {
-    /// The scaffold's file plus the installed files of the system places: the folders `fs_starter::system_modules_dir()` and `programs_dir()`
+    /// The scaffold's file plus the installed files of the system places: the folders `fs_kernel_trusted_path::system_modules_dir()` and `programs_dir()`
     /// (the same two the host uses everywhere, Windows anchor included), every file through `SystemPlaces::standard()` (no link, owned by
     /// the system, not writable by others); a file that does not pass is left out and listed in [`AppSettings::skipped`].
     ///

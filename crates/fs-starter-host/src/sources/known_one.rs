@@ -89,7 +89,7 @@ impl Known {
     /// A cause word: `no-service`, `symlink`, `not-a-file`, `not-system`; for a sheet module (catalog key `host`) the program is the host:
     /// `host-missing`, `host-too-old`, `host-unreadable`, `host-and-service` too.
     pub fn service(&self) -> Result<PathBuf, &'static str> {
-        self.service_with(fs_starter::EXE_SUFFIX)
+        self.service_with(fs_kernel_trusted_path::EXE_SUFFIX)
     }
 
     /// [`Self::service`] for a given ending of program files (tests run the Windows form under Linux, too).

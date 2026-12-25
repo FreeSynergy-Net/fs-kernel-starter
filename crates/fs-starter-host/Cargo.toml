@@ -35,6 +35,8 @@ path = "src/main.rs"
 # The contract reader of `commands.json` (`read_commands`, what a module says of its commands: `FormRecords::declared`) and, in the tests, the conformance suite of the contract module_v1 and its fake. fs-module of fs-interfaces 0.3.0: the same source as fs-interfaces (one rev, checked in the lock).
 fs-kernel-module = { version = "0.8.6", registry = "freesynergy" }
 fs-starter = { path = "../fs-starter", version = "0.15.11" }
+# The program file names, the system folders and the bundled modules folder: the one place of them.
+fs-kernel-trusted-path = { version = "0.14.7", registry = "freesynergy" }
 fs-kernel-types = { version = "0.2.5", registry = "freesynergy" }
 fs-forms-run = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.4", version = "0.22.4" }
 fs-forms-bind = { git = "https://github.com/FreeSynergy-Net/fs-kernel-forms", tag = "v0.22.4", version = "0.22.4" }
@@ -137,6 +139,8 @@ version = "0.12.0"
 
 # Test support (Unix only).
 [target.'cfg(unix)'.dev-dependencies]
+fs-kernel-trusted-path = { version = "0.14.7", registry = "freesynergy", features = ["test-support"] }
+# Only the test `scaffold_package`: the setting service still takes the places of the earlier crate; the line goes with its switch.
 fs-trusted-path = { version = "0.14.4", registry = "freesynergy", features = ["test-support"] }
 
 # RPM (cargo-generate-rpm, built by the release CI only). The package is called `fs-starter` (the host crate keeps its name) and replaces the
