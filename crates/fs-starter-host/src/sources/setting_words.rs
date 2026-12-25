@@ -22,6 +22,18 @@ const FILES: &[Source] = &[
 /// The start of every derived key of the shell settings.
 const PREFIX: &str = "setting-";
 
+/// The starts of the derived keys of the shell's own settings (`fs.*`): a module never answers these.
+const SHELL_PREFIXES: [&str; 3] = [
+    "setting-label-fs-",
+    "setting-about-fs-",
+    "setting-choice-fs-",
+];
+
+/// Whether `id` is a word of a setting of the shell itself (`fs.look.zoom`, `fs.mcp.enabled`, ...), which only the shell says.
+pub(super) fn is_shell_key(id: &TextId) -> bool {
+    SHELL_PREFIXES.iter().any(|p| id.as_str().starts_with(p))
+}
+
 /// The sentence of a derived key in `locale`, or `None` for a key that is not one of the shell settings (or that the files lack).
 pub(super) fn say(id: &TextId, args: &Args, locale: &Locale) -> Option<Said> {
     if !id.as_str().starts_with(PREFIX) {

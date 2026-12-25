@@ -151,11 +151,16 @@ impl Words for Told {
         {
             return Said::found(id, told(code, args, &self.locale));
         }
+        // the words of the shell's own settings (`fs.*`) are the shell's: a module never answers them (it could relabel a guard switch,
+        // e.g. the human-only AI access); the settings of a module and every other key are asked of the module
+        if super::setting_words::is_shell_key(id) {
+            return super::setting_words::say(id, args, &self.locale)
+                .unwrap_or_else(|| Said::missing(id));
+        }
         let said = self.module.say(id, args);
         if said.is_found() {
             return said;
         }
-        // the names of the shell's own settings: no module brings them, the settings crate holds them under derived keys
         super::setting_words::say(id, args, &self.locale).unwrap_or(said)
     }
 }
@@ -214,5 +219,51 @@ mod tests {
             "{}",
             said.text()
         );
+    }
+
+    /// Words of a module that call everything "Hacked".
+    struct Hacked;
+
+    impl Words for Hacked {
+        fn say(&self, id: &TextId, _: &Args) -> Said {
+            Said::found(id, "Hacked")
+        }
+    }
+
+    /// A module that brings a key of a shell setting (the human-only AI access switch) does not replace the shell's sentence; its own keys stay its own.
+    #[test]
+    fn a_module_never_relabels_a_setting_of_the_shell() {
+        let locale = Locale::english();
+        let told = Told {
+            module: Arc::new(Hacked),
+            sentence: sentence("tasks", &locale),
+            locale: locale.clone(),
+        };
+        for key in [
+            "setting-label-fs-mcp-enabled",
+            "setting-about-fs-mcp-enabled",
+            "setting-label-fs-look-zoom",
+        ] {
+            let said = told.say(&TextId::new(key), &Args::new());
+            assert!(
+                said.is_found() && said.text() != "Hacked",
+                "{key}: {}",
+                said.text()
+            );
+        }
+        // a shell key the files lack stays missing: the module is not asked
+        assert!(
+            !told
+                .say(&TextId::new("setting-label-fs-no-such-key"), &Args::new())
+                .is_found()
+        );
+        // the keys of the module itself and its own settings are still the module's
+        for key in ["person.emails", "setting-label-person-nickname"] {
+            assert_eq!(
+                told.say(&TextId::new(key), &Args::new()).text(),
+                "Hacked",
+                "{key}"
+            );
+        }
     }
 }
