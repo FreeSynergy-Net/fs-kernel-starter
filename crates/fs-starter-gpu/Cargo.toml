@@ -13,7 +13,7 @@ name = "fs_starter_gpu"
 
 [dependencies]
 # `Exit::GRAPHICS`, the exit code of a graphics failure (one place for all exit codes).
-fs-starter = { path = "../fs-starter", version = "0.15.10" }
+fs-starter = { path = "../fs-starter", version = "0.15.11" }
 # The adapter list before the window opens (`src/survey.rs`): the ONE wgpu of the graph (Blinc's, 26.0.1, in the lock once); only the backends Blinc uses, no new crate.
 wgpu = { version = "26.0.1", default-features = false, features = ["std", "dx12", "vulkan", "metal", "gles"] }
 toml = "0.8"

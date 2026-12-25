@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.15.11
+
+- Fixed (behaviour; AI-written, Claude Sonnet 5.5, c10; the user's stuck-service case): after a package upgrade the old service of a module no longer stays forever. A module service whose program file was replaced (same user, same process as seen, judged as before) is now ended through `Control.stop`: the save is asked on the heartbeat name that answers (the old `<module>.beat` or the new `<module>.sock.beat`; both answering is a refusal, `heartbeat-both-names`), then it is ended and the installed file starts. A service with NO heartbeat (on both names the beat file is absent or the connection is refused, as with a dead process) is ended without a save, so it loses what it did not save; the log line says `saved=none`. A name that does not answer within its bound, hangs up, or is a beat file that is not owner-only is never taken for "no heartbeat": nothing is saved and nothing is ended. No signal is ever sent: a service that does not answer `Control.stop` stays, and the person gets a sentence (English and German) that names its process id and the command to end it. The update watcher uses the same road. Tests: `tests/sources_outdated.rs` (a replaced service without a heartbeat is ended, a new-family service is saved first, a stuck one stays with the pid sentence) and `src/sources/beat_facet_tests.rs` (the save name; absent versus unclear, two mutants checked). Two tests failed once each on earlier heads under heavy machine load (`hosted_tests` host-unreadable, `service_log` both_streams) and passed on quiet reruns: the cause of these two is not proven.
+
 ## 0.15.10
 
 - Changed (pins; AI-written, Claude Sonnet 5.5, c10): forms moves from v0.22.3 to v0.22.4 (git tag, commit 06194b48; fs-forms-run, -bind, -testdata, -layout, -exchange and the client crate): the Installed page of the installer reads its offers again after "Read offers now" (before, a restart was needed to see the rows). No dependency changes: the lock changes only the seven forms package entries.
