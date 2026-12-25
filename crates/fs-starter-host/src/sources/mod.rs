@@ -70,6 +70,7 @@ mod run_key;
 mod sample;
 mod service;
 mod session;
+mod setting_words;
 mod settings;
 mod settings_writers;
 mod standing;

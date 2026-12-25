@@ -151,7 +151,12 @@ impl Words for Told {
         {
             return Said::found(id, told(code, args, &self.locale));
         }
-        self.module.say(id, args)
+        let said = self.module.say(id, args);
+        if said.is_found() {
+            return said;
+        }
+        // the names of the shell's own settings: no module brings them, the settings crate holds them under derived keys
+        super::setting_words::say(id, args, &self.locale).unwrap_or(said)
     }
 }
 
