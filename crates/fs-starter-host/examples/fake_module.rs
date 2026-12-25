@@ -257,7 +257,13 @@ mod service {
         crate::env::wait_for_start();
         if mode == "hung" {
             // a stuck old service: it listens on the socket and never answers anything (no heartbeat, no Control.stop)
+            use std::os::unix::fs::PermissionsExt;
+            if let Some(dir) = socket.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            let _ = std::fs::remove_file(&socket);
             let _listener = std::os::unix::net::UnixListener::bind(&socket)?;
+            std::fs::set_permissions(&socket, std::fs::Permissions::from_mode(0o600))?;
             loop {
                 std::thread::sleep(std::time::Duration::from_secs(3600));
             }
