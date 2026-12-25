@@ -132,6 +132,7 @@ pub(super) async fn beat_of(
 }
 
 /// What one beat name says before an end.
+#[cfg(unix)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Name {
     /// Nobody beats here: the file is not there, or it is a leftover that refuses the connection (a dead process).
@@ -144,6 +145,7 @@ enum Name {
 }
 
 /// The state of the beat name of `family` of the service on `socket`.
+#[cfg(unix)]
 async fn name_of(socket: &Path, family: Family) -> Name {
     use std::io::ErrorKind as K;
     let file = file_of(socket, family);
@@ -174,6 +176,7 @@ async fn name_of(socket: &Path, family: Family) -> Name {
 /// # Errors
 /// `heartbeat-both-names` when both names answer; `heartbeat-unclear` when no name answers live and one of them is not plainly absent (no
 /// answer in the bound, a hang-up, a file that is not owner-only): then nothing is saved and nothing is ended.
+#[cfg(unix)]
 pub(crate) async fn save_path(socket: &Path) -> Result<Option<PathBuf>, &'static str> {
     match (
         name_of(socket, Family::Old).await,
@@ -185,6 +188,17 @@ pub(crate) async fn save_path(socket: &Path) -> Result<Option<PathBuf>, &'static
         (Name::Absent, Name::Absent) => Ok(None),
         _ => Err("heartbeat-unclear"),
     }
+}
+
+/// Where there are no beat files (no Unix socket): the save is asked on the name of the socket as before; no name is looked at (the update
+/// road of a Windows build is the pipe of fs-rpc).
+///
+/// # Errors
+/// Never.
+#[cfg(not(unix))]
+#[allow(clippy::unused_async)] // the same call as on Unix
+pub(crate) async fn save_path(socket: &Path) -> Result<Option<PathBuf>, &'static str> {
+    Ok(Some(socket.to_owned()))
 }
 
 #[cfg(all(test, unix))]

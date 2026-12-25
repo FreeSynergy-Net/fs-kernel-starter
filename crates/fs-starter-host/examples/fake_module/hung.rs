@@ -4,7 +4,6 @@
 //!
 //! Pattern: Test double (a service that beats, or stays silent, the way the test wants).
 
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 use fs_rpc::{Heartbeat, Saved};
@@ -13,7 +12,9 @@ use fs_rpc::{Heartbeat, Saved};
 ///
 /// # Errors
 /// The folder, the socket or its mode could not be made.
+#[cfg(unix)]
 pub fn listen_and_never_answer(socket: &Path) -> std::io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
     if let Some(dir) = socket.parent() {
         std::fs::create_dir_all(dir)?;
     }
@@ -47,4 +48,16 @@ pub fn beating(mode: &str, socket: &Path) -> std::io::Result<Option<Heartbeat>> 
         });
     }
     Ok(Some(beat))
+}
+
+/// Windows: no Unix socket, the mode is not offered.
+///
+/// # Errors
+/// Always: `Unsupported`.
+#[cfg(not(unix))]
+pub fn listen_and_never_answer(_socket: &Path) -> std::io::Result<()> {
+    Err(std::io::Error::new(
+        std::io::ErrorKind::Unsupported,
+        "the mode hung needs a Unix socket",
+    ))
 }

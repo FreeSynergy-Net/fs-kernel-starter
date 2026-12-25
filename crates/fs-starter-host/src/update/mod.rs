@@ -23,7 +23,9 @@ mod watch;
 
 pub use act::RpcAct;
 #[cfg(target_os = "linux")] // only the check of `sources::outdated` needs it from outside
-pub(crate) use act::{end_service, end_unsaved};
+pub(crate) use act::end_service;
+#[cfg(target_os = "linux")]
+pub(crate) use act::end_unsaved;
 pub use hook::{ACTIVE_CODE, ACTIVE_NOTE, UpdateHook, UpdateWatch};
 #[cfg(windows)]
 pub use installer::Installer;

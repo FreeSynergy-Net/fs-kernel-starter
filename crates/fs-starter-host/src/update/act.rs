@@ -47,6 +47,7 @@ pub(crate) async fn end_service(socket: &Path) -> Result<Option<Saved>, String> 
 ///
 /// # Errors
 /// A word that says why: the service stays.
+#[cfg(target_os = "linux")]
 pub(crate) async fn end_unsaved(socket: &Path) -> Result<(), String> {
     tokio::time::timeout(STOP_LIMIT, stop_server(socket))
         .await
