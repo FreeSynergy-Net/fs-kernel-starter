@@ -131,6 +131,22 @@ pub(super) async fn beat_of(
     }
 }
 
+/// The path to ask the SAVE on before a replaced service is ended: the one name that answers live now (the running process may be older or
+/// newer than the installed family, so both names are looked at, never the table). `Ok(None)`: neither answers (no heartbeat).
+///
+/// # Errors
+/// `heartbeat-both-names` when both names answer: nothing is saved and nothing is ended.
+pub(crate) async fn save_path(socket: &Path) -> Result<Option<PathBuf>, &'static str> {
+    let old = live(socket, Family::Old).await.is_ok();
+    let new = live(socket, Family::New).await.is_ok();
+    match (old, new) {
+        (true, true) => Err("heartbeat-both-names"),
+        (true, false) => Ok(Some(ask_path(socket, Family::Old))),
+        (false, true) => Ok(Some(ask_path(socket, Family::New))),
+        (false, false) => Ok(None),
+    }
+}
+
 #[cfg(all(test, unix))]
 #[path = "beat_facet_tests.rs"]
 mod tests;

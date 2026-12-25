@@ -270,11 +270,7 @@ mod service {
             });
         }
         run_until_signal_serving(&socket.clone(), serving, || async move {
-            let beat = if mode == "nobeat" {
-                None
-            } else {
-                Some(Heartbeat::start(&socket)?)
-            };
+            let beat = crate::hung::beating(&mode, &socket)?;
             let cards = FakeSource::new(Mode::Strict);
             let cards = if mode == "level1" {
                 cards.with_level(1)

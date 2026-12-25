@@ -1,10 +1,13 @@
-//! The mode `hung` of the fake module: a stuck old service. It listens on the socket and never answers anything (no heartbeat, no
-//! `Control.stop`), so the tests of the host can see what it does with a replaced service that does not end.
+//! The modes of the fake module that are about the heartbeat: `hung` (a stuck old service: it listens on the socket and never answers
+//! anything, no heartbeat, no `Control.stop`), `nobeat` (no heartbeat) and `newbeat` (it beats on the NEW name `<module>.sock.beat`, as a
+//! module of the 0.17 family does). With `FAKE_SAVE_MARK=<file>` a save asked on its heartbeat writes that file and answers `saved`.
 //!
-//! Pattern: Test double (a service that accepts and stays silent).
+//! Pattern: Test double (a service that beats, or stays silent, the way the test wants).
 
 use std::os::unix::fs::PermissionsExt;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+
+use fs_rpc::{Heartbeat, Saved};
 
 /// Makes the folder of `socket`, removes an old socket file, listens owner-only, and never returns.
 ///
@@ -20,4 +23,28 @@ pub fn listen_and_never_answer(socket: &Path) -> std::io::Result<()> {
     loop {
         std::thread::sleep(std::time::Duration::from_secs(3600));
     }
+}
+
+/// The heartbeat of the mode: none for `nobeat`, on `<module>.sock.beat` for `newbeat`, else on `<module>.beat`.
+///
+/// # Errors
+/// The beat channel could not be started.
+pub fn beating(mode: &str, socket: &Path) -> std::io::Result<Option<Heartbeat>> {
+    let path: PathBuf = match mode {
+        "nobeat" => return Ok(None),
+        "newbeat" => {
+            let mut text = socket.as_os_str().to_owned();
+            text.push(".sock");
+            PathBuf::from(text)
+        }
+        _ => socket.to_owned(),
+    };
+    let beat = Heartbeat::start(&path)?;
+    if let Some(mark) = std::env::var_os("FAKE_SAVE_MARK") {
+        beat.on_save(move || {
+            let _ = std::fs::write(&mark, "saved");
+            Saved::Saved
+        });
+    }
+    Ok(Some(beat))
 }

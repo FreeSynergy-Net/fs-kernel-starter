@@ -20,12 +20,16 @@ const SAVE_LIMIT: Duration = Duration::from_secs(10);
 const STOP_LIMIT: Duration = Duration::from_secs(5);
 
 /// Ask the service on `socket` to save (heartbeat `save`), then end it (`Control.stop`): the one road for the update watcher and for
-/// the check before a service is used. `Ok(None)`: no heartbeat is there, nothing was ended. Must run on a `LocalSet`.
+/// the check before a service is used. `Ok(None)`: no heartbeat answers on either name, nothing was ended. Must run on a `LocalSet`.
 ///
 /// # Errors
 /// A word that says why; a failed save leaves the service running.
 pub(crate) async fn end_service(socket: &Path) -> Result<Option<Saved>, String> {
-    match ask_save(socket, SAVE_LIMIT).await {
+    // the save is asked on the name that answers live (old `<module>.beat` or new `<module>.sock.beat`), never on one name by guess
+    let Some(beat) = crate::sources::save_path(socket).await? else {
+        return Ok(None);
+    };
+    match ask_save(&beat, SAVE_LIMIT).await {
         Ok(Saved::Failed) => Err("save-failed".to_owned()),
         Ok(saved) => tokio::time::timeout(STOP_LIMIT, stop_server(socket))
             .await

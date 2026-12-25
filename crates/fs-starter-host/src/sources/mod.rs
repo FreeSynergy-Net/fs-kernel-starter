@@ -6,6 +6,7 @@ mod admission;
 mod anchor;
 pub mod answer;
 mod beat_facet;
+pub(crate) use beat_facet::save_path;
 mod catalog;
 mod choices;
 mod cold_read;

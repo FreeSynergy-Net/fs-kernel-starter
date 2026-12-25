@@ -139,3 +139,27 @@ fn a_linked_or_open_beat_file_is_refused() {
     assert!(run("person", &v(0, 8, 0), &socket).is_err(), "group bits");
     drop(real);
 }
+
+/// Row: the name for the save before an end is the ONE name that answers, either family; both is a named refusal; none is no heartbeat.
+#[test]
+fn the_save_is_asked_on_the_one_name_that_answers() {
+    let rt = || {
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+    };
+    let (_dir, socket) = folder();
+    assert_eq!(rt().block_on(save_path(&socket)), Ok(None));
+    let new = channel(&socket, Family::New);
+    assert_eq!(
+        rt().block_on(save_path(&socket)),
+        Ok(Some(new_name_carrier(&socket)))
+    );
+    let _old = channel(&socket, Family::Old);
+    assert_eq!(
+        rt().block_on(save_path(&socket)),
+        Err("heartbeat-both-names")
+    );
+    drop(new);
+}

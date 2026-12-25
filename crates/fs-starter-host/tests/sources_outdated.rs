@@ -166,6 +166,35 @@ fn a_replaced_service_without_a_heartbeat_is_ended_unsaved_and_the_installed_one
     assert!(child.0.wait().unwrap().success(), "the old one ended");
 }
 
+/// A replaced service of the NEW family (it beats on `<module>.sock.beat`) with unsaved data is SAVED first, never ended unsaved: the save is
+/// asked on the name that answers. Mutant: the save asked on the old name only (the service is ended with no save; the mark is missing: red).
+#[test]
+fn a_replaced_new_family_service_is_saved_before_it_is_ended() {
+    let (_one, s, service) = fixture();
+    let mark = s.socket.with_extension("mark");
+    let mut child = Service(
+        Command::new(&service)
+            .arg("serve")
+            .env("FAKE_MODE", "newbeat")
+            .env("FAKE_SAVE_MARK", &mark)
+            .spawn()
+            .unwrap(),
+    );
+    let began = Instant::now();
+    while listener(&s.socket).is_none() {
+        assert!(began.elapsed() < Duration::from_secs(10), "did not listen");
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    let old = listener(&s.socket);
+    upgrade(&service);
+    let records = connect(&s);
+    assert_eq!(records.unavailable(), None);
+    let new = listener(&s.socket);
+    assert!(new.is_some() && new != old, "old={old:?} new={new:?}");
+    assert!(child.0.wait().unwrap().success(), "the old one ended");
+    assert!(mark.exists(), "the save was asked on the new beat name");
+}
+
 /// A replaced service that is stuck (it listens, answers nothing, gives no heartbeat) cannot be ended without a signal, and the host sends none:
 /// the person gets the sentence with the process id, and the process stays. Mutant: no pid in the sentence (red); a signal sent (the process
 /// is gone: red).
