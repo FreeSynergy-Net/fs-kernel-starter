@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use fs_components_mf2::{Mf2Texts, Source};
 use fs_components_words::{Args, Locale, Said, TextId, Words};
-use fs_forms_run::{FormRecords, ModuleWords};
+use fs_forms_run::{Coded, FormRecords, ModuleWords};
 
 use super::outdated::OUTDATED;
 
@@ -25,6 +25,15 @@ const TEXTS: &[Source] = &[
 /// The sentence about the old service in `locale`, naming `program`.
 pub(super) fn sentence(program: &str, locale: &Locale) -> String {
     said(OUTDATED, program, locale)
+}
+
+/// The sentence for the refusal `code` of an old service: with its process id when the refusal carries one (a service that stayed alive
+/// and was not ended), else the plain one.
+pub(super) fn refusal(code: &Coded, program: &str, locale: &Locale) -> String {
+    match code.params.iter().find(|(k, _)| k == "pid") {
+        Some((_, pid)) => stuck(program, pid, locale),
+        None => sentence(program, locale),
+    }
 }
 
 /// The sentence about an old service that does not answer and was not ended, naming `program` and the process id `pid` (a number, as the

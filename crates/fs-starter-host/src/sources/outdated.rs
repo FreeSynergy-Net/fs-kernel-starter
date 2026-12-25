@@ -113,12 +113,11 @@ pub(super) mod linux {
     async fn end(module: &str, socket: &Path, peer: &Peer) -> Result<(), String> {
         // no heartbeat (a stale beat file, an old service that never beat on this name): nothing can be saved from it, so the judged-replaced
         // process is ended through `Control.stop` alone; a service that does not answer that either stays (no signal is ever sent)
-        let saved = match end_service(socket).await? {
-            Some(saved) => saved.token().to_owned(),
-            None => {
-                end_unsaved(socket).await?;
-                "none".to_owned()
-            }
+        let saved = if let Some(saved) = end_service(socket).await? {
+            saved.token().to_owned()
+        } else {
+            end_unsaved(socket).await?;
+            "none".to_owned()
         };
         while started(peer.pid) == peer.start {
             tokio::time::sleep(Duration::from_millis(25)).await;
